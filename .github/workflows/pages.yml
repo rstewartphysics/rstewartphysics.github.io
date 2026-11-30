@@ -49,6 +49,15 @@ jobs:
             [ "$try" = 3 ] && exit 1
             echo "apt failed (try $try); waiting 60s"; sleep 60
           done
+          # The installer exits 0 even when a SourceForge mirror times out, and without Trebuchet
+          # the graph pages drift and the check below fails as if a page had been hand-edited.
+          for try in 1 2 3 4; do
+            fc-list | grep -qi trebuc && break
+            [ "$try" = 4 ] && { echo "::error::Trebuchet MS did not install (SourceForge mirror down?)"; exit 1; }
+            echo "Trebuchet MS missing (try $try); waiting 60s, then downloading the fonts again"; sleep 60
+            sudo dpkg-reconfigure -f noninteractive ttf-mscorefonts-installer || true
+            sudo fc-cache -f
+          done
           pip install -r tools/generators/requirements.txt
 
       - name: Check the generated pages
