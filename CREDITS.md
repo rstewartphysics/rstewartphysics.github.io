@@ -433,6 +433,29 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
   2017 Q12 kojihirano/shutterstock.com; 2016 Q13 AstroStar/shutterstock.com. Scotland facility figures
   from Qualifications Scotland Centre Data (all centres, 2023–2026). The SQA relationships sheet, Isaac
   Science and BBC Bitesize are linked, not copied.
+- **S3 Physics *Cosmology* page: The Big Bang, Spectra and Telescopes sections (Lessons 7, 8, 10)**
+  (added 30 November 2026, R Stewart - November 2026) — `classes/s3-physics/space/cosmology.html`
+  (`_data/topics/n5-space.yml`; drawings `_includes/fig-big-bang.html`, `fig-spectra.html`,
+  `fig-atmosphere.html`). Text, the three drawings, the predict questions and all feedback © R Stewart,
+  2026. Page exam questions reproduced from National 5 Physics question papers and marking instructions:
+  2024 Section 2, Q6(c) and 2023 Section 2, Q5(a) (crops in `assets/s3-physics/space/`). © Qualifications
+  Scotland (SQA), reproduced for educational use. BBC Bitesize is linked, not copied. No photos.
+- **S3 Physics Space practice pages: *The Big Bang* (Lesson 7), *Spectra* (Lesson 8) and *Telescopes*
+  (Lesson 10)** (added 30 November 2026, R Stewart - November 2026) —
+  `classes/s3-physics/space/l7-big-bang-practice.html`, `l8-spectra-practice.html`,
+  `l10-telescopes-practice.html`, generated from `tools/generators/practice-pages/src/s3-space-l7.json`,
+  `s3-space-l8.json` and `s3-space-l10.json`; crops in `assets/s3-physics/space/`. Gap-fills and answer
+  feedback © R Stewart, 2026. Reproduced from National 5 Physics question papers and marking instructions,
+  cropped from the original papers (SQA; 2014–2022 from scotpapers.com archive copies): Lesson 7 — 2024
+  Section 1, Q8; 2016 Section 1, Q20. Lesson 8 — 2025 Section 1, Q10; 2024 Section 2, Q6(c); 2023
+  Section 2, Q5(b); 2022 Section 2, Q5(c); 2021 Section 1, Q9; 2019 Section 2, Q4(a); 2018 Section 1,
+  Q10; 2017 Section 1, Q20; 2015 Section 1, Q20. Lesson 10 — 2026 Section 1, Q21 and Q22; 2025 Section 2,
+  Q12(b)(i); 2024 Section 2, Q6(a); 2023 Section 2, Q5(a) and Q11(a); 2022 Section 1, Q21; 2021 Section
+  2, Q5; 2018 Section 1, Q21 and Section 2, Q11(a); 2017 Section 1, Q11; 2016 Section 2, Q4(a) and (b);
+  specimen question paper Section 1, Q15. The 2023, 2024 and 2025 marking instructions are quoted. All
+  © Qualifications Scotland (SQA), reproduced for educational use. Photographs as credited in the papers:
+  2022 Q5 ployy/shutterstock.com; 2021 Q5 drivingcat/shutterstock.com. Scotland facility figures from
+  Qualifications Scotland Centre Data (all centres, 2023–2026). BBC Bitesize is linked, not copied.
 
 - **National 5 Engineering Science *Voltage Dividers & Sensors* slides** (added 15 September 2026,
   `assets/engineering-science/national-5/03-electronics-and-analogue-control/slides/L5-voltage-dividers-and-sensors.pdf`).

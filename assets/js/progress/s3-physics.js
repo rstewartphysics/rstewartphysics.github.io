@@ -46,7 +46,16 @@
       cond: "Finish the gap-fill and get every multiple choice right on Forces on rockets practice" },
     { id: "space-l9", name: "Light Traveller", emoji: "✨", section: "Space", unlock: "page",
       href: "/classes/s3-physics/space/l9-light-years-practice.html",
-      cond: "Finish the gap-fill and get every multiple choice right on Light-years practice" }
+      cond: "Finish the gap-fill and get every multiple choice right on Light-years practice" },
+    { id: "space-l7", name: "Big Banger", emoji: "💥", section: "Space", unlock: "page",
+      href: "/classes/s3-physics/space/l7-big-bang-practice.html",
+      cond: "Finish the gap-fill and get every multiple choice right on The Big Bang practice" },
+    { id: "space-l8", name: "Barcode Reader", emoji: "🌈", section: "Space", unlock: "page",
+      href: "/classes/s3-physics/space/l8-spectra-practice.html",
+      cond: "Finish the gap-fill and get every multiple choice right on Spectra practice" },
+    { id: "space-l10", name: "Stargazer", emoji: "🔭", section: "Space", unlock: "page",
+      href: "/classes/s3-physics/space/l10-telescopes-practice.html",
+      cond: "Finish the gap-fill and get every multiple choice right on Telescopes practice" }
   ];
 
   var ALL_IDS = TOPIC.map(function (t) { return t.id; });
