@@ -763,6 +763,21 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
     2023 Section 2 Q5(c); 2024 Section 2 Q6(b)(ii); 2025 Section 1 Q9; 2026 Section 1 Q7; the 2023–2025
     course reports. The N5 Physics course specification, p.8, is quoted. © Qualifications Scotland (SQA),
     reproduced for educational use.
+- **S3 Physics *Space L7: The Big Bang Theory*, *L8: Spectra* and *L10: Telescopes*** (added 30 November
+  2026) — the lesson slide decks `classes/s3-physics/slides/l7-the-big-bang-theory.pdf`, `l8-spectra.pdf`,
+  `l10-telescopes.pdf` and their `-answers.pdf` twins. Each item is credited on the deck's Credits slide.
+  The drawings are by R Stewart.
+  - Photos: the Webb deep field (2022) — NASA, ESA, CSA, STScI; the Hubble Ultra Deep Field — NASA/ESA;
+    the Sun's spectrum — N.A. Sharp/KPNO/NOIRLab/NSO/NSF/AURA; the Crab Nebula in X-rays — NASA; the
+    Pillars of Creation — NASA, ESA/Hubble and the Hubble Heritage Team (CC BY 4.0), and NASA, ESA, CSA,
+    STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI) (CC BY 4.0).
+  - Figures and questions: N5 Physics 2015 Paper 1 Q20; 2016 Paper 1 Q20 and Paper 2 Q12(a); 2017 Paper 1
+    Q20; 2018 Paper 1 Q9, Q10 and Q21; 2019, 2021 and 2022 papers (practice-page pointers); 2021 Section 2
+    Q5; 2022 Paper 2 Q5(c)(i); 2023 Section 2 Q5; 2024 Section 1 Q8 and Section 2 Q6; 2025 Section 1 Q9
+    and Q10; the specimen question paper Section 1 Q15; the 2023–2025 marking instructions; Scotland item
+    means from Centre Data. The N5 Physics course specification v5.1, p.8, is quoted. © Qualifications
+    Scotland (SQA), reproduced for educational use. Photos in the papers: 2021 Q5 drivingcat/shutterstock.com;
+    2022 Q5 ployy/shutterstock.com.
 - **National 5 Engineering Science *Programmable Control* topic page** (added 11 October 2026) —
   `classes/n5-engineering/programmable-control.html`. The text, programs, flowcharts and wiring drawings are
   by R Stewart (the drawings are cut from the Booklet 4b lesson decks; the breadboards are drawn with the
