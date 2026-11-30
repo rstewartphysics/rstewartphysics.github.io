@@ -160,6 +160,13 @@ Other content rules:
 ## 7. Diagrams & symbols (SVG, UK / BS-IEC)
 
 All diagrams are **inline SVG** (crisp on retina, themeable, zero asset weight). Rules:
+- **House style (DRAWING-RULES, reworked 30 Nov 2026; `~/claude-work/DRAWING-RULES.md` is the authority).**
+  One idea per drawing; show the physics (the cause visible, the contrast side by side); sizes serve the
+  idea. Bold and simple, realistic objects, never icons or labelled boxes. **Labels in the drawing**, SQA
+  style: lower case, two to four words, in clear space with a thin leader ending in a dot; never on a line
+  or touching another label; six at most. Meaning colours as on slides — radiation: visible `#F4C430`
+  (text `#966E00`, lighter in dark mode), infrared `#B3261E`, UV/X-ray/gamma `#7B3FA0`, radio/microwave
+  `#0968B4`; forces as rule 44. Pattern: `_includes/fig-atmosphere.html`.
 - **UK symbols only:** resistor = plain **rectangle** (never US zig-zag); variable resistor = rectangle +
   diagonal arrow **with an arrowhead**; LDR = rectangle-in-circle with two inward light arrows (with heads);
   thermistor = rectangle + bent temperature line; cell, lamp (⊗), switch, ammeter (A), voltmeter (V).
