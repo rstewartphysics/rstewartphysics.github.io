@@ -479,6 +479,16 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
   S.Bachstroem; 2019 Q3 Viktoyriav; 2015 Q10 MarcelClemens; specimen Q5 sandystifler (all
   shutterstock.com); 2018 Q5 pixabay.com, CC0. Scotland facility figures from Qualifications Scotland Centre
   Data (all centres, 2023–2026). BBC Bitesize is linked, not copied.
+- **S3 Physics Space learn pages, Lessons 1 to 5** (added 1 December 2026, R Stewart - December 2026) —
+  `l1-our-place-in-space.html`, `l2-mass-and-weight.html`, `l3-space-exploration.html`, `l4-getting-around.html`,
+  `l5-satellites.html` in `classes/s3-physics/space/` (`_data/topics/n5-space.yml` pages.l1–l5; drawings
+  `_includes/fig-our-place.html`, `fig-mass-weight.html`, `fig-solar-spread.html`, `fig-slingshot.html`,
+  `fig-orbits.html`). Text, the five drawings, the Lesson 3 predict question, the misconception cards and all
+  feedback © R Stewart, 2026. Reproduced from National 5 Physics question papers and marking instructions
+  (crops shared with the practice pages above): predict questions 2026 Section 1, Q5; 2018 Section 1, Q7 and
+  Q8; 2019 Section 1, Q6; example 2024 Section 2, Q4(a); exam questions 2024 Section 2, Q6(b)(i) and Q15(a);
+  2023 Section 2, Q3(a), (b) and (c); 2025 Section 2, Q4(a). All © Qualifications Scotland (SQA), reproduced
+  for educational use; photographs as credited in the papers (practice pages entry above).
 
 - **National 5 Engineering Science *Voltage Dividers & Sensors* slides** (added 15 September 2026,
   `assets/engineering-science/national-5/03-electronics-and-analogue-control/slides/L5-voltage-dividers-and-sensors.pdf`).
