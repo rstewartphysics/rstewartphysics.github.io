@@ -456,11 +456,11 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
   © Qualifications Scotland (SQA), reproduced for educational use. Photographs as credited in the papers:
   2022 Q5 ployy/shutterstock.com; 2021 Q5 drivingcat/shutterstock.com. Scotland facility figures from
   Qualifications Scotland Centre Data (all centres, 2023–2026). BBC Bitesize is linked, not copied.
-- **S3 Physics Space practice pages: *Mass and weight* (Lessons 1 and 2), *Space exploration* (Lesson 3),
+- **S3 Physics Space practice pages: *Our place in space* (Lesson 1), *Mass and weight* (Lesson 2), *Space exploration* (Lesson 3),
   *Getting around in space* (Lesson 4) and *Satellites* (Lesson 5)** (added 1 December 2026, R Stewart -
-  December 2026) — `classes/s3-physics/space/l2-mass-and-weight-practice.html`,
+  December 2026) — `classes/s3-physics/space/l1-our-place-in-space-practice.html`, `l2-mass-and-weight-practice.html`,
   `l3-space-exploration-practice.html`, `l4-getting-around-practice.html`, `l5-satellites-practice.html`,
-  generated from `tools/generators/practice-pages/src/s3-space-l2.json` to `s3-space-l5.json`; crops in
+  generated from `tools/generators/practice-pages/src/s3-space-l1.json` to `s3-space-l5.json`; crops in
   `assets/s3-physics/space/`. Gap-fills and answer feedback © R Stewart, 2026. Reproduced from National 5
   Physics question papers and marking instructions, cropped from the original papers (SQA; 2014–2022 from
   scotpapers.com archive copies): Lessons 1 and 2 — 2026 Section 1, Q5 and Q8; 2025 Section 1, Q8; 2024
