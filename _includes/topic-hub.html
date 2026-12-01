@@ -5,6 +5,33 @@
   and footer; this renders Learn, Revise, Resources and the command-word strip.
 {% endcomment %}{% assign t = site.data.topics[include.topic] %}{% assign h = t.hub %}
 <a class="backlink" href="{{ t.back.href }}"><span aria-hidden="true">←</span> {{ t.back.text }}</a>
+{% if h.revise_test %}{% assign rt = h.revise_test %}
+<section class="panel rt" id="revise-test" aria-labelledby="rt-title" data-rt-store="{{ rt.store }}">
+  <h2 id="rt-title">{{ rt.title }}</h2>
+  <p class="muted">{{ rt.intro }}</p>
+  <ol class="rt-route">
+{%- for s in rt.route %}
+    <li>{% if s.href %}{% assign parts = s.text | split: s.link %}{{ parts[0] }}<a href="{{ s.href }}"{% if s.external or s.pdf %} target="_blank" rel="noopener"{% endif %}>{{ s.link }}</a>{% if s.external or s.pdf %}<span class="visually-hidden"> (opens in a new tab)</span>{% endif %}{{ parts[1] }}{% else %}{{ s.text }}{% endif %}</li>
+{%- endfor %}
+  </ol>
+  <p class="rt-total" aria-live="polite"></p>
+  <div class="rt-bar" aria-hidden="true"><div></div></div>
+{%- for l in rt.lessons %}
+  <details class="rt-lesson" id="rt-{{ l.id }}">
+    <summary><span class="rt-num">{{ l.id | upcase }}</span><span class="rt-name">{{ l.title }}</span><span class="rt-tag" data-rt-count="{{ l.id }}">{{ l.ican.size }} to check</span></summary>
+    <div class="rt-inner">
+      <div class="rt-list">
+{%- for i in l.ican %}
+        <label><input type="checkbox" data-rt-lesson="{{ l.id }}" data-rt-key="{{ l.id }}-{{ forloop.index }}"><span>{{ i }}</span></label>
+{%- endfor %}
+      </div>
+      <p class="rt-links"><a href="{{ l.practice }}">Practice page <span aria-hidden="true">→</span></a>{% if l.learn %}<a href="{{ l.learn }}">Learn it again <span aria-hidden="true">→</span></a>{% endif %}</p>
+    </div>
+  </details>
+{%- endfor %}
+  <button class="rt-reset" type="button" hidden>Clear all ticks</button>
+</section>
+{% endif %}
 
 <section class="panel" id="learn" aria-labelledby="learn-title">
   <h2 id="learn-title">Learn</h2>
