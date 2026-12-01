@@ -786,6 +786,16 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
     2023 Section 2 Q5(c); 2024 Section 2 Q6(b)(ii); 2025 Section 1 Q9; 2026 Section 1 Q7; the 2023–2025
     course reports. The N5 Physics course specification, p.8, is quoted. © Qualifications Scotland (SQA),
     reproduced for educational use.
+- **S3 Physics *Space L1: The Solar System and Beyond*** (added 1 December 2026) — the lesson slide deck
+  `classes/s3-physics/slides/l1-the-solar-system-and-beyond.pdf` (one file; the lesson has no answers copy).
+  Each item is credited on the deck's Credits slide. The drawings are by R Stewart.
+  - Photos: asteroid Ida and its moon Dactyl — NASA/JPL (Galileo); the Moon — NASA (Apollo 15); Jupiter —
+    NASA/JPL/Space Science Institute; the Sun — NASA/GSFC/Solar Dynamics Observatory; the Whirlpool galaxy —
+    NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA), CC BY 4.0; the Hubble Ultra
+    Deep Field — NASA, ESA, and S. Beckwith (STScI) and the HUDF Team, CC BY 4.0; the planets video — NASA's
+    Scientific Visualization Studio.
+  - Figures and questions: N5 Physics 2022 Section 2 Q5 (figure); 2023 Section 1 Q7. The N5 Physics course
+    specification is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
 - **S3 Physics *Space L7: The Big Bang Theory*, *L8: Spectra* and *L10: Telescopes*** (added 30 November
   2026) — the lesson slide decks `classes/s3-physics/slides/l7-the-big-bang-theory.pdf`, `l8-spectra.pdf`,
   `l10-telescopes.pdf` and their `-answers.pdf` twins. Each item is credited on the deck's Credits slide.
