@@ -388,7 +388,7 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
   `-mi` twin where one exists) are from 2015 Higher Physics Section 2, Q5; 2016 Higher Physics Section 1, Q7; 2017 Higher Physics Section 1, Q7; 2018 Higher Physics Section 2, Q5; 2019 Higher Physics Paper 2, Q6; 2024 Higher Physics Paper 1, Q9; Specimen Higher Physics Paper 1, Q11; Specimen Higher Physics Paper 2, Q5. All © Qualifications Scotland (SQA), reproduced for educational use.
 
 - **S3 Physics *Space* hub, *Space exploration* page and Calculation Stepper** (added 10 November
-  2026) — `classes/s3-physics/space.html`, `classes/s3-physics/space/space-exploration.html`,
+  2026) — `classes/s3-physics/space.html`, `classes/s3-physics/space/l6-forces-on-rockets.html` (the Space exploration page until 1 December 2026),
   `tools/stepper.html`. Text, the rocket drawings, the Lift-off Lab, the worked example, the
   misconception cards and the Stepper © R Stewart, 2026. The exam question and its marking
   instructions (`assets/s3/space/sqa-2026-s2-q4b-thrust.png` and `…-mi.png`) are from the National 5
@@ -405,7 +405,7 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
   sandystifler/shutterstock.com, as credited in the paper.
 - **S3 Physics *Cosmology* page (Light years) and *Light years quiz***
   (added 20 November 2026; the practice sheet was retired 24 November 2026 and folded into the
-  Light-years practice page below) — `classes/s3-physics/space/cosmology.html`,
+  Light-years practice page below) — `classes/s3-physics/space/l9-light-years.html` (part of the Cosmology page until 1 December 2026),
   `classes/s3-physics/space/light-years-quiz.html`. Text, the light-year drawing, the
   worked example (from the Space booklet), the original questions and all feedback © R Stewart, 2026.
   Reproduced from National 5 Physics question papers and marking instructions: 2023 Section 2, Q5(c)
@@ -434,7 +434,7 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
   from Qualifications Scotland Centre Data (all centres, 2023–2026). The SQA relationships sheet, Isaac
   Science and BBC Bitesize are linked, not copied.
 - **S3 Physics *Cosmology* page: The Big Bang, Spectra and Telescopes sections (Lessons 7, 8, 10)**
-  (added 30 November 2026, R Stewart - November 2026) — `classes/s3-physics/space/cosmology.html`
+  (added 30 November 2026, R Stewart - November 2026) — `l7-big-bang.html`, `l8-spectra.html`, `l10-telescopes.html` in `classes/s3-physics/space/` (sections of the Cosmology page until 1 December 2026)
   (`_data/topics/n5-space.yml`; drawings `_includes/fig-big-bang.html`, `fig-spectra.html`,
   `fig-atmosphere.html`). Text, the three drawings, the predict questions and all feedback © R Stewart,
   2026. Page exam questions reproduced from National 5 Physics question papers and marking instructions:

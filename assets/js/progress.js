@@ -218,10 +218,15 @@
 
   function get(id) { return load().badges[id] || null; }
 
+  /* a badge marked `retired` (its page was split up) shows only to pupils who already earned it */
+  function topicList(data) {
+    return TOPIC.map(function (d) { return { def: d, state: data.badges[d.id] || null }; })
+      .filter(function (b) { return !b.def.retired || (b.state && b.state.unlocked); });
+  }
   function all() {
     var data = load();
     return {
-      topic: TOPIC.map(function (d) { return { def: d, state: data.badges[d.id] || null }; }),
+      topic: topicList(data),
       achievements: ACH.map(function (d) { return { def: d, state: data.badges[d.id] || null }; }),
       off: !!data.off || !storageAvailable()
     };
@@ -269,7 +274,7 @@
   /* ---------- aggregate snapshot ---------- */
   function snapshot() {
     var data = load();
-    var topic = TOPIC.map(function (d) { return { def: d, state: data.badges[d.id] || null }; });
+    var topic = topicList(data);
     var ach = ACH.map(function (d) { return { def: d, state: data.badges[d.id] || null }; });
     var topicU = topic.filter(function (b) { return b.state && b.state.unlocked; }).length;
     var achU = ach.filter(function (b) { return b.state && b.state.unlocked; }).length;
@@ -1007,8 +1012,8 @@
     ACH = cfg.ach || [];
     TOPIC_BY_ID = index(TOPIC);
     ACH_BY_ID = index(ACH);
-    ALL_TOPIC_IDS = TOPIC.map(function (t) { return t.id; });
-    CHALLENGE_PAGES = TOPIC.filter(function (t) { return t.href; })
+    ALL_TOPIC_IDS = TOPIC.filter(function (t) { return !t.retired; }).map(function (t) { return t.id; });
+    CHALLENGE_PAGES = TOPIC.filter(function (t) { return t.href && !t.retired; })
       .map(function (t) { return normPath(t.href); });
     THRESHOLD = typeof cfg.threshold === "number" ? cfg.threshold : 0.8;
     POINTS = extend({ challenge: 10, badge: 25 }, cfg.points);
