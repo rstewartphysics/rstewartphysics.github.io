@@ -777,6 +777,12 @@
     var data = all();
     var stateById = {};
     data.topic.forEach(function (b) { stateById[b.def.id] = b.state; });
+    /* a plain-text count, e.g. the unit tiles on a subject hub: "3 of 10 badges" */
+    Array.prototype.forEach.call(document.querySelectorAll("[data-prog-count]"), function (el) {
+      var ids = el.getAttribute("data-prog-count").split(/\s+/).filter(Boolean);
+      var n = ids.filter(function (id) { return stateById[id] && stateById[id].unlocked; }).length;
+      el.textContent = n + " of " + ids.length + " badges";
+    });
     var tiles = document.querySelectorAll("[data-prog-badges],[data-el-badges]");
     Array.prototype.forEach.call(tiles, function (tile) {
       var raw = tile.getAttribute("data-prog-badges") || tile.getAttribute("data-el-badges") || "";

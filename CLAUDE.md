@@ -166,11 +166,11 @@ Engineering: `--eng-ink-accent` (light `#9a5410`, dark `#f5c97a`) is the AA-safe
 Every page opens with the **drawn banner** (RS, 26 Nov 2026; the AI banner artwork is retired):
 `{% include band-banner.html s="…" title="…" sub="…" %}` and a link to `assets/css/band-banner.css`.
 `s` picks the colours and mark — `home` (logo mark), `physics` (spectrum), `s3n5` (atom), `higher`
-(energy), `ah` (relativity clock), `elec` (circuit), `space` (rocket); colours in the CSS, marks in
+(energy), `ah` (relativity clock), `elec` (circuit), `space` (rocket), `electricity` (cell); colours in the CSS, marks in
 `_includes/band-marks/` (copies of the sprite symbols). The banner's `<h1>` is the page's only one —
 no visually-hidden duplicate. Tool pages pass `tool=1`: a slim band whose title is the subject name,
 not an `<h1>`. A unit hub adds `art=…` (drawn SVG in `_includes/band-art/`, under the title in place
-of the grid; `space` so far), `class="unit-<unit>"` on `<body>` and `assets/css/unit-hub.css` (the
+of the grid; `space` and `electricity`), `class="unit-<unit>"` on `<body>` and `assets/css/unit-hub.css` (the
 unit's accent and the lesson rows). Generated pages set it in their generator (`bb` in the practice-test profile and the
 practice-page course). Engineering pages keep their own `.band-banner` (above). Landing-page section
 tiles use the `.sec-band` variant (`hub-tiles.css`) with the subject's `bb-*` class.
