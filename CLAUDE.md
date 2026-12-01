@@ -171,7 +171,9 @@ Every page opens with the **drawn banner** (RS, 26 Nov 2026; the AI banner artwo
 no visually-hidden duplicate. Tool pages pass `tool=1`: a slim band whose title is the subject name,
 not an `<h1>`. A unit hub adds `art=…` (drawn SVG in `_includes/band-art/`, under the title in place
 of the grid; `space` and `electricity`), `class="unit-<unit>"` on `<body>` and `assets/css/unit-hub.css` (the
-unit's accent and the lesson rows). Generated pages set it in their generator (`bb` in the practice-test profile and the
+unit's accent and the lesson rows). The unit's sub pages (learn, practice, quizzes) take
+the same banner, body class and sheet; a practice spec opts in with `course.art`, `body_class`,
+`unit_css` and `back_label` (S3 Space). Generated pages set it in their generator (`bb` in the practice-test profile and the
 practice-page course). Engineering pages keep their own `.band-banner` (above). Landing-page section
 tiles use the `.sec-band` variant (`hub-tiles.css`) with the subject's `bb-*` class.
 
