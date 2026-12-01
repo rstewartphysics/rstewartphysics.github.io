@@ -388,7 +388,7 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
   `-mi` twin where one exists) are from 2015 Higher Physics Section 2, Q5; 2016 Higher Physics Section 1, Q7; 2017 Higher Physics Section 1, Q7; 2018 Higher Physics Section 2, Q5; 2019 Higher Physics Paper 2, Q6; 2024 Higher Physics Paper 1, Q9; Specimen Higher Physics Paper 1, Q11; Specimen Higher Physics Paper 2, Q5. All © Qualifications Scotland (SQA), reproduced for educational use.
 
 - **S3 Physics *Space* hub, *Space exploration* page and Calculation Stepper** (added 10 November
-  2026) — `classes/s3-physics/space.html`, `classes/s3-physics/space/space-exploration.html`,
+  2026) — `classes/s3-physics/space.html`, `classes/s3-physics/space/l6-forces-on-rockets.html` (the Space exploration page until 1 December 2026),
   `tools/stepper.html`. Text, the rocket drawings, the Lift-off Lab, the worked example, the
   misconception cards and the Stepper © R Stewart, 2026. The exam question and its marking
   instructions (`assets/s3/space/sqa-2026-s2-q4b-thrust.png` and `…-mi.png`) are from the National 5
@@ -405,7 +405,7 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
   sandystifler/shutterstock.com, as credited in the paper.
 - **S3 Physics *Cosmology* page (Light years) and *Light years quiz***
   (added 20 November 2026; the practice sheet was retired 24 November 2026 and folded into the
-  Light-years practice page below) — `classes/s3-physics/space/cosmology.html`,
+  Light-years practice page below) — `classes/s3-physics/space/l9-light-years.html` (part of the Cosmology page until 1 December 2026),
   `classes/s3-physics/space/light-years-quiz.html`. Text, the light-year drawing, the
   worked example (from the Space booklet), the original questions and all feedback © R Stewart, 2026.
   Reproduced from National 5 Physics question papers and marking instructions: 2023 Section 2, Q5(c)
@@ -434,7 +434,7 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
   from Qualifications Scotland Centre Data (all centres, 2023–2026). The SQA relationships sheet, Isaac
   Science and BBC Bitesize are linked, not copied.
 - **S3 Physics *Cosmology* page: The Big Bang, Spectra and Telescopes sections (Lessons 7, 8, 10)**
-  (added 30 November 2026, R Stewart - November 2026) — `classes/s3-physics/space/cosmology.html`
+  (added 30 November 2026, R Stewart - November 2026) — `l7-big-bang.html`, `l8-spectra.html`, `l10-telescopes.html` in `classes/s3-physics/space/` (sections of the Cosmology page until 1 December 2026)
   (`_data/topics/n5-space.yml`; drawings `_includes/fig-big-bang.html`, `fig-spectra.html`,
   `fig-atmosphere.html`). Text, the three drawings, the predict questions and all feedback © R Stewart,
   2026. Page exam questions reproduced from National 5 Physics question papers and marking instructions:
@@ -456,6 +456,39 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
   © Qualifications Scotland (SQA), reproduced for educational use. Photographs as credited in the papers:
   2022 Q5 ployy/shutterstock.com; 2021 Q5 drivingcat/shutterstock.com. Scotland facility figures from
   Qualifications Scotland Centre Data (all centres, 2023–2026). BBC Bitesize is linked, not copied.
+- **S3 Physics Space practice pages: *Our place in space* (Lesson 1), *Mass and weight* (Lesson 2), *Space exploration* (Lesson 3),
+  *Getting around in space* (Lesson 4) and *Satellites* (Lesson 5)** (added 1 December 2026, R Stewart -
+  December 2026) — `classes/s3-physics/space/l1-our-place-in-space-practice.html`, `l2-mass-and-weight-practice.html`,
+  `l3-space-exploration-practice.html`, `l4-getting-around-practice.html`, `l5-satellites-practice.html`,
+  generated from `tools/generators/practice-pages/src/s3-space-l1.json` to `s3-space-l5.json`; crops in
+  `assets/s3-physics/space/`. Gap-fills and answer feedback © R Stewart, 2026. Reproduced from National 5
+  Physics question papers and marking instructions, cropped from the original papers (SQA; 2014–2022 from
+  scotpapers.com archive copies): Lessons 1 and 2 — 2026 Section 1, Q5 and Q8; 2025 Section 1, Q8; 2024
+  Section 2, Q4(a), Q5 and Q6(b)(i); 2023 Section 1, Q7 and Section 2, Q3(b); 2022 Section 1, Q7 and Q10
+  and Section 2, Q3(a)(i); 2021 Section 1, Q6 and Section 2, Q4(a); 2019 Section 1, Q7 and Section 2, Q3;
+  2018 Section 1, Q5 and Q8; specimen question paper Section 1, Q5. Lesson 3 — 2026 Section 2, Q4(d); 2025
+  Section 2, Q4(b)(ii); 2024 Section 2, Q4(b) and Q15(a); 2023 Section 2, Q4; 2022 Section 2, Q4; 2018
+  Section 2, Q4(b); 2015 Section 2, Q10; specimen question paper Section 2, Q2(b). Lesson 4 — 2025 Section
+  2, Q4(a) and (b)(i); 2022 Section 1, Q9; 2021 Section 2, Q4(c) and (d)(ii); 2018 Section 1, Q7. Lesson 5
+  — 2026 Section 2, Q3 and Q4(c); 2025 Section 2, Q4(c) and Q12(a); 2024 Section 1, Q5 and Q7; 2023
+  Section 2, Q3(a) and (c); 2022 Section 1, Q6 and Q8; 2021 Section 1, Q7 and Section 2, Q4(b); 2019
+  Section 1, Q6 and Section 2, Q4(c); 2018 Section 1, Q6 and Section 2, Q5; 2017 Section 1, Q18; 2014
+  Section 2, Q9; specimen question paper Section 2, Q2(d)(ii). The marking instructions for each paper are
+  quoted. All © Qualifications Scotland (SQA), reproduced for educational use. Photographs and images as
+  credited in the papers: 2026 Q3 olegtoka; 2025 Q12 Andrio and LarsZ; 2022 Q3 R-Type; 2022 Q4
+  S.Bachstroem; 2019 Q3 Viktoyriav; 2015 Q10 MarcelClemens; specimen Q5 sandystifler (all
+  shutterstock.com); 2018 Q5 pixabay.com, CC0. Scotland facility figures from Qualifications Scotland Centre
+  Data (all centres, 2023–2026). BBC Bitesize is linked, not copied.
+- **S3 Physics Space learn pages, Lessons 1 to 5** (added 1 December 2026, R Stewart - December 2026) —
+  `l1-our-place-in-space.html`, `l2-mass-and-weight.html`, `l3-space-exploration.html`, `l4-getting-around.html`,
+  `l5-satellites.html` in `classes/s3-physics/space/` (`_data/topics/n5-space.yml` pages.l1–l5; drawings
+  `_includes/fig-our-place.html`, `fig-mass-weight.html`, `fig-solar-spread.html`, `fig-slingshot.html`,
+  `fig-orbits.html`). Text, the five drawings, the Lesson 3 predict question, the misconception cards and all
+  feedback © R Stewart, 2026. Reproduced from National 5 Physics question papers and marking instructions
+  (crops shared with the practice pages above): predict questions 2026 Section 1, Q5; 2018 Section 1, Q7 and
+  Q8; 2019 Section 1, Q6; example 2024 Section 2, Q4(a); exam questions 2024 Section 2, Q6(b)(i) and Q15(a);
+  2023 Section 2, Q3(a), (b) and (c); 2025 Section 2, Q4(a). All © Qualifications Scotland (SQA), reproduced
+  for educational use; photographs as credited in the papers (practice pages entry above).
 
 - **National 5 Engineering Science *Voltage Dividers & Sensors* slides** (added 15 September 2026,
   `assets/engineering-science/national-5/03-electronics-and-analogue-control/slides/L5-voltage-dividers-and-sensors.pdf`).
@@ -763,6 +796,16 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
     2023 Section 2 Q5(c); 2024 Section 2 Q6(b)(ii); 2025 Section 1 Q9; 2026 Section 1 Q7; the 2023–2025
     course reports. The N5 Physics course specification, p.8, is quoted. © Qualifications Scotland (SQA),
     reproduced for educational use.
+- **S3 Physics *Space L1: The Solar System and Beyond*** (added 1 December 2026) — the lesson slide deck
+  `classes/s3-physics/slides/l1-the-solar-system-and-beyond.pdf` (one file; the lesson has no answers copy).
+  Each item is credited on the deck's Credits slide. The drawings are by R Stewart.
+  - Photos: asteroid Ida and its moon Dactyl — NASA/JPL (Galileo); the Moon — NASA (Apollo 15); Jupiter —
+    NASA/JPL/Space Science Institute; the Sun — NASA/GSFC/Solar Dynamics Observatory; the Whirlpool galaxy —
+    NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA), CC BY 4.0; the Hubble Ultra
+    Deep Field — NASA, ESA, and S. Beckwith (STScI) and the HUDF Team, CC BY 4.0; the planets video — NASA's
+    Scientific Visualization Studio.
+  - Figures and questions: N5 Physics 2022 Section 2 Q5 (figure); 2023 Section 1 Q7. The N5 Physics course
+    specification is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
 - **S3 Physics *Space L7: The Big Bang Theory*, *L8: Spectra* and *L10: Telescopes*** (added 30 November
   2026) — the lesson slide decks `classes/s3-physics/slides/l7-the-big-bang-theory.pdf`, `l8-spectra.pdf`,
   `l10-telescopes.pdf` and their `-answers.pdf` twins. Each item is credited on the deck's Credits slide.

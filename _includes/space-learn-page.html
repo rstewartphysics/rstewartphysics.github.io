@@ -1,0 +1,74 @@
+{%- comment -%} One Space learn page per lesson (hub plan H9, H16). A page file is front matter plus
+  {% include space-learn-page.html key="l6" %}; everything else comes from _data/topics/n5-space.yml
+  pages.<key>. Sections render through _includes/learn-section.html. {%- endcomment -%}
+{%- assign t = site.data.topics["n5-space"] -%}{%- assign pg = t.pages[include.key] -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#eaf7fa" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0d1f1a" media="(prefers-color-scheme: dark)" />
+  <title>{{ pg.lesson }} {{ pg.title }} — S3 Physics</title>
+  {% include site-head-icons.html %}
+
+  <link rel="stylesheet" href="/assets/css/site-menu.css">
+  <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261126b">
+  <link rel="stylesheet" href="/assets/css/s3-physics.css?v=s3-20261014c">
+  <link rel="stylesheet" href="/assets/css/sims.css">
+  <link rel="stylesheet" href="/assets/css/topic-page.css?v=tp-20261110b">
+  <script src="/assets/js/site-menu.js" defer></script>
+  <script src="/assets/js/progress.js" defer></script>
+  <script src="/assets/js/progress/s3-physics.js" defer></script>
+  <script src="/assets/js/widget-kit.js" defer></script>
+  <script src="/assets/js/topic-cards.js?v=tc-20261110b" defer></script>
+{%- if pg.head_js %}
+  <script src="{{ pg.head_js }}" defer></script>
+{%- endif %}
+
+  <style>
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+
+<body data-prog-page="{{ pg.badge }}">
+  {% include site-menu.html %}
+
+  {% capture bb_sub %}Space · Lesson {{ pg.lesson | remove: "L" }}{% endcapture %}{% include band-banner.html s="s3n5" title=pg.title sub=bb_sub %}
+
+  <div class="subnav-wrap">
+    <nav class="subnav" aria-label="{{ pg.title }} links">
+      <div class="subnav-links">
+        <a class="subnav-link" href="{{ pg.practice }}">Practice</a>
+      </div>
+      <a class="subnav-cta" href="{{ t.hub_url }}">Space hub</a>
+    </nav>
+  </div>
+
+  <main class="page-wrap" id="mainContent">
+    <a class="backlink" href="{{ t.hub_url }}"><span aria-hidden="true">←</span> Back to Space</a>
+{%- for s in pg.sections %}{% if s.live %}
+    {% include learn-section.html topic="n5-space" page=include.key section=s.id %}
+{%- endif %}{% endfor %}
+
+    <aside class="missed" aria-labelledby="{{ include.key }}-more">
+      <h3 id="{{ include.key }}-more">More practice: {{ pg.title | downcase }}</h3>
+      <ul>
+{%- for m in pg.more %}
+        <li>{{ m.body }}</li>
+{%- endfor %}
+      </ul>
+      <p class="missed-links">{% for m in pg.more %}{% if m.ext %}<a class="deck-pill" href="{{ m.href }}" target="_blank" rel="noopener" aria-label="{{ m.label }}">{{ m.name }} <span aria-hidden="true">↗</span></a>{% else %}<a class="deck-pill" href="{{ m.href }}">{{ m.name }} <span aria-hidden="true">→</span></a>{% endif %}
+        {% endfor %}</p>
+    </aside>
+
+    <p data-credit-note style="font-size:0.82rem;opacity:0.78;margin-top:1.5rem;">Sources &amp; credits:
+      {{ pg.credit }} Full site credits are on the
+      <a href="/classes/credits.html">credits page</a>. R Stewart - {{ t.revised }}</p>
+  </main>
+  {% include site-footer.html %}
+</body>
+</html>

@@ -230,6 +230,10 @@ def page(d):
     cred = "; ".join(d["credits"])
     n_mc = len(warm) + len(mcs)
     title_plain = strip_tags(d["title"])
+    # a lesson with no slides on the site has no deck pills; answers: false = no answers copy (S3 Space L1)
+    deck_pills = (f'<a class="top-pill" href="{d["deck"]["href"]}" target="_blank" rel="noopener" aria-label="{esc(d["deck"]["aria"])}">{d["deck"]["label"]}</a>' if d.get("deck") else "")
+    if d.get("deck") and d["deck"].get("answers", True):
+        deck_pills += (f'\n        <a class="top-pill" href="{answers_href(d)}" target="_blank" rel="noopener" aria-label="{esc(d["deck"]["aria"].replace(". PDF", ", with answers. PDF"))}">{d["deck"]["label"].replace(" (PDF)", " with answers (PDF)")}</a>')
     c = {**COURSE, **d.get("course", {})}
     mc_section = f'''
     <section class="panel" id="mc" aria-labelledby="mc-title">
@@ -290,8 +294,7 @@ search_keywords: {d["search_keywords"]}
       <h2 id="intro-title">What this page practises</h2>
       <ul class="ican">{ican}</ul>
       <div class="top-pills">
-        <a class="top-pill" href="{d["deck"]["href"]}" target="_blank" rel="noopener" aria-label="{esc(d["deck"]["aria"])}">{d["deck"]["label"]}</a>
-        <a class="top-pill" href="{answers_href(d)}" target="_blank" rel="noopener" aria-label="{esc(d["deck"]["aria"].replace(". PDF", ", with answers. PDF"))}">{d["deck"]["label"].replace(" (PDF)", " with answers (PDF)")}</a>{"".join(f'{chr(10)}        <a class="top-pill" href="{x["href"]}"{" target=" + chr(34) + "_blank" + chr(34) + " rel=" + chr(34) + "noopener" + chr(34) if x.get("new_tab", True) else ""} aria-label="{esc(x["aria"])}">{x["label"]}</a>' for x in d.get("links", []))}
+        {deck_pills}{"".join(f'{chr(10)}        <a class="top-pill" href="{x["href"]}"{" target=" + chr(34) + "_blank" + chr(34) + " rel=" + chr(34) + "noopener" + chr(34) if x.get("new_tab", True) else ""} aria-label="{esc(x["aria"])}">{x["label"]}</a>' for x in d.get("links", []))}
       </div>
     </section>
 

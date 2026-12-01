@@ -78,8 +78,11 @@ for (const f of yamlFiles("_data/topics")) {
     err(where, "revised must be \"Month Year\" (the ownership footer)");
   }
   const hub = t.hub || {};
-  for (const p of hub.learn || []) {
-    if (p.live) { const why = sitePathExists(p.url); if (why) { err(`${where} learn ${p.key}`, `${p.url} ${why}`); } }
+  for (const l of (hub.revise_test || {}).lessons || []) {
+    for (const u of [l.practice, l.learn]) {
+      if (!u) { err(`${where} lesson ${l.id}`, "needs practice and learn links"); continue; }
+      const why = sitePathExists(u); if (why) { err(`${where} lesson ${l.id}`, `${u} ${why}`); }
+    }
   }
   for (const r of [...(hub.revise || []), ...(hub.resources || [])]) {
     if (r.live === false || !r.href) { continue; }
