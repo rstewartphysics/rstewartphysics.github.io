@@ -2,58 +2,49 @@
   Topic hub body, generated from _data/topics/<topic>.yml.
   Usage: {% include topic-hub.html topic="n5-space" %}
   The page supplies the head, banner, sprites (resource, physics, higher-hub)
-  and footer; this renders Learn, Revise, Resources and the command-word strip.
+  and footer; this renders the lesson rows, Revise, Resources and the command-word strip. Lesson rows (hub plan H5, H10): Slides and
+  With answers from _data/s3-n5/hub.json, the area whose id is the topic's unit.
 {% endcomment %}{% assign t = site.data.topics[include.topic] %}{% assign h = t.hub %}
 <a class="backlink" href="{{ t.back.href }}"><span aria-hidden="true">←</span> {{ t.back.text }}</a>
-{% if h.revise_test %}{% assign rt = h.revise_test %}
-<section class="panel rt" id="revise-test" aria-labelledby="rt-title" data-rt-store="{{ rt.store }}">
+{% if h.revise_test %}{% assign rt = h.revise_test %}{% assign decks = nil %}{% for ar in site.data["s3-n5"].hub.areas %}{% if ar.id == t.unit %}{% assign decks = ar.blocks[0].lessons %}{% endif %}{% endfor %}
+<section class="panel rt" id="lessons" aria-labelledby="rt-title" data-rt-store="{{ rt.store }}">
   <h2 id="rt-title">{{ rt.title }}</h2>
-  <p class="muted">{{ rt.intro }}</p>
-  <ol class="rt-route">
+  <div class="rt-head">
+    <h3>{{ rt.route_title }}</h3>
+    <ol class="rt-route">
 {%- for s in rt.route %}
-    <li>{% if s.href %}{% assign parts = s.text | split: s.link %}{{ parts[0] }}<a href="{{ s.href }}"{% if s.external or s.pdf %} target="_blank" rel="noopener"{% endif %}>{{ s.link }}</a>{% if s.external or s.pdf %}<span class="visually-hidden"> (opens in a new tab)</span>{% endif %}{{ parts[1] }}{% else %}{{ s.text }}{% endif %}</li>
+      <li>{% if s.href %}{% assign parts = s.text | split: s.link %}{{ parts[0] }}<a href="{{ s.href }}"{% if s.external or s.pdf %} target="_blank" rel="noopener"{% endif %}>{{ s.link }}</a>{% if s.external or s.pdf %}<span class="visually-hidden"> (opens in a new tab)</span>{% endif %}{{ parts[1] }}{% else %}{{ s.text }}{% endif %}</li>
 {%- endfor %}
-  </ol>
-  <p class="rt-total" aria-live="polite"></p>
-  <div class="rt-bar" aria-hidden="true"><div></div></div>
-{%- for l in rt.lessons %}
-  <details class="rt-lesson" id="rt-{{ l.id }}">
-    <summary><span class="rt-num">{{ l.id | upcase }}</span><span class="rt-name">{{ l.title }}</span><span class="rt-tag" data-rt-count="{{ l.id }}">{{ l.ican.size }} to check</span></summary>
-    <div class="rt-inner">
+    </ol>
+    <p class="rt-total" aria-live="polite"></p>
+    <div class="rt-bar" aria-hidden="true"><div></div></div>
+    <p class="muted rt-note">{{ rt.intro }}</p>
+  </div>
+{%- for l in rt.lessons %}{% assign num = l.id | remove: "l" | plus: 0 %}{% assign d = nil %}{% for x in decks %}{% if x.n == num %}{% assign d = x %}{% endif %}{% endfor %}
+  <article class="lrow" id="{{ t.unit }}-{{ l.id }}" aria-labelledby="lrow-{{ l.id }}" data-prog-badges="{{ t.unit }}-{{ l.id }} {{ t.unit }}-learn-{{ l.id }}">
+    <div class="tile-head lrow-head"><span class="rt-num" aria-hidden="true">{{ l.id | upcase }}</span><h3 class="lrow-name" id="lrow-{{ l.id }}"><span class="visually-hidden">Lesson {{ num }}: </span>{{ l.title }}</h3></div>
+    <p class="deck-pills lrow-pills">
+{%- if d %}
+      <a class="deck-pill" href="/classes/s3-physics/slides/{{ d.deck }}.pdf" target="_blank" rel="noopener">Slides <span aria-hidden="true">↗</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+{%- if d.answers %}
+      <a class="deck-pill" href="/classes/s3-physics/slides/{{ d.deck }}-answers.pdf" target="_blank" rel="noopener">With answers <span aria-hidden="true">↗</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+{%- endif %}{% endif %}
+      <a class="deck-pill" href="{{ l.practice }}">Practice</a>
+      <a class="deck-pill" href="{{ l.learn }}">Learn</a>
+    </p>
+    <details class="rt-lesson" id="rt-{{ l.id }}">
+      <summary><span class="rt-name">I can</span><span class="rt-tag" data-rt-count="{{ l.id }}">{{ l.ican.size }} to check</span></summary>
       <div class="rt-list">
 {%- for i in l.ican %}
         <label><input type="checkbox" data-rt-lesson="{{ l.id }}" data-rt-key="{{ l.id }}-{{ forloop.index }}"><span>{{ i }}</span></label>
 {%- endfor %}
       </div>
-      <p class="rt-links"><a href="{{ l.practice }}">Practice page <span aria-hidden="true">→</span></a>{% if l.learn %}<a href="{{ l.learn }}">Learn it again <span aria-hidden="true">→</span></a>{% endif %}</p>
-    </div>
-  </details>
+    </details>
+  </article>
 {%- endfor %}
   <button class="rt-reset" type="button" hidden>Clear all ticks</button>
 </section>
 {% endif %}
-
-<section class="panel" id="learn" aria-labelledby="learn-title">
-  <h2 id="learn-title">Learn</h2>
-  <div class="hub-grid" aria-label="{{ t.title }} lesson pages">
-{%- for p in h.learn %}
-  {%- capture inner %}
-      <span class="tile-head">
-        <svg class="tile-ic" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#{{ p.icon }}"/></svg>
-        <span class="tile-name">{{ p.key }} · {{ p.title }}</span>
-      </span>
-      <span class="tile-body">{{ p.lessons }} · {{ p.body }}{% unless p.live %}. Coming soon.{% endunless %}</span>
-  {%- endcapture %}
-  {%- if p.live %}
-    <a class="hub-tile" href="{{ p.url }}" data-prog-badges="{{ p.badge }}" aria-label="Part {{ p.key }} — {{ p.title }}, lessons {{ p.lessons }}">{{ inner }}
-    </a>
-  {%- else %}
-    <span class="hub-tile soon" aria-disabled="true">{{ inner }}
-    </span>
-  {%- endif %}
-{%- endfor %}
-  </div>
-</section>
 
 <section class="panel" id="revise" aria-labelledby="revise-title">
   <h2 id="revise-title">Revise</h2>
