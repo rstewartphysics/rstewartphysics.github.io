@@ -27,6 +27,8 @@ COURSE = {
     "lessons": "/classes/higher/slides.html",
     "p2_title": "Paper 2 questions", "theme_dark": "#0a0f1f",
 }
+# A unit with its own hub theme (S3 Space, 1 Dec 2026) adds "art" (drawn banner art), "body_class",
+# "unit_css", "back_label"; "lessons" is then the hub, and the lesson anchor its row.
 # N5 Engineering Science (26 Nov 2026, rule 106): the Engineering sheet, its own drawn banner (a
 # hub-tile sprite mark on the chip) and <main class="container">. "eng_mark" switches it on.
 
@@ -173,7 +175,8 @@ def check_section(d):
 
 def banner(d, c):
     if not c.get("eng_mark"):
-        return f'{{% include band-banner.html s="{c["bb"]}" title="{q(d["title"])}" sub="{q(d["kicker"])}" %}}'
+        art = f' art="{c["art"]}"' if c.get("art") else ""
+        return f'{{% include band-banner.html s="{c["bb"]}"{art} title="{q(d["title"])}" sub="{q(d["kicker"])}" %}}'
     return f'''{{% include eng-icons.html %}}
 
   <header class="band-banner" style="--bb-a:{c["bb_a"]};--bb-b:{c["bb_b"]}">
@@ -274,20 +277,20 @@ search_keywords: {d["search_keywords"]}
   <script src="/assets/js/practice-page.js" defer></script>
 
   <link rel="stylesheet" href="{c["css"]}">
-  <link rel="stylesheet" href="/assets/css/practice-page.css?v=pp-20261124s3">
+  <link rel="stylesheet" href="/assets/css/practice-page.css?v=pp-20261124s3">{f'{chr(10)}  <link rel="stylesheet" href="{c["unit_css"]}">' if c.get("unit_css") else ""}
 
   <title>{title_plain} — {c["name"]}</title>
   {{% include site-head-icons.html %}}
 </head>
 
-<body>
+<body{f' class="{c["body_class"]}"' if c.get("body_class") else ""}>
   {{% include site-menu.html %}}
 
   {banner(d, c)}
 
   <main class="{c.get("main_class", "page-wrap")}" id="mainContent" data-pp-store="{s}">
     <div class="pp-top">
-      <a class="backlink" href="{c["lessons"]}#{d["lessons_anchor"]}"><span aria-hidden="true">←</span> Back to Lessons</a>
+      <a class="backlink" href="{c["lessons"]}#{d["lessons_anchor"]}"><span aria-hidden="true">←</span> {c.get("back_label", "Back to Lessons")}</a>
     </div>
 
     <section class="panel" id="intro" aria-labelledby="intro-title">
