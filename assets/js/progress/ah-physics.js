@@ -41,7 +41,10 @@
       cond: "Finish the gap-fill on Wires in a magnetic field practice" },
     { id: "ah-mf3p", name: "Spiral Tracker", emoji: "🌀", section: "Electromagnetism", unlock: "page",
       href: "/classes/adv/electromagnetism/magnetic-fields-practice-3.html",
-      cond: "Finish the gap-fill on Charged particles in a magnetic field practice" }
+      cond: "Finish the gap-fill on Charged particles in a magnetic field practice" },
+    { id: "ah-pfsp", name: "Cosmic Ray Catcher", emoji: "🌌", section: "Quanta & Waves", unlock: "page",
+      href: "/classes/adv/quanta-waves/particles-from-space-practice.html",
+      cond: "Finish the gap-fill on Particles from space practice" }
   ];
 
   var SHM_IDS = ["ah-shm-test-a", "ah-shm-test-b"];
