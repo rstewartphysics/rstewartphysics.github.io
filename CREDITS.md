@@ -425,6 +425,12 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
   gravitational field strengths are from the National 5 Physics data sheet. All © Qualifications
   Scotland (SQA), reproduced for educational use. DELTA (Mr Taylor) and the Past Paper Finder
   (Mr Davie, updated by Mr White) are linked, not copied. No photos.
+- **S3 Physics *Space Practice Tests A and B* and answers** (added December 2026) —
+  `classes/s3-physics/S3 Space Practice Test A.pdf`, `… B.pdf` and their `… - Answers.pdf`. Layout © R Stewart, 2026.
+  Every question and answer is reproduced from National 5 Physics question papers and marking instructions:
+  Test A 2022 S1 Q7, 2018 S1 Q8, 2025 S1 Q8, 2026 S1 Q8, 2022 S1 Q9, 2024 S1 Q7, 2024 S1 Q5, 2023 S2 Q3(a)(b), 2024 S2 Q5, 2023 S2 Q4, 2025 S2 Q4(a)(b), 2026 S2 Q4(c)(d), 2019 S2 Q4(c); Test B 2022 S1 Q4, 2017 S1 Q17, 2014 S1 Q18, 2024 S1 Q8, 2025 S1 Q10, 2022 S1 Q21, 2026 S1 Q21, 2026 S1 Q22, 2025 S2 Q2(a)(b)(i)(ii), 2022 S2 Q5(a)(b), 2021 S2 Q5. All © Qualifications Scotland (SQA), reproduced for educational use.
+  Photographs as credited in the papers: 24K-Production/shutterstock.com (2025 S2 Q4); Hasbul Aerial
+  Stock/shutterstock.com (2025 S2 Q2); ployy/shutterstock.com (2022 S2 Q5); drivingcat/shutterstock.com (2021 S2 Q5).
 - **S3 Physics *Space catch-up quiz, Lessons 1 to 6*** (added 11 November 2026) —
   `classes/s3-physics/space/catch-up-quiz.html`. Feedback text and page © R Stewart, 2026. The 15
   questions (`assets/s3/space/quiz/*.png`) are reproduced from National 5 Physics question papers,
