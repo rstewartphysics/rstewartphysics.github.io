@@ -44,7 +44,13 @@
       cond: "Finish the gap-fill on Charged particles in a magnetic field practice" },
     { id: "ah-pfsp", name: "Cosmic Ray Catcher", emoji: "🌌", section: "Quanta & Waves", unlock: "page",
       href: "/classes/adv/quanta-waves/particles-from-space-practice.html",
-      cond: "Finish the gap-fill on Particles from space practice" }
+      cond: "Finish the gap-fill on Particles from space practice" },
+    { id: "ah-cir1p", name: "Time Constant Keeper", emoji: "🔋", section: "Electromagnetism", unlock: "page",
+      href: "/classes/adv/electromagnetism/circuits-practice-1.html",
+      cond: "Finish the gap-fill on Capacitors practice" },
+    { id: "ah-cir2p", name: "Back EMF Tamer", emoji: "🔁", section: "Electromagnetism", unlock: "page",
+      href: "/classes/adv/electromagnetism/circuits-practice-2.html",
+      cond: "Finish the gap-fill on Inductors practice" }
   ];
 
   var SHM_IDS = ["ah-shm-test-a", "ah-shm-test-b"];
