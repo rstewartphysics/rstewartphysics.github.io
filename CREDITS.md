@@ -88,6 +88,14 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
   © Qualifications Scotland (SQA), reproduced for educational use and credited on the Credits slide.
   - An electron beam bent into a circle in a fine-beam tube — Treguel, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Electron_charge-mass_relation_experiment.jpg).
   - Updated 23 November 2026: the lean deck (82 slides) no longer carries the compass photo, the 2024 Q15 crop or the homework slide; they moved to the Magnetic Fields practice pages below.
+- **Photographs under open licences** (added 10 December 2026) — the Advanced Higher Physics
+  *Circuits 2: Inductors* slides
+  (`classes/adv/slides/ah-l-circuits-2-inductors.pdf`), credited on the deck's
+  Credits slide. Resized to fit; not otherwise changed. The deck's past-paper items
+  (AH Physics 2017, 2021 resource paper, 2022, 2023 and 2025, questions and marking instructions) and course
+  specification pages are © Qualifications Scotland (SQA), reproduced for educational use and credited on the Credits slide.
+  - A toroidal inductor — Peripitus, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Toroidal_inductor.jpg).
+  - A car ignition coil — Nick Ares, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ignition_coil.jpg).
 - **Photographs under open licences** (added 8 November 2026) — the Advanced Higher Physics
   *Electric Fields 2: Uniform Fields* slides
   (`classes/adv/slides/ah-i-electric-fields-2-uniform-fields.pdf`), credited on the deck's
