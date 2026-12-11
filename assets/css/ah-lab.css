@@ -120,6 +120,74 @@
 .lab-handin { font-weight: 900; }
 .lab-papers li { margin: .35rem 0; }
 
+/* ---------- site standard (PAGE-STANDARD §7): a lab page opts in with <body class="lab-page ui"> ----------
+   Flat (PY-1..3), 6 px corners, booklet tables with grey rules, ruled lists, two heading sizes from
+   site-ui.css. AH has no course theme sheet yet, so the page tint (tint A) and the theme colour (AH bronze)
+   are set here until the AH batch moves them into one (PY-20, PY-21). Pages without .ui are unchanged. */
+html body.lab-page.ui { --theme-a: #8a6508; --theme-ink: #fff; --theme-head-dk: #e8bf55;
+  --bg0: #fbf8f2; --bg1: #fbf8f2; --bg2: #fbf8f2; --bg3: #fbf8f2; --card: #fffdf9; --panel: transparent;
+  --border: color-mix(in srgb, #2a1a20 16%, transparent); background: var(--bg0); }
+@media (prefers-color-scheme: dark) {
+  html body.lab-page.ui { --bg0: #1a1614; --bg1: #1a1614; --bg2: #1a1614; --bg3: #1a1614; --card: #24201d;
+    --border: color-mix(in srgb, #f3ece6 16%, transparent); }
+}
+.lab-page.ui .lab-top { justify-content: flex-end; margin-top: var(--sp-2); }
+.lab-page.ui .panel { margin-top: 0; }
+.lab-page.ui h3 { margin: var(--sp-3) 0 var(--sp-1); }
+.lab-page.ui .lab-eq { border: 1px solid var(--rule-soft); border-left: 1px solid var(--rule-soft);
+  background: var(--card); border-radius: var(--r); font-size: 1.35rem; }
+.lab-page.ui .lab-fig .fig-card, .lab-page.ui .lab-graph { border: 1px solid var(--rule-soft); border-radius: var(--r); }
+.lab-page.ui .lab-fig figcaption { font-weight: 500; }
+
+/* ruled lists: equipment, method, safety, trouble, past papers */
+.lab-page.ui .lab-ticks:not(.cols) > li, .lab-page.ui .lab-safety li, .lab-page.ui .lab-papers li {
+  border-bottom: 1px solid var(--rule-soft); margin: 0; }
+.lab-page.ui .lab-ticks:not(.cols) > li:first-child, .lab-page.ui .lab-safety li:first-child,
+.lab-page.ui .lab-papers li:first-child { border-top: 1px solid var(--rule); }
+.lab-page.ui .lab-ticks.cols label { border-bottom: 1px solid var(--rule-soft); }
+.lab-page.ui .lab-safety ul, .lab-page.ui .lab-papers { list-style: none; padding: 0; margin: var(--sp-1) 0 0; }
+.lab-page.ui .lab-safety li, .lab-page.ui .lab-papers li { padding: var(--sp-1) 0; }
+.lab-page.ui .lab-safety { border: 0; }
+.lab-page.ui .lab-safety h2 { color: var(--lab-safety); border-bottom-color: var(--lab-safety); }
+.lab-page.ui .lab-trouble { margin: 0; border-top: 1px solid var(--rule); }
+.lab-page.ui .lab-trouble dt { margin: 0; padding-top: var(--sp-1); }
+.lab-page.ui .lab-trouble dd { margin: 0 0 0 1.2rem; padding-bottom: var(--sp-1); border-bottom: 1px solid var(--rule-soft); }
+
+/* booklet tables: grey rules, bold header row, no shading (PY-31) */
+.lab-page.ui .lab-table, .lab-page.ui .lab-writeup { background: none; }
+.lab-page.ui .lab-table th, .lab-page.ui .lab-table td, .lab-page.ui .lab-writeup th, .lab-page.ui .lab-writeup td {
+  border: 0; border-bottom: 1px solid var(--rule-soft); }
+.lab-page.ui .lab-table th, .lab-page.ui .lab-writeup th { background: none; color: var(--ui-head);
+  font-weight: 900; border-bottom: 1px solid var(--ui-head); }
+.lab-page.ui .lab-table td + td, .lab-page.ui .lab-table th + th { border-left: 1px solid var(--rule-soft); }
+.lab-page.ui .lab-table input { background: color-mix(in srgb, var(--ui-theme) 7%, var(--card)); }
+.lab-page.ui .lab-table input.bad { background: rgba(179, 38, 30, .14); }
+.lab-page.ui .lab-extra input { border: 1px solid var(--rule); border-radius: var(--r); }
+@media (max-width: 600px) {
+  .lab-page.ui .lab-writeup tr { border: 0; border-bottom: 1px solid var(--rule-soft); border-radius: 0;
+    margin: 0; padding: var(--sp-1) 0; }
+  .lab-page.ui .lab-writeup td { border: 0; padding: .2rem 0; }
+}
+
+/* bordered buttons (PY-32), 48 px */
+.lab-page.ui .lab-btn { border-radius: var(--r); border: 1px solid var(--rule); background: var(--card); font-weight: 800; }
+.lab-page.ui .lab-btn:hover { background: color-mix(in srgb, var(--text) 6%, var(--card)); border-color: var(--rule); }
+.lab-page.ui .lab-btn.armed { border-color: var(--lab-safety); }
+
+/* past papers: each link a 44 px button, pale theme tint (PS-22, PY-31) */
+.lab-page.ui .lab-papers li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
+.lab-page.ui .lab-papers .lp-what { flex: 1 1 20rem; }
+.lab-page.ui .lab-papers a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+  padding: 0 .9rem; border-radius: var(--r); text-decoration: none; color: var(--text); font-weight: 700;
+  background: color-mix(in srgb, var(--ui-theme) 11%, var(--card)); touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent; }
+.lab-page.ui .lab-papers a:hover, .lab-page.ui .lab-papers a:focus-visible { background: color-mix(in srgb, var(--ui-theme) 20%, var(--card)); }
+@media (prefers-color-scheme: dark) {
+  .lab-page.ui .lab-papers a { background: color-mix(in srgb, #fff 8%, var(--card)); }
+  .lab-page.ui .lab-papers a:hover, .lab-page.ui .lab-papers a:focus-visible { background: color-mix(in srgb, #fff 16%, var(--card)); }
+}
+.lab-page.ui .feedback-btn { border-radius: var(--r); }
+
 /* Print: the page's flex column makes Chrome re-order and split panels, so print is plain block. */
 @media print {
   @page { size: A4; margin: 12mm; }
