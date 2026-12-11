@@ -20,7 +20,9 @@ sheet). N5, Higher and Engineering practical sheets keep the lean style.
 | Shared JS | `assets/js/ah-lab.js` — needs `widget-kit.js` before it |
 | Hub tile | `classes/adv/topics.html`, **Lab sheets** row (`#labs`), one `.hub-tile` per lab, title starts with the topic letter (`j · …`), drawn icon from the AH sprite |
 
-Hand-built page, `layout: none`, AH theme. `reading.css` is not used. Page-only CSS stays in the
+Hand-built page, `layout: none`, AH theme. **Site standard (PAGE-STANDARD §7, 11 Dec 2026):** new lab pages use
+`<body class="lab-page ui">` and load `site-ui.css` + `site-ui.js` last (model: `quanta-waves/lab-m-resonance-tube.html`);
+the `.lab-page.ui` block in `ah-lab.css` styles the lab parts. F = BIL moves across in the AH batch. `reading.css` is not used. Page-only CSS stays in the
 page's own `<style>` and is kept small; anything a second lab would need goes into `ah-lab.css`.
 
 ### 2. Order on the page (fixed)
@@ -86,6 +88,9 @@ The table is not written in HTML. `ah-lab.js` builds it from one JSON block:
 - **Saving:** cells, extra inputs and every `data-tick` box save to `localStorage` on this device
   only. **Clear table** needs two taps. A non-number is flagged, not rejected.
 - **Copy for Excel:** tab-separated, headers in plain text, extras underneath (for LINEST).
+- **Straight-line check (`graph.xKey`, 11 Dec 2026):** when the analysis graph is not raw reading against the set
+  value (e.g. λ against 1/f), set `"xKey"` to the column holding the pupil's x value and `"plot"` to their y column.
+  The x axis grows to fit in whole `x.step`s. This is the one place the live graph shows worked values.
 - Bump the `?v=` on `ah-lab.css` / `ah-lab.js` whenever either file changes. If a change to the
   JSON shape would break saved readings, change the key suffix to `-v2`.
 
