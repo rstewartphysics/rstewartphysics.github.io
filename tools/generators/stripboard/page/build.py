@@ -98,7 +98,8 @@ def render(v):
     # existed.  READ = the dyslexia-standard styling (the `reading` variants,
     # 29 Sep 2026); PLAN = planner-only copy.
     # ownership line (global CLAUDE.md §6): month last revised, beside the credit note
-    p = p.replace("@@OWNER@@", " R Stewart - October 2026" if v.get("reading") else "", 1)
+    month = "December 2026" if v["id"] == "plan" else "October 2026"
+    p = p.replace("@@OWNER@@", f" R Stewart - {month}" if v.get("reading") else "", 1)
     # every page links the planner's guide (RS, 17 Oct 2026); only the planner calls it "this planner"
     if v["id"] == "plan":
         help_, sub = "How to use this planner", "Step-by-step guide with pictures."
