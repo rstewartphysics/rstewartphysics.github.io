@@ -28,11 +28,12 @@
     });
     Object.keys(per).forEach(function (l) {
       var tag = sec.querySelector('[data-rt-count="' + l + '"]');
-      tag.textContent = per[l][0] + " of " + per[l][1];
+      tag.textContent = per[l][0] + "/" + per[l][1];   /* DRAFT round 5 (item 8): tick count */
       tag.classList.toggle("done", per[l][0] === per[l][1]);
     });
     var pct = total ? Math.round(done / total * 100) : 0;
-    sec.querySelector(".rt-total").textContent = "You can do " + done + " of " + total + ".";
+    /* DRAFT round 4 (audit F): the count sits in the bar, and an empty bar says what to do */
+    sec.querySelector(".rt-total").textContent = done ? "You can do " + done + " of " + total + "." : "0 of " + total + " ticked. Open I can to start.";
     sec.querySelector(".rt-bar > div").style.width = pct + "%";
   }
 
