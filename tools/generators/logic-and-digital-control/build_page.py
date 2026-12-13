@@ -213,52 +213,53 @@ title: Logic & Digital Control — National 5 Engineering Science
   <script src="/assets/js/progress/eng-n5.js" defer></script>
   <link rel="stylesheet" href="/assets/css/engineering-science.css?v=eng-20261119a">
   <link rel="stylesheet" href="/assets/css/engineering-topic.css?v=engt-20261014a">
-  <link rel="stylesheet" href="/assets/css/reading.css">
   <style>{CSS}  </style>
+  <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261201b">
+  <link rel="stylesheet" href="/assets/css/eng-themes.css">
+  <link rel="stylesheet" href="/assets/css/site-ui.css">
+  <script src="/assets/js/site-ui.js" defer></script>
 </head>
-<body class="reading">
+<body class="eng-dense ui legacy-map eng-map unit-eng-logic theme-eng-logic">
   {{% include site-menu.html %}}
   {{% include resource-icons.html %}}
   {{% include eng-icons.html %}}
 
-  <header class="band-banner">
-    <span class="bb-chip" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><use href="#ic-gate"/></svg></span>
-    <div>
-      <h1>Logic &amp; Digital Control</h1>
-      <p>N5 Engineering Science · Booklet 4a</p>
-    </div>
-  </header>
+  {{% include band-banner.html s="eng-logic" mark="eng" art="eng-logic" title="Logic &amp; Digital Control" sub="National 5 Engineering Science · Booklet 4a" %}}
 
   <div class="subnav-wrap">
     <nav class="subnav" aria-label="Jump to sections">
-      <div class="subnav-links">{subnav}
+      <div class="subnav-links">
+        <a class="subnav-link is-back" href="/classes/n5-engineering-science.html"><span aria-hidden="true">←</span><span class="sn-long">&nbsp;N5 Eng</span><span class="visually-hidden"> Back to N5 Engineering Science</span></a>{subnav}
       </div>
-      <a class="subnav-cta" href="/classes/n5-engineering-science.html">N5 hub</a>
     </nav>
   </div>
 
   <main class="container" id="mainContent">
-    <a class="backlink" href="/classes/n5-engineering-science.html">← Back to N5 Engineering Science</a>
 
-    <div class="panel-pair">
-      <section class="panel" id="about" aria-labelledby="about-title">
-        <h2 id="about-title">What this topic is</h2>
-        <p>Digital systems work with two states, 1 and 0. Logic gates combine them to make decisions: AND, OR and NOT.</p>
-        <p>You show what a circuit does with a truth table. You write it as a Boolean expression. You build it on the logic board or in Yenka. Microcontrollers and flowcharts are on the <a href="/classes/n5-engineering/programmable-control.html">Programmable Control (Booklet 4b)</a> page.</p>
-      </section>
-      <section class="panel" id="resources" aria-labelledby="resources-title">
-        <h2 id="resources-title">Slides and resources</h2>
-        <p>Every lesson's slides, with and without answers.</p>
-        <div class="btnrow">
-          <a class="reslink" href="/classes/n5-engineering/slides.html#b4a"><svg class="res-ic" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic-slides"/></svg>Booklet 4a slides</a>
-          {data_booklet_link}
+    <section class="intro" aria-label="Introduction">
+      <p class="lead">Digital systems work with two states, 1 and 0. Logic gates combine them to make decisions: AND, OR and NOT.</p>
+      <p>You show what a circuit does with a truth table. You write it as a Boolean expression. You build it on the logic board or in Yenka. Microcontrollers and flowcharts are on the <a href="/classes/n5-engineering/programmable-control.html">Programmable Control (Booklet 4b)</a> page.</p>
+    </section>
+
+    <section class="panel" id="start" aria-labelledby="start-title">
+      <h2 id="start-title">Start here</h2>
+      <div class="ruled is-tools">
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/n5-engineering/slides.html#b4a"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic-slides"/></svg><span>Class slides</span></a>
+          <p class="rc-line">Booklet 4a slides: every lesson's slides, with and without answers.</p>
         </div>
-      </section>
-    </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/n5-engineering/slides.html"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic-folder"/></svg><span>All lesson slides</span></a>
+          <p class="rc-line">Every National 5 Engineering Science deck.</p>
+        </div>
+      </div>
+      {{% include external-block.html course="n5-engsci" area="digital" spec="DG1" title="External sites" mark=true %}}
+    </section>
 
 {body}
 
-    <p data-credit-note style="max-width:1100px;margin:0.5rem auto 0;padding:0 12px;font-size:0.82rem;opacity:0.78;">Sources &amp; credits: the text, logic diagrams, truth tables and the logic board drawing are by R Stewart, written for Booklet 4a; dimmer switch photo: Paolomarco, CC BY-SA 4.0, via Wikimedia Commons; the logic board is drawn from the UKESF / University of Southampton Logic and Arithmetic kit teacher guide. Past paper references, past paper questions and marking instructions © Qualifications Scotland (SQA). R Stewart - November 2026.</p>
+    <p data-credit-note style="max-width:1100px;margin:0.5rem auto 0;padding:0 12px;font-size:0.82rem;opacity:0.78;">Sources &amp; credits: the text, logic diagrams, truth tables and the logic board drawing are by R Stewart, written for Booklet 4a; dimmer switch photo: Paolomarco, CC BY-SA 4.0, via Wikimedia Commons; the logic board is drawn from the UKESF / University of Southampton Logic and Arithmetic kit teacher guide. Past paper references, past paper questions and marking instructions © Qualifications Scotland (SQA). Links to (does not copy) Engineering Science Scotland, by Sanderson, Kimber and Strain. R Stewart - November 2026.</p>
+{{% include external-block.html course="n5-engsci" area="digital" spec="DG1" end=true mark=true %}}
   </main>
 
   {{% include site-footer.html %}}

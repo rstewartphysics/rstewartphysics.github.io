@@ -107,7 +107,7 @@ def html():
     <!-- ================= SECTION 2 — L2 AND, OR and NOT Gates ================= -->
     <section class="panel sec" id="s2" aria-labelledby="s2-title">
       <span class="concept-tag">Section 2 · Lesson 2</span>
-      <h2 id="s2-title">AND, OR and NOT gates <span class="badge exam">Exam</span></h2>
+      <h2 id="s2-title">AND, OR and NOT gates</h2>
       <p class="keypoint">A logic gate takes digital inputs (1 or 0) and gives one digital output, Z. At National 5 you use three: <strong>AND</strong>, <strong>OR</strong> and <strong>NOT</strong>.</p>
       <p class="exam-ref"><span class="exam-ref-lab">Past papers</span> <b>2024 S1 Q1(a), (b)</b></p>
       <p class="bridge">The exam calls the output <b>Z</b>. Your booklet calls it <b>Q</b>.</p>

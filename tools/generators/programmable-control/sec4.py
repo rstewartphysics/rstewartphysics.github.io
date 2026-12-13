@@ -147,7 +147,7 @@ def html():
     <!-- ================= SECTION 4 — L4 Build, Test and Fix ================= -->
     <section class="panel sec" id="s4" aria-labelledby="s4-title">
       <span class="concept-tag">Section 4 · Lesson 4</span>
-      <h2 id="s4-title">Build, test and fix <span class="badge assign">Assignment</span></h2>
+      <h2 id="s4-title">Build, test and fix</h2>
       <p class="keypoint">On the Uno, the plan becomes real: <strong>NoSyntaxSim → Duino.app: Verify → Upload → build it</strong>. Then you <strong>test</strong> every job, <strong>fix</strong> what fails, and <strong>test again</strong>. The assignment asks for exactly this.</p>
       <p class="exam-ref"><span class="exam-ref-lab">Pins</span> The exam uses inputs on pins <b>0–3</b> and outputs on <b>4–7</b>. Our Uno uses inputs <b>2–3</b> (pins 0 and 1 carry its USB link) and outputs <b>4–7</b>. The booklet's code uses pins 13, 9–11 and 8.</p>
 
