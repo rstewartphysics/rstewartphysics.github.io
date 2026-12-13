@@ -30,6 +30,9 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
   Higher hubs, not copied here. Questions © Qualifications Scotland (SQA).
 - **Mr McDonald** (2024) — the National 5 Engineering Science "Past Paper Finder", shared freely by
   its author. Questions © Qualifications Scotland (SQA).
+- **Engineering Science Scotland** (<https://engineeringsciencescotland.co.uk/n5/>) — National 5 course
+  notes and simulators, free for educational use. Linked from the S3 and National 5 Engineering hubs and
+  topic pages, not copied here; answers passwords are never published.
 
 ## Open-licensed & third-party material
 

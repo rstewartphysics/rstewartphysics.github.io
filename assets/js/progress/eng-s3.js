@@ -55,6 +55,7 @@
   ];
 
   window.Progress.init({
+    plain: true,   /* Engineering batch A (D35, D37): text, no emoji. Ids and saved keys unchanged. */
     ns: "eng-s3",
     hubTitle: "🎖 S3 Engineering badges",
     threshold: 0.8,
