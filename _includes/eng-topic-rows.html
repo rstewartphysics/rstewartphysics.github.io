@@ -1,25 +1,13 @@
 {%- comment -%}
-Engineering hub topic rows (PLAN-ENG batch A, 13 Dec 2026): the course-hub unit list (site-ui .ruled.is-units)
-plus an Engineering Science Scotland column (ESS item 3). Data: _data/eng/hub.yml; ESS links from
-_data/external/n5-engsci.yml (course notes rows only). Usage: {% include eng-topic-rows.html level="n5" %}
+Engineering hub topic rows (PLAN-ENG batch A, 13 Dec 2026): the course-hub unit list (site-ui .ruled.is-units).
+Data: _data/eng/hub.yml. No ESS links per topic on the hubs (teacher, 13 Dec): ESS sits in Start here only. Usage: {% include eng-topic-rows.html level="n5" %}
 {%- endcomment -%}
 {%- assign et_rows = site.data.eng.hub[include.level] -%}
-{%- assign et_ext = site.data.external["n5-engsci"].rows | where: "source", "ess" | where: "use", "Read" -%}
-<div class="ruled is-units has-ess">
-  <div class="ruled-row ruled-head" aria-hidden="true"><span>Topic</span><span>What it covers</span><span>Engineering Science Scotland</span><span></span></div>
+<div class="ruled is-units">
 {%- for t in et_rows %}{% unless t.soon %}
-  <div class="ruled-row theme-eng-{{ t.theme }}{% if t.ess.size > 1 %} has-many{% endif %}">
+  <div class="ruled-row theme-eng-{{ t.theme }}">
     <a class="rc-link rc-unit" href="{{ t.href }}"><span class="ut-chip"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#{{ t.icon }}"/></svg></span><span>{{ t.n }} {{ t.title }}</span></a>
     <p class="rc-line">{{ t.line }}</p>
-{%- if t.ess.size > 0 %}
-    <p class="rc-ess{% if t.ess.size > 1 %} ess-many{% endif %}"><span class="rc-ess-lab" aria-hidden="true">ESS</span>
-{%- for s in t.ess %}{% assign x = et_ext | where: "ess", s | first %}{% if x %}
-      <a class="rc-link" href="{{ x.url }}" target="_blank" rel="noopener" aria-label="Engineering Science Scotland: {{ x.title | escape }}. Opens in a new tab">{% if t.ess.size == 1 %}Notes{% else %}{{ site.data.eng.hub.ess_labels[s] }}{% endif %}<span class="ext-mark" aria-hidden="true">↗</span></a>
-{%- endif %}{% endfor %}
-    </p>
-{%- else %}
-    <p class="rc-ess rc-none"><span aria-hidden="true">–</span><span class="visually-hidden">No Engineering Science Scotland notes for this topic</span></p>
-{%- endif %}
     <p class="rc-count" data-prog-count="{{ t.badges | join: ' ' }}"></p>
   </div>
 {%- else %}

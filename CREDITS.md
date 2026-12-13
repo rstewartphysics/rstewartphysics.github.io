@@ -33,6 +33,9 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
 - **Engineering Science Scotland** (<https://engineeringsciencescotland.co.uk/n5/>) — National 5 course
   notes and simulators, free for educational use. Linked from the S3 and National 5 Engineering hubs and
   topic pages, not copied here; answers passwords are never published.
+- **NoStrainSim** (<https://sites.google.com/view/nostrainsim>) — simulators for electronics, logic,
+  flowcharts, pneumatics, drive trains and structures. Linked from the S3 and National 5 Engineering hubs
+  and topic pages, not copied here.
 
 ## Open-licensed & third-party material
 
