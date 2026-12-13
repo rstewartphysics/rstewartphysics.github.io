@@ -1707,8 +1707,9 @@ def subnav(slug):
     return ('<div class="subnav-wrap">\n'
             '  <nav class="subnav" aria-label="Electricity 1 parts">\n'
             '    <div class="subnav-links">\n%s\n    </div>\n'
-            '    <a class="subnav-cta" href="/classes/s3-physics/electricity1.html">'
-            'Electricity 1 hub</a>\n  </nav>\n</div>\n' % "\n".join(out))
+            '    <a class="subnav-cta" href="/classes/s3-physics/electricity1.html" aria-label="Electricity 1 hub">'
+            '<span class="sn-long">Electricity 1 hub</span><span class="sn-short" aria-hidden="true">&larr; Hub</span>'
+            '</a>\n  </nav>\n</div>\n' % "\n".join(out))
 
 
 
