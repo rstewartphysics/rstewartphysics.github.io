@@ -63,6 +63,11 @@ def esc(s):
     return html.escape(s, quote=True)
 
 
+def esc_inline(s):
+    """Escape, then let the inline tags the errors lists use back through (PW1-PW3 JSONs)."""
+    return re.sub(r"&lt;(/?)(strong|em|sub|sup|var)&gt;", r"<\1\2>", esc(s))
+
+
 def strip_tags(s):
     return re.sub(r"<[^>]+>", "", s)
 
@@ -222,7 +227,7 @@ def page(d):
     errors_section = ("" if not errs else
         '\n    <section class="panel" id="errors" aria-labelledby="err-title">\n'
         '      <h2 id="err-title">Errors that cost marks</h2>\n'
-        '      <ul class="err-list">' + "".join(f"<li>{esc(e)}</li>" for e in errs) + '</ul>\n'
+        '      <ul class="err-list">' + "".join(f"<li>{esc_inline(e)}</li>" for e in errs) + '</ul>\n'
         '    </section>')
     xb = d.get("xb")
     # PP-2: with "xb", outside links come only from the resource map; keep_going keeps the site's own links
