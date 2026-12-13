@@ -221,13 +221,17 @@ layout: none
 }
 @media (prefers-color-scheme: dark){ .subnav-cta { color: #04211b; } }
 </style>
+  <link rel="stylesheet" href="/assets/css/unit-hub.css?v=uh-20261201s">
+  <link rel="stylesheet" href="/assets/css/s3-themes.css">
+  <link rel="stylesheet" href="/assets/css/site-ui.css">
+  <script src="/assets/js/site-ui.js" defer></script>
 </head>
-<body>
+<body class="unit-electricity theme-electricity ui">
 
   {% include site-menu.html %}
 
 <!-- BANNER -->
-{% include band-banner.html s="s3n5" title="Circuits, symbols &amp; meters" sub="Electricity 1 · Part A" %}
+{% include band-banner.html s="electricity" art="electricity" title="Circuits, symbols &amp; meters" sub="Electricity 1 · Part A" %}
 
 <!-- PART STEPPER -->
 <div class="subnav-wrap">
@@ -247,7 +251,7 @@ layout: none
 <!-- MAIN CONTENT -->
 <main class="page-wrap" id="mainContent">
 
-<a href="/classes/s3-physics/electricity1.html" class="back-to-s3">⬅ Back to Electricity 1</a>
+<a href="/classes/s3-physics/electricity1.html" class="back-to-s3"><span aria-hidden="true">←</span> Back to Electricity 1</a>
 
 <div class="topic-box">
 
@@ -266,7 +270,7 @@ layout: none
   <a href="/classes/s3-physics/RS Electricity B1 N5 2025.pdf"
      target="_blank"
      class="download-btn">
-     📘 Download the Full Booklet (PDF)
+     Download the full booklet (PDF)
   </a>
 </p>
 
@@ -419,7 +423,7 @@ layout: none
 
     </div>
 
-    <p style="font-weight:800; color:var(--text); margin:.6rem 0 0;">⭐ Not in your booklet table yet — add it. It is on the test.</p>
+    <p style="font-weight:800; color:var(--text); margin:.6rem 0 0;">Not in your booklet table yet: add it. It is on the test.</p>
     <p><strong>Watch the pair:</strong> a <strong>fuse</strong> is a rectangle with a <strong>line through it lengthwise</strong>. The <strong>plain rectangle</strong> (which you'll meet properly in Part B) is a <strong>resistor</strong>. These two are the symbols most often mixed up.</p>
 
     <span class="step-label try">Try</span>
@@ -456,7 +460,7 @@ layout: none
 
     <span class="step-label check">Check</span>
     <p>Can you draw all ten symbols from memory, and say what each one does?</p>
-    <div class="self-check"><p class="self-check-lead">✅ Rate yourself</p><div class="gar-inline" data-gar-level="L1"></div></div>
+    <div class="self-check"><p class="self-check-lead">Rate yourself</p><div class="gar-inline" data-gar-level="L1"></div></div>
 
   </div>
 
@@ -728,12 +732,14 @@ layout: none
 
     <span class="step-label check">Check</span>
     <p>Could you label a multimeter to read a 0.3 A current, and state the current/voltage rule for both circuit types?</p>
-    <div class="self-check"><p class="self-check-lead">✅ Rate yourself</p><div class="gar-inline" data-gar-level="L2"></div></div>
+    <div class="self-check"><p class="self-check-lead">Rate yourself</p><div class="gar-inline" data-gar-level="L2"></div></div>
 
   </div>
 
 </details>
 </div>
+
+{% include external-block.html course="n5-physics" area="practical-circuits" end=true %}
 
 <p data-credit-note style="font-size:0.82rem;opacity:0.78;margin-top:1.5rem;">Sources &amp; credits: The RS Electricity B1 booklet © R Stewart, 2025. Circuit simulation by PhET Interactive Simulations, University of Colorado Boulder (CC BY 4.0).</p>
 
@@ -828,10 +834,10 @@ const garCriteria = [
 ];
 
 var GAR_LEVELS = [
-  { col:'r', icon:'🔴', label:'Need help' },
-  { col:'a', icon:'🟠', label:'Practising' },
-  { col:'g', icon:'🟢', label:'Secure' },
-  { col:'e', icon:'⭐', label:'Can explain it to someone else' }
+  { col:'r', icon:'', label:'Need help' },
+  { col:'a', icon:'', label:'Practising' },
+  { col:'g', icon:'', label:'Secure' },
+  { col:'e', icon:'', label:'Can explain it to someone else' }
 ];
 
 function setGarButtons(row, val) {
@@ -848,7 +854,7 @@ function buildGAR() {
 
     const legend = document.createElement('p');
     legend.className = 'gar-legend';
-    legend.textContent = '🔴 need help · 🟠 practising · 🟢 secure · ⭐ can explain it';
+    legend.textContent = 'Red: need help · Amber: practising · Green: secure · Star: can explain it';
     c.appendChild(legend);
 
     group.items.forEach(item => {
@@ -866,7 +872,7 @@ function buildGAR() {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'gar-btn ' + lv.col;
-        b.textContent = lv.icon;
+        b.innerHTML = '<span class="gar-dot" aria-hidden="true"></span>';
         b.setAttribute('aria-label', lv.label);
         b.title = lv.label;
         b.addEventListener('click', () => {
@@ -1099,7 +1105,7 @@ function onSym(btn) {
     fb.textContent = 'Matched!';
     fb.className = 'match-fb fb-correct';
     if (document.querySelectorAll('#matchSymbols .match-item.done').length === matchData.length) {
-      fb.textContent = '🎉 All matched — well done!';
+      fb.textContent = 'All matched. Well done.';
       if (window.S3Beta) window.S3Beta.complete('ch-tool-symbol', 10);
     }
   } else {
