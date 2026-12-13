@@ -30,12 +30,12 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
   Higher hubs, not copied here. Questions © Qualifications Scotland (SQA).
 - **Mr McDonald** (2024) — the National 5 Engineering Science "Past Paper Finder", shared freely by
   its author. Questions © Qualifications Scotland (SQA).
-- **Engineering Science Scotland** (<https://engineeringsciencescotland.co.uk/n5/>) — National 5 course
-  notes and simulators, free for educational use. Linked from the S3 and National 5 Engineering hubs and
+- **Engineering Science Scotland** (<https://engineeringsciencescotland.co.uk/n5/>), by Sanderson, Kimber and
+  Strain — National 5 course notes and simulators, free for educational use. Linked from the S3 and National 5 Engineering hubs and
   topic pages, not copied here; answers passwords are never published.
-- **NoStrainSim** (<https://sites.google.com/view/nostrainsim>) — simulators for electronics, logic,
-  flowcharts, pneumatics, drive trains and structures. Linked from the S3 and National 5 Engineering hubs
-  and topic pages, not copied here.
+- **NoStrainSim** (<https://sites.google.com/view/nostrainsim>), by Mr Strain — simulators for electronics, logic,
+  flowcharts, pneumatics, drive trains and structures (NoPressureSim, NoStressSim, NoSyntaxSim and others).
+  Linked from the S3 and National 5 Engineering hubs and topic pages, each to its section; not copied here.
 
 ## Open-licensed & third-party material
 
