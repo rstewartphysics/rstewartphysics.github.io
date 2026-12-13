@@ -7,6 +7,7 @@
    Behind content: only LIVE, instrumented pages get a badge — coming-soon
    topics are added here as those pages are built and wired.
    ============================================================ */
+/* Plain badge names (D37, teacher 13 Dec 2026). Ids and saved keys unchanged. List: site-audit-2027/drafts/BADGE-NAMES-ENG.md */
 (function () {
   "use strict";
   if (!window.Progress) {
@@ -15,19 +16,19 @@
   }
 
   var TOPIC = [
-    { id: "eng-what-engineer", name: "Engineering Explorer", emoji: "🧭", section: "S3 Engineering", unlock: "page",
+    { id: "eng-what-engineer", name: "Contexts and Energy: every quick check done", emoji: "🧭", section: "S3 Engineering", unlock: "page",
       href: "/classes/s3-engineering/contexts-and-energy.html",
       cond: "Complete every quick check on Contexts and Energy" },
-    { id: "eng-t1-test-a", name: "Practice Test A", emoji: "📝", section: "S3 Engineering",
+    { id: "eng-t1-test-a", name: "Contexts and Energy Practice Test A: 80% or more", emoji: "📝", section: "S3 Engineering",
       href: "/classes/s3-engineering/practice-test-a.html",
       cond: "Score 80% or more on Contexts and Energy Practice Test A" },
-    { id: "eng-t1-test-b", name: "Practice Test B", emoji: "📋", section: "S3 Engineering",
+    { id: "eng-t1-test-b", name: "Contexts and Energy Practice Test B: 80% or more", emoji: "📋", section: "S3 Engineering",
       href: "/classes/s3-engineering/practice-test-b.html",
       cond: "Score 80% or more on Contexts and Energy Practice Test B" },
-    { id: "eng-pneu-l1", name: "Pneumatics Lesson 1", emoji: "💨", section: "S3 Engineering", unlock: "page",
+    { id: "eng-pneu-l1", name: "Pneumatics L1 practical: done", emoji: "💨", section: "S3 Engineering", unlock: "page",
       href: "/classes/s3-engineering/pneumatics/practical-1.html",
       cond: "Reach the Look back step of the Lesson 1 practical" },
-    { id: "eng-pneu-l2", name: "Port Patrol", emoji: "📐", section: "S3 Engineering",
+    { id: "eng-pneu-l2", name: "Pneumatics L2 Port Patrol: 4 out of 5 or more", emoji: "📐", section: "S3 Engineering",
       href: "/classes/s3-engineering/pneumatics/lesson-2.html",
       cond: "Score 4 out of 5 in Port Patrol on Pneumatics Lesson 2" }
   ];
@@ -38,26 +39,26 @@
   }
 
   var ACH = [
-    { id: "ach-start", name: "Getting Started", emoji: "🚀",
+    { id: "ach-start", name: "First badge", emoji: "🚀",
       cond: "Earn your first badge",
       test: function (b) { return anyUnlocked(b, ALL_IDS); } },
-    { id: "ach-streak", name: "On a Roll", emoji: "🔥",
+    { id: "ach-streak", name: "4 right in a row", emoji: "🔥",
       cond: "Reach a 4-challenge streak",
       test: function (b, data) { return !!data && (data.bestStreak || 0) >= 4; } }
   ];
 
   /* points → rank ladder (engineering progression) */
   var RANKS = [
-    { at: 0,   name: "Apprentice" },
-    { at: 30,  name: "Technician" },
-    { at: 90,  name: "Engineer" },
-    { at: 180, name: "Chief Engineer" }
+    { at: 0,   name: "Level 1" },
+    { at: 30,  name: "Level 2" },
+    { at: 90,  name: "Level 3" },
+    { at: 180, name: "Level 4" }
   ];
 
   window.Progress.init({
     plain: true,   /* Engineering batch A (D35, D37): text, no emoji. Ids and saved keys unchanged. */
     ns: "eng-s3",
-    hubTitle: "🎖 S3 Engineering badges",
+    hubTitle: "S3 Engineering badges",
     threshold: 0.8,
     topic: TOPIC,
     ach: ACH,
