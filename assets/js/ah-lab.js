@@ -2,7 +2,9 @@
    ah-lab.js — AH lab pages (with /assets/css/ah-lab.css).
    The page holds one <script type="application/json" id="labData">:
      { id, fixed: { key, label, values[] }, cols: [{ key, label }],
-       extra: [{ key, label }], graph: { x, y, plot: [keys], runs: [names], title } }
+       extra: [{ key, label }], graph: { x, y, plot: [keys], runs: [names], title, xKey? } }
+   With graph.xKey, each row's x is read from that column instead of the set value, and the
+   x axis grows to fit (for a straight-line check such as lambda against 1/f).
    Readings and ticks are kept on this device only (localStorage "ahlab-<id>-v1"); nothing is
    sent anywhere. The live graph plots the raw readings, never a worked-out quantity: the pupil
    still does the analysis. Runs are nudged apart sideways so equal readings stay visible.
@@ -82,7 +84,7 @@
           store.cells[k] = inp.value;
           mark(inp);
           save();
-          if (CFG.graph && CFG.graph.plot.indexOf(c.key) >= 0) { drawGraph(); }
+          if (CFG.graph && (CFG.graph.plot.indexOf(c.key) >= 0 || CFG.graph.xKey === c.key)) { drawGraph(); }
         });
         inputs[k] = inp;
         mark(inp);
@@ -119,21 +121,34 @@
   var graph = null, gsvg = document.getElementById("labGraph");
   function drawGraph() {
     if (!graph || !CFG.graph) { return; }
-    var G = CFG.graph, ymax = 0, ymin = 0, count = 0;
+    var G = CFG.graph, ymax = 0, ymin = 0, count = 0, xmax = 0;
+    function xOf(v, r) {
+      if (!G.xKey) { return Number(v); }
+      var x = parseNum(store.cells[cellKey(r, G.xKey)]);
+      return x === null || isNaN(x) ? null : x;
+    }
     CFG.fixed.values.forEach(function (v, r) {
+      var x = xOf(v, r);
+      if (x === null) { return; }
+      xmax = Math.max(xmax, x);
       G.plot.forEach(function (key) {
         var n = parseNum(store.cells[cellKey(r, key)]);
         if (n !== null && !isNaN(n)) { ymax = Math.max(ymax, n); ymin = Math.min(ymin, n); }
       });
     });
+    if (G.xKey) {
+      var xs = G.x.step;
+      graph.setX({ min: 0, max: xmax > 0 ? (xs ? Math.ceil(xmax * 1.05 / xs) * xs : niceCeil(xmax * 1.1)) : G.x.max });
+    }
     var hi = ymax > 0 ? niceCeil(ymax * 1.1) : (ymin < 0 ? 0 : G.y.max);
     var lo = ymin < 0 ? -niceCeil(-ymin * 1.1) : 0;
     graph.setY({ min: lo, max: hi });
     CFG.fixed.values.forEach(function (v, r) {
       G.plot.forEach(function (key, i) {
-        var name = "p" + r + "-" + i, n = parseNum(store.cells[cellKey(r, key)]);
-        if (n !== null && !isNaN(n)) {
-          graph.marker(name, Number(v) + (i - 1) * G.x.step * 0.12, n, { cls: "kg-c" + (i + 1) });
+        var name = "p" + r + "-" + i, n = parseNum(store.cells[cellKey(r, key)]), x = xOf(v, r);
+        if (x !== null && n !== null && !isNaN(n)) {
+          var nudge = G.xKey ? 0 : (i - 1) * G.x.step * 0.12;
+          graph.marker(name, x + nudge, n, { cls: "kg-c" + (i + 1) });
           count++;
         } else {
           graph.remove(name);
@@ -211,7 +226,9 @@
   if (gsvg && CFG.graph && window.WidgetKit) {
     graph = window.WidgetKit.graph(gsvg, {
       x: CFG.graph.x, y: CFG.graph.y, title: CFG.graph.title,
-      layouts: [{ maxWidth: 520, w: 310, h: 280, m: { l: 52, r: 10 } }, { w: 640, h: 320 }]
+      layouts: CFG.graph.xKey
+        ? [{ maxWidth: 520, w: 310, h: 280, m: { l: 52, r: 26 } }, { w: 640, h: 320, m: { r: 30 } }]
+        : [{ maxWidth: 520, w: 310, h: 280, m: { l: 52, r: 10 } }, { w: 640, h: 320 }]
     });
     drawGraph();
   }

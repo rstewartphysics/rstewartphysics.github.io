@@ -1,0 +1,327 @@
+/* site-ui.css: the one shared scale and the hub components (PAGE-STANDARD §7, PLAN D22–D37).
+   DRAFT v0.3, 10 Dec 2026 (round 5: PLAN-0b-round5.md). Not in the repo yet.
+   Flat, 6 px corners, ruled lists, buttons for every link, no AI tells (D35).
+
+   Load it LAST, after the subject sheet. A page opts in with <body class="ui">, so nothing
+   changes on a page until its course batch moves it across (D14, D26).
+
+   Theme tokens (D25), set by a unit or course with a .theme-<name> class:
+     --theme-a        the unit colour: header row text, heading rule, unit buttons
+     --theme-ink      text on the unit colour
+     --theme-head-dk  the unit colour as text on a dark page
+     --theme-acc      the mark's accent on the chip; --theme-acc-dk in dark mode
+   With no theme (a course hub) the neutral grey stands in, so colour only ever means a unit (D22). */
+
+:root{
+  --ui-h2:1.2rem; --ui-h3:1.05rem;
+  --r:6px;
+  --sp-1:.5rem; --sp-2:.75rem; --sp-3:1.2rem; --sp-4:2.2rem;
+  --tile-neutral:#3b4757;
+  --rule:#808080;                     /* the booklet's grey rule */
+  --rule-soft:rgba(128,128,128,.45);
+}
+@media (min-width:1000px){
+  :root{ --ui-h2:1.45rem; --ui-h3:1.2rem; }
+  body.ui{ font-size:1.125rem; }
+}
+body.ui,.ui-island{ --ui-theme:var(--theme-a,var(--tile-neutral)); --ui-head:var(--theme-a,var(--text)); }
+@media (prefers-color-scheme:dark){
+  body.ui,.ui-island{ --ui-head:var(--theme-head-dk,var(--text)); --rule:#8a93a6; --rule-soft:rgba(160,170,190,.35); }
+}
+
+/* ---------- flat (D35): no shadow, no glass, no gradient inside main ---------- */
+.ui main .panel,.ui main .hub-tile,.ui main .rt-lesson,.ui main .deck-pill{ box-shadow:none; }
+.ui main .panel{ background:none; border:0; -webkit-backdrop-filter:none; backdrop-filter:none; padding:0; border-radius:0; }
+
+/* ---------- type: bold for headings and Practice only (item 13) ---------- */
+.ui main .muted,.ui main .section-sub,.ui main .rt-note,.ui main .rc-sub,.ui .credit-line{ font-weight:500; }
+.ui main .section-sub,.ui main .rc-line,.ui main .bt-line{ text-wrap:pretty; }
+
+/* ---------- headings and sections: one gap between sections, one inside (items 4, 5) ---------- */
+body.ui main h2,body.ui .section-title{ font-size:var(--ui-h2); font-weight:900; line-height:1.25; letter-spacing:0;
+  color:var(--text); margin:var(--sp-4) 0 var(--sp-2); padding-bottom:.3rem; border-bottom:1px solid var(--ui-head); }
+body.ui main > section:first-of-type > h2{ margin-top:var(--sp-3); }
+body.ui main h3{ font-size:var(--ui-h3); font-weight:900; line-height:1.3; }
+body.ui .section-sub{ max-width:none; margin:0 0 var(--sp-2); color:var(--muted); font-size:1rem; }
+.ui main > section[id]{ scroll-margin-top:84px; }
+
+/* ---------- banner: flat, no badge (round 5 notes, teacher 10 Dec) ----------
+   The mark chip goes (the topic is in the title); one flat colour under the grid or the drawn art; no shadow. */
+.ui .band-banner{ box-shadow:none; }
+.ui .band-banner .bb-chip{ display:none; }
+.ui .band-banner:not(.has-art){ background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0 1px,transparent 1px 14px),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 1px,transparent 1px 14px); }
+.ui .band-banner.has-art{ background-image:none; }
+.ui .band-banner :is(h1,.bb-title){ text-align:center; }
+.ui .band-banner p:not(.bb-title){ text-align:center; font-weight:600; }
+@media (min-width:1000px){ .ui .band-banner:not(.is-tool){ height:200px; } }
+/* S3/N5 course colour: Berry (teacher, 10 Dec). Moves into band-banner.css .bb-s3n5 with the batch. */
+.ui .bb-s3n5{ --bb-a:#8c1d4d; --bb-b:#8c1d4d; --bb-acc:#8c1d4d; --bb-acc-dk:#f39bbf; background-color:#8c1d4d; }
+/* drawn art: a wide arrangement and a narrow one */
+/* the accent is a stroke attribute on the drawing itself: page CSS does not reach inside <use> copies */
+.ui .bb-art-phone{ display:none; }
+/* under 1000 px the title is too wide for three drawings each side: the six go in a row above it */
+@media (max-width:999px){ .ui .bb-art-wide{ display:none; } .ui .bb-art-phone{ display:block; } }
+/* home badge and menu button (teacher, 10 Dec): same places (RS, Sep 2026), but no box. They sit on the banner
+   in white; once the banner has scrolled away (site-ui.js sets .ui-past-banner) they sit on the plain sub-nav bar in ink. */
+.ui .site-home-badge,.ui .site-menu-button{ border:0; border-radius:var(--r); box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none;
+  background:transparent; color:#fff; transition:background-color .15s ease, color .15s ease; }
+.ui .site-home-badge:hover,.ui .site-menu-button:hover{ background:rgba(255,255,255,.14); box-shadow:none; transform:none; }
+.ui.ui-past-banner .site-home-badge,.ui.ui-past-banner .site-menu-button{ color:var(--text); background:var(--bg0,var(--card)); }
+.ui.ui-past-banner .site-home-badge:hover,.ui.ui-past-banner .site-menu-button:hover{ background:color-mix(in srgb,var(--text) 8%,var(--bg0,var(--card))); }
+.ui .site-menu-button:focus-visible{ box-shadow:none; }
+
+/* the drawer: one solid colour, a rule on its edge instead of a shadow, 6 px corners, no pills */
+.ui .site-menu-drawer{ background:var(--card) !important; background-image:none !important; box-shadow:none; border-left:1px solid var(--rule);
+  -webkit-backdrop-filter:none; backdrop-filter:none; }
+.ui .site-menu-close,.ui .site-menu-summary,.ui .site-menu-group,.ui .site-menu-soon,.ui .site-menu-level-list a,
+.ui .site-search-input,.ui .site-search-hit,.ui .site-search-text-btn,.ui .site-search-recent-btn,.ui .site-search-chip{ border-radius:var(--r); box-shadow:none; }
+.ui .site-menu-level-toggle{ border-radius:0 var(--r) var(--r) 0; }
+
+/* ---------- sticky sub-nav: solid, no box ---------- */
+.ui .subnav-wrap{ position:sticky; top:0; z-index:320;
+  padding-top:calc(var(--sp-1) + env(safe-area-inset-top)); padding-bottom:var(--sp-1);
+  background:var(--bg0,var(--card)); border-bottom:1px solid var(--rule-soft); }
+.ui .subnav{ display:flex; align-items:center; gap:var(--sp-2); max-width:1076px; margin:0 auto; padding:0 var(--sp-2);
+  border:0; border-radius:0; background:none; box-shadow:none; }
+.ui .subnav-links{ display:flex; gap:var(--sp-2); flex:1; min-width:0; overflow-x:auto; scrollbar-width:none; }
+.ui .subnav-links::-webkit-scrollbar{ display:none; }
+.ui .subnav-link{ flex:none; display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:44px; padding:0 4px; white-space:nowrap;
+  font-weight:800; font-size:1rem; color:var(--text); text-decoration:none; border-bottom:3px solid transparent; }
+.ui .subnav-link:hover{ border-bottom-color:var(--accent); }
+.ui .subnav-link.is-back{ color:var(--accent-2); }
+.ui .subnav-link:focus-visible{ outline:var(--focus-ring,3px solid var(--accent)); outline-offset:-2px; }
+.ui .subnav-count{ flex:none; font-weight:600; font-size:.9rem; color:var(--muted); white-space:nowrap; }
+.ui .subnav-count:empty{ display:none; }
+@media (max-width:599px){
+  .ui .subnav-links{ gap:var(--sp-1); -webkit-mask-image:linear-gradient(90deg,#000 82%,transparent); mask-image:linear-gradient(90deg,#000 82%,transparent); }
+  .ui .subnav-link{ font-size:.95rem; }
+  .ui .subnav-link .sn-long{ display:none; }
+  .ui .subnav-count{ display:none; }
+}
+/* the corner counter repeats the sub-nav count and sat over the table: off on unit hubs (item 12) */
+.ui.is-unit-hub .prog-counter{ display:none; }
+
+/* ---------- the bordered button (option C, teacher 10 Dec): icon + name, the line under ---------- */
+.ui .btn-grid{ display:grid; gap:var(--sp-2); grid-template-columns:1fr; }
+.ui .btn-grid.is-4{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media (min-width:600px){ .ui .btn-grid.is-3{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (min-width:1000px){ .ui .btn-grid.is-4{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+.ui .btn-tile{ display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-areas:"ic nm" "ln ln";
+  column-gap:.7rem; row-gap:.5rem; align-items:center; align-content:start; padding:1rem;
+  border:1px solid var(--rule); border-radius:var(--r); background:var(--card); color:var(--text); text-decoration:none;
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.ui .btn-tile > svg{ grid-area:ic; width:40px; height:40px; display:block; color:var(--text); --ic-accent:var(--accent); }
+.ui .btn-tile .bt-name{ grid-area:nm; font-weight:800; font-size:1.05em; line-height:1.25; }
+.ui .btn-tile .bt-line{ grid-area:ln; font-weight:500; font-size:.9em; line-height:1.45; color:var(--muted); }
+.ui .btn-tile .bt-line b{ font-weight:800; color:var(--text); }
+.ui .btn-tile:hover,.ui .btn-tile:focus-visible{ background:color-mix(in srgb,var(--text) 6%,var(--card)); }
+.ui .btn-tile:focus-visible{ outline:var(--focus-ring,3px solid var(--accent)); outline-offset:2px; }
+@media (max-width:599px){
+  .ui .btn-grid.is-4 .btn-tile{ grid-template-areas:"ic" "nm" "ln"; grid-template-columns:1fr; padding:.8rem; }
+  .ui .btn-grid.is-4 .btn-tile > svg{ width:34px; height:34px; }
+}
+.ui .ext-mark{ font-weight:900; margin-left:.25em; }
+
+/* ---------- the ruled list: booklet table, link cells are the buttons (D23) ----------
+   One grid per row, same columns as the header row. The I-can <details> is display:contents, so
+   its summary sits in the last column and its list opens full width under the row. */
+.ui .ruled{ --cols:3.2em minmax(0,1fr) repeat(4,6.4em) 6.4em; margin:0; border-bottom:1px solid var(--rule); }
+.ui .ruled-row{ display:grid; grid-template-columns:var(--cols); align-items:stretch; column-gap:4px;
+  border-top:1px solid var(--rule-soft); padding:3px 0; }
+/* the header row keeps the body font size, so its em columns match the rows below; only the labels are smaller */
+.ui .ruled-head{ border-top:0; border-bottom:1px solid var(--ui-head); padding:0 0 .25rem; align-items:end;
+  color:var(--ui-head); font-weight:700; }
+.ui .ruled-head > span{ font-size:.9em; }
+.ui .ruled-head + .ruled-row{ border-top:0; }
+/* label padding in the label's own (0.9) em, so its text starts where the cell text starts */
+.ui .ruled-head > span{ padding:0 calc(.35em / .9); }
+.ui .ruled-head .rc-c{ text-align:center; }
+.ui .ruled.is-tools .ruled-head > span:first-child{ padding-left:calc(.6em / .9); }
+.ui .ruled.is-tools .ruled-head > span:nth-child(2){ padding-left:calc(.5em / .9); }
+.ui .rc-num{ display:flex; align-items:center; font-weight:600; color:var(--muted); padding-left:.35rem; font-variant-numeric:tabular-nums; }
+.ui .rc-name{ display:flex; align-items:center; min-height:44px; margin:0; padding:0 .35rem; line-height:1.25; color:var(--text); }
+body.ui main h3.rc-name{ font-size:1em; font-weight:600; }
+.ui .rc-sub{ display:block; font-size:.85em; color:var(--muted); }
+.ui .rc-line{ align-self:center; margin:0; padding:.35rem .5rem; font-weight:500; font-size:.92em; line-height:1.45; }
+.ui .rc-line b{ font-weight:800; }
+/* the link cell: whole cell is the target, pale tint, the word only */
+.ui .rc-link,.ui .ruled .rt-lesson > summary{ display:flex; align-items:center; justify-content:center; min-height:44px; min-width:44px;
+  padding:0 .3rem; border-radius:var(--r); text-align:center; text-decoration:none; font-weight:600; font-size:.92em; line-height:1.15;
+  color:var(--text); background:color-mix(in srgb,var(--ui-theme) 11%,var(--card)); -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.ui .rc-link:hover,.ui .rc-link:focus-visible,.ui .ruled .rt-lesson > summary:hover{ background:color-mix(in srgb,var(--ui-theme) 20%,var(--card)); }
+.ui .rc-link.is-practice{ background:color-mix(in srgb,var(--accent) 14%,var(--card)); color:var(--accent-2); font-weight:800; }
+.ui .rc-link.is-practice:hover,.ui .rc-link.is-practice:focus-visible{ background:color-mix(in srgb,var(--accent) 26%,var(--card)); }
+.ui .rc-link:focus-visible,.ui .ruled .rt-lesson > summary:focus-visible{ outline:var(--focus-ring,3px solid var(--accent)); outline-offset:-3px; }
+.ui .rc-none{ display:flex; align-items:center; justify-content:center; color:var(--muted); }
+@media (prefers-color-scheme:dark){
+  .ui .rc-link,.ui .ruled .rt-lesson > summary{ background:color-mix(in srgb,#fff 8%,var(--card)); }
+  .ui .rc-link:hover,.ui .rc-link:focus-visible,.ui .ruled .rt-lesson > summary:hover{ background:color-mix(in srgb,#fff 16%,var(--card)); }
+  .ui .rc-link.is-practice{ background:color-mix(in srgb,var(--accent) 18%,var(--card)); }
+}
+
+/* the I-can cell: a tick count and a + that opens the list (item 8) */
+.ui .ruled .rt-lesson{ display:contents; }
+.ui .ruled .rt-lesson > summary{ list-style:none; cursor:pointer; gap:.45rem; border:0; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.ui .ruled .rt-lesson > summary::-webkit-details-marker{ display:none; }
+.ui .ruled .rt-lesson > summary::after{ content:"+"; font-weight:800; font-size:1.15em; }
+.ui .ruled .rt-lesson[open] > summary::after{ content:"–"; }
+.ui .ruled .rt-tag{ padding:0; border:0; background:none; border-radius:0; color:inherit; font-size:1em; }
+.ui .ruled .rt-tag.done{ background:none; color:var(--accent-2); font-weight:800; }
+.ui .ruled .rt-lesson::details-content{ grid-column:1/-1; }
+.ui .ruled .rt-list{ margin:.35rem 0 .4rem 3.2em; padding:0 .5rem; border-left:2px solid var(--ui-head); }
+.ui .ruled .rt-list label{ border-bottom-color:var(--rule-soft); font-weight:500; }
+
+/* phone (i) two lines a lesson: number + name + ticks, then the four link cells */
+@media (max-width:699px){
+  .ui .ruled.is-lessons .ruled-head{ display:none; }
+  .ui .ruled.is-lessons .ruled-row{ grid-template-columns:2.2em repeat(4,minmax(0,1fr));
+    grid-template-areas:"num name name name ican" "num c1 c2 c3 c4"; row-gap:4px; padding:4px 0 6px; }
+  .ui .is-lessons .rc-num{ grid-area:num; align-items:flex-start; padding-top:.7rem; padding-left:0; }
+  .ui .is-lessons .rc-name{ grid-area:name; }
+  .ui .is-lessons .rc-c1{ grid-area:c1; } .ui .is-lessons .rc-c2{ grid-area:c2; }
+  .ui .is-lessons .rc-c3{ grid-area:c3; } .ui .is-lessons .rc-c4{ grid-area:c4; }
+  .ui .is-lessons .rt-lesson > summary{ grid-area:ican; }
+  .ui .is-lessons .rt-lesson::details-content{ grid-column:1/-1; grid-row:3; }
+  .ui .ruled .rt-list{ margin-left:2.2em; }
+}
+/* phone (ii) one line: short words in the header */
+@media (max-width:699px){
+  .ui .ruled.is-lessons.ph-one .ruled-head{ display:grid; }
+  .ui .ruled.is-lessons.ph-one .ruled-head > span{ font-size:.78em; padding:0 .1rem; }
+  .ui .ruled.is-lessons.ph-one .ruled-row{ grid-template-columns:1.7em minmax(0,1fr) 2.9em 2.4em 3.9em 2.9em 3.1em; grid-template-areas:none; column-gap:2px; row-gap:0; padding:2px 0; }
+  .ui .ph-one .rc-num,.ui .ph-one .rc-name,.ui .ph-one .rc-c1,.ui .ph-one .rc-c2,.ui .ph-one .rc-c3,.ui .ph-one .rc-c4,
+  .ui .ph-one .rt-lesson > summary{ grid-area:auto; }
+  .ui .ph-one .rc-num{ align-items:center; padding-top:0; font-size:.85em; }
+  .ui .ph-one .rc-name{ font-size:.9em; padding:0 .2rem; }
+  .ui .ph-one .rc-link,.ui .ph-one .rt-lesson > summary{ font-size:.78em; padding:0 .1rem; }
+  .ui .ph-one .rt-lesson > summary::after{ content:none; }
+  .ui .ph-one .rt-lesson::details-content{ grid-row:auto; }
+  .ui .ph-one .w-long{ display:none; }
+}
+.ui .w-short{ display:none; }
+@media (max-width:699px){ .ui .ph-one .w-short{ display:inline; } }
+
+/* tests and quizzes: one table, Paper and Answers under Practice and Learn (item 10) */
+.ui .ruled.is-tests .rc-wide{ grid-column:1 / span 4; }
+.ui .ruled.is-tests .rc-p{ grid-column:5; }
+.ui .ruled.is-tests .rc-a{ grid-column:6; }
+@media (max-width:699px){
+  .ui .ruled.is-tests{ --cols:minmax(0,1fr) 5.4em 5.8em; }
+  .ui .ruled.is-tests .rc-wide{ grid-column:1; } .ui .ruled.is-tests .rc-p{ grid-column:2; } .ui .ruled.is-tests .rc-a{ grid-column:3; }
+}
+
+/* Start here on a unit hub: tool button | what it does (item 9) */
+.ui .ruled.is-tools{ --cols:minmax(0,17em) minmax(0,1fr); }
+.ui .rc-link.rc-tool{ justify-content:flex-start; gap:.6rem; padding:.3rem .6rem; text-align:left; font-weight:700; }
+.ui .rc-tool > svg{ flex:none; width:30px; height:30px; color:var(--text); --ic-accent:var(--accent); }
+@media (max-width:699px){
+  .ui .ruled.is-tools{ --cols:1fr; }
+  .ui .ruled.is-tools .ruled-head{ display:none; }
+  .ui .ruled.is-tools .rc-line{ padding:.3rem .2rem .2rem; }
+}
+
+/* Topics on a course hub: every unit in course order; built ones are buttons in their colour (item 2) */
+.ui .ruled.is-units{ --cols:minmax(0,15em) minmax(0,1fr) 8.5em; }
+.ui .rc-unit{ display:flex; align-items:center; justify-content:flex-start; gap:.65rem; padding:.3rem .6rem; min-height:52px;
+  font-weight:800; font-size:1.02em; text-align:left; }
+.ui a.rc-unit{ background:color-mix(in srgb,var(--theme-a) 12%,var(--card)); color:var(--theme-a); }
+.ui a.rc-unit:hover,.ui a.rc-unit:focus-visible{ background:color-mix(in srgb,var(--theme-a) 22%,var(--card)); }
+.ui .rc-unit .ut-chip{ flex:none; width:38px; height:38px; border-radius:4px; background:var(--card); display:grid; place-items:center; border:1px solid var(--rule-soft); }
+.ui .rc-unit .ut-chip svg{ width:32px; height:32px; color:var(--text); --ic-accent:var(--theme-acc,var(--accent)); }
+.ui .is-soon .rc-unit{ color:var(--muted); font-weight:600; }
+.ui .is-soon .rc-unit > svg{ width:30px; height:30px; margin:0 4px; opacity:.7; color:var(--muted); --ic-accent:var(--muted); }
+.ui .is-soon .rc-line{ color:var(--muted); }
+.ui .rc-count{ align-self:center; margin:0; padding:0 .4rem; text-align:right; font-weight:600; font-size:.9em; color:var(--muted); }
+@media (prefers-color-scheme:dark){
+  .ui a.rc-unit{ background:color-mix(in srgb,#fff 8%,var(--card)); color:var(--theme-head-dk,var(--text)); }
+  .ui a.rc-unit:hover,.ui a.rc-unit:focus-visible{ background:color-mix(in srgb,#fff 16%,var(--card)); }
+  .ui .rc-unit .ut-chip svg{ --ic-accent:var(--theme-acc-dk,var(--accent)); }
+}
+@media (max-width:699px){
+  .ui .ruled.is-units{ --cols:minmax(0,1fr) auto; }
+  .ui .ruled.is-units .ruled-row{ grid-template-areas:"unit unit" "line count"; }
+  .ui .ruled.is-units .rc-unit{ grid-area:unit; } .ui .ruled.is-units .rc-line{ grid-area:line; padding-left:.2rem; }
+  .ui .ruled.is-units .rc-count{ grid-area:count; }
+  .ui .ruled.is-units .is-soon{ grid-template-areas:"unit line"; grid-template-columns:minmax(0,1fr) auto; }
+  .ui .ruled.is-units .is-soon .rc-count{ display:none; }
+}
+
+/* ---------- progress: a sentence, then a thin square bar (item 7) ---------- */
+.ui .rt-head{ margin:0 0 var(--sp-2); }
+.ui .rt-total,.ui .prog-line{ margin:0 0 .35rem; font-weight:700; color:var(--text); }
+.ui .rt-bar,.ui main .prog-bar{ height:8px; min-height:0; margin:0 0 .5rem; border-radius:0; border:1px solid var(--rule); background:var(--card); overflow:hidden; }
+.ui .rt-bar > div,.ui main .prog-bar-fill{ height:100%; border-radius:0; background:var(--accent); transition:width .2s ease; }
+.ui .rt-note{ margin:0; font-size:.9em; }
+/* Clear all ticks: a quiet text button under the table (item 12) */
+.ui .rt-reset{ display:block; margin:.3rem 0 0 auto; min-height:44px; padding:0 .4rem; border:0; border-radius:var(--r); background:none;
+  box-shadow:none; color:var(--muted); font:inherit; font-size:.9em; font-weight:600; cursor:pointer; }
+.ui .rt-reset:hover{ background:color-mix(in srgb,var(--text) 6%,transparent); color:var(--text); }
+
+/* course hub progress panel (progress.js, plain mode): one line, bar, stats, the button (item 3) */
+.ui main .prog-stats{ margin:0 0 var(--sp-2); font-weight:500; color:var(--muted); }
+.ui main .prog-guide-btn{ min-height:44px; padding:0 1rem; border:1px solid var(--rule); border-radius:var(--r); background:var(--card);
+  box-shadow:none; color:var(--text); font:inherit; font-weight:700; cursor:pointer; }
+.ui main .prog-guide-btn:hover{ background:color-mix(in srgb,var(--text) 6%,var(--card)); }
+
+/* wide screens: Lessons above Start here on a unit hub, so the list starts on the class screen */
+@media (min-width:1000px){
+  .ui.unit-first main.page-wrap{ display:flex; flex-direction:column; }
+  .ui.unit-first #lessons{ order:-1; }
+  .ui.unit-first #lessons > h2{ margin-top:var(--sp-3); }
+}
+
+/* ---------- tips: ruled rows with + and – (item 11) ---------- */
+.ui .extras{ display:block; border-bottom:1px solid var(--rule); }
+.ui .fold{ border:0; border-top:1px solid var(--rule-soft); border-radius:0; background:none; }
+.ui .fold:first-child{ border-top:0; }
+.ui .fold > summary{ list-style:none; cursor:pointer; display:flex; align-items:center; gap:var(--sp-1);
+  min-height:48px; padding:0 .35rem; font-weight:700; color:var(--text); background:none; border-radius:var(--r);
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.ui .fold > summary:hover{ background:color-mix(in srgb,var(--text) 5%,transparent); }
+.ui .fold > summary::-webkit-details-marker{ display:none; }
+.ui .fold > summary::after{ content:"+"; margin-left:auto; font-weight:800; font-size:1.15em; }
+.ui .fold[open] > summary::after{ content:"–"; }
+.ui .fold > summary:focus-visible{ outline:var(--focus-ring,3px solid var(--accent)); outline-offset:-3px; }
+.ui .fold-body{ padding:0 .35rem var(--sp-3); line-height:1.6; font-weight:500; }
+.ui .fold-body > :first-child{ margin-top:0; }
+.ui .fold-body ul,.ui .fold-body ol{ margin:0; padding-left:1.3rem; }
+.ui .fold-body li{ margin:.3rem 0; }
+.ui .fold .cmd{ border-radius:var(--r); box-shadow:none; }
+
+/* ---------- credit line ---------- */
+.ui .credit-line{ margin:var(--sp-4) 0 0; font-size:.85rem; line-height:1.5; color:var(--muted); }
+.ui .credit-line a{ color:var(--accent-2); font-weight:700; }
+
+@media (prefers-reduced-motion:reduce){ .ui .rt-bar > div,.ui main .prog-bar-fill{ transition:none; } }
+@media print{ .ui .subnav-wrap{ display:none; } .ui .fold-body{ display:block; } }
+
+/* ---------- Further practice block (PAGE-STANDARD §5, PX-1..7; round 2, 11 Dec 2026) ----------
+   The Start here tools pattern: source button (mark, name, ↗ on the source line) | the resource's own title | its role.
+   .ui-island lets the block use this sheet on a page not yet moved across (topic and practice pages, D14). */
+.ui .xb{ margin:var(--sp-3) 0 0; }
+.ui .xb > h3{ margin:0 0 .35rem; font-size:var(--ui-h3); font-weight:900; color:var(--ui-head); }
+.ui .ruled.is-ext{ --cols:minmax(0,13em) minmax(0,1fr) 6.4em; }
+.ui .ruled.is-ext .rc-role{ display:flex; align-items:center; justify-content:flex-end; padding:0 .5rem; font-size:.85em; font-weight:600; color:var(--muted); }
+@media (max-width:699px){
+  .ui .ruled.is-ext{ --cols:minmax(0,1fr) auto; }
+  .ui .ruled.is-ext .ruled-head{ display:none; }
+  .ui .ruled.is-ext .rc-tool{ grid-column:1 / -1; }
+  .ui .ruled.is-ext .rc-line{ padding:.3rem .2rem .2rem; }
+}
+
+/* Learn and practice pages (N5 Physics batch, 11 Dec 2026): the older components on .ui pages, flattened to the
+   approved look (PY rules, D35): 6 px corners, no gradients, sentence-case tags, solid buttons, 44 px targets. */
+.ui main :is(.prog-meter,.missed,.tp-step,.keypoint,.misc-card,.exam-item,.reveal,.prog-cloze,.btn,.pp-opt){ border-radius:var(--r); }
+.ui :is(.kp-tag,.er-tag,.misc-tag,.band){ text-transform:none; letter-spacing:0; }
+.ui main .btn{ background-image:none; box-shadow:none; min-height:44px; }
+.ui main .btn.primary{ background:var(--ui-theme); border-color:var(--ui-theme); color:var(--theme-ink,#fff); }
+.ui .subnav-cta{ background:var(--ui-theme); background-image:none; color:var(--theme-ink,#fff); border-radius:var(--r);
+  box-shadow:none; min-height:44px; display:inline-flex; align-items:center; }
+.ui .site-menu-drawer :is(a,button){ border-radius:var(--r); }
+/* Practice-page visual pass (11 Dec): pills become 6 px buttons; no accent stripe on the gap-fill card (D35);
+   the floating badge chip overlapped the gap-fill on phones, so phones show the count on the unit hub only. */
+.ui main :is(.top-pill,.try-link,.deck-pill,.band){ border-radius:var(--r); }
+.ui main :is(.top-pill,.try-link,.deck-pill){ min-height:44px; display:inline-flex; align-items:center; }
+.ui main .prog-cloze{ border:1px solid var(--rule-soft); border-left-width:1px; background:transparent; }
+@media (max-width:699px){ .ui .prog-counter{ display:none; } }
