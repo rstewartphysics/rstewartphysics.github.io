@@ -31,6 +31,8 @@ COURSE = {
 # "unit_css", "back_label"; "lessons" is then the hub, and the lesson anchor its row.
 # N5 Engineering Science (26 Nov 2026, rule 106): the Engineering sheet, its own drawn banner (a
 # hub-tile sprite mark on the chip) and <main class="container">. "eng_mark" switches it on.
+# Engineering batch D (13 Dec 2026): the eng pages move to the drawn eng-* banners on body.ui ("bb", "art",
+# "mark": "eng", "themes_css": eng-themes.css, "ui"); "eng_mark" is then dropped.
 
 
 def q(s):
@@ -181,6 +183,7 @@ def check_section(d):
 def banner(d, c):
     if not c.get("eng_mark"):
         art = f' art="{c["art"]}"' if c.get("art") else ""
+        art += f' mark="{c["mark"]}"' if c.get("mark") else ""
         return f'{{% include band-banner.html s="{c["bb"]}"{art} title="{q(d["title"])}" sub="{q(d["kicker"])}" %}}'
     return f'''{{% include eng-icons.html %}}
 
@@ -288,7 +291,7 @@ search_keywords: {d["search_keywords"]}
   <script src="/assets/js/practice-page.js" defer></script>
 
   <link rel="stylesheet" href="{c["css"]}">
-  <link rel="stylesheet" href="/assets/css/practice-page.css?v=pp-20261124s3">{f'{chr(10)}  <link rel="stylesheet" href="{c["unit_css"]}">' if c.get("unit_css") else ""}{f'{chr(10)}  <link rel="stylesheet" href="/assets/css/s3-themes.css">{chr(10)}  <link rel="stylesheet" href="/assets/css/site-ui.css">{chr(10)}  <script src="/assets/js/site-ui.js" defer></script>' if c.get("ui") else ""}
+  <link rel="stylesheet" href="/assets/css/practice-page.css?v=pp-20261124s3">{f'{chr(10)}  <link rel="stylesheet" href="{c["unit_css"]}">' if c.get("unit_css") else ""}{f'{chr(10)}  <link rel="stylesheet" href="{c.get("themes_css", "/assets/css/s3-themes.css")}">{chr(10)}  <link rel="stylesheet" href="/assets/css/site-ui.css">{chr(10)}  <script src="/assets/js/site-ui.js" defer></script>' if c.get("ui") else ""}
 
   <title>{title_plain} — {c["name"]}</title>
   {{% include site-head-icons.html %}}
