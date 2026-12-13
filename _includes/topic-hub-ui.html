@@ -1,0 +1,128 @@
+{% comment %}
+  DRAFT round 5 (site audit 2027, Phase 0b pilot): the unit hub body in the shared style (site-ui.css v0.2).
+  Same data as topic-hub.html (_data/topics/<topic>.yml). Order:
+  Start here (theme bands) → Lessons (ruled list, link cells are the buttons, I-can total = progress) →
+  Tests and quizzes (ruled lists) → folded tips. The page holds the sub-nav and the credit line.
+  Usage: {% include topic-hub-ui.html topic="n5-space" phone="one" %}   (phone="one": phone layout ii)
+{% endcomment %}{% assign t = site.data.topics[include.topic] %}{% assign h = t.hub %}{% assign rt = h.revise_test %}
+{%- assign decks = nil %}{% for ar in site.data["s3-n5"].hub.areas %}{% if ar.id == t.unit %}{% assign decks = ar.blocks[0].lessons %}{% endif %}{% endfor %}
+{%- assign ta = nil %}{% assign taa = nil %}{% assign tb = nil %}{% assign tba = nil %}
+{%- for r in h.revise %}{% case r.name %}{% when "Practice Test A" %}{% assign ta = r %}{% when "Test A answers" %}{% assign taa = r %}{% when "Practice Test B" %}{% assign tb = r %}{% when "Test B answers" %}{% assign tba = r %}{% endcase %}{% endfor %}
+{%- assign nt = '<span class="visually-hidden">, PDF, opens in a new tab</span>' %}
+
+<section id="start" aria-labelledby="start-title">
+  <h2 class="section-title" id="start-title">Start here</h2>
+  <div class="ruled is-tools">
+    <div class="ruled-row ruled-head" aria-hidden="true"><span>Tool</span><span>What it does</span></div>
+{%- for r in h.revise %}{% if r.name contains "booklet" or r.name contains "Stepper" or r.name contains "DELTA" or r.name contains "Finder" %}
+    <div class="ruled-row">
+      <a class="rc-link rc-tool{% if r.recipe %} is-rec{% endif %}" href="{{ r.href }}"{% if r.external or r.external_pdf %} target="_blank" rel="noopener"{% endif %}{% if r.aria %} aria-label="{{ r.aria }}"{% endif %}>
+        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#{{ r.icon }}"/></svg><span>{{ r.name }}{% if r.external %}<span class="ext-mark" aria-hidden="true">↗</span>{% endif %}</span></a>
+      <p class="rc-line">{% if r.recipe %}<b>Recommended.</b> {% endif %}{{ r.body }}</p>
+    </div>
+{%- endif %}{% endfor %}
+  </div>
+</section>
+
+<section id="lessons" class="rt" aria-labelledby="rt-title" data-rt-store="{{ rt.store }}">
+  <h2 id="rt-title">{{ rt.title }}</h2>
+  <div class="rt-head">
+    <p class="rt-total" aria-live="polite"></p>
+    <div class="rt-bar" aria-hidden="true"><div></div></div>
+    <p class="muted rt-note">Open <i>I can</i> and tick what you could do in the test without your notes. {{ rt.intro }}</p>
+  </div>
+  <div class="ruled is-lessons{% if include.phone == 'one' %} ph-one{% endif %}">
+    <div class="ruled-row ruled-head" aria-hidden="true">
+      <span>No.</span><span>Lesson</span><span class="rc-c">Slides</span><span class="rc-c"><span class="w-long">Answers</span><span class="w-short">Ans</span></span><span class="rc-c">Practice</span><span class="rc-c">Learn</span><span class="rc-c"><span class="w-long">I can</span><span class="w-short">✓</span></span>
+    </div>
+{%- for l in rt.lessons %}{% assign num = l.id | remove: "l" | plus: 0 %}{% assign d = nil %}{% for x in decks %}{% if x.n == num %}{% assign d = x %}{% endif %}{% endfor %}
+    <article class="ruled-row" id="{{ t.unit }}-{{ l.id }}" aria-labelledby="lrow-{{ l.id }}">
+      <span class="rc-num" aria-hidden="true">{{ l.id | upcase }}</span>
+      <h3 class="rc-name" id="lrow-{{ l.id }}"><span class="visually-hidden">Lesson {{ num }}: </span>{{ l.title }}</h3>
+{%- if d %}
+      <a class="rc-link rc-c1" href="/classes/s3-physics/slides/{{ d.deck }}.pdf" target="_blank" rel="noopener">Slides<span class="visually-hidden"> for lesson {{ num }}</span>{{ nt }}</a>
+{%- else %}
+      <span class="rc-none rc-c1" aria-hidden="true">–</span>
+{%- endif %}
+{%- if d.answers %}
+      <a class="rc-link rc-c2" href="/classes/s3-physics/slides/{{ d.deck }}-answers.pdf" target="_blank" rel="noopener"><span class="w-long">Answers</span><span class="w-short" aria-hidden="true">Ans</span><span class="visually-hidden"> for lesson {{ num }} slides</span>{{ nt }}</a>
+{%- else %}
+      <span class="rc-none rc-c2"><span aria-hidden="true">–</span><span class="visually-hidden">No answer slides for lesson {{ num }}</span></span>
+{%- endif %}
+      <a class="rc-link rc-c3 is-practice" href="{{ l.practice }}">Practice<span class="visually-hidden"> for lesson {{ num }}</span></a>
+      <a class="rc-link rc-c4" href="{{ l.learn }}">Learn<span class="visually-hidden"> lesson {{ num }}</span></a>
+      <details class="rt-lesson" id="rt-{{ l.id }}">
+        <summary><span class="visually-hidden">I can list for lesson {{ num }}, ticked: </span><span class="rt-tag" data-rt-count="{{ l.id }}">0/{{ l.ican.size }}</span></summary>
+        <div class="rt-list">
+{%- for i in l.ican %}
+          <label><input type="checkbox" data-rt-lesson="{{ l.id }}" data-rt-key="{{ l.id }}-{{ forloop.index }}"><span>{{ i }}</span></label>
+{%- endfor %}
+        </div>
+      </details>
+    </article>
+{%- endfor %}
+  </div>
+  <button class="rt-reset" type="button" hidden>Clear all ticks</button>
+</section>
+
+<section id="tests" aria-labelledby="tests-title">
+  <h2 id="tests-title">Tests and quizzes</h2>
+  <div class="ruled is-tests">
+    <div class="ruled-row ruled-head" aria-hidden="true"><span class="rc-wide">Test or quiz</span><span class="rc-c rc-p">Paper</span><span class="rc-c rc-a">Answers</span></div>
+{%- for pair in (1..2) %}{% if pair == 1 %}{% assign tt = ta %}{% assign aa = taa %}{% else %}{% assign tt = tb %}{% assign aa = tba %}{% endif %}{% if tt %}
+    <article class="ruled-row" aria-labelledby="test-{{ pair }}">
+      <h3 class="rc-name rc-wide" id="test-{{ pair }}"><span>{{ tt.name }}<span class="rc-sub">{{ tt.body | split: "· " | last }}</span></span></h3>
+      <a class="rc-link rc-p is-practice" href="{{ tt.href }}" target="_blank" rel="noopener">Paper<span class="visually-hidden"> for {{ tt.name }}</span>{{ nt }}</a>
+{%- if aa %}
+      <a class="rc-link rc-a" href="{{ aa.href }}" target="_blank" rel="noopener">Answers<span class="visually-hidden"> for {{ tt.name }}</span>{{ nt }}</a>
+{%- else %}
+      <span class="rc-none rc-a" aria-hidden="true">–</span>
+{%- endif %}
+    </article>
+{%- endif %}{% endfor %}
+{%- for r in h.revise %}{% if r.name contains "quiz" %}
+    <article class="ruled-row" aria-labelledby="quiz-{{ forloop.index }}">
+      <h3 class="rc-name rc-wide" id="quiz-{{ forloop.index }}"><span>{{ r.name }}<span class="rc-sub">{{ r.body }}</span></span></h3>
+      <a class="rc-link rc-p is-practice" href="{{ r.href }}">Start<span class="visually-hidden"> the {{ r.name }}</span></a>
+      <span class="rc-none rc-a" aria-hidden="true">–</span>
+    </article>
+{%- endif %}{% endfor %}
+  </div>
+</section>
+
+<section id="extras" aria-labelledby="extras-title">
+  <h2 class="section-title" id="extras-title">Tips</h2>
+  <div class="extras">
+    <details class="fold">
+      <summary>{{ rt.route_title }}</summary>
+      <div class="fold-body">
+        <ol class="rt-route">
+{%- for s in rt.route %}
+          <li>{% if s.href %}{% assign parts = s.text | split: s.link %}{{ parts[0] }}<a href="{{ s.href }}"{% if s.external or s.pdf %} target="_blank" rel="noopener"{% endif %}>{{ s.link }}</a>{% if s.external or s.pdf %}<span class="visually-hidden"> (opens in a new tab)</span>{% endif %}{{ parts[1] }}{% else %}{{ s.text }}{% endif %}</li>
+{%- endfor %}
+        </ol>
+      </div>
+    </details>
+    <details class="fold">
+      <summary>Where to find {{ t.title }} questions</summary>
+      <div class="fold-body">
+        <ul>
+{%- for r in h.revise %}{% if r.recipe %}
+          <li><a href="{{ r.href }}" target="_blank" rel="noopener">{{ r.name }}</a><span class="visually-hidden"> (opens in a new tab)</span>: {{ r.recipe }}</li>
+{%- endif %}{% endfor %}
+        </ul>
+      </div>
+    </details>
+    <details class="fold" id="command-words">
+      <summary>Command words: what gets the mark</summary>
+      <div class="fold-body">
+        <dl class="cmd-strip">
+{%- for c in h.command_words %}
+          <div class="cmd"><dt>{{ c.word }}</dt><dd>{{ c.marks }}</dd></div>
+{%- endfor %}
+        </dl>
+        <p class="cmd-marks">{{ h.marks_line }}</p>
+      </div>
+    </details>
+  </div>
+</section>

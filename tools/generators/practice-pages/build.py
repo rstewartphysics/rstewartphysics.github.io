@@ -224,12 +224,18 @@ def page(d):
         '      <h2 id="err-title">Errors that cost marks</h2>\n'
         '      <ul class="err-list">' + "".join(f"<li>{esc(e)}</li>" for e in errs) + '</ul>\n'
         '    </section>')
+    xb = d.get("xb")
+    # PP-2: with "xb", outside links come only from the resource map; keep_going keeps the site's own links
+    kg = [k for k in d["keep_going"] if not (xb and k.get("href", "").startswith("http"))]
     more = "".join(
-        (f'<li><a class="try-link" href="{k["href"]}" target="_blank" rel="noopener">{esc(k["label"])} '
+        (f'<li><a class="try-link" href="{k["href"]}"{" target=" + chr(34) + "_blank" + chr(34) + " rel=" + chr(34) + "noopener" + chr(34) if k["href"].endswith(".pdf") else ""}>{esc(k["label"])}</a>'
+         if xb and k.get("href") else
+         f'<li><a class="try-link" href="{k["href"]}" target="_blank" rel="noopener">{esc(k["label"])} '
          f'<span aria-hidden="true">↗</span></a>' if k.get("href") else
          f'<li><span class="more-label">{esc(k["label"])}</span>')
         + f'<span class="more-role">{esc(k["role"])}</span></li>'
-        for k in d["keep_going"])
+        for k in kg)
+    xb_html = (f'\n    {{% include external-block.html course="{xb["course"]}" area="{xb["area"]}" end=true %}}\n' if xb else "")
     cred = "; ".join(d["credits"])
     n_mc = len(warm) + len(mcs)
     title_plain = strip_tags(d["title"])
@@ -277,7 +283,7 @@ search_keywords: {d["search_keywords"]}
   <script src="/assets/js/practice-page.js" defer></script>
 
   <link rel="stylesheet" href="{c["css"]}">
-  <link rel="stylesheet" href="/assets/css/practice-page.css?v=pp-20261124s3">{f'{chr(10)}  <link rel="stylesheet" href="{c["unit_css"]}">' if c.get("unit_css") else ""}
+  <link rel="stylesheet" href="/assets/css/practice-page.css?v=pp-20261124s3">{f'{chr(10)}  <link rel="stylesheet" href="{c["unit_css"]}">' if c.get("unit_css") else ""}{f'{chr(10)}  <link rel="stylesheet" href="/assets/css/s3-themes.css">{chr(10)}  <link rel="stylesheet" href="/assets/css/site-ui.css">{chr(10)}  <script src="/assets/js/site-ui.js" defer></script>' if c.get("ui") else ""}
 
   <title>{title_plain} — {c["name"]}</title>
   {{% include site-head-icons.html %}}
@@ -317,7 +323,7 @@ search_keywords: {d["search_keywords"]}
     <section class="panel" id="more" aria-labelledby="more-title">
       <h2 id="more-title">Keep going</h2>
       <ul class="more-list">{more}</ul>
-    </section>
+    </section>{xb_html}
 
     <section class="pp-answers" aria-labelledby="ans-title">
       <h2 id="ans-title">Answers</h2>

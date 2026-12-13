@@ -34,6 +34,10 @@
   var ALL_TOPIC_IDS = [], CHALLENGE_PAGES = [];
   var THRESHOLD = 0.8, POINTS = { challenge: 10, badge: 25 };
   var RANKS = [], LAYERS = {}, HUB_TITLE = "🎖 Badges";
+  /* DRAFT round 4 (D35, D37): cfg.plain = true writes text, never emoji. Off by default, so other
+     courses are unchanged until their Phase 3 batch turns it on. */
+  var PLAIN = false;
+  function ic(e) { return PLAIN ? "" : e; }
 
   /* ---------- small helpers ---------- */
   function extend(base, over) {
@@ -583,8 +587,8 @@
     el.className = "prog-toast";
     el.setAttribute("role", "status");
     el.innerHTML =
-      '<span class="prog-toast-emoji" aria-hidden="true">' + def.emoji + "</span>" +
-      '<span class="prog-toast-text"><strong>Badge unlocked!</strong> </span>';
+      (PLAIN ? "" : '<span class="prog-toast-emoji" aria-hidden="true">' + def.emoji + "</span>") +
+      '<span class="prog-toast-text"><strong>' + (PLAIN ? "Badge earned:" : "Badge unlocked!") + '</strong> </span>';
     el.querySelector(".prog-toast-text").appendChild(document.createTextNode(def.name));
     region.appendChild(el);
     void el.offsetWidth;
@@ -608,7 +612,7 @@
       ? "earned" + (state && state.at ? " on " + state.at : "")
       : "locked — " + def.cond;
     card.setAttribute("aria-label", def.name + ": " + status);
-    var emoji = '<span class="prog-emoji" aria-hidden="true">' +
+    var emoji = PLAIN ? "" : '<span class="prog-emoji" aria-hidden="true">' +
       (unlocked ? def.emoji : "🔒") + "</span>";
     var name = '<span class="prog-name">' + def.name + "</span>";
     var meta = unlocked
@@ -628,7 +632,7 @@
     var unlocked = !!(state && state.unlocked);
     var span = document.createElement("span");
     span.className = "prog-mini" + (unlocked ? " is-unlocked" : " is-locked");
-    span.textContent = def.emoji;
+    span.textContent = PLAIN ? (unlocked ? "✓" : "–") : def.emoji;
     var label = def.name + ": " + (unlocked ? "earned" : "locked");
     span.setAttribute("role", "img");
     span.setAttribute("title", label);
@@ -657,11 +661,11 @@
       pb = '<span class="prog-pagebadges" aria-hidden="true">' +
         pageBadges().map(function (b) {
           return '<span class="prog-pb ' + (b.earned ? "is-earned" : "is-locked") +
-            '" title="' + b.name + '">' + b.emoji + "</span>";
+            '" title="' + b.name + '">' + (PLAIN ? (b.earned ? "✓" : "–") : b.emoji) + "</span>";
         }).join("") + "</span>";
     }
     m.innerHTML =
-      '<span class="prog-meter-lab">📋 Section challenges</span>' +
+      '<span class="prog-meter-lab">' + ic("📋 ") + 'Section challenges</span>' +
       '<span class="prog-meter-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + cs.page.total +
       '" aria-valuenow="' + cs.page.done + '" aria-label="Section challenges done">' +
       '<span style="width:' + pct + '%"></span></span>' +
@@ -673,6 +677,45 @@
     if (!container) { return; }
     var c = snapshot();
     container.innerHTML = "";
+
+    /* DRAFT round 5 (item 3): text-only hubs get one line, a thin bar, one stats line and the button */
+    if (PLAIN) {
+      var line = document.createElement("p");
+      line.className = "prog-line";
+      line.textContent = c.earned + " of " + c.total + " badges";
+      container.appendChild(line);
+      var bar = document.createElement("div");
+      bar.className = "prog-bar";
+      bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-valuemin", "0");
+      bar.setAttribute("aria-valuemax", String(c.total)); bar.setAttribute("aria-valuenow", String(c.earned));
+      bar.setAttribute("aria-label", "Badges earned");
+      bar.innerHTML = '<div class="prog-bar-fill" style="width:' + c.pct + '%"></div>';
+      container.appendChild(bar);
+      if (LAYERS.hubTotals) {
+        var bits = [];
+        if (LAYERS.ranks && RANKS.length) { var rr = rank(); bits.push(rr.name); }
+        if (LAYERS.pointsStreak) { bits.push(c.points + " points"); bits.push("streak " + c.streak); }
+        bits.push(c.explored + "% explored");
+        if (LAYERS.ranks && RANKS.length && rr.next) { bits.push((rr.next.at - rr.points) + " points to " + rr.next.name); }
+        var st = document.createElement("p");
+        st.className = "prog-stats";
+        st.textContent = bits.join(" · ");
+        container.appendChild(st);
+      }
+      if (c.off) {
+        var of = document.createElement("p");
+        of.className = "prog-off";
+        of.textContent = "Progress saving is off in this browser, so badges won't be remembered here.";
+        container.appendChild(of);
+      }
+      var vb = document.createElement("button");
+      vb.type = "button";
+      vb.className = "prog-guide-btn";
+      vb.textContent = "View badges, points and levels";
+      vb.addEventListener("click", openDetails);
+      container.appendChild(vb);
+      return;
+    }
 
     var head = document.createElement("div");
     head.className = "prog-head";
@@ -690,13 +733,13 @@
       var bits = "";
       if (LAYERS.ranks && RANKS.length) {
         var r = rank();
-        bits += '<span class="prog-stat prog-rank">🎖 <span class="prog-stat-v">' + r.name + "</span></span>";
+        bits += '<span class="prog-stat prog-rank">' + ic("🎖 ") + '<span class="prog-stat-v">' + r.name + "</span></span>";
       }
       if (LAYERS.pointsStreak) {
-        bits += '<span class="prog-stat">⭐ <span class="prog-stat-v">' + c.points + "</span> pts</span>";
-        bits += '<span class="prog-stat">🔥 <span class="prog-stat-v">' + c.streak + "</span> streak</span>";
+        bits += '<span class="prog-stat">' + ic("⭐ ") + '<span class="prog-stat-v">' + c.points + "</span> pts</span>";
+        bits += '<span class="prog-stat">' + (PLAIN ? "streak " : "🔥 ") + '<span class="prog-stat-v">' + c.streak + (PLAIN ? "</span></span>" : "</span> streak</span>");
       }
-      bits += '<span class="prog-stat">🧭 <span class="prog-stat-v">' + c.explored + "%</span> explored</span>";
+      bits += '<span class="prog-stat">' + ic("🧭 ") + '<span class="prog-stat-v">' + c.explored + "%</span> explored</span>";
       totals.innerHTML = bits;
       container.appendChild(totals);
 
@@ -732,7 +775,7 @@
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "prog-guide-btn";
-    btn.innerHTML = '<span aria-hidden="true">🔎</span> View badges, points &amp; levels';
+    btn.innerHTML = (PLAIN ? "" : '<span aria-hidden="true">🔎</span> ') + 'View badges, points &amp; levels';
     btn.addEventListener("click", openDetails);
     container.appendChild(btn);
   }
@@ -802,8 +845,8 @@
       var done = unlocked === total;
       chip.classList.toggle("is-done", done);
       chip.textContent = total === 1
-        ? (done ? "🎖 ✓" : "🎖 0/1")
-        : "🎖 " + unlocked + "/" + total;
+        ? (PLAIN ? (done ? "badge done" : "badge to do") : (done ? "🎖 ✓" : "🎖 0/1"))
+        : (PLAIN ? unlocked + " of " + total + " badges" : "🎖 " + unlocked + "/" + total);
       chip.setAttribute("aria-label",
         unlocked + " of " + total + (total === 1 ? " badge earned" : " badges earned"));
     });
@@ -816,7 +859,7 @@
     counterEl = document.createElement("button");
     counterEl.type = "button";
     counterEl.className = "prog-counter";
-    counterEl.innerHTML = '<span aria-hidden="true">🎖</span><span class="prog-counter-num"></span><span class="prog-counter-rank"></span><span class="prog-counter-ch"></span>';
+    counterEl.innerHTML = (PLAIN ? '<span>Badges </span>' : '<span aria-hidden="true">🎖</span>') + '<span class="prog-counter-num"></span><span class="prog-counter-rank"></span><span class="prog-counter-ch"></span>';
     counterEl.addEventListener("click", openDetails);
     document.body.appendChild(counterEl);
     updateCounter();
@@ -830,7 +873,7 @@
     var rkName = (LAYERS.ranks && RANKS.length) ? rank().name : "";
     rkEl.textContent = rkName ? " · " + rkName : "";
     var chEl = counterEl.querySelector(".prog-counter-ch");
-    chEl.textContent = cs.globalDone ? " · 📋 " + cs.globalDone : "";
+    chEl.textContent = cs.globalDone ? " · " + ic("📋 ") + cs.globalDone : "";
     counterEl.setAttribute("aria-label",
       "Badges earned: " + c.earned + " of " + c.total +
       (rkName ? "; rank " + rkName : "") +
@@ -885,7 +928,7 @@
     ul.className = "prog-how";
     function how(icon, html) {
       var li = document.createElement("li");
-      li.innerHTML = '<span class="pi" aria-hidden="true">' + icon + "</span><span>" + html + "</span>";
+      li.innerHTML = (PLAIN ? "" : '<span class="pi" aria-hidden="true">' + icon + "</span>") + "<span>" + html + "</span>";
       ul.appendChild(li);
     }
     if (showPS) {
@@ -1026,7 +1069,8 @@
     RANKS = (cfg.ranks || []).slice().sort(function (a, b) { return a.at - b.at; });
     LAYERS = extend({ badges: true, challenges: true, pointsStreak: true,
       perPageBadges: true, hubTotals: true, ranks: true }, cfg.layers);
-    HUB_TITLE = cfg.hubTitle || "🎖 Badges";
+    PLAIN = !!cfg.plain;
+    HUB_TITLE = cfg.hubTitle || (PLAIN ? "Badges" : "🎖 Badges");
 
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", boot);

@@ -331,18 +331,22 @@ layout: none
 .pt-toprow { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
 %(css)s
 </style>
+  <link rel="stylesheet" href="/assets/css/unit-hub.css?v=uh-20261201s">
+  <link rel="stylesheet" href="/assets/css/s3-themes.css">
+  <link rel="stylesheet" href="/assets/css/site-ui.css">
+  <script src="/assets/js/site-ui.js" defer></script>
 </head>
-<body>
+<body class="unit-electricity theme-electricity ui">
 
   {%% include site-menu.html %%}
 
-{%% include band-banner.html s="s3n5" title="%(topic)s · %(short)s" sub="S3 &amp; N5 Physics" %%}
+{%% include band-banner.html s="electricity" art="electricity" title="%(topic)s · %(short)s" sub="S3 &amp; N5 Physics" %%}
 
 %(subnav)s
 <main class="page-wrap" id="mainContent">
 
 <div class="pt-toprow">
-<a href="/classes/s3-physics/electricity1.html" class="back-to-s3">⬅ Back to Electricity 1</a>
+<a href="/classes/s3-physics/electricity1.html" class="back-to-s3"><span aria-hidden="true">←</span> Back to Electricity 1</a>
 {%% include feedback-button.html about="%(title)s" %%}
 </div>
 
