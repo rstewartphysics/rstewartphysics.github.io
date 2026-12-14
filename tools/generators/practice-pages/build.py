@@ -209,6 +209,21 @@ def answers(d, warm, mcs, p2s):
     return "\n        ".join(out)
 
 
+def credit_html(d, c, cred):
+    """"credit_line" (AH, M15, 14 Dec 2026): the foot keeps the credits link and the ownership line; the
+    full text is on classes/credits.html under the page's name (credit_text gives it for that page)."""
+    if c.get("credit_line"):
+        return (f'<p class="credit-line" data-credit-note><a href="/classes/credits.html">Sources &amp; credits</a>'
+                f' · {d["owner"]}</p>')
+    return f'<p data-credit-note>{credit_text(d, cred)}</p>'
+
+
+def credit_text(d, cred):
+    return (f'Sources &amp; credits: past-paper questions and marking instructions from {cred}. © Qualifications '
+            f'Scotland (SQA), reproduced for educational use. Answer feedback and the gap-fill by R Stewart.'
+            f'{" " + d["credit_extra"] if d.get("credit_extra") else ""} {d["owner"]}.')
+
+
 def answers_href(d):
     """DECK-RULES 29a: the answers copy is <name>-answers.pdf beside the plain file."""
     return d["deck"]["href"][:-4] + "-answers.pdf"
@@ -338,7 +353,7 @@ search_keywords: {d["search_keywords"]}
       {answers(d, warm, mcs, warm_p2 + p2s)}
     </section>
 
-{f'    <p class="done-line">Done in class, so not repeated here: {done}.</p>{chr(10)}' if done else ""}    <p data-credit-note>Sources &amp; credits: past-paper questions and marking instructions from {cred}. © Qualifications Scotland (SQA), reproduced for educational use. Answer feedback and the gap-fill by R Stewart.{" " + d["credit_extra"] if d.get("credit_extra") else ""} {d["owner"]}.</p>
+{f'    <p class="done-line">Done in class, so not repeated here: {done}.</p>{chr(10)}' if done else ""}    {credit_html(d, c, cred)}
   </main>
 
   {{% include site-footer.html %}}

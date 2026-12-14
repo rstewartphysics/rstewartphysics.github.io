@@ -15,7 +15,7 @@ marks: 25
 minutes: 35
 badge: ah-stellar-test-b
 prefix: ahpt-stlb-
-hub: /classes/adv/practice-tests.html
+hub: /classes/adv/slides.html#g-more
 @end
 
 @values
