@@ -139,7 +139,7 @@ PAST_PAPERS_LINK = ('<a class="reslink" href="/assets/engineering-science/nation
                     '<span class="res-meta">PDF · 2014–2026 + specimen</span></a>')
 
 
-def shell(sections, data_booklet_link):
+def shell(sections):
     navs = [n for m in sections for n in getattr(m, "NAVS", [(m.ID, m.NAV)])]
     subnav = "".join(f'\n        <a class="subnav-link" href="#{i}">{n}</a>' for i, n in navs)
     body = "\n".join(m.html() for m in sections)
@@ -248,13 +248,11 @@ def main():
     ap.add_argument("--copy-assets", action="store_true")
     ap.add_argument("--recut", action="store_true")
     a = ap.parse_args()
-    cp = open(os.path.join(a.out, "classes/n5-engineering/checkpoint-revision.html")).read()
-    m = re.search(r'<a class="reslink" href="/assets/engineering-science/shared/data-sheets/[^\n]*?</a>', cp)
     if a.copy_assets:
         assets.copy_all(a.out)
     if a.recut:
         pdfsvg.recut()
-    html = shell(SECTIONS, m.group(0).replace("PDF · formulae", "PDF · flowchart symbols p.6"))
+    html = shell(SECTIONS)
     if re.search(EMOJI, html):
         raise SystemExit("emoji in the page (site rule: none outside the progress tool)")
     out = os.path.join(a.out, PAGE)
