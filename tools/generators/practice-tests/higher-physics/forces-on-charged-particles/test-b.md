@@ -15,7 +15,7 @@ marks: 25
 minutes: 35
 badge: hp-focp-test-b
 prefix: hppt-pw6b-
-hub: /classes/higher/practice-tests.html
+hub: /classes/higher/slides.html#pw6-more
 @end
 
 @values

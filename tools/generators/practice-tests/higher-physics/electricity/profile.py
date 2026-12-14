@@ -112,4 +112,5 @@ def apply(meta):
           split=(8, 24, 13),
           credit=CREDIT,
           builder="tools/generators/practice-tests/higher-physics/electricity/build.py",
+          back_href="/classes/higher/slides.html#electricity-more",
           extra_css=EXTRA_CSS)
