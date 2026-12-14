@@ -18,11 +18,12 @@ sheet). N5, Higher and Engineering practical sheets keep the lean style.
 | Page | `classes/adv/<unit-folder>/lab-<kebab-title>.html` (unit folder as already used: `rotational-astrophysics`, `quanta-waves`, `electromagnetism`) |
 | Shared CSS | `assets/css/ah-lab.css` — linked after `adv-higher-physics.css` and `sims.css` |
 | Shared JS | `assets/js/ah-lab.js` — needs `widget-kit.js` before it |
-| Hub tile | `classes/adv/topics.html`, **Lab sheets** row (`#labs`), one `.hub-tile` per lab, title starts with the topic letter (`j · …`), drawn icon from the AH sprite |
+| Where it is listed | `classes/adv/labs.html` (Lab sheets page, by unit; one `rc-link` row per lab) and the topic's row on Lessons: a `labs` entry in `tools/generators/lessons/src/ah.json`, then regenerate. Back link (first in the sub-nav) goes to `labs.html`. (`topics.html` retired 14 Dec 2026.) |
 
-Hand-built page, `layout: none`, AH theme. **Site standard (PAGE-STANDARD §7, 11 Dec 2026):** new lab pages use
-`<body class="lab-page ui">` and load `site-ui.css` + `site-ui.js` last (model: `quanta-waves/lab-m-resonance-tube.html`);
-the `.lab-page.ui` block in `ah-lab.css` styles the lab parts. F = BIL moves across in the AH batch. `reading.css` is not used. Page-only CSS stays in the
+Hand-built page, `layout: none`, AH theme. **Site standard (PAGE-STANDARD §7, 11 Dec 2026):** lab pages use
+`<body class="lab-page ui unit-ah-<unit> theme-ah-<unit>">`, the unit banner (`s="ah-<unit>" mark="ah" art="ah-<unit>"`) and
+load `ah-themes.css`, `site-ui.css` + `site-ui.js` last (model: either lab page, AH batch 14 Dec 2026);
+the `.lab-page.ui` block in `ah-lab.css` styles the lab parts. `reading.css` is not used. Page-only CSS stays in the
 page's own `<style>` and is kept small; anything a second lab would need goes into `ah-lab.css`.
 
 ### 2. Order on the page (fixed)

@@ -15,7 +15,7 @@ marks: 25
 minutes: 35
 badge: ah-shm-test-a
 prefix: ahpt-shma-
-hub: /classes/adv/practice-tests.html
+hub: /classes/adv/slides.html#d-more
 @end
 
 @values
