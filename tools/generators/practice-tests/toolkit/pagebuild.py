@@ -1630,6 +1630,10 @@ PROFILE = {
     "progress_js": "/assets/js/progress/s3-physics.js",
     "bb": "s3n5",                         # the drawn banner's subject (_includes/band-banner.html)
     "bb_art": None,                       # a unit's drawn art under the banner title (S3 units)
+    "bb_mark": None,                      # band-banner mark= (Engineering: "eng"); None = the include's default
+    "bb_sub": None,                       # banner subtitle; None = BB_SUB[bb]
+    "icons": "",                          # extra icon includes after the site menu (drawn-banner pages)
+    "after_credit": "",                   # markup after the credit line, e.g. an external-block include
     "body_class": None,                   # e.g. "unit-electricity theme-electricity ui" (site standard)
     "head_extra": "",                     # links loaded last in <head>, after the page's own <style>
     "theme_light": "#eaf7fa",
@@ -1871,10 +1875,11 @@ def page(meta, qs, d, dia, data):
                        % (band["style"], band["icon_style"], band["icon"], title, band["sub"]))
         icons, hidden_h1 = "\n  {% include resource-icons.html %}", ""
     else:
-        banner_html = '{%% include band-banner.html s="%s"%s title="%s" sub="%s" %%}' % (
-            PROFILE["bb"], ' art="%s"' % PROFILE["bb_art"] if PROFILE["bb_art"] else "",
-            title.replace('"', "&quot;"), BB_SUB[PROFILE["bb"]])
-        icons, hidden_h1 = "", ""
+        banner_html = '{%% include band-banner.html s="%s"%s%s title="%s" sub="%s" %%}' % (
+            PROFILE["bb"], ' mark="%s"' % PROFILE["bb_mark"] if PROFILE["bb_mark"] else "",
+            ' art="%s"' % PROFILE["bb_art"] if PROFILE["bb_art"] else "",
+            title.replace('"', "&quot;"), PROFILE["bb_sub"] or BB_SUB[PROFILE["bb"]])
+        icons, hidden_h1 = PROFILE["icons"], ""
         bbcss = '\n  <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261126b">'
     css = CSS
     return """---
@@ -1928,7 +1933,7 @@ layout: none
 %(secs)s
 </div>
 
-<p data-credit-note style="font-size:0.82rem;opacity:0.78;margin-top:1.5rem;">%(credit)s</p>
+<p data-credit-note style="font-size:0.82rem;opacity:0.78;margin-top:1.5rem;">%(credit)s</p>%(aftercredit)s
 
 </main>
 
@@ -1951,6 +1956,7 @@ layout: none
        "banner_html": banner_html, "bbcss": bbcss, "icons": icons, "hidden_h1": hidden_h1,
        "backhref": PROFILE["back_href"], "backclass": PROFILE["back_class"],
        "backlabel": PROFILE["back_label"], "credit": PROFILE["credit"],
+       "aftercredit": PROFILE["after_credit"],
        "papernote": PROFILE["paper_note"],
        "about": meta["title"].replace('"', "'")}
 
@@ -1995,7 +2001,7 @@ def check(html, meta, qs, d, values):
         if ('id="%s"' % ident) not in html:
             errs.append("JS references missing id #%s" % ident)
 
-    ALLOWED_INCLUDES = ("site-menu.html", "band-banner.html", "site-footer.html", "site-head-icons.html",
+    ALLOWED_INCLUDES = ("site-menu.html", "band-banner.html", "eng-icons.html", "external-block.html", "site-footer.html", "site-head-icons.html",
                         "resource-icons.html", "feedback-button.html")
     liquid = [m for m in re.findall(r"\{\{.*?\}\}|\{%.*?%\}", html)
               if not any(("include " + i) in m for i in ALLOWED_INCLUDES)]
