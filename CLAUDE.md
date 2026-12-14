@@ -267,7 +267,7 @@ The `footer` element is styled per page (centred, frosted, `margin-top:auto`).
 
 The private SQA question bank, through the Mac's **`web-exam-items`** skill (H/AH: practice pages,
 skill `practice-page`). Every question that could be a real item is one, credited with the bank's
-`Credit` wording in the `data-credit-note`; originals only where none fits, flagged ORIGINAL
+`Credit` wording on the credits page; originals only where none fits, flagged ORIGINAL
 (global CLAUDE.md §4). **Never committed here:** the bank CSVs, box coordinates or question text
 pulled from the papers.
 
@@ -275,12 +275,13 @@ pulled from the papers.
 
 Global `~/.claude/CLAUDE.md` §6; this is the site mechanism.
 
-- A page carrying material that isn't the site owner's has a `data-credit-note` "Sources &amp;
-  credits: …" paragraph under it (`font-size:0.82rem;opacity:0.78`; house wording on
-  `classes/higher-physics.html`).
+- **Every credit lives on the credits page** (teacher, 14 Dec 2026): SQA items, photos, colleagues and AI-art
+  notes go in `classes/credits.html` + `CREDITS.md`, grouped by page. The page foot keeps one line:
+  `<p class="credit-line" data-credit-note><a href="/classes/credits.html">Sources &amp; credits</a> · R Stewart - Month Year</p>`.
+  No "Sources & credits: …" paragraphs and no credit captions. Older pages change in their own course batch.
 - **`CREDITS.md` and `classes/credits.html` change together**, with a row in
   `copyright-provenance-checklist.csv` for each new asset, in the same commit.
-- Photos use `<figure>` with a linked `<figcaption>` credit. Unknown provenance is not publishable.
+- Unknown provenance is not publishable.
 
 ## Dual coding and the learning standard
 
