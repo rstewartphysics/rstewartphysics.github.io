@@ -77,7 +77,7 @@ def html():
     <!-- ================= SECTION 4 — L4 Boolean Expressions ================= -->
     <section class="panel sec" id="s4" aria-labelledby="s4-title">
       <span class="concept-tag">Section 4 · Lesson 4</span>
-      <h2 id="s4-title">Boolean expressions <span class="badge exam">Exam</span></h2>
+      <h2 id="s4-title">Boolean expressions</h2>
       <p class="keypoint">A Boolean expression writes a whole circuit in one line. <strong>AND</strong> is a dot, <strong>OR</strong> is a plus, <strong>NOT</strong> is a bar over the letter. Brackets show which gates come first.</p>
       <p class="exam-ref"><span class="exam-ref-lab">Past papers</span> <b>2026 S1 Q5</b> <b>2025 S2 Q11(d)</b> <b>2024 S2 Q12(c)</b> <b>2023 S1 Q3</b> <b>2022 S2 Q12(b)</b> <b>2021 S2 Q8(f)</b> <b>2019 S1 Q6</b> <b>2018 S1 Q9</b> · asked in 8 of 8 exam years</p>
 

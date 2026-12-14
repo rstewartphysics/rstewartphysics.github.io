@@ -91,7 +91,7 @@ def html():
     <!-- ================= SECTION 5 — L5 Designing Logic ================= -->
     <section class="panel sec" id="s5" aria-labelledby="s5-title">
       <span class="concept-tag">Section 5 · Lesson 5</span>
-      <h2 id="s5-title">Designing logic for engineering problems <span class="badge exam">Exam</span></h2>
+      <h2 id="s5-title">Designing logic for engineering problems</h2>
       <p class="keypoint">To design a control system, <strong>underline</strong> the inputs and the output. <strong>Choose</strong> AND, OR or NOT. <strong>Write</strong> the Boolean. Then <strong>draw</strong> it and check it with a truth table.</p>
       <p class="exam-ref"><span class="exam-ref-lab">Past papers</span> <b>2023 S2 Q12(g)</b> <b>2019 S2 Q9(d)</b></p>
 

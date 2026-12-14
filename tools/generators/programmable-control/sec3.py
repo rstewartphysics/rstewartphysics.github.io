@@ -148,7 +148,7 @@ def html():
     <!-- ================= SECTION 3 — L3 Reading Programs ================= -->
     <section class="panel sec" id="s3" aria-labelledby="s3-title">
       <span class="concept-tag">Section 3 · Lesson 3</span>
-      <h2 id="s3-title">Reading programs <span class="badge exam">Exam</span></h2>
+      <h2 id="s3-title">Reading programs</h2>
       <p class="keypoint">The exam prints a program as <strong>numbered lines</strong>. Each line is one box of a flowchart. You will be asked to <strong>read</strong> it: find a line, count the loops, say what a line does. You are never asked to write code.</p>
       <p class="exam-ref"><span class="exam-ref-lab">In the exam</span> Reading a program: 3 of the last 6 papers. <b>2022 Q9(b)(c)</b> · <b>2023 Q9(c)</b> · <b>2025 Q2</b></p>
 

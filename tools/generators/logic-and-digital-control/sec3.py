@@ -124,7 +124,7 @@ def html():
     <!-- ================= SECTION 3 — L3 Truth Tables for Combinations ================= -->
     <section class="panel sec" id="s3" aria-labelledby="s3-title">
       <span class="concept-tag">Section 3 · Lesson 3</span>
-      <h2 id="s3-title">Truth tables for combinations <span class="badge exam">Exam</span></h2>
+      <h2 id="s3-title">Truth tables for combinations</h2>
       <p class="keypoint">A truth table shows the output for <strong>every</strong> set of inputs. Work it out <strong>one gate at a time</strong>. Give each gate's output its own column, D and E. Do Z last. Each column scores a mark.</p>
       <p class="exam-ref"><span class="exam-ref-lab">Past papers</span> <b>2026 S2 Q14(d)</b> <b>2025 S2 Q11(c)</b> <b>2024 S2 Q14(c)</b> <b>2023 S2 Q12(f)</b> <b>2022 S2 Q12(a)</b> <b>2021 S2 Q8(e)</b> <b>2019 S2 Q9(e)</b> <b>2018 S2 Q12(a)(ii)</b> · asked in 8 of 8 exam years</p>
 

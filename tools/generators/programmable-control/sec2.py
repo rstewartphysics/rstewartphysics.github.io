@@ -92,7 +92,7 @@ def html():
     <!-- ================= SECTION 2 — L2 Flowcharts ================= -->
     <section class="panel sec" id="s2" aria-labelledby="s2-title">
       <span class="concept-tag">Section 2 · Lesson 2</span>
-      <h2 id="s2-title">Flowcharts <span class="badge exam">Exam</span> <span class="badge assign">Assignment</span></h2>
+      <h2 id="s2-title">Flowcharts</h2>
       <p class="keypoint">A <strong>flowchart</strong> shows the steps of a program in order, using the <strong>six symbols</strong> in the data booklet. The exam asks you to <strong>complete a flowchart from an I/O table</strong> every year.</p>
       <p class="exam-ref"><span class="exam-ref-lab">In the exam</span> Completing a flowchart from an I/O table: every paper. <b>2021 Q13(b)</b> · <b>2022 Q9(a)</b> · <b>2023 Q8(a)</b> · <b>2024 Q11(b)</b></p>
 

@@ -43,7 +43,7 @@ def html():
     <!-- ================= SECTION 1 — L1 Microcontrollers ================= -->
     <section class="panel sec" id="s1" aria-labelledby="s1-title">
       <span class="concept-tag">Section 1 · Lesson 1</span>
-      <h2 id="s1-title">Microcontrollers <span class="badge exam">Exam</span></h2>
+      <h2 id="s1-title">Microcontrollers</h2>
       <p class="keypoint">A <strong>microcontroller</strong> is a small, programmable chip that controls a system. It runs a <strong>program</strong> stored in its memory. It <strong>reads inputs</strong> and <strong>switches outputs</strong>.</p>
       <p class="exam-ref"><span class="exam-ref-lab">In the exam</span> Advantages over hard-wired control, and wiring a microcontroller. <b>2021 Q7(b)</b> · <b>2022 Q14(c)</b> · <b>2023 Q9(d)</b> · <b>2025 Q8(c)</b> · <b>2026 Q13(e)</b></p>
 

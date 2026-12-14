@@ -1,0 +1,19 @@
+{%- comment -%}
+Engineering hub topic rows (PLAN-ENG batch A, 13 Dec 2026): the course-hub unit list (site-ui .ruled.is-units).
+Data: _data/eng/hub.yml. No ESS links per topic on the hubs (teacher, 13 Dec): ESS sits in Start here only. Usage: {% include eng-topic-rows.html level="n5" %}
+{%- endcomment -%}
+{%- assign et_rows = site.data.eng.hub[include.level] -%}
+<div class="ruled is-units">
+{%- for t in et_rows %}{% unless t.soon %}
+  <div class="ruled-row theme-eng-{{ t.theme }}">
+    <a class="rc-link rc-unit" href="{{ t.href }}"><span class="ut-chip"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#{{ t.icon }}"/></svg></span><span>{{ t.n }} {{ t.title }}</span></a>
+    <p class="rc-line">{{ t.line }}</p>
+    <p class="rc-count" data-prog-count="{{ t.badges | join: ' ' }}"></p>
+  </div>
+{%- else %}
+  <div class="ruled-row is-soon">
+    <span class="rc-unit"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#{{ t.icon }}"/></svg><span>{{ t.n }} {{ t.title }}</span></span>
+    <p class="rc-line">Coming soon</p>
+  </div>
+{%- endunless %}{% endfor %}
+</div>

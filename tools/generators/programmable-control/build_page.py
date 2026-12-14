@@ -139,7 +139,7 @@ PAST_PAPERS_LINK = ('<a class="reslink" href="/assets/engineering-science/nation
                     '<span class="res-meta">PDF · 2014–2026 + specimen</span></a>')
 
 
-def shell(sections, data_booklet_link):
+def shell(sections):
     navs = [n for m in sections for n in getattr(m, "NAVS", [(m.ID, m.NAV)])]
     subnav = "".join(f'\n        <a class="subnav-link" href="#{i}">{n}</a>' for i, n in navs)
     body = "\n".join(m.html() for m in sections)
@@ -165,53 +165,61 @@ title: Programmable Control — National 5 Engineering Science
   <script src="/assets/js/progress/eng-n5.js" defer></script>
   <link rel="stylesheet" href="/assets/css/engineering-science.css?v=eng-20261119a">
   <link rel="stylesheet" href="/assets/css/engineering-topic.css?v=engt-20261014a">
-  <link rel="stylesheet" href="/assets/css/reading.css">
   <style>{CSS}  </style>
+  <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261201b">
+  <link rel="stylesheet" href="/assets/css/eng-themes.css">
+  <link rel="stylesheet" href="/assets/css/site-ui.css">
+  <script src="/assets/js/site-ui.js" defer></script>
 </head>
-<body class="reading">
+<body class="eng-dense ui legacy-map eng-map unit-eng-program theme-eng-program">
   {{% include site-menu.html %}}
   {{% include resource-icons.html %}}
   {{% include eng-icons.html %}}
 
-  <header class="band-banner">
-    <span class="bb-chip" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><use href="#ic-mcu"/></svg></span>
-    <div>
-      <h1>Programmable Control</h1>
-      <p>N5 Engineering Science · Booklet 4b</p>
-    </div>
-  </header>
+  {{% include band-banner.html s="eng-program" mark="eng" art="eng-program" title="Programmable Control" sub="National 5 Engineering Science · Booklet 4b" %}}
 
   <div class="subnav-wrap">
     <nav class="subnav" aria-label="Jump to sections">
-      <div class="subnav-links">{subnav}
+      <div class="subnav-links">
+        <a class="subnav-link is-back" href="/classes/n5-engineering-science.html"><span aria-hidden="true">←</span><span class="sn-long">&nbsp;N5 Eng</span><span class="visually-hidden"> Back to N5 Engineering Science</span></a>{subnav}
       </div>
-      <a class="subnav-cta" href="/classes/n5-engineering-science.html">N5 hub</a>
     </nav>
   </div>
 
   <main class="container" id="mainContent">
-    <a class="backlink" href="/classes/n5-engineering-science.html">← Back to N5 Engineering Science</a>
 
-    <div class="panel-pair">
-      <section class="panel" id="about" aria-labelledby="about-title">
-        <h2 id="about-title">What this topic is</h2>
-        <p>A microcontroller is a small computer on one chip. It reads its inputs, follows a program and switches its outputs.</p>
-        <p>You plan the program as a flowchart, read it as numbered lines the way the exam prints it, then build it on an Arduino Uno and test it.</p>
-      </section>
-      <section class="panel" id="resources" aria-labelledby="resources-title">
-        <h2 id="resources-title">Slides and resources</h2>
-        <p>Every lesson's slides, with and without answers.</p>
-        <div class="btnrow">
-          <a class="reslink" href="/classes/n5-engineering/slides.html#b4b"><svg class="res-ic" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic-slides"/></svg>Booklet 4b slides</a>
-          {data_booklet_link}
-          {PAST_PAPERS_LINK}
+    <section class="intro" aria-label="Introduction">
+      <p class="lead">A microcontroller is a small computer on one chip. It reads its inputs, follows a program and switches its outputs.</p>
+      <p>You plan the program as a flowchart, read it as numbered lines the way the exam prints it, then build it on an Arduino Uno and test it.</p>
+    </section>
+
+    <section class="panel" id="start" aria-labelledby="start-title">
+      <h2 id="start-title">Start here</h2>
+      <div class="ruled is-tools">
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/n5-engineering/slides.html#b4b"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic-slides"/></svg><span>Class slides</span></a>
+          <p class="rc-line">Booklet 4b slides: every lesson's slides, with and without answers.</p>
         </div>
-      </section>
-    </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/assets/engineering-science/shared/data-sheets/n4-n5-engineering-science-data-booklet-2.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic-doc"/></svg><span>Data booklet<span class="visually-hidden">, PDF, opens in a new tab</span></span></a>
+          <p class="rc-line">National 4 and 5 Engineering Science data booklet: flowchart symbols on page 6 (PDF).</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/assets/engineering-science/national-5/04b-programmable-control/past-papers/programmable-control-past-papers.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic-paper"/></svg><span>Past paper questions<span class="visually-hidden">, PDF, opens in a new tab</span></span></a>
+          <p class="rc-line">Programmable control past paper questions with SQA marking instructions (PDF).</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/n5-engineering/slides.html"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic-folder"/></svg><span>All lesson slides</span></a>
+          <p class="rc-line">Every National 5 Engineering Science deck.</p>
+        </div>
+      </div>
+      {{% include external-block.html course="n5-engsci" area="digital" spec="DG2 DG3 DG4 DG5" title="External sites" mark=true %}}
+    </section>
 
 {body}
 
-    <p data-credit-note style="max-width:1100px;margin:0.5rem auto 0;padding:0 12px;font-size:0.82rem;opacity:0.78;">Sources &amp; credits: the text, programs, flowcharts, wiring and breadboard drawings are by R Stewart, written for Booklet 4b. Past paper references, marking instruction wording and the course specification © Qualifications Scotland (SQA). Photos via Wikimedia Commons: Infrastorian (CC0), SimónK (CC BY-SA 4.0), Leif Jørgensen (CC BY-SA 4.0), Danielrosehill (CC BY 4.0). NoSyntaxSim V2 by Peter Strain (NoStrainSims). R Stewart - October 2026.</p>
+    <p data-credit-note style="max-width:1100px;margin:0.5rem auto 0;padding:0 12px;font-size:0.82rem;opacity:0.78;">Sources &amp; credits: the text, programs, flowcharts, wiring and breadboard drawings are by R Stewart, written for Booklet 4b. Past paper references, marking instruction wording and the course specification © Qualifications Scotland (SQA). Photos via Wikimedia Commons: Infrastorian (CC0), SimónK (CC BY-SA 4.0), Leif Jørgensen (CC BY-SA 4.0), Danielrosehill (CC BY 4.0). NoSyntaxSim V2 by Peter Strain (NoStrainSims). Links to (does not copy) Engineering Science Scotland, by Sanderson, Kimber and Strain. R Stewart - October 2026.</p>
+{{% include external-block.html course="n5-engsci" area="digital" spec="DG2 DG3 DG4 DG5" end=true mark=true %}}
   </main>
 
   {{% include site-footer.html %}}
@@ -240,13 +248,11 @@ def main():
     ap.add_argument("--copy-assets", action="store_true")
     ap.add_argument("--recut", action="store_true")
     a = ap.parse_args()
-    cp = open(os.path.join(a.out, "classes/n5-engineering/checkpoint-revision.html")).read()
-    m = re.search(r'<a class="reslink" href="/assets/engineering-science/shared/data-sheets/[^\n]*?</a>', cp)
     if a.copy_assets:
         assets.copy_all(a.out)
     if a.recut:
         pdfsvg.recut()
-    html = shell(SECTIONS, m.group(0).replace("PDF · formulae", "PDF · flowchart symbols p.6"))
+    html = shell(SECTIONS)
     if re.search(EMOJI, html):
         raise SystemExit("emoji in the page (site rule: none outside the progress tool)")
     out = os.path.join(a.out, PAGE)

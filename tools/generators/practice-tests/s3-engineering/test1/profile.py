@@ -41,6 +41,7 @@ REFS = [("Data booklet and calculator",
          % BOOKLET)]
 
 EXTRA_CSS = """
+.ui .backlink { color: var(--accent); }
 :root { --cta-1: #9a5410; --cta-2: #b5441f; --bg2: var(--eng-surface);
   --good: #15803d; --bad: #b91c1c; --radius: var(--eng-radius); --focus-ring: 3px solid rgba(154,84,16,.55);
   --focus-offset: 3px; }
@@ -58,14 +59,22 @@ main.page-wrap { width: 100%; max-width: 1100px; margin: 0 auto; padding-left: 1
 CREDIT = ("Sources &amp; credits: questions written for this site for S3 Engineering Science "
           "Test 1 revision. The N4/N5 Engineering Science Data Booklet is linked, not "
           "reproduced &mdash; &copy; Qualifications Scotland (SQA). Diagrams drawn for this "
-          "site. &copy; R Stewart Physics, Electronics and Engineering &middot; R Stewart - "
-          "September 2026.")
+          "site. Links to (does not copy) Engineering Science Scotland, by Sanderson, Kimber and "
+          "Strain. &copy; R Stewart Physics, Electronics and Engineering &middot; R Stewart - "
+          "December 2026.")
 
 
 def apply(meta):
     P.use(css="/assets/css/engineering-science.css?v=eng-20261119a",
-          band={"style": "--bb-a:#006e74; --bb-b:#0a5f57", "icon": "ic-quiz",
-                "icon_style": "--ic-accent:var(--eng-ink-teal)", "sub": "S3 Engineering Science"},
+          # site audit 2027, Engineering batch H: drawn energy banner and theme, shared sheets
+          bb="eng-energy", bb_art="eng-energy", bb_mark="eng", bb_sub="S3 Engineering Science",
+          body_class="ui unit-eng-energy theme-eng-energy",
+          head_extra=('\n  <link rel="stylesheet" href="/assets/css/eng-themes.css">'
+                      '\n  <link rel="stylesheet" href="/assets/css/site-ui.css">'
+                      '\n  <script src="/assets/js/site-ui.js" defer></script>'),
+          icons="\n  {% include eng-icons.html %}\n  {% include resource-icons.html %}",
+          after_credit=('\n{% include external-block.html course="n5-engsci" '
+                        'area="engineering-roles engineering-impacts energy" end=true mark=true %}'),
           progress_js="/assets/js/progress/eng-s3.js",
           theme_light="#fbf6ef", theme_dark="#15110b",
           back_href=HUB, back_label="← Back to Contexts and Energy",
