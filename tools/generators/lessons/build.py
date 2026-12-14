@@ -143,7 +143,8 @@ def unit(c, u):
 # ---- body.ui Lessons (AH, PLAN-AH step 3): the ruled deck table of classes/n5-engineering/slides.html ----
 # A course opts in with "ui": true. One row per deck; a topic with several decks or practice parts gets a heading
 # row and numbered part rows. Labs, topic pages and tests share one quiet links row under the topic (no fills);
-# topics still to come are one line under the table (teacher, 14 Dec: the first build read as clunky).
+# topics still to come are one line under the table (teacher, 14 Dec: the first build read as clunky). No unit note:
+# it repeated the topic titles (teacher, 14 Dec).
 
 def cell(href, text, label, new_tab=True, cls="rc-link"):
     tgt = ' target="_blank" rel="noopener"' if new_tab else ""
@@ -247,8 +248,7 @@ def ui_unit(c, u):
         names = soon[0] if len(soon) == 1 else ", ".join(soon[:-1]) + " and " + soon[-1]
         later = f'\n      <p class="rc-later"><b>Coming soon:</b> {names}.</p>'
     return f'''<section id="{u["id"]}" aria-labelledby="{u["id"]}-title">
-      <h2 class="section-title" id="{u["id"]}-title">{u["title"]}</h2>
-      <p class="unit-note">{u["note"]}</p>{table}{later}
+      <h2 class="section-title" id="{u["id"]}-title">{u["title"]}</h2>{table}{later}
     </section>'''
 
 
