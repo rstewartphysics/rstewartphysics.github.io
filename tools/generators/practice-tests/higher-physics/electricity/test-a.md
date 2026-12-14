@@ -15,7 +15,7 @@ marks: 45
 minutes: 60
 badge: hp-elec-test-a
 prefix: hppt-elea-
-hub: /classes/higher/practice-tests.html
+hub: /classes/higher/slides.html#electricity-more
 @end
 
 @values

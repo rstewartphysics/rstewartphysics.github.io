@@ -180,15 +180,16 @@ def ui_practice_cell(who, pr):
             if pr else NONE)
 
 
-def ui_more(tid, links):
-    """links: (href, html text, aria label, badge, kind)"""
+def ui_more(tid, links, cls=""):
+    """links: (href, html text, aria label, badge, kind[, new_tab])"""
     out = []
-    for href, text, label, badge, kind in links:
+    for href, text, label, badge, kind, *nt in links:
         b = f' data-prog-badges="{badge}"' if badge else ""
         k = f'<span class="rc-kind">{kind}</span> ' if kind else ""
-        out.append(f'<a class="rc-more" href="{href}" aria-label="{label}"{b}>{k}<span class="rc-txt">{text}</span></a>')
+        tgt = ' target="_blank" rel="noopener"' if nt and nt[0] else ""
+        out.append(f'<a class="rc-more" href="{href}"{tgt} aria-label="{label}"{b}>{k}<span class="rc-txt">{text}</span></a>')
     joined = "\n            ".join(out)
-    return f'''<div class="ruled-row is-more" id="{tid}-more">
+    return f'''<div class="ruled-row is-more{cls}" id="{tid}-more">
           <span class="rc-num" aria-hidden="true"></span>
           <span class="rc-links">
             {joined}
@@ -199,16 +200,16 @@ def ui_more(tid, links):
 def ui_topic(c, t):
     tid, name = t["id"], t["name"]
     say = t.get("say") or plain(name)
-    assert not t.get("sim") and not t.get("extras"), f"{tid}: sim/extras not in the ui layout; use labs"
     parts = t["parts"]
     rows = []
+    rid1 = tid if c.get("topic_ids") else f"{tid}-slides"   # Higher: keep the old #pw1-style anchors
     pr0 = parts[0].get("practice")
     if len(parts) == 1 and not isinstance(pr0, list):
         badge = pr0.get("badge", "") if pr0 else ""
-        rows.append(ui_row(f"{tid}-slides", "", name, ui_deck_cells(c, say, parts[0]) + [ui_practice_cell(say, pr0)],
+        rows.append(ui_row(rid1, "", name, ui_deck_cells(c, say, parts[0]) + [ui_practice_cell(say, pr0)],
                            badge, "h3", f"{tid}-name"))
     elif len(parts) == 1:                     # one deck, practice in parts (AH j, m): parts name the practice pages
-        rows.append(ui_row(f"{tid}-slides", "", name, ui_deck_cells(c, say, parts[0]) + [NONE], head_tag="h3", hid=f"{tid}-name"))
+        rows.append(ui_row(rid1, "", name, ui_deck_cells(c, say, parts[0]) + [NONE], head_tag="h3", hid=f"{tid}-name"))
         for n, x in enumerate(pr0, 1):
             who = f'{say}, {x["say"].rstrip(",")}'
             rows.append(ui_row(f"{tid}-p{n}", n, x["name"], [ui_practice_cell(who, x)], x.get("badge", ""), cls=" is-part"))
@@ -221,6 +222,11 @@ def ui_topic(c, t):
             rows.append(ui_row(f"{tid}-{n}", n, p["name"], ui_deck_cells(c, who, p) + [ui_practice_cell(who, pr)],
                                pr.get("badge", "") if pr else ""))
     more = [(lab["href"], lab["label"], f'Lab sheet: {plain(lab["label"])}', "", "Lab sheet") for lab in t.get("labs", [])]
+    if t.get("sim"):                          # Higher H1 (14 Dec 2026): the sim's own name says what it is
+        s = t["sim"]
+        more.append((s["href"], s["label"], f'{say} — {plain(s["label"]).lower()}', s.get("badge", ""), ""))
+    more += [(x["href"], f'{x["label"]} (PDF)', f'{say} — {x["say"]}, PDF. {NEW_TAB}', "", "", True)
+             for x in t.get("extras", [])]
     if not any(p.get("practice") for p in parts):        # D5: until the topic has practice pages
         if t.get("topic_page"):
             more.append((t["topic_page"]["href"], "Topic page", f"{say} — topic page", t["topic_page"].get("badge", ""), ""))
@@ -231,15 +237,20 @@ def ui_topic(c, t):
 
 
 def ui_unit(c, u):
-    assert not u.get("unit_links"), f'{u["id"]}: unit_links not in the ui layout'
     live = [t for t in u["topics"] if not t.get("soon")]
     soon = [t["name"] for t in u["topics"] if t.get("soon")]
     table = ""
     if live:
-        rows = "\n        ".join(r for t in live for r in ui_topic(c, t))
+        rows = [r for t in live for r in ui_topic(c, t)]
+        if u.get("unit_links"):               # Higher H1: one links row for the whole unit, under its topics
+            who = u.get("say") or plain(u["title"])
+            rows.append(ui_more(u["id"], [(x["href"], x["label"], f'{who} — {x["label"].lower()}', x.get("badge", ""),
+                                           "Whole unit" if i == 0 else "") for i, x in enumerate(u["unit_links"])],
+                                " is-unit"))
+        rows = "\n        ".join(rows)
         table = f'''
 
-      <div class="ruled is-decks is-lessons-ah">
+      <div class="ruled is-decks {c.get("table_class", "is-lessons-ah")}">
         <div class="ruled-row ruled-head" aria-hidden="true"><span></span><span>Topic</span><span class="rc-c">Slides</span><span class="rc-c">Answers</span><span class="rc-c">Practice</span></div>
         {rows}
       </div>'''
