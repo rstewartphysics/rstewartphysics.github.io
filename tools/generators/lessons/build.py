@@ -140,6 +140,105 @@ def unit(c, u):
     </section>'''
 
 
+# ---- body.ui Lessons (AH, PLAN-AH step 3): the ruled deck table of classes/n5-engineering/slides.html ----
+# A course opts in with "ui": true. Topic = one row; a topic with several decks or practice parts gets a
+# heading row and numbered part rows. Labs, topic pages and tests follow as full-width tool rows.
+
+def cell(href, text, label, new_tab=True, cls="rc-link"):
+    tgt = ' target="_blank" rel="noopener"' if new_tab else ""
+    return f'<a class="{cls}" href="{href}"{tgt} aria-label="{label}">{text}</a>'
+
+
+NONE = '<span class="rc-none" aria-hidden="true">–</span>'
+
+
+def ui_row(rid, num, name, cells, badges="", head_tag="span", hid=None):
+    b = f' data-prog-badges="{badges}"' if badges else ""
+    hid_attr = f' id="{hid}"' if hid else ""
+    tag = "article" if head_tag == "h3" else "div"
+    lab = f' aria-labelledby="{hid}"' if hid and tag == "article" else ""
+    cs = "\n          ".join(cells)
+    return f'''<{tag} class="ruled-row" id="{rid}"{lab}>
+          <span class="rc-num" aria-hidden="true">{num}</span>
+          <{head_tag} class="rc-name"{hid_attr}{b}><span>{name}</span></{head_tag}>
+          {cs}
+        </{tag}>'''
+
+
+def ui_deck_cells(c, who, p):
+    base = c["base"] + p["file"]
+    n = f'{p["count"]} slides'
+    out = [cell(base + ".pdf", "Slides", f"{who} — slides, PDF, {n}. {NEW_TAB}")]
+    out.append(cell(base + "-answers.pdf", "Answers", f"{who} — slides with answers, PDF, {n}. {NEW_TAB}")
+               if p.get("answers") else NONE)
+    return out
+
+
+def ui_practice_cell(who, pr):
+    return (cell(pr["href"], "Practice", f"{who} — practice page", False, "rc-link is-practice")
+            if pr else NONE)
+
+
+def ui_tool(rid, href, text, sub, label, badge=""):
+    b = f' data-prog-badges="{badge}"' if badge else ""
+    return f'''<div class="ruled-row is-toolrow" id="{rid}">
+          <span class="rc-num" aria-hidden="true"></span>
+          <a class="rc-link rc-tool" href="{href}" aria-label="{label}"{b}><span>{text}{f'<span class="rc-sub">{sub}</span>' if sub else ""}</span></a>
+        </div>'''
+
+
+def ui_topic(c, t):
+    tid, name = t["id"], t["name"]
+    say = t.get("say") or plain(name)
+    assert not t.get("sim") and not t.get("extras"), f"{tid}: sim/extras not in the ui layout; use labs"
+    if t.get("soon"):
+        return [ui_row(tid, "", name, ['<span class="rc-soon">Coming soon</span>'], head_tag="h3", hid=f"{tid}-name")]
+    parts = t["parts"]
+    rows = []
+    pr0 = parts[0].get("practice")
+    if len(parts) == 1 and not isinstance(pr0, list):
+        badge = pr0.get("badge", "") if pr0 else ""
+        rows.append(ui_row(f"{tid}-slides", "", name, ui_deck_cells(c, say, parts[0]) + [ui_practice_cell(say, pr0)],
+                           badge, "h3", f"{tid}-name"))
+    elif len(parts) == 1:                     # one deck, practice in parts (AH j)
+        rows.append(ui_row(f"{tid}-slides", "", name, ui_deck_cells(c, say, parts[0]) + [NONE], head_tag="h3", hid=f"{tid}-name"))
+        for n, x in enumerate(pr0, 1):
+            who = f'{say}, {x["say"].rstrip(",")}'
+            rows.append(ui_row(f"{tid}-p{n}", n, x["name"], [NONE, NONE, ui_practice_cell(who, x)], x.get("badge", "")))
+    else:                                     # several decks: heading row, then one row per deck
+        rows.append(ui_row(tid, "", name, [], head_tag="h3", hid=f"{tid}-name").replace('class="ruled-row"', 'class="ruled-row is-topic"'))
+        for n, p in enumerate(parts, 1):
+            who = f'{say} {n}, {p.get("say") or plain(p["name"])}'
+            pr = p.get("practice")
+            assert not isinstance(pr, list), f"{tid}: practice parts on a multi-deck topic"
+            rows.append(ui_row(f"{tid}-{n}", n, p["name"], ui_deck_cells(c, who, p) + [ui_practice_cell(who, pr)],
+                               pr.get("badge", "") if pr else ""))
+    for n, lab in enumerate(t.get("labs", []), 1):
+        rows.append(ui_tool(f"{tid}-lab{n}", lab["href"], lab["label"], "Lab sheet", f'Lab sheet: {plain(lab["label"])}'))
+    if not any(p.get("practice") for p in parts):        # D5: until the topic has practice pages
+        if t.get("topic_page"):
+            rows.append(ui_tool(f"{tid}-page", t["topic_page"]["href"], "Topic page", "", f"{say} — topic page",
+                                t["topic_page"].get("badge", "")))
+        for n, x in enumerate(t.get("tests", []), 1):
+            rows.append(ui_tool(f"{tid}-test{n}", x["href"], x["label"], "", f'{say} — {x["label"].lower()}',
+                                x.get("badge", "")))
+    return rows
+
+
+def ui_unit(c, u):
+    assert not u.get("unit_links"), f'{u["id"]}: unit_links not in the ui layout'
+    rows = "\n        ".join(r for t in u["topics"] for r in ui_topic(c, t))
+    return f'''<section id="{u["id"]}" aria-labelledby="{u["id"]}-title">
+      <h2 class="section-title" id="{u["id"]}-title">{u["title"]}</h2>
+      <p class="unit-note">{u["note"]}</p>
+
+      <div class="ruled is-decks is-lessons-ah">
+        <div class="ruled-row ruled-head" aria-hidden="true"><span></span><span>Topic</span><span class="rc-c">Slides</span><span class="rc-c">Answers</span><span class="rc-c">Practice</span></div>
+        {rows}
+      </div>
+    </section>'''
+
+
 def s3_card(base, l):
     who = l["name"]
     n = f'{l["count"]} slides'
@@ -206,7 +305,7 @@ def build(name):
     path = REPO / c["page"]
     page = path.read_text(encoding="utf-8")
     a, b = page.index(START) + len(START), page.index(END)
-    body = "\n\n    ".join(unit(c, u) for u in c["units"])
+    body = "\n\n    ".join((ui_unit if c.get("ui") else unit)(c, u) for u in c["units"])
     note = f"\n    <!-- Generated by tools/generators/lessons/build.py from src/{name}.json. Do not edit. -->\n    "
     path.write_text(page[:a] + note + body + "\n    " + page[b:], encoding="utf-8")
     print(path.relative_to(REPO))
