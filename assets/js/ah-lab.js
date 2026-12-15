@@ -1,7 +1,7 @@
 /* ============================================================
    ah-lab.js — AH lab pages (with /assets/css/ah-lab.css).
    The page holds one <script type="application/json" id="labData">:
-     { id, fixed: { key, label, values[] }, cols: [{ key, label, group?, sub? }],
+     { id, fixed: { key, label, values[] }, cols: [{ key, label, group?, sub?, calc? }],
        extra: [{ key, label }], graph: { x, y, plot: [keys], runs: [names], title, xKey? } }
    With graph.xKey, each row's x is read from that column instead of the set value, and the
    x axis grows to fit (for a straight-line check such as lambda against 1/f).
@@ -94,6 +94,18 @@
       td.textContent = v;
       tr.appendChild(td);
       CFG.cols.forEach(function (c) {
+        if (c.calc) {
+          /* A worked column the page does for the pupil (teacher's choice), e.g. order m from a count:
+             "calc": { "from": "n", "times": 0.5 }. Shown, saved and copied like a typed cell. */
+          var out = document.createElement("td"), o = document.createElement("output");
+          out.className = "calc";
+          o.setAttribute("aria-label", plain(c.label) + " at " + plain(CFG.fixed.label)
+            .replace(/\s*\(.*\)/, "") + " = " + v + ", worked out for you");
+          calcs.push({ r: r, c: c, el: o });
+          out.appendChild(o);
+          tr.appendChild(out);
+          return;
+        }
         var cell = document.createElement("td"), inp = document.createElement("input");
         inp.type = "text";
         inp.inputMode = "decimal";
@@ -106,6 +118,7 @@
         inp.addEventListener("input", function () {
           store.cells[k] = inp.value;
           mark(inp);
+          recalc(r);
           save();
           if (CFG.graph && (CFG.graph.plot.indexOf(c.key) >= 0 || CFG.graph.xKey === c.key)) { drawGraph(); }
         });
@@ -118,6 +131,17 @@
     });
     table.appendChild(thead);
     table.appendChild(tbody);
+    CFG.fixed.values.forEach(function (v, r) { recalc(r); });
+  }
+  var calcs = [];
+  function recalc(r) {
+    calcs.forEach(function (k) {
+      if (k.r !== r) { return; }
+      var n = parseNum(store.cells[cellKey(r, k.c.calc.from)]), key = cellKey(r, k.c.key);
+      var val = n === null || isNaN(n) ? "" : String(Number((n * (k.c.calc.times || 1)).toPrecision(6)));
+      k.el.textContent = val;
+      if (val) { store.cells[key] = val; } else { delete store.cells[key]; }
+    });
   }
   function mark(inp) {
     var n = parseNum(inp.value);
@@ -238,6 +262,7 @@
       clearBtn.textContent = idle;
       store.cells = {};
       Object.keys(inputs).forEach(function (k) { inputs[k].value = ""; mark(inputs[k]); });
+      CFG.fixed.values.forEach(function (v, r) { recalc(r); });
       page.querySelectorAll("input[data-lab-extra]").forEach(function (inp) { inp.value = ""; });
       save();
       drawGraph();

@@ -96,6 +96,9 @@ The table is not written in HTML. `ah-lab.js` builds it from one JSON block:
   `"group"` (row 1, merged) and each its own `"sub"` (row 2: 1, 2, 3 …); keep `"label"` as the full name (screen
   readers, Copy for Excel). Every other column, the fixed one included, spans both rows. Order: independent
   variable, repetitions, then means and worked values. Without `group` the table is one header row, as before.
+- **Worked column (`"calc"`, 15 Dec 2026, teacher's choice for the Higher grating lab):** `{ "key": "m", "calc":
+  { "from": "n", "times": 0.5 } }` shows the value from another column, read-only, and saves and copies it. Use only
+  where the teacher asks: every other cell stays the pupil's own.
 - Bump the `?v=` on `ah-lab.css` / `ah-lab.js` whenever either file changes. If a change to the
   JSON shape would break saved readings, change the key suffix to `-v2`.
 
