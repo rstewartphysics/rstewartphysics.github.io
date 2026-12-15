@@ -95,8 +95,10 @@
       tr.appendChild(td);
       CFG.cols.forEach(function (c) {
         if (c.calc) {
-          /* A worked column the page does for the pupil (teacher's choice), e.g. order m from a count:
-             "calc": { "from": "n", "times": 0.5 }. Shown, saved and copied like a typed cell. */
+          /* A worked column the page does for the pupil (teacher's choice). Shown, saved and copied
+             like a typed cell. "calc": { "from": "n", "times": 0.5 } scales one column;
+             "byFixed": true also multiplies by the row's set value; { "mean": [keys] } and
+             { "range": [keys] } give the mean and (max - min) / n of the repetitions. */
           var out = document.createElement("td"), o = document.createElement("output");
           out.className = "calc";
           o.setAttribute("aria-label", plain(c.label) + " at " + plain(CFG.fixed.label)
@@ -120,7 +122,7 @@
           mark(inp);
           recalc(r);
           save();
-          if (CFG.graph && (CFG.graph.plot.indexOf(c.key) >= 0 || CFG.graph.xKey === c.key)) { drawGraph(); }
+          if (CFG.graph) { drawGraph(); }
         });
         inputs[k] = inp;
         mark(inp);
@@ -134,11 +136,31 @@
     CFG.fixed.values.forEach(function (v, r) { recalc(r); });
   }
   var calcs = [];
+  function dps(s) { var m = String(s).trim().replace(",", ".").match(/\.(\d+)/); return m ? m[1].length : 0; }
+  function work(r, c) {
+    var k = c.calc;
+    if (k.mean || k.range) {
+      var keys = k.mean || k.range, vals = [], dp = 0;
+      keys.forEach(function (key) {
+        var raw = store.cells[cellKey(r, key)], n = parseNum(raw);
+        if (n !== null && !isNaN(n)) { vals.push(n); dp = Math.max(dp, dps(raw)); }
+      });
+      if (!vals.length || (k.range && vals.length < 2)) { return ""; }
+      /* one decimal place more than the readings, as a guard digit */
+      var v = k.mean
+        ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length
+        : (Math.max.apply(null, vals) - Math.min.apply(null, vals)) / vals.length;
+      return v.toFixed(dp + 1);
+    }
+    var n = parseNum(store.cells[cellKey(r, k.from)]);
+    if (n === null || isNaN(n)) { return ""; }
+    var f = k.byFixed ? Number(CFG.fixed.values[r]) : 1;
+    return String(Number((n * (k.times || 1) * f).toPrecision(6)));
+  }
   function recalc(r) {
     calcs.forEach(function (k) {
       if (k.r !== r) { return; }
-      var n = parseNum(store.cells[cellKey(r, k.c.calc.from)]), key = cellKey(r, k.c.key);
-      var val = n === null || isNaN(n) ? "" : String(Number((n * (k.c.calc.times || 1)).toPrecision(6)));
+      var key = cellKey(r, k.c.key), val = work(r, k.c);
       k.el.textContent = val;
       if (val) { store.cells[key] = val; } else { delete store.cells[key]; }
     });
