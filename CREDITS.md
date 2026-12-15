@@ -495,6 +495,15 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
   (University of Cambridge) boards *Path Difference & 1D Interference 1*, *Diffraction & 2D Interference 1* and *D4 Interference*,
   and BBC Bitesize.
 
+- **Higher Physics lab sheet: *Measuring the Wavelength of a Laser with a Grating*, and the Higher *Lab sheets* page** (added 15 December 2026) —
+  `classes/higher/particles-waves/lab-diffraction-grating.html` and `classes/higher/labs.html`. Page text, method, the
+  set-up and angle drawings, the results table and the questions on the pupil's own experiment © R Stewart, 2026. The past-paper
+  questions and marking instructions shown as images are the same `assets/higher/` crops as the Gratings practice page,
+  from 2016 Higher Physics Section 1, Q13; 2017 Higher Physics Section 2, Q10; 2018 Higher Physics Section 2, Q8;
+  2019 Higher Physics Paper 2, Q10; 2021 Higher Physics Paper 2, Q10; 2022 Higher Physics Paper 1, Q16; 2023 Higher Physics Paper 1, Q15.
+  All © Qualifications Scotland (SQA), reproduced for educational use. The equation d sin θ = mλ is as printed on the
+  Higher Physics relationships sheet, © Qualifications Scotland (SQA).
+
 - **S3 Physics *Space* hub, *Space exploration* page and Calculation Stepper** (added 10 November
   2026) — `classes/s3-physics/space.html`, `classes/s3-physics/space/l6-forces-on-rockets.html` (the Space exploration page until 1 December 2026),
   `tools/stepper.html`. Text, the rocket drawings, the Lift-off Lab, the worked example, the

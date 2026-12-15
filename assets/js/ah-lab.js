@@ -1,7 +1,7 @@
 /* ============================================================
    ah-lab.js — AH lab pages (with /assets/css/ah-lab.css).
    The page holds one <script type="application/json" id="labData">:
-     { id, fixed: { key, label, values[] }, cols: [{ key, label }],
+     { id, fixed: { key, label, values[] }, cols: [{ key, label, group?, sub?, calc? }],
        extra: [{ key, label }], graph: { x, y, plot: [keys], runs: [names], title, xKey? } }
    With graph.xKey, each row's x is read from that column instead of the set value, and the
    x axis grows to fit (for a straight-line check such as lambda against 1/f).
@@ -51,18 +51,41 @@
   function cellKey(row, col) { return row + "|" + col; }
 
   function buildTable() {
+    /* Optional SQA-style two-row header: cols that share a "group" get one merged cell in
+       row 1 and their "sub" in row 2; every other column spans both rows. */
+    var grouped = CFG.cols.some(function (c) { return c.group; });
     var thead = document.createElement("thead"), hr = document.createElement("tr");
+    var hr2 = document.createElement("tr");
     var th = document.createElement("th");
     th.scope = "col";
     th.innerHTML = CFG.fixed.label;
+    if (grouped) { th.rowSpan = 2; }
     hr.appendChild(th);
-    CFG.cols.forEach(function (c) {
+    CFG.cols.forEach(function (c, i) {
       var h = document.createElement("th");
+      if (grouped && c.group) {
+        var prev = CFG.cols[i - 1];
+        if (!prev || prev.group !== c.group) {
+          var span = 0;
+          for (var j = i; j < CFG.cols.length && CFG.cols[j].group === c.group; j++) { span++; }
+          var g = document.createElement("th");
+          g.scope = "colgroup";
+          g.colSpan = span;
+          g.innerHTML = c.group;
+          hr.appendChild(g);
+        }
+        h.scope = "col";
+        h.innerHTML = c.sub || c.label;
+        hr2.appendChild(h);
+        return;
+      }
       h.scope = "col";
       h.innerHTML = c.label;
+      if (grouped) { h.rowSpan = 2; }
       hr.appendChild(h);
     });
     thead.appendChild(hr);
+    if (grouped) { thead.appendChild(hr2); }
     var tbody = document.createElement("tbody");
     CFG.fixed.values.forEach(function (v, r) {
       var tr = document.createElement("tr");
@@ -71,6 +94,18 @@
       td.textContent = v;
       tr.appendChild(td);
       CFG.cols.forEach(function (c) {
+        if (c.calc) {
+          /* A worked column the page does for the pupil (teacher's choice), e.g. order m from a count:
+             "calc": { "from": "n", "times": 0.5 }. Shown, saved and copied like a typed cell. */
+          var out = document.createElement("td"), o = document.createElement("output");
+          out.className = "calc";
+          o.setAttribute("aria-label", plain(c.label) + " at " + plain(CFG.fixed.label)
+            .replace(/\s*\(.*\)/, "") + " = " + v + ", worked out for you");
+          calcs.push({ r: r, c: c, el: o });
+          out.appendChild(o);
+          tr.appendChild(out);
+          return;
+        }
         var cell = document.createElement("td"), inp = document.createElement("input");
         inp.type = "text";
         inp.inputMode = "decimal";
@@ -83,6 +118,7 @@
         inp.addEventListener("input", function () {
           store.cells[k] = inp.value;
           mark(inp);
+          recalc(r);
           save();
           if (CFG.graph && (CFG.graph.plot.indexOf(c.key) >= 0 || CFG.graph.xKey === c.key)) { drawGraph(); }
         });
@@ -95,6 +131,17 @@
     });
     table.appendChild(thead);
     table.appendChild(tbody);
+    CFG.fixed.values.forEach(function (v, r) { recalc(r); });
+  }
+  var calcs = [];
+  function recalc(r) {
+    calcs.forEach(function (k) {
+      if (k.r !== r) { return; }
+      var n = parseNum(store.cells[cellKey(r, k.c.calc.from)]), key = cellKey(r, k.c.key);
+      var val = n === null || isNaN(n) ? "" : String(Number((n * (k.c.calc.times || 1)).toPrecision(6)));
+      k.el.textContent = val;
+      if (val) { store.cells[key] = val; } else { delete store.cells[key]; }
+    });
   }
   function mark(inp) {
     var n = parseNum(inp.value);
@@ -215,6 +262,7 @@
       clearBtn.textContent = idle;
       store.cells = {};
       Object.keys(inputs).forEach(function (k) { inputs[k].value = ""; mark(inputs[k]); });
+      CFG.fixed.values.forEach(function (v, r) { recalc(r); });
       page.querySelectorAll("input[data-lab-extra]").forEach(function (inp) { inp.value = ""; });
       save();
       drawGraph();
