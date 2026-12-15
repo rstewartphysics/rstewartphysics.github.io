@@ -1,7 +1,7 @@
 /* ============================================================
    ah-lab.js — AH lab pages (with /assets/css/ah-lab.css).
    The page holds one <script type="application/json" id="labData">:
-     { id, fixed: { key, label, values[] }, cols: [{ key, label }],
+     { id, fixed: { key, label, values[] }, cols: [{ key, label, group?, sub? }],
        extra: [{ key, label }], graph: { x, y, plot: [keys], runs: [names], title, xKey? } }
    With graph.xKey, each row's x is read from that column instead of the set value, and the
    x axis grows to fit (for a straight-line check such as lambda against 1/f).
@@ -51,18 +51,41 @@
   function cellKey(row, col) { return row + "|" + col; }
 
   function buildTable() {
+    /* Optional SQA-style two-row header: cols that share a "group" get one merged cell in
+       row 1 and their "sub" in row 2; every other column spans both rows. */
+    var grouped = CFG.cols.some(function (c) { return c.group; });
     var thead = document.createElement("thead"), hr = document.createElement("tr");
+    var hr2 = document.createElement("tr");
     var th = document.createElement("th");
     th.scope = "col";
     th.innerHTML = CFG.fixed.label;
+    if (grouped) { th.rowSpan = 2; }
     hr.appendChild(th);
-    CFG.cols.forEach(function (c) {
+    CFG.cols.forEach(function (c, i) {
       var h = document.createElement("th");
+      if (grouped && c.group) {
+        var prev = CFG.cols[i - 1];
+        if (!prev || prev.group !== c.group) {
+          var span = 0;
+          for (var j = i; j < CFG.cols.length && CFG.cols[j].group === c.group; j++) { span++; }
+          var g = document.createElement("th");
+          g.scope = "colgroup";
+          g.colSpan = span;
+          g.innerHTML = c.group;
+          hr.appendChild(g);
+        }
+        h.scope = "col";
+        h.innerHTML = c.sub || c.label;
+        hr2.appendChild(h);
+        return;
+      }
       h.scope = "col";
       h.innerHTML = c.label;
+      if (grouped) { h.rowSpan = 2; }
       hr.appendChild(h);
     });
     thead.appendChild(hr);
+    if (grouped) { thead.appendChild(hr2); }
     var tbody = document.createElement("tbody");
     CFG.fixed.values.forEach(function (v, r) {
       var tr = document.createElement("tr");

@@ -92,6 +92,10 @@ The table is not written in HTML. `ah-lab.js` builds it from one JSON block:
 - **Straight-line check (`graph.xKey`, 11 Dec 2026):** when the analysis graph is not raw reading against the set
   value (e.g. λ against 1/f), set `"xKey"` to the column holding the pupil's x value and `"plot"` to their y column.
   The x axis grows to fit in whole `x.step`s. This is the one place the live graph shows worked values.
+- **SQA two-row header (15 Dec 2026, first used on the Higher grating lab):** give the repetition columns the same
+  `"group"` (row 1, merged) and each its own `"sub"` (row 2: 1, 2, 3 …); keep `"label"` as the full name (screen
+  readers, Copy for Excel). Every other column, the fixed one included, spans both rows. Order: independent
+  variable, repetitions, then means and worked values. Without `group` the table is one header row, as before.
 - Bump the `?v=` on `ah-lab.css` / `ah-lab.js` whenever either file changes. If a change to the
   JSON shape would break saved readings, change the key suffix to `-v2`.
 
