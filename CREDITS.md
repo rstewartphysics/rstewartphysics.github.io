@@ -497,10 +497,10 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
 
 - **Higher Physics lab sheet: *Measuring the Wavelength of a Laser with a Grating*, and the Higher *Lab sheets* page** (added 15 December 2026) —
   `classes/higher/particles-waves/lab-diffraction-grating.html` and `classes/higher/labs.html`. Page text, method, the
-  set-up and angle drawings, the results table and the "Your experiment" questions © R Stewart, 2026. The past-paper
+  set-up and angle drawings, the results table and the questions on the pupil's own experiment © R Stewart, 2026. The past-paper
   questions and marking instructions shown as images are the same `assets/higher/` crops as the Gratings practice page,
   from 2016 Higher Physics Section 1, Q13; 2017 Higher Physics Section 2, Q10; 2018 Higher Physics Section 2, Q8;
-  2021 Higher Physics Paper 2, Q10; 2022 Higher Physics Paper 1, Q16; 2023 Higher Physics Paper 1, Q15.
+  2019 Higher Physics Paper 2, Q10; 2021 Higher Physics Paper 2, Q10; 2022 Higher Physics Paper 1, Q16; 2023 Higher Physics Paper 1, Q15.
   All © Qualifications Scotland (SQA), reproduced for educational use. The equation d sin θ = mλ is as printed on the
   Higher Physics relationships sheet, © Qualifications Scotland (SQA).
 
