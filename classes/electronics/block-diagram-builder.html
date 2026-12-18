@@ -188,6 +188,17 @@ title: Block Diagram Builder · National 5 Electronics
     #bdb table.tt caption{font-weight:700;font-size:.82rem;padding-bottom:4px;text-align:left}
     #bdb table.tt th, #bdb table.tt td{border:1px solid var(--border-soft);padding:2px 8px;text-align:center}
     #bdb table.tt th{background:var(--surface-2)}
+      .credit-line { margin: 1.5rem 0 0; font-size: .85rem; line-height: 1.5; color: var(--muted, #5b6b66); text-align: center; }
+    /* flat look (final AI-tells audit, teacher 18 Dec 2026): no shadows, glass or gradients; 6px corners; labels in
+       normal case. Layout is unchanged. Selected and drop states show as an outline instead of a glow. */
+    #bdb, #bdb *, main section.panel { box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    #bdb .qchip[aria-current="true"], #bdb .btn.primary { background: #00705a !important; color: #fff !important; }
+    #bdb, main section.panel, #bdb .task, #bdb .secband, #bdb .slot, #bdb #bank, #bdb .block, #bdb .qchip, #bdb #qsrc,
+    #bdb .btn, #bdb button, #bdb details, .feedback-btn { border-radius: 6px !important; }
+    #bdb .seclabel { text-transform: none !important; letter-spacing: normal !important; font-size: .85rem !important; }
+    #bdb .task { border-left-width: 1px !important; border: 1px solid var(--border); }
+    #bdb .block.selected { outline: 3px solid var(--accent); outline-offset: 1px; }
+    #bdb .slot.over { outline: 3px solid var(--accent); outline-offset: 1px; }
   </style>
 </head>
 
@@ -296,15 +307,7 @@ title: Block Diagram Builder · National 5 Electronics
       </section>
     </section>
 
-    <section class="panel" aria-label="Sources and credits">
-      <h2>Sources &amp; credits</h2>
-      <p class="lead" data-credit-note><strong>Sources &amp; credits:</strong> Questions 1–6 are past-paper and
-        specimen questions © Qualifications Scotland (SQA), reproduced for educational use in support of SQA
-        qualifications on a non-commercial basis; located using the <em>National 5 Practical Electronics Past
-        Papers</em> compilation by <strong>J Keegan</strong> (November 2025), used with permission.
-        Questions 7–12 are original practice problems written for this site (© R Stewart, 2026).
-        Full site credits are on the <a href="/classes/credits.html">credits page</a>.</p>
-    </section>
+    <p class="credit-line" data-credit-note><a href="/classes/credits.html">Sources &amp; credits</a> · R Stewart - December 2026</p>
   </main>
 
   {% include site-footer.html %}
@@ -1267,9 +1270,10 @@ function truthTables(){
     html += '<table class="tt"><caption>'+name+'</caption><tr><th>A</th><th>B</th><th>Q</th></tr>' +
       rows.map(r=>"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>").join("") + "</table>";
   });
-  html += "<p style='margin-top:10px'><strong>Reading a problem:</strong> “both …” → AND · “either … or …” → OR · " +
-          "“not / opposite” → NOT · “different” → XOR · “neither” → NOR · " +
-          "“both, but an output that needs a logic 0” → NAND.</p>";
+  html += "<p style='margin-top:10px'><strong>Reading a problem:</strong></p><ul>" +
+          "<li>“both” means AND.</li><li>“either … or” means OR.</li><li>“not” or “opposite” means NOT.</li>" +
+          "<li>“different” means XOR.</li><li>“neither” means NOR.</li>" +
+          "<li>“both, but the output needs a logic 0” means NAND.</li></ul>";
   $("ttBox").innerHTML = html;
 }
 

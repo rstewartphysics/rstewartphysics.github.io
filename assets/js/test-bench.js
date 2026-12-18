@@ -238,7 +238,7 @@
              <div class="tbx-probe" hidden></div>
              <div class="tbx-beep" hidden aria-hidden="true">BEEP</div>
            </div>
-           <div class="tbx-dialrow"><button type="button" data-act="dial-" aria-label="Turn the dial one step left">◀</button><button type="button" class="tbx-cur" data-act="bigdial"></button><button type="button" data-act="dial+" aria-label="Turn the dial one step right">▶</button></div>
+           <div class="tbx-dialrow"><button type="button" data-act="dial-" aria-label="Turn the dial one step left"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M10 1 L3 7 L10 13 Z"/></svg></button><button type="button" class="tbx-cur" data-act="bigdial"></button><button type="button" data-act="dial+" aria-label="Turn the dial one step right"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M4 1 L11 7 L4 13 Z"/></svg></button></div>
            <div class="tbx-proberow" hidden><span class="tbx-seg" role="group" aria-label="Logic family"><button type="button" data-pmode="TTL" aria-pressed="true">TTL</button><button type="button" data-pmode="CMOS" aria-pressed="false">CMOS</button></span>
              <span class="tbx-seg" role="group" aria-label="Pulse or memory"><button type="button" data-pmem="0" aria-pressed="true">Pulse</button><button type="button" data-pmem="1" aria-pressed="false">MEM</button></span></div>
            <div class="tbx-leadrow"><span class="tbx-lbl">Next tap:</span><span class="tbx-seg" role="group" aria-label="Which lead the next tap places"><button type="button" data-next="red" aria-pressed="true">Red lead</button><button type="button" data-next="black" aria-pressed="false">Black lead</button></span><button type="button" data-act="swap">Swap</button></div>
@@ -475,7 +475,7 @@
     const print = {}, knobs = {};
     for (const [pid, txt] of Object.entries(F.printed || {})) if (!chips.includes(pid)) print[pid] = txt;
     for (const part of Object.values(G.parts)) if (part.model === "spdt") knobs[part.id] = "none";
-    const svg = R.renderBoard({ board: L.board, question, attempt, art: { shade: true, bands: F.bands || {}, print, knobs } });
+    const svg = R.renderBoard({ board: L.board, question, attempt, art: { shade: false, bands: F.bands || {}, print, knobs } });
     return svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").replace(/<title>[\s\S]*?<\/title>/, "");
   };
 

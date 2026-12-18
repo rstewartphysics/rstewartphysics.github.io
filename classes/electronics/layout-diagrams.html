@@ -1,0 +1,382 @@
+---
+layout: none
+title: Layout diagrams · National 5 Electronics
+search_keywords: layout diagram, stripboard layout, circuit diagram, net, track, track cut, link wire, DIL socket, test points, missing component, IC pin-out
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1a1614" media="(prefers-color-scheme: dark)" />
+  <title>Layout diagrams · National 5 Electronics</title>
+  <meta name="description" content="National 5 Electronics Toolbox: turn a circuit diagram into a stripboard layout in nine steps, read a layout back into a circuit, and add a missing part." />
+  {% include site-head-icons.html %}
+
+  <link rel="stylesheet" href="/assets/css/site-menu.css">
+  <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261201b">
+  <link rel="stylesheet" href="/assets/css/electronics.css?v=el-20261119a">
+  <link rel="stylesheet" href="/assets/css/sbd-figs.css?v=sf-20261217a">
+  <link rel="stylesheet" href="/assets/css/elec-learn.css?v=ell-20261218b">
+  <link rel="stylesheet" href="/assets/css/elec-themes.css?v=elt-20261218a">
+  <link rel="stylesheet" href="/assets/css/site-ui.css">
+  <style>
+    .lead { color: var(--muted); font-weight: 800; line-height: 1.55; margin: .25rem 0 0; }
+    .notes { color: var(--muted); font-weight: 800; line-height: 1.6; }
+    .notes ul { padding-left: 1.1rem; margin: .4rem 0 0; }
+    .notes li { margin: .3rem 0; }
+    .notes strong { color: var(--text); }
+    .sqa-fig img, .sqa-item img { width: 100%; height: auto; display: block; }
+    /* resistor decoder and Solder Master */
+    .controls { display: flex; flex-wrap: wrap; gap: .9rem; align-items: flex-end; }
+    .field { display: flex; flex-direction: column; gap: .3rem; font-weight: 900; color: var(--muted); font-size: .9rem; }
+    .csel { min-height: 44px; padding: .4rem .5rem; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 800; font-size: 1rem; font-family: inherit; }
+    .res-preview { display: flex; align-items: center; gap: 4px; margin: .8rem 0 .2rem; }
+    .res-body { display: flex; align-items: center; gap: 6px; background: #d8b889; border-radius: 6px; padding: 10px 16px; border: 1px solid rgba(0,0,0,.25); }
+    .res-lead { width: 26px; height: 3px; background: var(--text); }
+    .band { width: 9px; height: 34px; border-radius: 2px; outline: 1px solid rgba(0,0,0,.3); }
+    .readout { font-weight: 900; font-size: 1.15rem; margin-top: .5rem; }
+    .working { white-space: pre-line; color: var(--muted); font-weight: 800; }
+    .cc-item { padding: .8rem 0; border-bottom: 1px solid var(--border-soft); }
+    .cc-item .cc-q { font-weight: 900; color: var(--text); margin-bottom: .2rem; }
+    .cc-bands { font-weight: 800; color: var(--muted); font-size: .9rem; margin: .15rem 0 .3rem; }
+    .cc-item.ok .cc-note { color: #15803d; }
+    .cc-item.no .cc-note { color: #b42318; }
+    .cc-note { font-weight: 900; margin-top: .2rem; }
+    @media (prefers-color-scheme: dark) { .cc-item.ok .cc-note { color: #5dd693; } .cc-item.no .cc-note { color: #ff8a7a; } }
+    /* layout method */
+    .msteps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+    .mstep { border: 1px solid var(--border); border-radius: 6px; padding: .8rem .9rem; }
+    .mstep h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
+    .mstep p { margin: 0; line-height: 1.55; }
+    .mstep img { display: block; width: auto; max-width: 100%; height: auto; margin: .7rem auto 0; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+    .mnav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+    .mcount { font-weight: 900; color: var(--muted); }
+    .mrules th, .mrules td { text-align: left; }
+    .mcheck { line-height: 1.6; }
+    .mcheck li { margin-bottom: .25rem; }
+    @media print {
+      .subnav-wrap, .btnrow, #siteMenuButton, footer { display: none !important; }
+      details.reveal > summary::after { content: ""; }
+      body { background: #fff; }
+    }
+  </style>
+  <script src="/assets/js/site-menu.js" defer></script>
+  <script src="/assets/js/site-ui.js" defer></script>
+  <script src="/assets/js/progress.js" defer></script>
+  <script src="/assets/js/progress/electronics.js?v=pe-20261218a" defer></script>
+  <script src="/assets/js/widget-kit.js?v=wk-20261013a" defer></script>
+  <script src="/assets/js/electronics-theory.js?v=elt-20261217a" defer></script>
+</head>
+
+<body class="ui legacy-map unit-elec-toolbox theme-elec-toolbox">
+  {% include site-menu.html %}
+  {% include electronics-icons.html %}
+
+  {% include band-banner.html s="elec-toolbox" mark="elec" art="elec-toolbox" title="Layout diagrams" sub="Toolbox: construction" %}
+
+  <div class="subnav-wrap">
+    <nav class="subnav" aria-label="On this page">
+      <div class="subnav-links">
+        <a class="subnav-link is-back" href="/classes/electronics.html#toolbox"><span aria-hidden="true">←</span><span class="sn-long">&nbsp;Toolbox</span><span class="visually-hidden"> Back to the Electronics Toolbox</span></a>
+        <a class="subnav-link" href="#diagrams">Two diagrams</a>
+        <a class="subnav-link" href="#method">Nine steps</a>
+        <a class="subnav-link" href="#rules">Rules</a>
+        <a class="subnav-link" href="#missing">Missing parts</a>
+        <a class="subnav-link" href="#check">Check</a>
+      </div>
+    </nav>
+  </div>
+
+  <main class="page-wrap" id="mainContent">
+    <details class="sc-box" open data-rt-store="el-ican-con-layout" aria-label="Success criteria">
+      <summary><span>Success criteria</span><span class="rt-tag" data-rt-count="lay">0/4</span></summary>
+      <div class="rt-list">
+        <label><input type="checkbox" data-rt-lesson="lay" data-rt-key="lay-1"><span>I can turn a circuit diagram into a stripboard layout.</span></label>
+        <label><input type="checkbox" data-rt-lesson="lay" data-rt-key="lay-2"><span>I can draw the circuit diagram from a layout.</span></label>
+        <label><input type="checkbox" data-rt-lesson="lay" data-rt-key="lay-3"><span>I can add a missing part to a circuit from its specification.</span></label>
+        <label><input type="checkbox" data-rt-lesson="lay" data-rt-key="lay-4"><span>I can check a layout before I solder it.</span></label>
+      </div>
+      <p class="rt-total"></p><div class="rt-bar"><div></div></div>
+      <button class="rt-reset" type="button" hidden>Clear all ticks</button>
+    </details>
+
+    <section class="panel" id="diagrams" aria-labelledby="diagrams-title">
+      <h2 id="diagrams-title">Circuit diagrams and layout diagrams</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> A net is a track. Give each net its own track, then put every leg of that net in it.</p>
+      <p class="exam-ref">Past papers: <b>2026 Q10</b> <b>2025 Q11</b> <b>2024 Q11</b> <b>2024 Q6</b> <b>2021 Q11</b> <b>2019 Q10</b> <b>2018 Q11</b> · asked in 5 of 5 exam years</p>
+      <div class="keywords" aria-label="Key words">
+        <h3>Key words</h3>
+        <table class="kwtable">
+          <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Circuit diagram</th><td>Parts drawn as symbols, showing how they join electrically.</td></tr>
+            <tr><th scope="row">Layout diagram</th><td>Where each part sits on the board and how the tracks run.</td></tr>
+            <tr><th scope="row">Net</th><td>Everything joined together at one point on the circuit diagram.</td></tr>
+            <tr><th scope="row">Track</th><td>A strip of copper running the whole width of the stripboard.</td></tr>
+            <tr><th scope="row">Track cut</th><td>A break in a track, drawn as an X on the hole.</td></tr>
+            <tr><th scope="row">Link wire</th><td>A wire that joins two tracks.</td></tr>
+            <tr><th scope="row">DIL socket</th><td>The socket a chip plugs into. You solder the socket, never the chip.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>You must convert both ways: circuit to layout, and layout to circuit. The steps below go from circuit to layout. To go back, follow each track and draw what is joined in it.</p>
+    </section>
+
+    <section class="panel" id="method" aria-labelledby="method-title">
+      <h2 id="method-title">Circuit to layout in nine steps</h2>
+      <div class="lay-method">
+        <ol class="msteps" id="msteps">
+          <li class="mstep" data-step="1">
+            <h3>1. Split the circuit into sub-systems</h3>
+            <p>Mark the circuit diagram into <strong>input</strong>, <strong>process</strong> and
+              <strong>output</strong>. Now you convert three small circuits, not one big one. They meet at known points.</p>
+            <img src="/assets/electronics/stripboard/method/step-diagram.svg" alt="The lift interlock circuit diagram: three switched inputs with pull-down resistors, two AND gates of one 7408, and an LED with its series resistor." loading="lazy">
+          </li>
+          <li class="mstep" data-step="2">
+            <h3>2. Give every part an item ID</h3>
+            <p>R1, R2, IC1, LED1: every part gets one. The wiring schedule and your layout both use these IDs.
+              A part drawn without its label loses a mark.</p>
+          </li>
+          <li class="mstep" data-step="3">
+            <h3>3. Number every net on the diagram</h3>
+            <p>Ring each junction and number it. Count them. That is how many tracks the board needs.
+              Two legs with the same number go in the same track. Two legs with different numbers must not.</p>
+            <img src="/assets/electronics/stripboard/method/step-nets.svg" alt="The same circuit diagram with each net ringed and numbered one to eight." loading="lazy">
+          </li>
+          <li class="mstep" data-step="4">
+            <h3>4. Place the DIL socket and cut every track it crosses</h3>
+            <p>The chip sits <strong>across</strong> the tracks, so each pin shares a track with the pin opposite it.
+              Cut every track between the two rows of pins: all seven for a 14-pin chip. If you do not,
+              pin&nbsp;1 is joined to pin&nbsp;14 and pin&nbsp;7 to pin&nbsp;8. Draw each cut as an X inside
+              the chip outline. Solder a <strong>socket</strong>, never the chip itself.</p>
+            <img src="/assets/electronics/stripboard/method/step-chip.svg" alt="A blank stripboard with a 14-pin DIL socket placed across the tracks and an X marked on each of the seven tracks it crosses." loading="lazy">
+          </li>
+          <li class="mstep" data-step="5">
+            <h3>5. Give each net a track</h3>
+            <p>Write the net numbers down the edge of the sheet, one per track. Start with the ones the
+              chip decides for you. The track pin&nbsp;7 is on must be 0&nbsp;V. The track pin&nbsp;14 is on
+              must be +5&nbsp;V. Fit the rest around them.</p>
+          </li>
+          <li class="mstep" data-step="6">
+            <h3>6. Place the parts, each leg in its net's track</h3>
+            <p>Put each leg in the track its net was given. Legs bend. A resistor reaches four to seven holes
+              and a sensor two to four. Use that to make a part reach the track it needs.</p>
+            <img src="/assets/electronics/stripboard/method/step-parts.svg" alt="The same board with the input terminals, three pull-down resistors, the series resistor and the LED all placed." loading="lazy">
+          </li>
+          <li class="mstep" data-step="7">
+            <h3>7. Link the legs of one net that sit on different tracks</h3>
+            <p>Some legs of one net end up on different tracks. A chip's output and the next gate's input
+              always do, because pins side by side are not joined. Join them with a
+              <strong>link wire</strong>. Number each link and give it a colour. Keep
+              <strong>red for +5&nbsp;V and black for 0&nbsp;V</strong>, and use them for nothing else.</p>
+            <img src="/assets/electronics/stripboard/method/step-links.svg" alt="The same board with nine link wires added, numbered, the 0 V links in black and the signal link in orange." loading="lazy">
+          </li>
+          <li class="mstep" data-step="8">
+            <h3>8. Mark and number the test points</h3>
+            <p>Put one on each sub-system input and output. Mark them on the layout <em>before</em> you build
+              the board, with the reading you expect written beside each one. Test points added after
+              soldering are not planned.</p>
+            <img src="/assets/electronics/stripboard/method/step-testpoints.svg" alt="The finished layout with test point TP1 ringed on the chip's output track." loading="lazy">
+          </li>
+          <li class="mstep" data-step="9">
+            <h3>9. Check it before you solder</h3>
+            <p>Read your board back. Take each track in turn and list what is in it. Compare that list with
+              the numbered nets on the diagram. They match or they do not. The
+              <a href="/classes/electronics/stripboard-builder.html">Stripboard Builder</a> marks this for you.
+              The <a href="/classes/electronics/stripboard-planner.html">Stripboard Planner</a> checks a board of your own.</p>
+          </li>
+        </ol>
+        <div class="mnav" id="mnav" hidden>
+          <button type="button" class="btn" id="mPrev">&larr; Back</button>
+          <span class="mcount" id="mCount" aria-live="polite">Step 1 of 9</span>
+          <button type="button" class="btn primary" id="mNext">Next &rarr;</button>
+          <button type="button" class="btn" id="mAll">Show all nine</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">The layout rules, and where each mark comes from</h2>
+      <table class="dtable mrules">
+        <caption class="visually-hidden">Layout rules and the assessment requirement each one comes from</caption>
+        <thead><tr><th scope="col">Rule</th><th scope="col">Why it is a mark</th></tr></thead>
+        <tbody>
+          <tr><td>Every track the chip crosses is cut, between the two rows of pins</td>
+              <td>Detailed component layout diagrams. Missing track cuts are the fault the verification reports name most often</td></tr>
+          <tr><td>Every part carries its item ID, and the IDs match the wiring schedule</td>
+              <td>Detailed component layout diagrams. A part drawn without its label cannot be marked</td></tr>
+          <tr><td>Link wires are numbered, and coloured red for +5&nbsp;V, black for 0&nbsp;V, one colour per signal</td>
+              <td>Detailed component layout diagrams</td></tr>
+          <tr><td>A test point on each sub-system input and output, planned before building</td>
+              <td>Use of test points, with the expected reading beside each one</td></tr>
+          <tr><td>Every gate input held: pulled down to 0&nbsp;V through a resistor, or tied straight to
+                  0&nbsp;V if the gate is spare</td>
+              <td>The board works. A TTL input joined to nothing is not a logic&nbsp;0. It floats</td></tr>
+          <tr><td>Polarised parts the right way round; nothing shorted across the supply</td>
+              <td>The board survives being switched on</td></tr>
+        </tbody>
+      </table>
+      <h3>Mark your own layout</h3>
+      <p>Work down this list before you hand a layout in.</p>
+      <ul class="mcheck">
+        <li>Every net on the circuit diagram is numbered, and the board has that many tracks in use.</li>
+        <li>Every part has an item ID, and it is the same ID on the layout and the wiring schedule.</li>
+        <li>Every track the chip crosses is cut, and the cuts are drawn inside the chip outline.</li>
+        <li>Every leg is in the track its net was given. Check track by track, not part by part.</li>
+        <li>Every link wire is numbered and coloured, red and black used for nothing but the supply.</li>
+        <li>Every gate input is held down to 0&nbsp;V unless another gate is driving it.</li>
+        <li>Polarised parts (LED, electrolytic capacitor, diode, transistor) are the right way round.</li>
+        <li>A test point on each sub-system input and output, numbered, with its expected reading.</li>
+        <li>Sheets attached to the booklet. A missing sheet cannot be marked.</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="missing" aria-labelledby="missing-title">
+      <h2 id="missing-title">Missing parts</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> Read the specification. Each thing it asks for needs a part. Find the one the diagram does not have.</p>
+      <p class="exam-ref">Past papers: <b>2026 Q5(b)(ii)</b> <b>2024 Q6</b> · asked in 2 of 5 exam years</p>
+      <p>The <a href="/classes/electronics/symbols.html">Symbols and pin-outs</a> page has every symbol you may need to draw.</p>
+      <div class="practice">
+        <span class="practice-tag">Practice 1</span>
+        <p class="stem">A specification says an LED must be protected from too much current. Its circuit diagram shows only the LED and the supply. State the missing part and where it goes.</p>
+        <details class="reveal"><summary>Answer</summary>
+          <div class="reveal-body">A <strong>series resistor</strong> (current-limiting resistor), in series with the LED, between the LED and the supply.</div>
+        </details>
+      </div>
+      <div class="practice sqa-item">
+        <span class="practice-tag">Past paper: 2026 Q10</span>
+        <p class="stem">Complete the layout diagram. <span class="marks">5 marks</span></p>
+        <a href="/assets/electronics/sqa-2026-q10-layout.png" target="_blank" rel="noopener" aria-label="Open the question full size in a new tab"><img src="/assets/electronics/sqa-2026-q10-layout.png" width="1074" height="1630" loading="lazy" alt="Past paper question, 5 marks. A time delay circuit: R1 from plus V to a junction, a push-to-make switch SW1 and electrolytic capacitor C1 from the junction to 0 V, R2 from the junction to the base of transistor TR1, buzzer BZ1 from plus V to the collector, the emitter to 0 V. Component data lists R1 10 kilohm, R2 1 kilohm, C1 2200 microfarad electrolytic, SW1 push-to-make, TR1 BC108 npn bipolar, BZ1 6 V buzzer, with TR1 pin connections and drawings of the buzzer, capacitor and switch. A stripboard layout diagram already shows the power rails, TR1 and R2. Complete the layout with the remaining components, label each one, and mark each track cut with an X."></a>
+        <details class="reveal"><summary>Marking instructions</summary>
+          <div class="reveal-body"><a href="/assets/electronics/sqa-2026-q10-layout-mi.png" target="_blank" rel="noopener" aria-label="Open the marking instructions full size in a new tab"><img src="/assets/electronics/sqa-2026-q10-layout-mi.png" width="1019" height="900" loading="lazy" alt="Marking instructions, 5 marks. 1 mark for labels. 1 mark for breaks: there should be a break across R2. 1 mark for SW1 with solder points, connected across C1 and to 0 V with links, breaks and connected to R2. 1 mark for the branch containing R1 and C1 with links and breaks. 1 mark for connecting TR1 to 0 V and to plus V through the buzzer, with links and breaks. Footprints should be a suitable size. A candidate who uses circuit symbols loses the label mark. A completed layout diagram is shown."></a></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="panel" id="check" aria-labelledby="check-title">
+      <h2 id="check-title">Check your understanding</h2>
+      <p>Pick an answer to see feedback on it. You can then try the others. Your score counts first tries only.</p>
+      <div id="quiz" aria-label="Multiple choice questions"></div>
+      <div class="btnrow">
+        <button class="btn primary" id="quiz-mark" type="button">Mark answers</button>
+        <button class="btn" id="quiz-reset" type="button">Reset</button>
+      </div>
+      <div class="score" id="quiz-score" aria-live="polite"></div>
+
+      <h3>How sure are you?</h3>
+      <p class="muted">Tap Red, Amber or Green for each.</p>
+      <div id="rag" aria-label="Red amber green self assessment"></div>
+      <div class="btnrow"><button class="btn" id="rag-reset" type="button">Clear RAG</button></div>
+      <div class="rag-summary" id="rag-summary" aria-live="polite"></div>
+    </section>
+
+    <section class="next-steps" id="next" aria-labelledby="next-title">
+      <h2 class="section-title" id="next-title">Practise and on the bench</h2>
+      <div class="ruled is-tools">
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/stripboard-builder.html"><span>Stripboard Builder</span></a>
+          <p class="rc-line">Five marked tasks on real layouts.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/stripboard-planner.html"><span>Stripboard Planner</span></a>
+          <p class="rc-line">Plan a board of your own. Check my layout tells you if it could be built.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/stripboard-planning-sheet.html"><span>Stripboard planning sheet</span></a>
+          <p class="rc-line">Print a real-size grid to draw your layout on.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/resistor-codes.html"><span>Resistor colour codes</span></a>
+          <p class="rc-line">Read a colour code and choose a board.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/assets/electronics/revision/n5-practical-electronics-exam-practice.pdf" target="_blank" rel="noopener"><span>Exam Practice by topic</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+          <p class="rc-line">Practise: the layout questions, with the marking. PDF.</p>
+        </div>
+      </div>
+    </section>
+    <p class="credit-line" data-credit-note><a href="/classes/credits.html">Sources &amp; credits</a> · R Stewart - December 2026</p>
+  </main>
+
+  {% include site-footer.html %}
+
+  <script>
+  window.EL_THEORY = {
+    key: "el-lay-",
+    qs: [
+      { q: "On a stripboard layout, a net is",
+        o: ["one part", "one track", "one link wire", "one hole"], a: 1,
+        f: [
+          "A part has legs in more than one net.",
+          "Right. Every leg in one net goes in the same track.",
+          "A link wire joins two tracks that carry the same net.",
+          "One hole holds one leg. A net usually has several."
+        ] },
+      { q: "A 14-pin chip sits across the tracks. How many tracks must be cut under it?",
+        o: ["none", "two", "seven", "fourteen"], a: 2,
+        f: [
+          "With no cuts, pin 1 is joined to pin 14 and pin 7 to pin 8.",
+          "Every pair of opposite pins shares a track, not just two.",
+          "Right. One cut on each of the seven tracks, between the two rows of pins.",
+          "Each cut breaks one track, and each track carries two pins."
+        ] },
+      { q: "On the board, red and black link wires are kept for",
+        o: ["any signal", "+5 V and 0 V", "the longest links", "the test points"], a: 1,
+        f: [
+          "Signals get their own colours. Red and black are kept for the supply.",
+          "Right. Red for +5 V, black for 0 V, and nothing else.",
+          "Length does not decide the colour. What the wire carries does.",
+          "Test points are marked on the layout. They are not a wire colour."
+        ] },
+      { q: "When should you mark the test points on a layout?",
+        o: ["after soldering", "before the board is built", "only if the board fails", "never"], a: 1,
+        f: [
+          "Test points added after soldering are not planned, and planning is what gets the mark.",
+          "Right. Mark them on the layout first, with the reading you expect beside each one.",
+          "Test points are planned for every board, not only a faulty one.",
+          "The test points are one of the marked parts of the layout."
+        ] }
+    ],
+    crit: [
+      "Convert between circuit and layout diagrams and add missing parts.",
+      "Follow the layout rules: cuts, IDs, link colours, test points.",
+      "Check a layout track by track before soldering."
+    ]
+  };
+  </script>
+
+  <script>
+  /* The layout method steps through one at a time when JS is available; with
+     none, all nine stay on the page, which is also what prints. */
+  (function(){
+    var list = document.getElementById("msteps");
+    if (!list) return;
+    var steps = [].slice.call(list.querySelectorAll(".mstep"));
+    var nav = document.getElementById("mnav");
+    var count = document.getElementById("mCount");
+    var prev = document.getElementById("mPrev");
+    var next = document.getElementById("mNext");
+    var all  = document.getElementById("mAll");
+    var at = 0, showingAll = false;
+    nav.hidden = false;
+    function paint(){
+      steps.forEach(function(el, i){ el.hidden = !showingAll && i !== at; });
+      count.textContent = showingAll ? "All nine steps"
+                                     : "Step " + (at + 1) + " of " + steps.length;
+      prev.disabled = showingAll || at === 0;
+      next.disabled = showingAll || at === steps.length - 1;
+      all.textContent = showingAll ? "Show one at a time" : "Show all nine";
+    }
+    prev.addEventListener("click", function(){
+      if (at > 0){ at--; paint(); steps[at].scrollIntoView({ block: "nearest" }); } });
+    next.addEventListener("click", function(){
+      if (at < steps.length - 1){ at++; paint(); steps[at].scrollIntoView({ block: "nearest" }); } });
+    all.addEventListener("click", function(){ showingAll = !showingAll; paint(); });
+    paint();
+  })();
+  </script>
+</body>
+</html>

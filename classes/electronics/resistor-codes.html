@@ -1,0 +1,471 @@
+---
+layout: none
+title: Resistor colour codes · National 5 Electronics
+search_keywords: resistor colour code, BS1852, R notation, tolerance, maximum and minimum resistance, data sheet, Solder Master
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1a1614" media="(prefers-color-scheme: dark)" />
+  <title>Resistor colour codes · National 5 Electronics</title>
+  <meta name="description" content="National 5 Electronics Unit 1: read a resistor's colour code from the data sheet, write BS1852 and find the tolerance range." />
+  {% include site-head-icons.html %}
+
+  <link rel="stylesheet" href="/assets/css/site-menu.css">
+  <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261201b">
+  <link rel="stylesheet" href="/assets/css/electronics.css?v=el-20261119a">
+  <link rel="stylesheet" href="/assets/css/sbd-figs.css?v=sf-20261217a">
+  <link rel="stylesheet" href="/assets/css/elec-learn.css?v=ell-20261218b">
+  <link rel="stylesheet" href="/assets/css/elec-themes.css?v=elt-20261218a">
+  <link rel="stylesheet" href="/assets/css/site-ui.css">
+  <style>
+    .lead { color: var(--muted); font-weight: 800; line-height: 1.55; margin: .25rem 0 0; }
+    .notes { color: var(--muted); font-weight: 800; line-height: 1.6; }
+    .notes ul { padding-left: 1.1rem; margin: .4rem 0 0; }
+    .notes li { margin: .3rem 0; }
+    .notes strong { color: var(--text); }
+    .sqa-fig img, .sqa-item img { width: 100%; height: auto; display: block; }
+    .ui main .ds-fig.ds-big img { max-width: min(640px, 100%); }
+    /* resistor decoder and Solder Master */
+    .controls { display: flex; flex-wrap: wrap; gap: .9rem; align-items: flex-end; }
+    .field { display: flex; flex-direction: column; gap: .3rem; font-weight: 900; color: var(--muted); font-size: .9rem; }
+    .csel { min-height: 44px; padding: .4rem .5rem; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 800; font-size: 1rem; font-family: inherit; }
+    .res-preview { display: flex; align-items: center; gap: 4px; margin: .8rem 0 .2rem; }
+    .res-body { display: flex; align-items: center; gap: 6px; background: #d8b889; border-radius: 6px; padding: 10px 16px; border: 1px solid rgba(0,0,0,.25); }
+    .res-lead { width: 26px; height: 3px; background: var(--text); }
+    .band { width: 9px; height: 34px; border-radius: 2px; outline: 1px solid rgba(0,0,0,.3); }
+    .readout { font-weight: 900; font-size: 1.15rem; margin-top: .5rem; }
+    .working { white-space: pre-line; color: var(--muted); font-weight: 800; }
+    .cc-item { padding: .8rem 0; border-bottom: 1px solid var(--border-soft); }
+    .cc-item .cc-q { font-weight: 900; color: var(--text); margin-bottom: .2rem; }
+    .cc-bands { font-weight: 800; color: var(--muted); font-size: .9rem; margin: .15rem 0 .3rem; }
+    .cc-item.ok .cc-note { color: #15803d; }
+    .cc-item.no .cc-note { color: #b42318; }
+    .cc-note { font-weight: 900; margin-top: .2rem; }
+    @media (prefers-color-scheme: dark) { .cc-item.ok .cc-note { color: #5dd693; } .cc-item.no .cc-note { color: #ff8a7a; } }
+    /* layout method */
+    .msteps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+    .mstep { border: 1px solid var(--border); border-radius: 6px; padding: .8rem .9rem; }
+    .mstep h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
+    .mstep p { margin: 0; line-height: 1.55; }
+    .mstep img { display: block; width: auto; max-width: 100%; height: auto; margin: .7rem auto 0; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+    .mnav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+    .mcount { font-weight: 900; color: var(--muted); }
+    .mrules th, .mrules td { text-align: left; }
+    .mcheck { line-height: 1.6; }
+    .mcheck li { margin-bottom: .25rem; }
+    @media print {
+      .subnav-wrap, .btnrow, #siteMenuButton, footer { display: none !important; }
+      details.reveal > summary::after { content: ""; }
+      body { background: #fff; }
+    }
+  </style>
+  <script src="/assets/js/site-menu.js" defer></script>
+  <script src="/assets/js/site-ui.js" defer></script>
+  <script src="/assets/js/progress.js" defer></script>
+  <script src="/assets/js/progress/electronics.js?v=pe-20261218a" defer></script>
+  <script src="/assets/js/widget-kit.js?v=wk-20261013a" defer></script>
+  <script src="/assets/js/electronics-theory.js?v=elt-20261217a" defer></script>
+</head>
+
+<body class="ui legacy-map unit-elec-u1 theme-elec-u1">
+  {% include site-menu.html %}
+  {% include electronics-icons.html %}
+
+  {% include band-banner.html s="elec-u1" mark="elec" art="elec-u1" title="Resistor colour codes" sub="Unit 1 Basic circuits" %}
+
+  <div class="subnav-wrap">
+    <nav class="subnav" aria-label="On this page">
+      <div class="subnav-links">
+        <a class="subnav-link is-back" href="/classes/electronics/basic-circuits.html"><span aria-hidden="true">←</span><span class="sn-long">&nbsp;Unit 1</span><span class="visually-hidden"> Back to unit 1, Basic circuits</span></a>
+        <a class="subnav-link" href="#codes">Colour code</a>
+        <a class="subnav-link" href="#tolerance">Tolerance</a>
+        <a class="subnav-link" href="#solder-master">Solder Master</a>
+        <a class="subnav-link" href="#check">Check</a>
+      </div>
+      <span class="subnav-count" data-prog-count="con-cc"></span>
+    </nav>
+  </div>
+
+  <main class="page-wrap" id="mainContent">
+    <details class="sc-box" open data-rt-store="el-ican-con-codes" aria-label="Success criteria">
+      <summary><span>Success criteria</span><span class="rt-tag" data-rt-count="con">0/3</span></summary>
+      <div class="rt-list">
+        <label><input type="checkbox" data-rt-lesson="con" data-rt-key="con-1"><span>I can read a resistor's value and tolerance from its colour code.</span></label>
+        <label><input type="checkbox" data-rt-lesson="con" data-rt-key="con-2"><span>I can write a resistance in BS1852 notation.</span></label>
+        <label><input type="checkbox" data-rt-lesson="con" data-rt-key="con-3"><span>I can work out the maximum and minimum resistance from the tolerance.</span></label>
+      </div>
+      <p class="rt-total"></p><div class="rt-bar"><div></div></div>
+      <button class="rt-reset" type="button" hidden>Clear all ticks</button>
+    </details>
+
+    <section class="panel" id="parts" aria-labelledby="parts-title">
+      <h2 id="parts-title">Symbols and footprints</h2>
+      <table class="symtable">
+        <thead><tr><th scope="col">Part</th><th scope="col">Symbol</th><th scope="col">On stripboard</th><th scope="col">Legs</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Resistor<span class="sym-job">Sets the current. Its value does not change.</span></th><td class="sym-pic" role="img" aria-label="Resistor symbol: a plain rectangle.">{% include elec-figs/sym-res.svg %}</td><td class="sym-pic fp-pic" role="img" aria-label="A resistor lying along one track, a leg in a hole at each end.">{% include elec-figs/fp-res.svg %}</td><td>Two legs. Either way round.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" id="codes" aria-labelledby="codes-title">
+      <h2 id="codes-title">The colour code and BS1852</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> Bands 1 and 2 are digits. Band 3 is the multiplier. The last band is the tolerance.</p>
+      <p class="exam-ref">Past papers: <b>2026 Q1(b)(i)</b> <b>2026 Q1(b)(ii)</b> <b>2026 Q1(c)</b> <b>2025 Q1(b)(i)</b> <b>2025 Q1(b)(ii)</b> <b>2024 Q1(b)(i)</b> <b>2024 Q1(b)(ii)</b> <b>2019 Q1(b)(i)</b> <b>2018 Q1(b)</b> · asked in 5 of 5 exam years</p>
+      <div class="keywords" aria-label="Key words">
+        <h3>Key words</h3>
+        <table class="kwtable">
+          <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Colour code</th><td>Coloured bands on a resistor that give its value and tolerance.</td></tr>
+            <tr><th scope="row">Multiplier</th><td>Band 3. It says how many zeros follow the two digits.</td></tr>
+            <tr><th scope="row">Tolerance</th><td>How far the real value can be above or below the value marked on the resistor, as a percentage.</td></tr>
+            <tr><th scope="row">BS1852</th><td>A way to write a value with a letter in place of the decimal point: R for ohms, K for kilohms, M for megohms.</td></tr>
+            <tr><th scope="row">Data sheet</th><td>The exam's sheet of colour codes. Use it to read the bands.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notes">
+        <ul>
+          <li><strong>Colour code:</strong> four bands. Bands 1 and 2 are digits. Band 3 is the multiplier. Band 4 gives the tolerance.</li>
+          <li><strong>BS1852:</strong> the letter does two jobs. It gives the size: <strong>R</strong> = ohms, <strong>K</strong> = ×1000, <strong>M</strong> = ×1&nbsp;000&nbsp;000. It also marks where the decimal point goes. 270R = 270&nbsp;Ω, 5K8 = 5.8&nbsp;kΩ, 2M7 = 2.7&nbsp;MΩ.</li>
+        </ul>
+      </div>
+      <figure class="figure sqa-fig ds-fig ds-big"><a href="/assets/electronics/sqa-datasheet-2026-colour-code.png" target="_blank" rel="noopener" aria-label="Open the data sheet colour code table full size in a new tab"><img src="/assets/electronics/sqa-datasheet-2026-colour-code.png" width="1020" height="1020" loading="lazy" alt="Data sheet: resistor colour codes. A 4-band resistor with lines from each band to a table. Columns: colour, 1st band value, 2nd band value, multiplier, tolerance. Black 0, times 1. Brown 1, times 10, plus or minus 1 percent. Red 2, times 100, 2 percent. Orange 3, times 1000, 3 percent. Yellow 4, times 10 000, 4 percent. Green 5, times 100 000, 0.5 percent. Blue 6, times 1 000 000, 0.25 percent. Violet 7, times 10 000 000, 0.10 percent. Grey 8, times 100 000 000, 0.05 percent. White 9, times 1 000 000 000. Gold times 0.1, 5 percent. Silver times 0.01, 10 percent. No band, 20 percent."></a><figcaption>The colour code table from the data sheet. You get this sheet in the exam.</figcaption></figure>
+      <div class="widget" aria-label="Resistor colour code and BS1852 calculator">
+        <h3>Resistor decoder</h3>
+        <p class="hint">Set the four bands. The value, the BS1852 code and the tolerance range change as you go.</p>
+        <div class="controls">
+          <label class="field" for="rc-b1">Band 1 <select class="csel" id="rc-b1"></select></label>
+          <label class="field" for="rc-b2">Band 2 <select class="csel" id="rc-b2"></select></label>
+          <label class="field" for="rc-mul">Multiplier <select class="csel" id="rc-mul"></select></label>
+          <label class="field" for="rc-tol">Tolerance <select class="csel" id="rc-tol"></select></label>
+        </div>
+        <div class="res-preview" aria-hidden="true">
+          <span class="res-lead"></span>
+          <span class="res-body">
+            <span class="band" id="rc-sw1"></span>
+            <span class="band" id="rc-sw2"></span>
+            <span class="band" id="rc-sw3"></span>
+            <span class="band" id="rc-sw4" style="margin-left:8px"></span>
+          </span>
+          <span class="res-lead"></span>
+        </div>
+        <div class="readout" id="rc-out" aria-live="polite"></div>
+        <div class="working" id="rc-work"></div>
+      </div>
+<div class="guided prog-fillin" data-prog-challenge="fillin-1" aria-label="Write each value in BS1852">
+        <span class="ex-type">We do: write it in BS1852</span>
+        <div class="gwork">
+          <div>4700 Ω = <input class="gap-in" data-answer="4K7" aria-label="4700 ohms in BS1852"></div>
+          <div>270 Ω = <input class="gap-in" data-answer="270R" aria-label="270 ohms in BS1852"></div>
+          <div>2 700 000 Ω = <input class="gap-in" data-answer="2M7" aria-label="2.7 megohms in BS1852"></div>
+        </div>
+        <p class="ghint">The letter (R, K or M) replaces the decimal point and sets the size.</p>
+        <div class="btnrow"><button class="btn primary gp-check" type="button">Check</button><button class="btn gp-reset" type="button">Reset</button></div>
+        <p class="fb-line" aria-live="polite"></p>
+        <details class="reveal"><summary>See the full answer</summary>
+          <div class="reveal-body ms">4700 Ω = 4K7    270 Ω = 270R    2 700 000 Ω = 2M7</div>
+        </details>
+      </div>
+      <div class="practice">
+        <span class="practice-tag">Practice 1</span>
+        <p class="stem">Write 4700 Ω and 5800 Ω in BS1852. Give the colour bands for 4.7 kΩ.</p>
+        <details class="reveal"><summary>Answer</summary>
+          <div class="reveal-body">4700 Ω = <strong>4K7</strong>. 5800 Ω = <strong>5K8</strong>. 4.7 kΩ = yellow (4), violet (7), red (×100).</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="panel" id="tolerance" aria-labelledby="tolerance-title">
+      <h2 id="tolerance-title">Maximum and minimum from the tolerance</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> Work out the tolerance in ohms. Add it for the maximum. Take it away for the minimum.</p>
+      <p class="exam-ref">Past papers: <b>2026 Q1(b)(iii)</b> <b>2025 Q1(b)(iii)</b> <b>2024 Q1(b)(iii)</b> <b>2019 Q1(b)(ii)</b> <b>2021 Q1(c)(ii)</b> <b>Specimen Q1(b)(iii)</b> · asked in 4 of 5 exam years</p>
+      <div class="example">
+        <span class="ex-type">Example</span>
+        <p class="stem">A 4.7 kΩ resistor has a tolerance of ±5%. Calculate its maximum and minimum resistance in ohms.</p>
+        <div class="iessuu"><div class="ie-info"><span class="ie-step">Information</span><p><var>R</var> = 4.7 kΩ = 4700 Ω</p><p>tolerance = ±5%</p><p>maximum = ?</p><p>minimum = ?</p></div><div class="ie-work"><div class="ie-row"><span class="ie-step">Equation</span><span class="ie-m">tolerance in ohms = 5% of <var>R</var></span></div><div class="ie-row"><span class="ie-step">Substitution</span><span class="ie-m">tolerance in ohms = 0.05 × 4700</span></div><div class="ie-row"><span class="ie-step">Solution</span><span class="ie-m">= 235 Ω, so maximum = 4700 + 235 = 4935 and minimum = 4700 − 235 = 4465</span></div><div class="ie-row"><span class="ie-step">Units, Underline</span><span class="ie-m"><span class="ie-ans">maximum = 4935 Ω, minimum = 4465 Ω</span></span></div></div></div>
+      </div>
+      <div class="practice">
+        <span class="practice-tag">Practice 2</span>
+        <p class="stem">A 1.0 kΩ resistor has a tolerance of ±5%. Calculate its maximum and minimum resistance in ohms.</p>
+        <details class="reveal"><summary>Answer</summary>
+          <div class="reveal-body"><div class="iessuu"><div class="ie-info"><span class="ie-step">Information</span><p><var>R</var> = 1.0 kΩ = 1000 Ω</p><p>tolerance = ±5%</p><p>maximum = ?</p><p>minimum = ?</p></div><div class="ie-work"><div class="ie-row"><span class="ie-step">Equation</span><span class="ie-m">tolerance in ohms = 5% of <var>R</var></span></div><div class="ie-row"><span class="ie-step">Substitution</span><span class="ie-m">tolerance in ohms = 0.05 × 1000</span></div><div class="ie-row"><span class="ie-step">Solution</span><span class="ie-m">= 50 Ω, so maximum = 1000 + 50 = 1050 and minimum = 1000 − 50 = 950</span></div><div class="ie-row"><span class="ie-step">Units, Underline</span><span class="ie-m"><span class="ie-ans">maximum = 1050 Ω, minimum = 950 Ω</span></span></div></div></div></div>
+        </details>
+      </div>
+      <div class="practice sqa-item">
+        <span class="practice-tag">Past paper: 2026 Q1(b) and (c)</span>
+        <p class="stem">Use the data sheet for the colour code. Answer every part. <span class="marks">5 marks</span></p>
+        <a href="/assets/electronics/sqa-2026-q1bc-resistor.png" target="_blank" rel="noopener" aria-label="Open the question full size in a new tab"><img src="/assets/electronics/sqa-2026-q1bc-resistor.png" width="996" height="1330" loading="lazy" alt="Past paper question, 5 marks. A resistor with bands brown, green, red, silver. (b)(i) Determine its resistance, 1 mark. (ii) State its percentage tolerance, 1 mark. (iii) Determine the maximum and minimum resistance in ohms, 2 marks. (c) A table shows 220 R, 22, 2.2 milliohms and 2M2. Identify the largest value of resistance, 1 mark."></a>
+        <details class="reveal"><summary>Marking instructions</summary>
+          <div class="reveal-body"><a href="/assets/electronics/sqa-2026-q1bc-resistor-mi.png" target="_blank" rel="noopener" aria-label="Open the marking instructions full size in a new tab"><img src="/assets/electronics/sqa-2026-q1bc-resistor-mi.png" width="1088" height="843" loading="lazy" alt="Marking instructions. (b)(i) 1500 ohms, or 1.5 kilohms, or 1K5, 1 mark; the answer must have a correct unit or R notation. (ii) plus or minus 10 percent, 1 mark. (iii) maximum 1650 ohms, 1 mark; minimum 1350 ohms, 1 mark; accept an answer consistent with (i) and (ii). (c) 2M2, 1 mark."></a></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="panel" id="solder-master" aria-labelledby="sm-title">
+      <h2 id="sm-title">Solder Master: read the colour code</h2>
+      <p>Read the four bands on each resistor and pick its value. Score 8 out of 10 to earn the Solder Master badge.</p>
+      <div class="widget" aria-label="Resistor colour-code quiz">
+        <h3>Name the value</h3>
+        <p class="hint">Use the decoder above if you need it. Pick each value, then mark your answers.</p>
+        <div id="cc-list"></div>
+        <div class="btnrow">
+          <button class="btn primary" id="cc-mark" type="button">Mark answers</button>
+          <button class="btn" id="cc-new" type="button">New set</button>
+        </div>
+        <div class="score" id="cc-score" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="check" aria-labelledby="check-title">
+      <h2 id="check-title">Check your understanding</h2>
+      <p>Pick an answer to see feedback on it. You can then try the others. Your score counts first tries only.</p>
+      <div id="quiz" aria-label="Multiple choice questions"></div>
+      <div class="btnrow">
+        <button class="btn primary" id="quiz-mark" type="button">Mark answers</button>
+        <button class="btn" id="quiz-reset" type="button">Reset</button>
+      </div>
+      <div class="score" id="quiz-score" aria-live="polite"></div>
+
+      <h3>Fill the gaps</h3>
+      <div class="prog-cloze" data-prog-challenge="cloze-1" aria-label="Fill the gaps: resistor colour codes">
+        <p class="cl-text">On a 4-band resistor, bands 1 and 2 are the
+          <select class="cl-sel" data-answer="digits" aria-label="gap 1"><option value="">choose</option><option>digits</option><option>tolerance</option></select>
+          and band 3 is the
+          <select class="cl-sel" data-answer="multiplier" aria-label="gap 2"><option value="">choose</option><option>multiplier</option><option>power rating</option></select>.
+          The last band gives the
+          <select class="cl-sel" data-answer="tolerance" aria-label="gap 3"><option value="">choose</option><option>tolerance</option><option>multiplier</option></select>.</p>
+        <div class="btnrow"><button class="btn primary cl-check" type="button">Check</button><button class="btn cl-reset" type="button">Reset</button></div>
+        <p class="fb-line" aria-live="polite"></p>
+      </div>
+
+      <h3>How sure are you?</h3>
+      <p class="muted">Tap Red, Amber or Green for each.</p>
+      <div id="rag" aria-label="Red amber green self assessment"></div>
+      <div class="btnrow"><button class="btn" id="rag-reset" type="button">Clear RAG</button></div>
+      <div class="rag-summary" id="rag-summary" aria-live="polite"></div>
+    </section>
+
+    <section class="next-steps" id="next" aria-labelledby="next-title">
+      <h2 class="section-title" id="next-title">Practise and on the bench</h2>
+      <div class="ruled is-tools">
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/wiring-and-soldering.html"><span>Wiring and soldering</span></a>
+          <p class="rc-line">Solder safely, choose a cable and keep the wiring tidy.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/layout-diagrams.html"><span>Layout diagrams</span></a>
+          <p class="rc-line">Turn a circuit diagram into a stripboard layout, and back.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/board-tools.html"><span>Board tools</span></a>
+          <p class="rc-line">Plan a board and print a planning sheet.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/assets/electronics/revision/n5-practical-electronics-exam-practice.pdf" target="_blank" rel="noopener"><span>Exam Practice by topic</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+          <p class="rc-line">Practise: the component questions, with the marking. PDF.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/glossary.html"><span>Glossary</span></a>
+          <p class="rc-line">Every Electronics word in one place.</p>
+        </div>
+      </div>
+    </section>
+    <p class="credit-line" data-credit-note><a href="/classes/credits.html">Sources &amp; credits</a> · R Stewart - December 2026</p>
+  </main>
+
+  {% include site-footer.html %}
+
+  <script>
+  window.EL_THEORY = {
+    key: "el-con-",
+    qs: [
+      { q: "In a 4-band resistor, the third band gives the",
+        o: ["first digit", "tolerance", "multiplier", "power rating"], a: 2,
+        f: [
+          "Bands 1 and 2 are the digits. Band 3 comes after them.",
+          "Tolerance is the last band, set apart from the others.",
+          "Right. Band 3 says how many zeros follow the two digits.",
+          "The colour code does not give the power rating. That is printed in the parts list."
+        ] },
+      { q: "5800 Ω written in BS1852 is",
+        o: ["5K8", "58K", "5R8", "580R"], a: 0,
+        f: [
+          "Right. 5800 Ω = 5.8 kΩ, and the K takes the place of the decimal point.",
+          "58K is 58 000 Ω, ten times too big.",
+          "5R8 is 5.8 Ω. R means ohms, so this is a thousand times too small.",
+          "580R is 580 Ω, ten times too small."
+        ] },
+      { q: "A 1.0 kΩ resistor has a ±5% tolerance. Its maximum value is",
+        o: ["950 Ω", "1005 Ω", "1050 Ω", "1500 Ω"], a: 2,
+        f: [
+          "950 Ω is the minimum. The maximum adds the tolerance.",
+          "5% of 1000 Ω is 50 Ω, not 5 Ω.",
+          "Right. 5% of 1000 Ω is 50 Ω, and 1000 + 50 = 1050 Ω.",
+          "That adds 50%, not 5%."
+        ] }
+    ],
+    crit: [
+      "Decode a resistor's colour code.",
+      "Convert a value to and from BS1852 notation.",
+      "Find the maximum and minimum resistance from the tolerance."
+    ]
+  };
+  </script>
+
+  <script>
+  (function(){
+    "use strict";
+    function $(id){ return document.getElementById(id); }
+    function setT(id,v){ var e=$(id); if(e) e.textContent=v; }
+    /* Resistor decoder */
+    (function(){
+      var COLOURS=[
+        {n:"black",c:"#1a1a1a",d:0},{n:"brown",c:"#7a4a1e",d:1},{n:"red",c:"#c62828",d:2},
+        {n:"orange",c:"#e07b1a",d:3},{n:"yellow",c:"#e6c800",d:4},{n:"green",c:"#1e8a3c",d:5},
+        {n:"blue",c:"#1565c0",d:6},{n:"violet",c:"#7b1fa2",d:7},{n:"grey",c:"#777",d:8},{n:"white",c:"#eee",d:9}
+      ];
+      var TOL=[{n:"brown ±1%",c:"#7a4a1e",t:1},{n:"red ±2%",c:"#c62828",t:2},{n:"gold ±5%",c:"#c9a227",t:5},{n:"silver ±10%",c:"#b8b8b8",t:10}];
+      function fillDigits(sel,def){ COLOURS.forEach(function(o,i){ var op=document.createElement("option"); op.value=i; op.textContent=o.n+" ("+o.d+")"; sel.appendChild(op); }); sel.value=def; }
+      function fillMul(sel,def){ COLOURS.forEach(function(o,i){ var op=document.createElement("option"); op.value=i; op.textContent=o.n+" (×10^"+o.d+")"; sel.appendChild(op); }); sel.value=def; }
+      function fillTol(sel,def){ TOL.forEach(function(o,i){ var op=document.createElement("option"); op.value=i; op.textContent=o.n; sel.appendChild(op); }); sel.value=def; }
+      var b1=$("rc-b1"), b2=$("rc-b2"), mul=$("rc-mul"), tol=$("rc-tol");
+      fillDigits(b1,4); fillDigits(b2,7); fillMul(mul,2); fillTol(tol,2);
+
+      function bs1852(ohms){
+        function fmt(v,unit){
+          var s=v.toString();
+          if(s.indexOf(".")>=0){ var parts=s.split("."); return parts[0]+unit+parts[1]; }
+          return s+unit;
+        }
+        if(ohms>=1e6){ return fmt(Math.round(ohms/1e5)/10, "M"); }
+        if(ohms>=1e3){ return fmt(Math.round(ohms/100)/10, "K"); }
+        return fmt(Math.round(ohms*10)/10, "R");
+      }
+      function pretty(ohms){
+        if(ohms>=1e6) return (ohms/1e6)+" MΩ";
+        if(ohms>=1e3) return (ohms/1e3)+" kΩ";
+        return ohms+" Ω";
+      }
+      function update(){
+        var d1=COLOURS[+b1.value].d, d2=COLOURS[+b2.value].d, m=COLOURS[+mul.value].d, t=TOL[+tol.value].t;
+        var ohms=(d1*10+d2)*Math.pow(10,m);
+        $("rc-sw1").style.background=COLOURS[+b1.value].c;
+        $("rc-sw2").style.background=COLOURS[+b2.value].c;
+        $("rc-sw3").style.background=COLOURS[+mul.value].c;
+        $("rc-sw4").style.background=TOL[+tol.value].c;
+        var max=ohms*(1+t/100), min=ohms*(1-t/100);
+        setT("rc-out", pretty(ohms)+"  =  "+bs1852(ohms)+"  (±"+t+"%)");
+        $("rc-work").textContent =
+          "Digits: "+d1+""+d2+"  ×10^"+m+" = "+ohms+" Ω\n"+
+          "BS1852: "+bs1852(ohms)+"\n"+
+          "Tolerance ±"+t+"%  →  min "+Math.round(min*100)/100+" Ω, max "+Math.round(max*100)/100+" Ω";
+      }
+      [b1,b2,mul,tol].forEach(function(s){ s.addEventListener("change", update); });
+      update();
+    })();
+  })();
+  </script>
+
+  <script>
+  /* Solder Master — resistor colour-code challenge (badge: con-cc) */
+  (function(){
+    "use strict";
+    var list = document.getElementById("cc-list");
+    if(!list) return;
+    var BADGE = "con-cc", NQ = 10;
+
+    var COLS = [["black","#1a1a1a"],["brown","#7a4a1e"],["red","#c62828"],["orange","#e07b1a"],
+      ["yellow","#e6c800"],["green","#1e8a3c"],["blue","#1565c0"],["violet","#7b1fa2"],
+      ["grey","#777"],["white","#eee"]];
+    var GOLD = "#c9a227";
+
+    function pretty(ohms){
+      if(ohms >= 1e6) return (Math.round(ohms/1e5)/10) + " MΩ";
+      if(ohms >= 1e3) return (Math.round(ohms/100)/10) + " kΩ";
+      return ohms + " Ω";
+    }
+    function rand(n){ return Math.floor(Math.random()*n); }
+
+    function makeQ(){
+      var d1 = 1 + rand(9), d2 = rand(10), m = rand(6);
+      var value = (d1*10 + d2) * Math.pow(10, m);
+      var opts = [value], guard = 0;
+      function add(v){ if(v > 0 && opts.map(pretty).indexOf(pretty(v)) < 0) opts.push(v); }
+      add((d2*10 + d1) * Math.pow(10, m));         /* swapped digits */
+      add(value * 10); add(value / 10);             /* wrong multiplier */
+      while(opts.length < 4 && guard++ < 40){
+        add((1 + rand(9)) * 10 * Math.pow(10, rand(6)) + rand(10)*Math.pow(10,m));
+      }
+      opts = opts.slice(0, 4);
+      for(var i=opts.length-1;i>0;i--){ var j=rand(i+1); var t=opts[i]; opts[i]=opts[j]; opts[j]=t; }
+      return { d1: d1, d2: d2, m: m, value: value, opts: opts, answer: opts.indexOf(value) };
+    }
+    function bandSpan(colorIdx, isTol){
+      var c = isTol ? GOLD : COLS[colorIdx][1];
+      return '<span class="band" style="background:' + c + (isTol ? ';margin-left:8px' : '') + '"></span>';
+    }
+
+    var current = [];
+    function build(){
+      current = []; for(var i=0;i<NQ;i++){ current.push(makeQ()); }
+      list.innerHTML = "";
+      current.forEach(function(q, qi){
+        var d = document.createElement("div"); d.className = "cc-item q";
+        var preview = '<span class="res-preview"><span class="res-lead"></span><span class="res-body">' +
+          bandSpan(q.d1) + bandSpan(q.d2) + bandSpan(q.m) + bandSpan(0, true) +
+          '</span><span class="res-lead"></span></span>';
+        var bands = COLS[q.d1][0] + ", " + COLS[q.d2][0] + ", " + COLS[q.m][0] + " (×10<sup>" + q.m + "</sup>), gold";
+        var html = '<p class="cc-q">' + (qi+1) + ". What is this resistor's value?</p>" +
+          preview + '<p class="cc-bands">Bands: ' + bands + "</p>";
+        q.opts.forEach(function(v, oi){
+          html += '<label class="opt" data-qi="' + qi + '" data-oi="' + oi + '">' +
+            '<input type="radio" name="ccq' + qi + '" value="' + oi + '">' + pretty(v) + "</label>";
+        });
+        html += '<p class="cc-note" id="cc-n' + qi + '"></p>';
+        d.innerHTML = html; list.appendChild(d);
+      });
+      document.getElementById("cc-score").textContent = "";
+    }
+
+    document.getElementById("cc-mark").addEventListener("click", function(){
+      if(list.querySelectorAll("input:checked").length < current.length){
+        document.getElementById("cc-score").textContent = "Answer every resistor first."; return;
+      }
+      var score = 0;
+      current.forEach(function(q, qi){
+        list.querySelectorAll('.opt[data-qi="' + qi + '"]').forEach(function(l){ l.classList.remove("correct","wrong"); });
+        var right = list.querySelector('.opt[data-qi="' + qi + '"][data-oi="' + q.answer + '"]');
+        right.classList.add("correct");
+        var chosen = list.querySelector('input[name="ccq' + qi + '"]:checked');
+        var oi = parseInt(chosen.value, 10);
+        var item = list.children[qi], note = document.getElementById("cc-n" + qi);
+        var ok = oi === q.answer;
+        if(ok){ score++; note.textContent = "Right."; }
+        else { list.querySelector('.opt[data-qi="' + qi + '"][data-oi="' + oi + '"]').classList.add("wrong");
+          note.textContent = "The answer is " + pretty(q.value) + "."; }
+        item.classList.toggle("ok", ok); item.classList.toggle("no", !ok);
+      });
+      var msg = "Score: " + score + " / " + NQ;
+      if(window.Progress){
+        var res = Progress.record(BADGE, score, NQ);
+        if(res.justUnlocked){
+          msg += ". Solder Master badge earned.";
+        } else if(res.unlocked){ msg += ". Badge already earned."; }
+      }
+      document.getElementById("cc-score").textContent = msg;
+    });
+    document.getElementById("cc-new").addEventListener("click", build);
+
+    build();
+    if(window.Progress){ Progress.markSeen(BADGE); }
+  })();
+  </script>
+</body>
+</html>

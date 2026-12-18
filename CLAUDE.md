@@ -228,6 +228,13 @@ Exact CSS lives in the reference page or shared sheets; copy from there.
 - **AH lab pages:** `tools/build-guides/ah-lab-pages.md`; copy
   `classes/adv/electromagnetism/lab-f-bil-top-pan-balance.html`.
 
+## Centring and table spacing (every page)
+
+Teacher, 15 Dec 2026. Anything narrower than its box sits in the middle: past-paper and MI crops,
+data sheet crops, figures, quiz figures and small tables (`margin-inline:auto`). Table columns are
+sized to their content: fixed widths, headings centred over pictures, a small table inside a cell
+at its own width, never stretched across it. Pairs of figures centre as a group.
+
 ## Accessibility (every page)
 
 - No skip link; keep `id="mainContent"` on `<main>`.

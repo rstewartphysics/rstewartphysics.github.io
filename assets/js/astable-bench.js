@@ -288,10 +288,26 @@
       var kind = pick(["f", "f", "m", "s"]);
       var ask = { f: ["the frequency of the flashing", "Hz", t.f], m: ["the mark time", "s", t.m], s: ["the space time", "s", t.s] }[kind];
       q = { kind: kind, a: a, b: b, c: c, t: t, ans: ask[2], unit: ask[1] };
-      $("pf-stem").innerHTML = "<strong>Calculate</strong> " + ask[0] + ". (3)";
+      $("pf-stem").innerHTML = "<strong>Calculate</strong> " + ask[0] + '. <span class="marks">3 marks</span>';
       $("pf-data").innerHTML = "<li>R1 = " + a + " kΩ</li><li>R2 = " + b + " kΩ</li><li>C1 = " + c + " µF</li>";
       $("pf-unit").textContent = ask[1];
       $("pf-in").value = ""; $("pf-fb").textContent = ""; $("pf-fb").className = "fb-line"; $("pf-work").hidden = true;
+    }
+    function iessuu(q) {
+      // IESSUU working (N5 Physics rule 96), same numbers as before
+      var t = q.t, ra = Math.round(q.a * 1000), rb = Math.round(q.b * 1000), cs = q.c + " × 10<sup>−6</sup>";
+      var V = { m: "<var>T</var><sub>m</sub>", s: "<var>T</var><sub>s</sub>", T: "<var>T</var>", f: "<var>f</var>" };
+      function row(step, m) { return '<div class="ie-row"><span class="ie-step">' + step + '</span><span class="ie-m">' + m + "</span></div>"; }
+      var info = "<p><var>R</var><sub>1</sub> = " + q.a + " kΩ = " + ra + " Ω</p><p><var>R</var><sub>2</sub> = " + q.b + " kΩ = " + rb + " Ω</p><p><var>C</var><sub>1</sub> = " + q.c + " µF = " + cs + " F</p><p>" + V[q.kind] + " = ?</p>";
+      var w;
+      if (q.kind === "m") {
+        w = row("Equation", V.m + " = 0.7 (<var>R</var><sub>1</sub> + <var>R</var><sub>2</sub>) <var>C</var><sub>1</sub>") + row("Substitution", V.m + " = 0.7 × (" + ra + " + " + rb + ") × " + cs) + row("Solution", V.m + " = " + fmt(t.m)) + row("Units, Underline", '<span class="ie-ans">' + V.m + " = " + fmt(t.m, "s") + "</span>");
+      } else if (q.kind === "s") {
+        w = row("Equation", V.s + " = 0.7 <var>R</var><sub>2</sub> <var>C</var><sub>1</sub>") + row("Substitution", V.s + " = 0.7 × " + rb + " × " + cs) + row("Solution", V.s + " = " + fmt(t.s)) + row("Units, Underline", '<span class="ie-ans">' + V.s + " = " + fmt(t.s, "s") + "</span>");
+      } else {
+        w = row("Equation", V.T + " = 0.7 (<var>R</var><sub>1</sub> + 2<var>R</var><sub>2</sub>) <var>C</var><sub>1</sub>") + row("Substitution", V.T + " = 0.7 × (" + ra + " + 2 × " + rb + ") × " + cs) + row("Solution", V.T + " = " + fmt(t.T) + " s") + row("Equation", V.f + " = 1 ÷ " + V.T) + row("Substitution", V.f + " = 1 ÷ " + fmt(t.T)) + row("Solution", V.f + " = " + fmt(t.f)) + row("Units, Underline", '<span class="ie-ans">' + V.f + " = " + fmt(t.f, "Hz") + "</span>");
+      }
+      return '<div class="iessuu"><div class="ie-info"><span class="ie-step">Information</span>' + info + '</div><div class="ie-work">' + w + "</div></div>";
     }
     function near(x, y) { return Math.abs(x - y) <= Math.abs(y) * 0.02; }
     $("pf-check").addEventListener("click", function () {
@@ -308,10 +324,7 @@
       else if (q.kind === "s" && near(x, t.m)) { msg = "That is the mark time. The space time uses R2 only."; }
       else { msg = "Not yet. Change to Ω and F first, then use the relationship for what is asked."; }
       fb.className = "fb-line " + (ok ? "ok" : "no"); fb.textContent = msg;
-      var w = "Tm = 0.7 × (" + q.a * 1000 + " + " + q.b * 1000 + ") × " + q.c + " × 10⁻⁶ = " + fmt(t.m, "s");
-      if (q.kind !== "m") { w += "\nTs = 0.7 × " + q.b * 1000 + " × " + q.c + " × 10⁻⁶ = " + fmt(t.s, "s"); }
-      if (q.kind === "f") { w += "\nT = " + fmt(t.m) + " + " + fmt(t.s) + " = " + fmt(t.T, "s") + "\nf = 1 ÷ " + fmt(t.T) + " = " + fmt(t.f, "Hz"); }
-      $("pf-work").textContent = w; $("pf-work").hidden = false;
+      $("pf-work").innerHTML = iessuu(q); $("pf-work").hidden = false;
     });
     $("pf-new").addEventListener("click", fresh);
     $("pf-in").addEventListener("keydown", function (e) { if (e.key === "Enter") { $("pf-check").click(); } });

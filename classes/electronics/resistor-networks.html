@@ -1,0 +1,378 @@
+---
+layout: none
+title: Resistor networks · National 5 Electronics
+search_keywords: series, parallel, total resistance, resistor network, reciprocal, current, power, unit 1
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1a1614" media="(prefers-color-scheme: dark)" />
+  <title>Resistor networks · National 5 Electronics</title>
+  <meta name="description" content="National 5 Electronics unit 1: resistors in series and in parallel, the total resistance, and the current and power in a network." />
+  {% include site-head-icons.html %}
+
+  <link rel="stylesheet" href="/assets/css/site-menu.css">
+  <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261201b">
+  <link rel="stylesheet" href="/assets/css/electronics.css?v=el-20261119a">
+  <link rel="stylesheet" href="/assets/css/sbd-figs.css?v=sf-20261217a">
+  <link rel="stylesheet" href="/assets/css/elec-learn.css?v=ell-20261218b">
+  <link rel="stylesheet" href="/assets/css/elec-themes.css?v=elt-20261218a">
+  <link rel="stylesheet" href="/assets/css/site-ui.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; }
+    body { margin: 0; overflow-x: hidden; }
+    img, iframe { max-width: 100%; height: auto; display: block; }
+  </style>
+  <script src="/assets/js/site-menu.js" defer></script>
+  <script src="/assets/js/site-ui.js" defer></script>
+  <script src="/assets/js/progress.js" defer></script>
+  <script src="/assets/js/progress/electronics.js?v=pe-20261218a" defer></script>
+  <script src="/assets/js/revise-check.js" defer></script>
+  <script src="/assets/js/electronics-theory.js?v=elt-20261217a" defer></script>
+</head>
+
+<body class="ui legacy-map unit-elec-u1 theme-elec-u1">
+  {% include site-menu.html %}
+
+  {% include band-banner.html s="elec-u1" mark="elec" art="elec-u1" title="Resistor networks" sub="Unit 1 Basic circuits" %}
+
+  <div class="subnav-wrap">
+    <nav class="subnav" aria-label="On this page">
+      <div class="subnav-links">
+        <a class="subnav-link is-back" href="/classes/electronics/basic-circuits.html"><span aria-hidden="true">←</span><span class="sn-long">&nbsp;Unit 1</span><span class="visually-hidden"> Back to unit 1, Basic circuits</span></a>
+        <a class="subnav-link" href="#networks">Total</a>
+        <a class="subnav-link" href="#current">Current</a>
+        <a class="subnav-link" href="#challenge">Challenge</a>
+        <a class="subnav-link" href="#check">Check</a>
+      </div>
+    </nav>
+  </div>
+
+
+  <main class="page-wrap" id="mainContent">
+    <details class="sc-box" open data-rt-store="el-ican-u1-networks" aria-label="Success criteria">
+      <summary><span>Success criteria</span><span class="rt-tag" data-rt-count="rn">0/3</span></summary>
+      <div class="rt-list">
+        <label><input type="checkbox" data-rt-lesson="rn" data-rt-key="rn-1"><span>I can calculate the total resistance of resistors in series.</span></label>
+        <label><input type="checkbox" data-rt-lesson="rn" data-rt-key="rn-2"><span>I can calculate the total resistance of resistors in parallel.</span></label>
+        <label><input type="checkbox" data-rt-lesson="rn" data-rt-key="rn-3"><span>I can calculate the current and power in a resistor network.</span></label>
+      </div>
+      <p class="rt-total"></p><div class="rt-bar"><div></div></div>
+      <button class="rt-reset" type="button" hidden>Clear all ticks</button>
+    </details>
+    <section class="panel" id="parts" aria-labelledby="parts-title">
+      <h2 id="parts-title">Symbols and footprints</h2>
+      <table class="symtable">
+        <thead><tr><th scope="col">Part</th><th scope="col">Symbol</th><th scope="col">On stripboard</th><th scope="col">Legs</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Resistor<span class="sym-job">Sets the current. Its value does not change.</span></th><td class="sym-pic" role="img" aria-label="Resistor symbol: a plain rectangle.">{% include elec-figs/sym-res.svg %}</td><td class="sym-pic fp-pic" role="img" aria-label="A resistor lying along one track, a leg in a hole at each end.">{% include elec-figs/fp-res.svg %}</td><td>Two legs. Either way round.</td></tr>
+          <tr><th scope="row">Switch<span class="sym-job">Open: no current flows. Closed: current flows.</span></th><td class="sym-pic" role="img" aria-label="Switch symbol: a line hinged on one contact, angled away from the other.">{% include elec-figs/sym-sw.svg %}</td><td class="sym-pic fp-pic"><span aria-hidden="true">–</span><span class="visually-hidden">No stripboard footprint shown.</span></td><td>Two connections.</td></tr>
+          <tr><th scope="row">Ammeter<span class="sym-job">Measures the current through a part.</span></th><td class="sym-pic" role="img" aria-label="Ammeter symbol: a circle with A inside.">{% include elec-figs/sym-am.svg %}</td><td class="sym-pic fp-pic"><span aria-hidden="true">–</span><span class="visually-hidden">No stripboard footprint shown.</span></td><td>Two leads. Join it into the circuit, in series.</td></tr>
+          <tr><th scope="row">Ohmmeter<span class="sym-job">Measures resistance. Use it with the supply off.</span></th><td class="sym-pic" role="img" aria-label="Ohmmeter symbol: a circle with the ohm sign inside.">{% include elec-figs/sym-om.svg %}</td><td class="sym-pic fp-pic"><span aria-hidden="true">–</span><span class="visually-hidden">No stripboard footprint shown.</span></td><td>Two leads. Join them across the part.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" id="networks" aria-labelledby="networks-title">
+      <h2 id="networks-title">Total resistance</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> In series, add the resistors. In parallel, the total is always smaller than the smallest resistor.</p>
+      <p class="exam-ref">Past papers: <b>2026 Q3(a)(i)</b> <b>2026 Q3(b)(i)</b> <b>2026 Q3(b)(ii)</b> <b>2025 Q3(a)(i)</b> <b>2025 Q3(b)(i)</b> <b>2025 Q3(b)(ii)</b> <b>2024 Q3(a)(i)</b> <b>2024 Q3(a)(ii)</b> · asked in 5 of 5 exam years</p>
+      <div class="keywords" aria-label="Key words for this concept">
+        <h3>Key words</h3>
+        <table class="kwtable">
+          <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Network</th><td>two or more resistors joined together.</td></tr>
+            <tr><th scope="row">Series</th><td>parts joined one after the other. The same current flows through each one.</td></tr>
+            <tr><th scope="row">Parallel</th><td>parts joined side by side, each on its own branch.</td></tr>
+            <tr><th scope="row">Total resistance (<var>R</var><sub>T</sub>)</th><td>the one resistor that could replace the whole network.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="eq-cards">
+        <div class="eq-card">
+          <div class="eq-name">Series</div>
+          <div class="eq-formula"><span><var>R</var><sub>T</sub> = <var>R</var><sub>1</sub> + <var>R</var><sub>2</sub> + <var>R</var><sub>3</sub></span></div>
+          <div class="eq-desc">Add the resistances.</div>
+        </div>
+        <div class="eq-card">
+          <div class="eq-name">Parallel</div>
+          <div class="eq-formula"><span class="frac" aria-label="1 over R total"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>T</sub></span></span> = <span class="frac" aria-label="1 over R1"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>1</sub></span></span> + <span class="frac" aria-label="1 over R2"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>2</sub></span></span> + <span class="frac" aria-label="1 over R3"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>3</sub></span></span></div>
+          <div class="eq-desc">Do 1 ÷ each resistor. Add them. Then do 1 ÷ the answer.</div>
+        </div>
+      </div>
+      <div class="circ-pair">
+        <figure class="figure"><div class="efig" role="img" aria-label="Two resistors, R1 and R2, joined one after the other between terminals A and B.">{% include elec-figs/rn-series.svg %}</div><figcaption>Series: add the resistors.</figcaption></figure>
+        <figure class="figure"><div class="efig" role="img" aria-label="Two resistors, R1 and R2, side by side on two branches between terminals A and B.">{% include elec-figs/rn-par.svg %}</div><figcaption>Parallel: do 1 ÷ each, add, then do 1 ÷ the answer.</figcaption></figure>
+      </div>
+
+      <div class="example">
+        <span class="ex-type">Example</span>
+        <div class="ex-split">
+          <p class="ex-q">A 12 Ω resistor and a 4.0 Ω resistor are connected in parallel. Calculate the total resistance.</p>
+          <div class="efig" role="img" aria-label="A 12 ohm resistor and a 4.0 ohm resistor in parallel between terminals A and B. An ohmmeter is joined across A and B to measure the total resistance, marked with a question mark.">{% include elec-figs/rn-ex1.svg %}</div>
+        </div>
+        <div class="iessuu"><div class="ie-info"><span class="ie-step">Information</span><p><var>R</var><sub>1</sub> = 12 Ω</p><p><var>R</var><sub>2</sub> = 4.0 Ω</p><p><var>R</var><sub>T</sub> = ?</p></div><div class="ie-work"><div class="ie-row"><span class="ie-step">Equation</span><span class="ie-m"><span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>T</sub></span></span> = <span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>1</sub></span></span> + <span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>2</sub></span></span></span></div><div class="ie-row"><span class="ie-step">Substitution</span><span class="ie-m"><span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>T</sub></span></span> = <span class="frac"><span class="fr-n">1</span><span class="fr-d">12</span></span> + <span class="frac"><span class="fr-n">1</span><span class="fr-d">4.0</span></span></span></div><div class="ie-row"><span class="ie-step">Solution</span><span class="ie-m"><span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>T</sub></span></span> = 0.333, so <var>R</var><sub>T</sub> = 1 ÷ 0.333 = 3.0</span></div><div class="ie-row"><span class="ie-step">Units, Underline</span><span class="ie-m"><span class="ie-ans"><var>R</var><sub>T</sub> = 3.0 Ω</span></span></div></div></div>
+        <p class="ie-note">Do not stop at 0.333. That is 1 ÷ <var>R</var><sub>T</sub>. Do 1 ÷ the answer to get <var>R</var><sub>T</sub>.</p>
+      </div>
+
+      <div class="example">
+        <span class="ex-type">Example: series and parallel</span>
+        <div class="ex-split">
+          <p class="ex-q">A 6.0 Ω resistor is in series with a parallel pair of 12 Ω and 4.0 Ω. Calculate the total resistance of the network.</p>
+          <div class="efig" role="img" aria-label="Between terminals A and B: a 6.0 ohm resistor, then a 12 ohm and a 4.0 ohm resistor in parallel. An ohmmeter is joined across A and B to measure the total resistance, marked with a question mark.">{% include elec-figs/rn-ex2.svg %}</div>
+        </div>
+        <div class="iessuu"><div class="ie-info"><span class="ie-step">Information</span><p>parallel pair = 3.0 Ω (the example above)</p><p>series resistor = 6.0 Ω</p><p><var>R</var><sub>T</sub> = ?</p></div><div class="ie-work"><div class="ie-row"><span class="ie-step">Equation</span><span class="ie-m"><var>R</var><sub>T</sub> = <var>R</var><sub>1</sub> + <var>R</var><sub>2</sub></span></div><div class="ie-row"><span class="ie-step">Substitution</span><span class="ie-m"><var>R</var><sub>T</sub> = 6.0 + 3.0</span></div><div class="ie-row"><span class="ie-step">Solution</span><span class="ie-m"><var>R</var><sub>T</sub> = 9.0</span></div><div class="ie-row"><span class="ie-step">Units, Underline</span><span class="ie-m"><span class="ie-ans"><var>R</var><sub>T</sub> = 9.0 Ω</span></span></div></div></div>
+        <p class="ie-note">Find the parallel pair first. Then add the series resistor.</p>
+      </div>
+
+      <div class="guided prog-fillin" data-prog-challenge="fillin-1" aria-label="Guided example: fill the gaps">
+        <span class="ex-type">We do: fill the gaps</span>
+        <div class="ex-split">
+          <p class="gq">A 20 Ω resistor and a 30 Ω resistor are connected in parallel. Calculate the total resistance.</p>
+          <div class="efig" role="img" aria-label="A 20 ohm resistor and a 30 ohm resistor in parallel between terminals A and B. An ohmmeter is joined across A and B to measure the total resistance, marked with a question mark.">{% include elec-figs/rn-wedo.svg %}</div>
+        </div>
+        <div class="iessuu"><div class="ie-info"><span class="ie-step">Information</span><p><var>R</var><sub>1</sub> = 20 Ω</p><p><var>R</var><sub>2</sub> = 30 Ω</p><p><var>R</var><sub>T</sub> = ?</p></div><div class="ie-work"><div class="ie-row"><span class="ie-step">Equation</span><span class="ie-m"><span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>T</sub></span></span> = <span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>1</sub></span></span> + <span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>2</sub></span></span></span></div><div class="ie-row"><span class="ie-step">Substitution</span><span class="ie-m"><span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>T</sub></span></span> = <span class="frac"><span class="fr-n">1</span><span class="fr-d">20</span></span> + <span class="frac"><span class="fr-n">1</span><span class="fr-d">30</span></span> = <input class="gap-in" data-answer="0.05" inputmode="decimal" aria-label="one over twenty"> + <input class="gap-in" data-answer="0.0333" inputmode="decimal" aria-label="one over thirty"></span></div><div class="ie-row"><span class="ie-step">Solution</span><span class="ie-m"><span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>T</sub></span></span> = <input class="gap-in" data-answer="0.0833" inputmode="decimal" aria-label="sum of one over each">, so <var>R</var><sub>T</sub> = 1 ÷ <input class="gap-in" data-answer="0.0833" inputmode="decimal" aria-label="value to do one over"></span></div><div class="ie-row"><span class="ie-step">Units, Underline</span><span class="ie-m"><span class="ie-ans"><var>R</var><sub>T</sub> = <input class="gap-in" data-answer="12" inputmode="decimal" aria-label="total resistance"> Ω</span></span></div></div></div>
+        <p class="ghint">Do not stop at 1 ÷ <var>R</var><sub>T</sub>. This is the most common mistake. Do 1 ÷ the answer to get <var>R</var><sub>T</sub>.</p>
+        <div class="btnrow"><button class="btn primary gp-check" type="button">Check</button><button class="btn gp-reset" type="button">Reset</button></div>
+        <p class="fb-line" aria-live="polite"></p>
+        <details class="reveal"><summary>See the full answer</summary>
+          <div class="reveal-body"><div class="iessuu"><div class="ie-info"><span class="ie-step">Information</span><p><var>R</var><sub>1</sub> = 20 Ω</p><p><var>R</var><sub>2</sub> = 30 Ω</p><p><var>R</var><sub>T</sub> = ?</p></div><div class="ie-work"><div class="ie-row"><span class="ie-step">Equation</span><span class="ie-m"><span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>T</sub></span></span> = <span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>1</sub></span></span> + <span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>2</sub></span></span></span></div><div class="ie-row"><span class="ie-step">Substitution</span><span class="ie-m"><span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>T</sub></span></span> = <span class="frac"><span class="fr-n">1</span><span class="fr-d">20</span></span> + <span class="frac"><span class="fr-n">1</span><span class="fr-d">30</span></span> = 0.05 + 0.0333</span></div><div class="ie-row"><span class="ie-step">Solution</span><span class="ie-m"><span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>T</sub></span></span> = 0.0833, so <var>R</var><sub>T</sub> = 1 ÷ 0.0833 = 12</span></div><div class="ie-row"><span class="ie-step">Units, Underline</span><span class="ie-m"><span class="ie-ans"><var>R</var><sub>T</sub> = 12 Ω</span></span></div></div></div></div>
+        </details>
+      </div>
+
+      <div class="prog-cloze" data-prog-challenge="cloze-1" aria-label="Fill the gaps: networks">
+        <p class="cl-text">In <strong>series</strong>, the total resistance is the
+          <select class="cl-sel" data-answer="sum" aria-label="gap 1"><option value="">choose</option><option>sum</option><option>difference</option></select>
+          of the resistors. The total is always
+          <select class="cl-sel" data-answer="bigger" aria-label="gap 2"><option value="">choose</option><option>bigger</option><option>smaller</option></select>
+          than any one of them. In <strong>parallel</strong>, you add the
+          <select class="cl-sel" data-answer="reciprocals" aria-label="gap 3"><option value="">choose</option><option>reciprocals</option><option>squares</option></select>
+          (1 ÷ <var>R</var>). The total is always
+          <select class="cl-sel" data-answer="smaller" aria-label="gap 4"><option value="">choose</option><option>smaller</option><option>bigger</option></select>
+          than the smallest resistor.</p>
+        <div class="btnrow"><button class="btn primary cl-check" type="button">Check</button><button class="btn cl-reset" type="button">Reset</button></div>
+        <p class="fb-line" aria-live="polite"></p>
+      </div>
+
+      <div class="practice">
+        <span class="practice-tag">Practice 1</span>
+        <div class="ex-split">
+          <p class="stem">Three 6.0 Ω resistors are connected in parallel. Calculate the total resistance.</p>
+          <div class="efig" role="img" aria-label="Three 6.0 ohm resistors in parallel between terminals A and B. An ohmmeter is joined across A and B to measure the total resistance, marked with a question mark.">{% include elec-figs/rn-p1.svg %}</div>
+        </div>
+        <details class="reveal"><summary>Answer</summary>
+          <div class="reveal-body"><div class="iessuu"><div class="ie-info"><span class="ie-step">Information</span><p><var>R</var><sub>1</sub> = <var>R</var><sub>2</sub> = <var>R</var><sub>3</sub> = 6.0 Ω</p><p><var>R</var><sub>T</sub> = ?</p></div><div class="ie-work"><div class="ie-row"><span class="ie-step">Equation</span><span class="ie-m"><span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>T</sub></span></span> = <span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>1</sub></span></span> + <span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>2</sub></span></span> + <span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>3</sub></span></span></span></div><div class="ie-row"><span class="ie-step">Substitution</span><span class="ie-m"><span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>T</sub></span></span> = <span class="frac"><span class="fr-n">1</span><span class="fr-d">6.0</span></span> + <span class="frac"><span class="fr-n">1</span><span class="fr-d">6.0</span></span> + <span class="frac"><span class="fr-n">1</span><span class="fr-d">6.0</span></span></span></div><div class="ie-row"><span class="ie-step">Solution</span><span class="ie-m"><span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>R</var><sub>T</sub></span></span> = 0.5, so <var>R</var><sub>T</sub> = 1 ÷ 0.5 = 2.0</span></div><div class="ie-row"><span class="ie-step">Units, Underline</span><span class="ie-m"><span class="ie-ans"><var>R</var><sub>T</sub> = 2.0 Ω</span></span></div></div></div></div>
+        </details>
+      </div>
+      <div class="cando" aria-label="What you can now do">
+        <h3>You can now</h3>
+        <ul>
+          <li>find the total resistance of resistors in series.</li>
+          <li>find the total resistance of resistors in parallel.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel" id="current" aria-labelledby="current-title">
+      <h2 id="current-title">Current and power in a network</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> Find the total resistance first. Then use <var>V</var> = <var>I</var><var>R</var> for the current from the supply.</p>
+      <p class="exam-ref">Past papers: <b>2026 Q3(a)(ii)</b> <b>2026 Q3(a)(iii)</b> <b>2025 Q3(a)(ii)</b> <b>2025 Q3(a)(iii)</b> <b>2024 Q3(b)</b> <b>2024 Q3(c)</b> <b>2019 Q3(a)(ii)</b> <b>2019 Q3(a)(iii)</b> · asked in 5 of 5 exam years</p>
+      <div class="example">
+        <span class="ex-type">Example: current and power</span>
+        <div class="ex-split">
+          <p class="ex-q">The 9.0 Ω network above is connected across an 18 V supply. Calculate (a) the current drawn from the supply and (b) the power dissipated in the 6.0 Ω resistor.</p>
+          <div class="efig" role="img" aria-label="The same network between a +18 V terminal and a 0 V terminal: a 6.0 ohm resistor, then a 12 ohm and a 4.0 ohm resistor in parallel. An ammeter next to the +18 V terminal measures the current, marked with a question mark.">{% include elec-figs/rn-ex3.svg %}</div>
+        </div>
+        <p><b>(a)</b></p>
+        <div class="iessuu"><div class="ie-info"><span class="ie-step">Information</span><p><var>V</var> = 18 V</p><p><var>R</var><sub>T</sub> = 9.0 Ω</p><p><var>I</var> = ?</p></div><div class="ie-work"><div class="ie-row"><span class="ie-step">Equation</span><span class="ie-m"><var>V</var> = <var>I</var><var>R</var></span></div><div class="ie-row"><span class="ie-step">Substitution</span><span class="ie-m">18 = <var>I</var> × 9.0</span></div><div class="ie-row"><span class="ie-step">Solution</span><span class="ie-m"><var>I</var> = 18 ÷ 9.0 = 2.0</span></div><div class="ie-row"><span class="ie-step">Units, Underline</span><span class="ie-m"><span class="ie-ans"><var>I</var> = 2.0 A</span></span></div></div></div>
+        <p><b>(b)</b></p>
+        <div class="iessuu"><div class="ie-info"><span class="ie-step">Information</span><p><var>I</var> = 2.0 A</p><p><var>R</var> = 6.0 Ω</p><p><var>P</var> = ?</p></div><div class="ie-work"><div class="ie-row"><span class="ie-step">Equation</span><span class="ie-m"><var>P</var> = <var>I</var><sup>2</sup><var>R</var></span></div><div class="ie-row"><span class="ie-step">Substitution</span><span class="ie-m"><var>P</var> = 2.0<sup>2</sup> × 6.0</span></div><div class="ie-row"><span class="ie-step">Solution</span><span class="ie-m"><var>P</var> = 24</span></div><div class="ie-row"><span class="ie-step">Units, Underline</span><span class="ie-m"><span class="ie-ans"><var>P</var> = 24 W</span></span></div></div></div>
+        <p class="ie-note">All the current from the supply flows through the 6.0 Ω resistor, because it is in series.</p>
+      </div>
+      <div class="practice sqa-item">
+        <span class="practice-tag">Past paper: 2026 Q3</span>
+        <p class="stem">Calculate each answer. Look at the switch in each part. <span class="marks">11 marks</span></p>
+        <a href="/assets/electronics/sqa-2026-q3-resistor-network.png" target="_blank" rel="noopener" aria-label="Open the question full size in a new tab"><img src="/assets/electronics/sqa-2026-q3-resistor-network.png" width="1100" height="1184" loading="lazy" alt="2026 question 3. A 9 V supply and 0 V. R1, 20 ohms, and R2, 5 ohms, with switch S in its branch, are side by side. R3, 16 ohms, is in series below them. (a) Switch S open: calculate the total resistance, the current, and the power dissipated in R3. (b) Switch S closed: calculate the effective resistance of the two resistors in parallel, then the overall circuit resistance."></a>
+        <details class="reveal"><summary>Marking instructions</summary>
+          <div class="reveal-body"><a href="/assets/electronics/sqa-2026-q3-resistor-network-mi.png" target="_blank" rel="noopener" aria-label="Open the marking instructions full size in a new tab"><img src="/assets/electronics/sqa-2026-q3-resistor-network-mi.png" width="1100" height="1727" loading="lazy" alt="Marking. (a)(i) RT = 20 + 16 = 36 ohms, 1 mark. (a)(ii) V = IR, 9 = I times 36, I = 0.25 A, 3 marks. (a)(iii) P = I squared R, P = 0.25 squared times 16, P = 1 W, 3 marks. (b)(i) 1 over RT = 1 over 20 plus 1 over 5, RT = 4 ohms, 3 marks; using RT = 1 over R1 plus 1 over R2 gets 0 marks. (b)(ii) RT = 4 + 16 = 20 ohms, 1 mark. Answers need the correct unit."></a></div>
+        </details>
+      </div>
+      <div class="cando" aria-label="What you can now do">
+        <h3>You can now</h3>
+        <ul>
+          <li>find the current from the supply and the power in one resistor of a network.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel" id="challenge" aria-labelledby="challenge-title">
+      <h2 id="challenge-title">Network Navigator challenge</h2>
+      <p class="notes">Find the <strong>total resistance</strong> of ten networks. Type each total in ohms (Ω). Score <strong>8 out of 10</strong> to earn the <strong>Network Navigator</strong> badge.</p>
+      <p class="notes">Remember: in <strong>series</strong>, add. In <strong>parallel</strong>, use <span style="white-space:nowrap">1/<var>R</var><sub>T</sub> = 1/<var>R</var><sub>1</sub> + 1/<var>R</var><sub>2</sub></span>.</p>
+      <div class="widget" aria-label="Ten-question resistance challenge">
+        <h3>Your networks <span class="challenge-tag">scored</span></h3>
+        <p class="hint">Answers within 2% are accepted.</p>
+        <div id="rc-list"></div>
+        <div class="btnrow">
+          <button class="btn primary" id="rc-check" type="button">Check answers</button>
+          <button class="btn" id="rc-new" type="button">New set</button>
+        </div>
+        <div class="score" id="rc-score" aria-live="polite"></div>
+        <p style="margin-top:.6rem;"><a class="backlink" href="/classes/electronics.html#progress" style="margin:0;">View my progress</a></p>
+      </div>
+    </section>
+
+    <section class="panel" id="check" aria-labelledby="check-title">
+      <h2 id="check-title">Check your understanding</h2>
+      <p>Pick an answer to see feedback on it. You can then try the others. Your score counts first tries only.</p>
+      <template id="fig-rn-q1"><div class="efig" role="img" aria-label="Two 100 ohm resistors in series between terminals A and B. An ohmmeter is joined across A and B to measure the total resistance, marked with a question mark.">{% include elec-figs/rn-q1.svg %}</div></template>
+      <template id="fig-rn-q2"><div class="efig" role="img" aria-label="A 12 ohm and a 6.0 ohm resistor in parallel between terminals A and B. An ohmmeter is joined across A and B to measure the total resistance, marked with a question mark.">{% include elec-figs/rn-q2.svg %}</div></template>
+      <div id="quiz" aria-label="Multiple choice questions"></div>
+      <div class="btnrow">
+        <button class="btn primary" id="quiz-mark" type="button">Mark answers</button>
+        <button class="btn" id="quiz-reset" type="button">Reset</button>
+      </div>
+      <div class="score" id="quiz-score" aria-live="polite"></div>
+
+      <h3>How sure are you?</h3>
+      <p class="muted">Tap Red, Amber or Green for each.</p>
+      <div id="rag" aria-label="Red amber green self assessment"></div>
+      <div class="btnrow"><button class="btn" id="rag-reset" type="button">Clear RAG</button></div>
+      <div class="rag-summary" id="rag-summary" aria-live="polite"></div>
+    </section>
+
+    <section class="next-steps" id="next" aria-labelledby="next-title">
+      <h2 class="section-title" id="next-title">Practise and on the bench</h2>
+      <div class="ruled is-tools">
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/assets/electronics/revision/n5-practical-electronics-exam-practice.pdf" target="_blank" rel="noopener"><span>Exam Practice by topic</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+          <p class="rc-line">Practise: the resistor network questions, with the marking. PDF.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/testing-tools.html"><span>Testing</span></a>
+          <p class="rc-line">On the bench: measure the resistance of a network with a multimeter.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/dividers-and-switching.html"><span>Next: Unit 2 Dividers and switching</span></a>
+          <p class="rc-line">Two resistors in series make a voltage divider.</p>
+        </div>
+      </div>
+    </section>
+
+    {% include external-block.html course="n5-electronics" area="resistor-networks-power-units" spec="RN2" end=true %}
+
+    <p class="credit-line" data-credit-note><a href="/classes/credits.html">Sources &amp; credits</a> · R Stewart - December 2026</p>
+  </main>
+
+  {% include site-footer.html %}
+
+  <script>
+  window.EL_THEORY = {
+    key: "el-thy-rn-",
+    badge: "thy-rc",
+    qs: [
+      { q: "Two 100 Ω resistors in series have a total resistance of", fig: "rn-q1",
+        o: ["50 Ω", "100 Ω", "200 Ω", "10 000 Ω"], a: 2,
+        f: [
+          "That is what two 100 Ω resistors give in parallel. In series the current goes through one and then the other, so you add them.",
+          "That is only one of the resistors. In series the current passes through both, so the total is bigger than either one.",
+          "Right. In series you add: <var>R</var><sub>T</sub> = <var>R</var><sub>1</sub> + <var>R</var><sub>2</sub> = 100 + 100 = 200 Ω.",
+          "You multiplied the two values. For resistors in series you add them."
+        ] },
+      { q: "A 12 Ω and a 6.0 Ω resistor in parallel have a total resistance of", fig: "rn-q2",
+        o: ["18 Ω", "9.0 Ω", "4.0 Ω", "2.0 Ω"], a: 2,
+        f: [
+          "You added them, which is the rule for series. In parallel the total is always smaller than the smallest resistor.",
+          "That is the average of the two. In parallel the total must be less than the smallest resistor, 6.0 Ω.",
+          "Right. 1/<var>R</var><sub>T</sub> = 1/12 + 1/6.0 = 0.25, so <var>R</var><sub>T</sub> = 1 ÷ 0.25 = 4.0 Ω. It is less than 6.0 Ω, as it must be.",
+          "Too small. Add 1/12 + 1/6.0, then do 1 ÷ the answer to get <var>R</var><sub>T</sub>."
+        ] }
+    ],
+    crit: ["Find total resistance in series and parallel."]
+  };
+  </script>
+
+  <script>
+  /* Network Navigator challenge — series/parallel totals (badge: thy-rc) */
+  (function(){
+    "use strict";
+    var list = document.getElementById("rc-list");
+    if(!list) return;
+    var BADGE = "thy-rc", NQ = 10;
+    var RES = [100,120,150,180,220,330,470,680,1000,1200,1500,2200,3300,4700];
+
+    function pick(){ return RES[Math.floor(Math.random()*RES.length)]; }
+    function sig3(n){
+      if(n === 0) return "0";
+      var d = Math.ceil(Math.log10(Math.abs(n)));
+      var p = Math.pow(10, 3 - d);
+      return (Math.round(n*p)/p).toString();
+    }
+    function makeQ(){
+      var t = ["s2","s3","p2","peq"][Math.floor(Math.random()*4)];
+      var r1, r2, r3, a, q;
+      if(t === "s2"){ r1=pick(); r2=pick(); a=r1+r2;
+        q = "Series: <b>" + r1 + " Ω</b> + <b>" + r2 + " Ω</b>. Total = ? Ω"; }
+      else if(t === "s3"){ r1=pick(); r2=pick(); r3=pick(); a=r1+r2+r3;
+        q = "Series: <b>" + r1 + " Ω</b> + <b>" + r2 + " Ω</b> + <b>" + r3 + " Ω</b>. Total = ? Ω"; }
+      else if(t === "peq"){ r1=pick(); a=r1/2;
+        q = "Parallel: two <b>" + r1 + " Ω</b> resistors. Total = ? Ω"; }
+      else { r1=pick(); do { r2=pick(); } while(r2 === r1); a=(r1*r2)/(r1+r2);
+        q = "Parallel: <b>" + r1 + " Ω</b> with <b>" + r2 + " Ω</b>. Total = ? Ω"; }
+      return { q: q, a: a };
+    }
+
+    var current = [];
+    function build(){
+      current = []; for(var i=0;i<NQ;i++){ current.push(makeQ()); }
+      list.innerHTML = "";
+      current.forEach(function(item, i){
+        var row = document.createElement("div"); row.className = "rc-item";
+        row.innerHTML =
+          '<span class="rc-q">' + (i+1) + ". " + item.q + "</span>" +
+          '<span class="rc-ans"><input class="num" type="text" inputmode="decimal" ' +
+            'id="rc-i' + i + '" aria-label="Total resistance for network ' + (i+1) + ' in ohms">' +
+            '<span class="rc-unit">Ω</span></span>' +
+          '<span class="rc-note" id="rc-n' + i + '"></span>';
+        list.appendChild(row);
+      });
+      document.getElementById("rc-score").textContent = "";
+    }
+
+    document.getElementById("rc-check").addEventListener("click", function(){
+      var anyBlank = false;
+      current.forEach(function(_, i){ if(document.getElementById("rc-i"+i).value.trim() === "") anyBlank = true; });
+      if(anyBlank){ document.getElementById("rc-score").textContent = "Fill in every box first."; return; }
+      var score = 0;
+      current.forEach(function(item, i){
+        var val = parseFloat(document.getElementById("rc-i"+i).value.trim().replace(/,/g, ""));
+        var ok = !isNaN(val) && Math.abs(val - item.a) <= Math.abs(item.a) * 0.02;
+        if(ok) score++;
+        var row = list.children[i], note = document.getElementById("rc-n"+i);
+        row.classList.toggle("ok", ok); row.classList.toggle("no", !ok);
+        note.textContent = ok ? "Correct" : "Answer: " + sig3(item.a) + " Ω";
+      });
+      var msg = "Score: " + score + " / " + NQ;
+      if(window.Progress){
+        var res = Progress.record(BADGE, score, NQ);
+        if(res.justUnlocked){
+          msg += ". Network Navigator unlocked.";
+        } else if(res.unlocked){ msg += ". Badge already earned."; }
+      }
+      document.getElementById("rc-score").textContent = msg;
+    });
+    document.getElementById("rc-new").addEventListener("click", build);
+
+    build();
+    if(window.Progress){ Progress.markSeen(BADGE); }
+  })();
+  </script>
+</body>
+</html>
+

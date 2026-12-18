@@ -1,0 +1,447 @@
+---
+layout: none
+title: Signals and capacitors · National 5 Electronics
+search_keywords: analogue, digital, oscilloscope, period, frequency, peak voltage, capacitor, capacitance, timing, unit 4
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1a1614" media="(prefers-color-scheme: dark)" />
+  <title>Signals and capacitors · National 5 Electronics</title>
+  <meta name="description" content="National 5 Electronics unit 4: analogue and digital signals, reading an oscilloscope trace, and how a capacitor sets timing." />
+  {% include site-head-icons.html %}
+  <link rel="stylesheet" href="/assets/css/site-menu.css">
+  <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261201b">
+  <link rel="stylesheet" href="/assets/css/electronics.css?v=el-20261119a">
+  <link rel="stylesheet" href="/assets/css/sbd-figs.css?v=sf-20261217a">
+  <link rel="stylesheet" href="/assets/css/elec-learn.css?v=ell-20261218b">
+  <link rel="stylesheet" href="/assets/css/elec-themes.css?v=elt-20261218a">
+  <link rel="stylesheet" href="/assets/css/site-ui.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; }
+    body { margin: 0; overflow-x: hidden; }
+    img, iframe { max-width: 100%; height: auto; display: block; }
+  </style>
+  <script src="/assets/js/site-menu.js" defer></script>
+  <script src="/assets/js/site-ui.js" defer></script>
+  <script src="/assets/js/progress.js" defer></script>
+  <script src="/assets/js/progress/electronics.js?v=pe-20261218a" defer></script>
+  <script src="/assets/js/revise-check.js" defer></script>
+  <script src="/assets/js/electronics-theory.js?v=elt-20261217a" defer></script>
+</head>
+
+<body class="ui legacy-map unit-elec-u4 theme-elec-u4">
+  {% include site-menu.html %}
+
+  {% include band-banner.html s="elec-u4" mark="elec" art="elec-u4" title="Signals and capacitors" sub="Unit 4 Logic" %}
+
+  <div class="subnav-wrap">
+    <nav class="subnav" aria-label="On this page">
+      <div class="subnav-links">
+        <a class="subnav-link is-back" href="/classes/electronics/logic.html"><span aria-hidden="true">←</span><span class="sn-long">&nbsp;Unit 4</span><span class="visually-hidden"> Back to unit 4, Logic</span></a>
+        <a class="subnav-link" href="#parts">Symbols</a>
+        <a class="subnav-link" href="#scope">Signals</a>
+        <a class="subnav-link" href="#capacitors">Capacitors</a>
+        <a class="subnav-link" href="#challenge">Challenge</a>
+        <a class="subnav-link" href="#check">Check</a>
+      </div>
+    </nav>
+  </div>
+
+  <main class="page-wrap" id="mainContent">
+    <details class="sc-box" open data-rt-store="el-ican-u4-signals" aria-label="Success criteria">
+      <summary><span>Success criteria</span><span class="rt-tag" data-rt-count="sc">0/4</span></summary>
+      <div class="rt-list">
+        <label><input type="checkbox" data-rt-lesson="sc" data-rt-key="sc-1"><span>I can tell an analogue signal from a digital signal.</span></label>
+        <label><input type="checkbox" data-rt-lesson="sc" data-rt-key="sc-2"><span>I can read the peak voltage from an oscilloscope trace.</span></label>
+        <label><input type="checkbox" data-rt-lesson="sc" data-rt-key="sc-3"><span>I can find the period from a trace and calculate the frequency.</span></label>
+        <label><input type="checkbox" data-rt-lesson="sc" data-rt-key="sc-4"><span>I can explain how a bigger capacitor makes the timing longer.</span></label>
+      </div>
+      <p class="rt-total"></p><div class="rt-bar"><div></div></div>
+      <button class="rt-reset" type="button" hidden>Clear all ticks</button>
+    </details>
+    <section class="panel" id="parts" aria-labelledby="parts-title">
+      <h2 id="parts-title">Symbols and footprints</h2>
+      <table class="symtable">
+        <thead><tr><th scope="col">Part</th><th scope="col">Symbol</th><th scope="col">On stripboard</th><th scope="col">Legs</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Capacitor<span class="sym-job">Stores charge.</span></th><td class="sym-pic" role="img" aria-label="Capacitor symbol: two short parallel plates with a gap between them.">{% include elec-figs/sym-cap.svg %}</td><td class="sym-pic fp-pic" role="img" aria-label="Capacitor on stripboard: a small round body with two legs in neighbouring holes.">{% include elec-figs/fp-cap.svg %}</td><td>Two legs. Either way round.</td></tr>
+          <tr><th scope="row">Electrolytic capacitor<span class="sym-job">Stores more charge. Used for longer timing.</span></th><td class="sym-pic" role="img" aria-label="Electrolytic capacitor symbol: two parallel plates with a plus sign beside the top plate.">{% include elec-figs/sym-ecap.svg %}</td><td class="sym-pic fp-pic" role="img" aria-label="Electrolytic capacitor on stripboard: a round body marked plus, with two legs in neighbouring holes.">{% include elec-figs/fp-ecap.svg %}</td><td>Two legs, + and −. The + leg is longer. Join + to the positive side.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" id="scope" aria-labelledby="scope-title">
+      <h2 id="scope-title">Analogue and digital signals, and the oscilloscope</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> An oscilloscope draws a signal on a grid. Count the divisions, then use the Y-gain and the time-base.</p>
+      <p class="exam-ref">Past papers: <b>2025 Q8(a)</b> <b>2025 Q8(b)</b> <b>2024 Q8(a)</b> <b>2024 Q8(b)</b> <b>2024 Q8(c)</b> <b>2019 Q6(a)</b> <b>2019 Q6(b)</b> <b>2018 Q6(a)</b> · asked in 4 of 5 exam years</p>
+      <div class="keywords" aria-label="Key words for this concept">
+        <h3>Key words</h3>
+        <table class="kwtable">
+          <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Analogue</th><td>a signal that changes smoothly through every value.</td></tr>
+            <tr><th scope="row">Digital</th><td>a signal with only two levels: high (1) and low (0).</td></tr>
+            <tr><th scope="row">Y-gain</th><td>the volts for each division up the screen, in V/div.</td></tr>
+            <tr><th scope="row">Time-base</th><td>the time for each division across the screen, in s/div or ms/div.</td></tr>
+            <tr><th scope="row">Period (<var>T</var>)</th><td>the time for one whole wave, in seconds (s).</td></tr>
+            <tr><th scope="row">Frequency (<var>f</var>)</th><td>the number of waves each second, in hertz (Hz).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="figure"><div class="efig wide" role="img" aria-label="Two oscilloscope screens. Left: a smooth wave that rises and falls through every value, labelled analogue. Right: a square wave that jumps between a high level and a low level, labelled digital.">{% include elec-figs/sc-ad.svg %}</div><figcaption>Analogue changes smoothly. Digital jumps between two levels.</figcaption></figure>
+      <div class="eq-cards">
+        <div class="eq-card">
+          <div class="eq-name">Frequency</div>
+          <div class="eq-formula"><var>f</var> = <span class="frac" aria-label="1 over T"><span class="fr-n">1</span><span class="fr-d"><var>T</var></span></span></div>
+          <div class="eq-desc">frequency = 1 ÷ period</div>
+        </div>
+      </div>
+      <h3>How to read a trace</h3>
+      <ol class="method-steps">
+        <li><strong>Peak voltage:</strong> count the divisions from the middle line up to the top of the wave. Multiply by the <strong>Y-gain</strong>.</li>
+        <li><strong>Period:</strong> count the divisions across for <strong>one whole wave</strong>. Multiply by the <strong>time-base</strong>.</li>
+        <li>Change <strong>ms to s</strong>. Divide by 1000.</li>
+        <li><strong>Frequency:</strong> use <var>f</var> = 1 ÷ <var>T</var>.</li>
+      </ol>
+      <p>Use the same steps for a square wave. One whole wave is one high part and one low part.</p>
+
+      <div class="example">
+        <span class="ex-type">Example</span>
+        <div class="ex-split">
+          <p class="ex-q">The time-base is 5.0 ms/div. One whole wave spans 4.0 divisions. Calculate the frequency.</p>
+          <div class="efig" role="img" aria-label="Oscilloscope screen, 10 divisions across and 8 up. A smooth wave with one whole wave every 4 divisions across. The peak is 3 divisions above the middle line.">{% include elec-figs/sc-ex.svg %}</div>
+        </div>
+        <p class="ie-pre"><strong>Find the period first:</strong> <var>T</var> = 4.0 × 5.0 ms = 20 ms = 0.020 s</p>
+        <div class="iessuu"><div class="ie-info"><span class="ie-step">Information</span><p><var>T</var> = 0.020 s</p><p><var>f</var> = ?</p></div><div class="ie-work"><div class="ie-row"><span class="ie-step">Equation</span><span class="ie-m"><var>f</var> = <span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>T</var></span></span></span></div><div class="ie-row"><span class="ie-step">Substitution</span><span class="ie-m"><var>f</var> = <span class="frac"><span class="fr-n">1</span><span class="fr-d">0.020</span></span></span></div><div class="ie-row"><span class="ie-step">Solution</span><span class="ie-m"><var>f</var> = 50</span></div><div class="ie-row"><span class="ie-step">Units, Underline</span><span class="ie-m"><span class="ie-ans"><var>f</var> = 50 Hz</span></span></div></div></div>
+      </div>
+
+      <div class="guided prog-fillin" data-prog-challenge="fillin-1" aria-label="Guided example: fill the gaps">
+        <span class="ex-type">We do: fill the gaps</span>
+        <div class="ex-split">
+          <p class="gq">The time-base is 10 ms/div. One whole wave spans 2.0 divisions. Calculate the frequency.</p>
+          <div class="efig" role="img" aria-label="Oscilloscope screen, 10 divisions across and 8 up. A smooth wave with one whole wave every 2 divisions across.">{% include elec-figs/sc-wedo.svg %}</div>
+        </div>
+        <p class="ie-pre"><strong>Find the period first:</strong> <var>T</var> = 2.0 × 10 ms = <input class="gap-in" data-answer="20" inputmode="decimal" aria-label="period in ms"> ms. Change it to seconds.</p>
+        <div class="iessuu"><div class="ie-info"><span class="ie-step">Information</span><p><var>T</var> = <input class="gap-in" data-answer="0.02" inputmode="decimal" aria-label="period in s"> s</p><p><var>f</var> = ?</p></div><div class="ie-work"><div class="ie-row"><span class="ie-step">Equation</span><span class="ie-m"><var>f</var> = <span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>T</var></span></span></span></div><div class="ie-row"><span class="ie-step">Substitution</span><span class="ie-m"><var>f</var> = 1 ÷ <input class="gap-in" data-answer="0.02" inputmode="decimal" aria-label="period in s again"></span></div><div class="ie-row"><span class="ie-step">Solution</span><span class="ie-m"><var>f</var> = <input class="gap-in" data-answer="50" inputmode="decimal" aria-label="frequency"></span></div><div class="ie-row"><span class="ie-step">Units, Underline</span><span class="ie-m">Write the answer with its unit, Hz, and underline it.</span></div></div></div>
+        <p class="ghint">Change ms to s before you use <var>f</var> = 1 ÷ <var>T</var>. Divide by 1000.</p>
+        <div class="btnrow"><button class="btn primary gp-check" type="button">Check</button><button class="btn gp-reset" type="button">Reset</button></div>
+        <p class="fb-line" aria-live="polite"></p>
+        <details class="reveal"><summary>See the full answer</summary>
+          <div class="reveal-body"><div class="iessuu"><p class="ie-pre"><strong>Find the period first:</strong> <var>T</var> = 2.0 × 10 ms = 20 ms = 0.020 s</p><div class="ie-info"><span class="ie-step">Information</span><p><var>T</var> = 0.020 s</p><p><var>f</var> = ?</p></div><div class="ie-work"><div class="ie-row"><span class="ie-step">Equation</span><span class="ie-m"><var>f</var> = <span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>T</var></span></span></span></div><div class="ie-row"><span class="ie-step">Substitution</span><span class="ie-m"><var>f</var> = <span class="frac"><span class="fr-n">1</span><span class="fr-d">0.020</span></span></span></div><div class="ie-row"><span class="ie-step">Solution</span><span class="ie-m"><var>f</var> = 50</span></div><div class="ie-row"><span class="ie-step">Units, Underline</span><span class="ie-m"><span class="ie-ans"><var>f</var> = 50 Hz</span></span></div></div></div></div>
+        </details>
+      </div>
+      <div class="prog-cloze" data-prog-challenge="cloze-1" aria-label="Fill the gaps: signals">
+        <p class="cl-text">An <strong>analogue</strong> signal changes
+          <select class="cl-sel" data-answer="smoothly" aria-label="gap 1"><option value="">choose</option><option>smoothly</option><option>in steps</option></select>
+          through every value, while a <strong>digital</strong> signal has only
+          <select class="cl-sel" data-answer="two" aria-label="gap 2"><option value="">choose</option><option>two</option><option>many</option></select>
+          levels. The time for one full wave is the
+          <select class="cl-sel" data-answer="period" aria-label="gap 3"><option value="">choose</option><option>period</option><option>frequency</option></select>,
+          and the number of waves each second is the
+          <select class="cl-sel" data-answer="frequency" aria-label="gap 4"><option value="">choose</option><option>frequency</option><option>period</option></select>.</p>
+        <div class="btnrow"><button class="btn primary cl-check" type="button">Check</button><button class="btn cl-reset" type="button">Reset</button></div>
+        <p class="fb-line" aria-live="polite"></p>
+      </div>
+
+      <div class="practice">
+        <span class="practice-tag">Practice 1</span>
+        <div class="ex-split">
+          <p class="stem">The Y-gain is 2.0 V/div. The time-base is 2.0 ms/div. (a) State the peak voltage. (b) Calculate the frequency.</p>
+          <div class="efig" role="img" aria-label="Oscilloscope screen, 10 divisions across and 8 up. A smooth wave. The peak is 3 divisions above the middle line. One whole wave spans 5 divisions across.">{% include elec-figs/sc-p1.svg %}</div>
+        </div>
+        <details class="reveal"><summary>Answer</summary>
+          <div class="reveal-body"><p>(a) Peak voltage = 3.0 × 2.0 = 6.0 V</p><div class="iessuu"><p class="ie-pre"><strong>Find the period first:</strong> <var>T</var> = 5.0 × 2.0 ms = 10 ms = 0.010 s</p><div class="ie-info"><span class="ie-step">Information</span><p><var>T</var> = 0.010 s</p><p><var>f</var> = ?</p></div><div class="ie-work"><div class="ie-row"><span class="ie-step">Equation</span><span class="ie-m"><var>f</var> = <span class="frac"><span class="fr-n">1</span><span class="fr-d"><var>T</var></span></span></span></div><div class="ie-row"><span class="ie-step">Substitution</span><span class="ie-m"><var>f</var> = <span class="frac"><span class="fr-n">1</span><span class="fr-d">0.010</span></span></span></div><div class="ie-row"><span class="ie-step">Solution</span><span class="ie-m"><var>f</var> = 100</span></div><div class="ie-row"><span class="ie-step">Units, Underline</span><span class="ie-m"><span class="ie-ans"><var>f</var> = 100 Hz</span></span></div></div></div></div>
+        </details>
+      </div>
+      <div class="practice sqa-item">
+        <span class="practice-tag">Past paper: 2024 Q8</span>
+        <p class="stem">Answer all three parts. Read the settings on the two dials. <span class="marks">5 marks</span></p>
+        <a href="/assets/electronics/sqa-2024-q8-oscilloscope.png" target="_blank" rel="noopener" aria-label="Open the question full size in a new tab"><img src="/assets/electronics/sqa-2024-q8-oscilloscope.png" width="1100" height="1021" loading="lazy" alt="Past paper question. A signal generator is joined to an oscilloscope. The screen shows a smooth wave, with one division marked across and up. The Y-gain dial is set to 2 V per division and the time-base dial to 1 ms per division. Part (a), 1 mark: state whether the signal is analogue or digital. Part (b), 1 mark: determine the peak voltage. Part (c), 3 marks: calculate the frequency."></a>
+        <details class="reveal"><summary>Marking instructions</summary>
+          <div class="reveal-body"><a href="/assets/electronics/sqa-2024-q8-oscilloscope-mi.png" target="_blank" rel="noopener" aria-label="Open the marking instructions full size in a new tab"><img src="/assets/electronics/sqa-2024-q8-oscilloscope-mi.png" width="1100" height="540" loading="lazy" alt="Marking instructions. (a) Analogue, 1 mark. (b) 4 V, 1 mark, must include the unit. (c) 3 marks: T = 4 × 1 ms = 4 ms or 0.004 s, 1 mark. f = 1 over T, 1 mark. f = 250 Hz, 1 mark. If the wrong setting is read from the oscilloscope, a maximum of 1 mark for the formula. If milli is left out of the period, treat it as a unit error, a maximum of 2 marks, unless the answer is given as 0.25 kHz."></a></div>
+        </details>
+      </div>
+      <div class="cando" aria-label="What you can now do">
+        <h3>You can now</h3>
+        <ul>
+          <li>tell an analogue signal from a digital one.</li>
+          <li>read the peak voltage, period and frequency from a trace.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel" id="capacitors" aria-labelledby="cap-title">
+      <h2 id="cap-title">Capacitors and timing</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> A capacitor takes time to charge through a resistor. A bigger capacitor, or a bigger resistor, makes the timing longer.</p>
+      <div class="keywords" aria-label="Key words for this concept">
+        <h3>Key words</h3>
+        <table class="kwtable">
+          <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Capacitor</th><td>a component that stores charge.</td></tr>
+            <tr><th scope="row">Capacitance (<var>C</var>)</th><td>how much charge a capacitor stores, in farads (F). Most are in microfarads (µF).</td></tr>
+            <tr><th scope="row">Delay</th><td>the time before the circuit switches. The capacitor and resistor set it.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="figure"><div class="efig" role="img" aria-label="Circuit diagram. A +V rail and a 0 V rail. Resistor R and capacitor C are in series between the rails, R on top. The point between R and C joins to the timer.">{% include elec-figs/sc-rc.svg %}</div><figcaption>The timing part of a timer: R charges C.</figcaption></figure>
+      <h3>How it works</h3>
+      <ol class="method-steps">
+        <li>The capacitor starts empty. The voltage across it is 0 V.</li>
+        <li>Current flows through R into C. The capacitor charges up, and the voltage across it rises.</li>
+        <li>The resistor slows the current down, so charging takes time.</li>
+        <li>When the voltage across C reaches the switching voltage, the timer switches.</li>
+        <li>A <strong>bigger capacitor</strong> needs more charge. A <strong>bigger resistor</strong> lets less current through. Either way, it takes <strong>longer</strong>.</li>
+      </ol>
+      <figure class="figure"><div class="efig wide" role="img" aria-label="Two oscilloscope screens, each showing a square wave from a timer. Left, with a small capacitor: many short high and low parts. Right, with a big capacitor: fewer, much longer high and low parts.">{% include elec-figs/sc-cap.svg %}</div><figcaption>In a 555 astable, a bigger capacitor makes each high and low part longer. The frequency goes down.</figcaption></figure>
+      <p>Try it in <a href="/classes/electronics/555-astable.html">the 555 astable lesson</a>. Change the capacitor and watch the timing change.</p>
+      <div class="prog-cloze" data-prog-challenge="cloze-2" aria-label="Fill the gaps: capacitors">
+        <p class="cl-text">A <strong>capacitor</strong>
+          <select class="cl-sel" data-answer="stores" aria-label="gap 1"><option value="">choose</option><option>stores</option><option>blocks</option></select>
+          charge. It takes time to charge through a resistor, so it adds a
+          <select class="cl-sel" data-answer="delay" aria-label="gap 2"><option value="">choose</option><option>delay</option><option>spark</option></select>.
+          A <strong>bigger</strong> capacitor makes the timing
+          <select class="cl-sel" data-answer="longer" aria-label="gap 3"><option value="">choose</option><option>longer</option><option>shorter</option></select>.</p>
+        <div class="btnrow"><button class="btn primary cl-check" type="button">Check</button><button class="btn cl-reset" type="button">Reset</button></div>
+        <p class="fb-line" aria-live="polite"></p>
+      </div>
+      <div class="practice">
+        <span class="practice-tag">Practice 2</span>
+        <p class="stem">In a timing circuit the 10 µF capacitor is changed to 100 µF. The resistors do not change. State and explain what happens to the time the output stays high.</p>
+        <details class="reveal"><summary>Answer</summary>
+          <div class="reveal-body">The time <strong>increases</strong>. It is about ten times longer. A bigger capacitor stores more charge, so it takes longer to charge through the same resistor before the circuit switches.</div>
+        </details>
+      </div>
+      <div class="cando" aria-label="What you can now do">
+        <h3>You can now</h3>
+        <ul>
+          <li>say what a capacitor does in a circuit.</li>
+          <li>explain how a bigger capacitor makes the output timing longer.</li>
+        </ul>
+      </div>
+    </section>
+
+
+    <section class="panel" id="challenge" aria-label="Wave Reader challenge">
+      <h2>Wave Reader challenge</h2>
+      <p class="notes">Read <strong>peak voltage</strong>, <strong>period</strong> and <strong>frequency</strong>
+        from oscilloscope traces, and work out <strong>capacitor timing</strong> changes. Count the grid
+        divisions. Use the settings under each trace. Type each answer in the unit shown. Score <strong>8 / 10</strong> to
+        earn the <strong>Wave Reader</strong> badge.</p>
+      <div class="widget" aria-label="Ten-question trace and timing challenge">
+        <h3>Your traces <span class="challenge-tag">scored</span></h3>
+        <p class="hint">Peak = divisions × Y-gain. Period = divisions × time-base. f = 1 ÷ T, with T in seconds.
+          Answers within 2% are accepted.</p>
+        <div id="sc-list"></div>
+        <div class="btnrow">
+          <button class="btn primary" id="sc-check" type="button">Check answers</button>
+          <button class="btn" id="sc-new" type="button">New set</button>
+        </div>
+        <div class="score" id="sc-score" aria-live="polite"></div>
+        <p style="margin-top:.6rem;"><a class="backlink" href="/classes/electronics.html#progressHub" style="margin:0;">View my progress <span aria-hidden="true">→</span></a></p>
+      </div>
+    </section>
+
+    <!-- ===================== CHECK ===================== -->
+    <section class="panel" id="check" aria-labelledby="check-title">
+      <h2 id="check-title">Check your understanding</h2>
+      <p>Pick an answer to see feedback on it. You can then try the others. Your score counts first tries only.</p>
+      <template id="fig-sc-q2"><div class="efig" role="img" aria-label="Oscilloscope screen, 10 divisions across and 8 up. A smooth wave. One whole wave spans 5 divisions across.">{% include elec-figs/sc-q2.svg %}</div></template>
+      <template id="fig-sc-ad"><div class="efig wide" role="img" aria-label="Two oscilloscope screens. Left: a smooth wave, labelled analogue. Right: a square wave that jumps between two levels, labelled digital.">{% include elec-figs/sc-ad.svg %}</div></template>
+      <template id="fig-sc-rc"><div class="efig" role="img" aria-label="Circuit diagram. Resistor R and capacitor C in series between a +V rail and a 0 V rail. The point between them joins to the timer.">{% include elec-figs/sc-rc.svg %}</div></template>
+      <template id="fig-sc-q1"><div class="efig" role="img" aria-label="Oscilloscope screen, 10 divisions across and 8 up. A square wave. Its high level is 2 divisions above the middle line and its low level 2 divisions below.">{% include elec-figs/sc-q1.svg %}</div></template>
+      <div id="quiz" aria-label="Multiple choice questions"></div>
+      <div class="btnrow">
+        <button class="btn primary" id="quiz-mark" type="button">Mark answers</button>
+        <button class="btn" id="quiz-reset" type="button">Reset</button>
+      </div>
+      <div class="score" id="quiz-score" aria-live="polite"></div>
+
+      <h3>How sure are you?</h3>
+      <p class="muted">Tap Red, Amber or Green for each.</p>
+      <div id="rag" aria-label="Red amber green self assessment"></div>
+      <div class="btnrow"><button class="btn" id="rag-reset" type="button">Clear RAG</button></div>
+      <div class="rag-summary" id="rag-summary" aria-live="polite"></div>
+    </section>
+
+    <section class="next-steps" id="next" aria-labelledby="next-title">
+      <h2 class="section-title" id="next-title">Practise and on the bench</h2>
+      <div class="ruled is-tools">
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/assets/electronics/revision/n5-practical-electronics-exam-practice.pdf" target="_blank" rel="noopener"><span>Exam Practice by topic</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+          <p class="rc-line">Practise: signals and oscilloscope questions, with the marking. PDF.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/testing-tools.html"><span>Testing</span></a>
+          <p class="rc-line">On the bench: read a signal with the oscilloscope.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/logic-gates.html"><span>Next: Logic gates</span></a>
+          <p class="rc-line">Digital signals go into logic gates.</p>
+        </div>
+      </div>
+    </section>
+
+    {% include external-block.html course="n5-electronics" area="testing-and-measuring" spec="TM1 TM2" end=true %}
+
+    <p class="credit-line" data-credit-note><a href="/classes/credits.html">Sources &amp; credits</a> · R Stewart - December 2026</p>
+  </main>
+
+  {% include site-footer.html %}
+  <script>
+  window.EL_THEORY = {
+    key: "el-thy-sc-",
+    badge: "thy-sc",
+    qs: [
+      { q: "The time-base is 2.0 ms/div. The frequency is", fig: "sc-q2",
+        o: ["10 Hz", "50 Hz", "100 Hz", "500 Hz"], a: 2,
+        f: [
+          "Check the prefix. The period is 10 ms, which is 0.010 s, not 0.10 s.",
+          "Find the period first: 5.0 div × 2.0 ms/div. Then <var>f</var> = 1 ÷ <var>T</var>, with <var>T</var> in seconds.",
+          "Right. <var>T</var> = 5.0 div × 2.0 ms/div = 10 ms = 0.010 s, so <var>f</var> = 1 ÷ 0.010 = 100 Hz.",
+          "That uses one division (2.0 ms) as the period. One whole wave spans 5.0 divisions, so multiply first."
+        ] },
+      { q: "A signal that can take any value, changing smoothly, is", fig: "sc-ad",
+        o: ["digital", "analogue", "binary", "a square wave"], a: 1,
+        f: [
+          "A digital signal has only two levels, high (1) and low (0). It jumps between them rather than varying smoothly.",
+          "Right. An analogue signal can take any value in a range and changes smoothly, like the voltage from a sensor in a voltage divider.",
+          "Binary means only two values, 0 and 1. That is a digital signal, not one that can take any value.",
+          "A square wave switches between just two levels, so it is a digital signal."
+        ] },
+      { q: "In this timing circuit, a bigger capacitor makes the time delay", fig: "sc-rc",
+        o: ["shorter", "longer", "stay the same", "zero"], a: 1,
+        f: [
+          "The other way round. A bigger capacitor holds more charge, so it takes more time to charge up to the switching voltage.",
+          "Right. A bigger capacitor takes longer to charge through the resistor, so the delay is longer. The delay depends on <var>R</var> × <var>C</var>.",
+          "The capacitor sets the timing together with the resistor. Change either one and the delay changes.",
+          "A capacitor always takes some time to charge through a resistor, so the delay cannot be zero. Think about what more capacitance does to that time."
+        ] },
+      { q: "The Y-gain is 5.0 V/div. The peak voltage is", fig: "sc-q1",
+        o: ["2.5 V", "5.0 V", "10 V", "20 V"], a: 2,
+        f: [
+          "That divides the Y-gain by 2. Count the divisions from the middle line to the top, then multiply.",
+          "That is one division. The top is 2 divisions above the middle line.",
+          "Right. The top is 2 divisions above the middle line. 2 × 5.0 V/div = 10 V.",
+          "That counts from the bottom to the top. Peak voltage is measured from the middle line."
+        ] }
+    ],
+    crit: ["Tell analogue and digital signals apart.", "Read peak voltage, period and frequency from a scope trace.", "Explain how a capacitor changes output timing."]
+  };
+  </script>
+
+  <script>
+  /* Wave Reader challenge — scope traces + RC timing (badge: thy-sc) */
+  (function(){
+    "use strict";
+    var list = document.getElementById("sc-list");
+    if(!list) return;
+    var BADGE = "thy-sc", NQ = 10;
+
+    function rand(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+    /* build a sine SVG: cycleDiv divisions per cycle, peakDiv divisions amplitude */
+    function scopeSVG(cycleDiv, peakDiv){
+      var x0 = 12, x1 = 312, cy = 90, dx = 30, dy = 20;
+      var period = cycleDiv*dx, amp = peakDiv*dy, d = "";
+      for(var x = x0; x <= x1; x += 3){
+        var y = cy - amp*Math.sin(2*Math.PI*(x-x0)/period);
+        d += (d ? "L" : "M") + x + " " + (Math.round(y*10)/10) + " ";
+      }
+      var grid = "";
+      for(var gx = x0+dx; gx < x1; gx += dx){ grid += '<line class="grid" x1="'+gx+'" y1="10" x2="'+gx+'" y2="170"/>'; }
+      for(var gy = 30; gy < 170; gy += dy){ grid += '<line class="grid" x1="12" y1="'+gy+'" x2="312" y2="'+gy+'"/>'; }
+      return '<svg class="sc-scope" viewBox="0 0 324 180" role="img" aria-label="Oscilloscope trace: ' +
+        peakDiv + ' divisions peak, one cycle every ' + cycleDiv + ' divisions">' +
+        '<rect class="frame" x="12" y="10" width="300" height="160"/>' + grid +
+        '<line class="axis" x1="12" y1="90" x2="312" y2="90"/>' +
+        '<path class="trace" d="' + d + '"/></svg>';
+    }
+
+    function genScope(){
+      var kind = rand(["peak","period","freq"]);
+      var peakDiv = rand([1,2,3]), G = rand([0.5,1,2,5]);
+      var cycleDiv = rand([2,4,5]), t = rand([1,2,5,10]);
+      var svg = scopeSVG(cycleDiv, peakDiv);
+      var readout = "Y-gain " + G + " V/div, time-base " + t + " ms/div";
+      var q, a, u;
+      if(kind === "peak"){ q = "Read the <b>peak voltage</b> of this trace."; a = peakDiv*G; u = "V"; }
+      else if(kind === "period"){ q = "Read the <b>period</b> of one wave."; a = cycleDiv*t; u = "ms"; }
+      else { q = "Calculate the <b>frequency</b> of this wave."; a = 1000/(cycleDiv*t); u = "Hz"; }
+      return { q: q, a: a, u: u, svg: svg, readout: readout };
+    }
+
+    var CPAIR = [[10,100],[22,220],[10,50],[47,470],[100,50],[10,30],[22,44],[100,400]];
+    var RFACT = [["doubled",2],["halved",0.5],["tripled",3]];
+    function genRC(){
+      if(Math.random() < 0.6){
+        var p = rand(CPAIR);
+        return { q: "An RC timer's capacitor changes from <b>" + p[0] + " µF</b> to <b>" + p[1] +
+          " µF</b> (resistor unchanged). The output delay becomes how many <b>times</b> its original length?",
+          a: p[1]/p[0], u: "× longer" };
+      }
+      var r = rand(RFACT);
+      return { q: "In an RC timer the resistor is <b>" + r[0] + "</b> (capacitor unchanged). The delay becomes how many <b>times</b> its original length?",
+        a: r[1], u: "× longer" };
+    }
+
+    var current = [];
+    function build(){
+      current = [];
+      for(var i=0;i<NQ;i++){ current.push(Math.random() < 0.7 ? genScope() : genRC()); }
+      list.innerHTML = "";
+      current.forEach(function(item, i){
+        var row = document.createElement("div"); row.className = "sc-item";
+        row.innerHTML =
+          '<div class="sc-q">' + (i+1) + ". " + item.q + "</div>" +
+          (item.svg ? item.svg + '<div class="sc-readout">' + item.readout + "</div>" : "") +
+          '<div class="sc-ans"><input class="num" type="text" inputmode="decimal" id="sc-i' + i +
+            '" aria-label="Answer for question ' + (i+1) + '"><span class="sc-unit">' + item.u + "</span></div>" +
+          '<div class="sc-note" id="sc-n' + i + '"></div>';
+        list.appendChild(row);
+      });
+      document.getElementById("sc-score").textContent = "";
+    }
+    function sig3(n){
+      if(n === 0) return "0";
+      var dgt = Math.ceil(Math.log10(Math.abs(n))), p = Math.pow(10, 3 - dgt);
+      return (Math.round(n*p)/p).toString();
+    }
+
+    document.getElementById("sc-check").addEventListener("click", function(){
+      var anyBlank = false;
+      current.forEach(function(_, i){ if(document.getElementById("sc-i"+i).value.trim() === "") anyBlank = true; });
+      if(anyBlank){ document.getElementById("sc-score").textContent = "Fill in every box first."; return; }
+      var score = 0;
+      current.forEach(function(item, i){
+        var val = parseFloat(document.getElementById("sc-i"+i).value.trim().replace(/,/g, ""));
+        var ok = !isNaN(val) && Math.abs(val - item.a) <= Math.max(1e-9, Math.abs(item.a) * 0.02);
+        if(ok) score++;
+        var row = list.children[i], note = document.getElementById("sc-n"+i);
+        row.classList.toggle("ok", ok); row.classList.toggle("no", !ok);
+        note.textContent = ok ? "Correct" : "Answer: " + sig3(item.a) + " " + item.u;
+      });
+      var msg = "Score: " + score + " / " + NQ;
+      if(window.Progress){
+        var res = Progress.record(BADGE, score, NQ);
+        if(res.justUnlocked){
+          msg += ". Wave Reader unlocked.";
+        } else if(res.unlocked){ msg += ". Badge already earned."; }
+      }
+      document.getElementById("sc-score").textContent = msg;
+    });
+    document.getElementById("sc-new").addEventListener("click", build);
+
+    build();
+    if(window.Progress){ Progress.markSeen(BADGE); }
+  })();
+  </script>
+
+</body>
+</html>

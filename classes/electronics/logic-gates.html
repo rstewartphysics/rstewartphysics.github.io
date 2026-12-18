@@ -1,0 +1,500 @@
+---
+layout: none
+title: Logic gates · National 5 Electronics
+search_keywords: logic gate, AND, OR, NOT, NAND, NOR, XOR, truth table, combinational logic, unit 4
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1a1614" media="(prefers-color-scheme: dark)" />
+  <title>Logic gates · National 5 Electronics</title>
+  <meta name="description" content="National 5 Electronics unit 4: the six logic gates, truth tables and combinational logic." />
+  {% include site-head-icons.html %}
+  <link rel="stylesheet" href="/assets/css/site-menu.css">
+  <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261201b">
+  <link rel="stylesheet" href="/assets/css/electronics.css?v=el-20261119a">
+  <link rel="stylesheet" href="/assets/css/sbd-figs.css?v=sf-20261217a">
+  <link rel="stylesheet" href="/assets/css/elec-learn.css?v=ell-20261218b">
+  <link rel="stylesheet" href="/assets/css/elec-themes.css?v=elt-20261218a">
+  <link rel="stylesheet" href="/assets/css/site-ui.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; }
+    body { margin: 0; overflow-x: hidden; }
+    img, iframe { max-width: 100%; height: auto; display: block; }
+  </style>
+  <script src="/assets/js/site-menu.js" defer></script>
+  <script src="/assets/js/site-ui.js" defer></script>
+  <script src="/assets/js/progress.js" defer></script>
+  <script src="/assets/js/progress/electronics.js?v=pe-20261218a" defer></script>
+  <script src="/assets/js/revise-check.js" defer></script>
+  <script src="/assets/js/electronics-theory.js?v=elt-20261217a" defer></script>
+</head>
+
+<body class="ui legacy-map unit-elec-u4 theme-elec-u4">
+  {% include site-menu.html %}
+
+  {% include band-banner.html s="elec-u4" mark="elec" art="elec-u4" title="Logic gates" sub="Unit 4 Logic" %}
+
+  <div class="subnav-wrap">
+    <nav class="subnav" aria-label="On this page">
+      <div class="subnav-links">
+        <a class="subnav-link is-back" href="/classes/electronics/logic.html"><span aria-hidden="true">←</span><span class="sn-long">&nbsp;Unit 4</span><span class="visually-hidden"> Back to unit 4, Logic</span></a>
+        <a class="subnav-link" href="#parts">Symbols</a>
+        <a class="subnav-link" href="#logic">Gates</a>
+        <a class="subnav-link" href="#combine">Joined gates</a>
+        <a class="subnav-link" href="#adder">Half adder</a>
+        <a class="subnav-link" href="#ics">Logic ICs</a>
+        <a class="subnav-link" href="#challenge">Challenge</a>
+        <a class="subnav-link" href="#check">Check</a>
+      </div>
+    </nav>
+  </div>
+
+  <main class="page-wrap" id="mainContent">
+    <details class="sc-box" open data-rt-store="el-ican-u4-logic" aria-label="Success criteria">
+      <summary><span>Success criteria</span><span class="rt-tag" data-rt-count="lg">0/5</span></summary>
+      <div class="rt-list">
+        <label><input type="checkbox" data-rt-lesson="lg" data-rt-key="lg-1"><span>I can name a logic gate from its symbol or its truth table.</span></label>
+        <label><input type="checkbox" data-rt-lesson="lg" data-rt-key="lg-2"><span>I can complete a truth table for AND, OR, NOT, NAND, NOR and XOR gates.</span></label>
+        <label><input type="checkbox" data-rt-lesson="lg" data-rt-key="lg-3"><span>I can complete a truth table for gates joined together.</span></label>
+        <label><input type="checkbox" data-rt-lesson="lg" data-rt-key="lg-4"><span>I can describe how a half adder adds two binary digits.</span></label>
+        <label><input type="checkbox" data-rt-lesson="lg" data-rt-key="lg-5"><span>I can use the data sheet to find a logic IC and its pins.</span></label>
+      </div>
+      <p class="rt-total"></p><div class="rt-bar"><div></div></div>
+      <button class="rt-reset" type="button" hidden>Clear all ticks</button>
+    </details>
+    <section class="panel" id="parts" aria-labelledby="parts-title">
+      <h2 id="parts-title">Logic gates at a glance</h2>
+      <p>Each gate, its symbol, the IC it comes in and its truth table. The IC pin-outs are from the data sheet you get in the exam.</p>
+      <table class="symtable gatetable">
+        <thead><tr><th scope="col">Gate</th><th scope="col">Symbol</th><th scope="col">IC</th><th scope="col">Truth table</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">AND</th><td class="sym-pic" role="img" aria-label="AND gate symbol.">{% include elec-figs/sym-g-and.svg %}</td><td class="ic-pic"><a href="/assets/electronics/sqa-datasheet-2026-7408-and.png" target="_blank" rel="noopener" aria-label="Open the 7408 pin-out full size in a new tab"><img src="/assets/electronics/sqa-datasheet-2026-7408-and.png" width="532" height="378" loading="lazy" alt="Data sheet pin-out. 7408 IC: four 2-input AND gates. Pin 14 is Vcc and pin 7 is Gnd."></a></td><td class="tt-pic"><table class="ttable tt-mini" aria-label="truth table"><thead><tr><th>A</th><th>B</th><th>Q</th></tr></thead><tbody><tr><td>0</td><td>0</td><td class="out">0</td></tr><tr><td>0</td><td>1</td><td class="out">0</td></tr><tr><td>1</td><td>0</td><td class="out">0</td></tr><tr><td>1</td><td>1</td><td class="out">1</td></tr></tbody></table></td></tr>
+          <tr><th scope="row">OR</th><td class="sym-pic" role="img" aria-label="OR gate symbol.">{% include elec-figs/sym-g-or.svg %}</td><td class="ic-pic"><a href="/assets/electronics/sqa-datasheet-2026-7432-or.png" target="_blank" rel="noopener" aria-label="Open the 7432 pin-out full size in a new tab"><img src="/assets/electronics/sqa-datasheet-2026-7432-or.png" width="532" height="378" loading="lazy" alt="Data sheet pin-out. 7432 IC: four 2-input OR gates. Pin 14 is Vcc and pin 7 is Gnd."></a></td><td class="tt-pic"><table class="ttable tt-mini" aria-label="truth table"><thead><tr><th>A</th><th>B</th><th>Q</th></tr></thead><tbody><tr><td>0</td><td>0</td><td class="out">0</td></tr><tr><td>0</td><td>1</td><td class="out">1</td></tr><tr><td>1</td><td>0</td><td class="out">1</td></tr><tr><td>1</td><td>1</td><td class="out">1</td></tr></tbody></table></td></tr>
+          <tr><th scope="row">NOT</th><td class="sym-pic" role="img" aria-label="NOT gate symbol.">{% include elec-figs/sym-g-not.svg %}</td><td class="ic-pic"><a href="/assets/electronics/sqa-datasheet-2026-7404-not.png" target="_blank" rel="noopener" aria-label="Open the 7404 pin-out full size in a new tab"><img src="/assets/electronics/sqa-datasheet-2026-7404-not.png" width="532" height="378" loading="lazy" alt="Data sheet pin-out. 7404 IC: six NOT gates, also called inverters. Pin 14 is Vcc and pin 7 is Gnd."></a></td><td class="tt-pic"><table class="ttable tt-mini" aria-label="NOT truth table"><thead><tr><th>A</th><th>Q</th></tr></thead><tbody><tr><td>0</td><td class="out">1</td></tr><tr><td>1</td><td class="out">0</td></tr></tbody></table></td></tr>
+          <tr><th scope="row">NAND</th><td class="sym-pic" role="img" aria-label="NAND gate symbol.">{% include elec-figs/sym-g-nand.svg %}</td><td class="ic-pic"><a href="/assets/electronics/sqa-datasheet-2026-7400-nand.png" target="_blank" rel="noopener" aria-label="Open the 7400 pin-out full size in a new tab"><img src="/assets/electronics/sqa-datasheet-2026-7400-nand.png" width="532" height="378" loading="lazy" alt="Data sheet pin-out. 7400 IC: four 2-input NAND gates. Pin 14 is Vcc and pin 7 is Gnd."></a></td><td class="tt-pic"><table class="ttable tt-mini" aria-label="truth table"><thead><tr><th>A</th><th>B</th><th>Q</th></tr></thead><tbody><tr><td>0</td><td>0</td><td class="out">1</td></tr><tr><td>0</td><td>1</td><td class="out">1</td></tr><tr><td>1</td><td>0</td><td class="out">1</td></tr><tr><td>1</td><td>1</td><td class="out">0</td></tr></tbody></table></td></tr>
+          <tr><th scope="row">NOR</th><td class="sym-pic" role="img" aria-label="NOR gate symbol.">{% include elec-figs/sym-g-nor.svg %}</td><td class="ic-pic"><a href="/assets/electronics/sqa-datasheet-2026-7402-nor.png" target="_blank" rel="noopener" aria-label="Open the 7402 pin-out full size in a new tab"><img src="/assets/electronics/sqa-datasheet-2026-7402-nor.png" width="532" height="378" loading="lazy" alt="Data sheet pin-out. 7402 IC: four 2-input NOR gates. Its outputs are on pins 1, 4, 10 and 13. Pin 14 is Vcc and pin 7 is Gnd."></a></td><td class="tt-pic"><table class="ttable tt-mini" aria-label="truth table"><thead><tr><th>A</th><th>B</th><th>Q</th></tr></thead><tbody><tr><td>0</td><td>0</td><td class="out">1</td></tr><tr><td>0</td><td>1</td><td class="out">0</td></tr><tr><td>1</td><td>0</td><td class="out">0</td></tr><tr><td>1</td><td>1</td><td class="out">0</td></tr></tbody></table></td></tr>
+          <tr><th scope="row">XOR</th><td class="sym-pic" role="img" aria-label="XOR gate symbol.">{% include elec-figs/sym-g-xor.svg %}</td><td class="ic-pic"><a href="/assets/electronics/sqa-datasheet-2026-7486-xor.png" target="_blank" rel="noopener" aria-label="Open the 7486 pin-out full size in a new tab"><img src="/assets/electronics/sqa-datasheet-2026-7486-xor.png" width="532" height="378" loading="lazy" alt="Data sheet pin-out. 7486 IC: four 2-input XOR gates. Pin 14 is Vcc and pin 7 is Gnd."></a></td><td class="tt-pic"><table class="ttable tt-mini" aria-label="truth table"><thead><tr><th>A</th><th>B</th><th>Q</th></tr></thead><tbody><tr><td>0</td><td>0</td><td class="out">0</td></tr><tr><td>0</td><td>1</td><td class="out">1</td></tr><tr><td>1</td><td>0</td><td class="out">1</td></tr><tr><td>1</td><td>1</td><td class="out">0</td></tr></tbody></table></td></tr>
+        </tbody>
+      </table>
+      <p>A small circle on the output means NOT. It flips the output.</p>
+    </section>
+
+    <section class="panel" id="logic" aria-labelledby="logic-title">
+      <h2 id="logic-title">Logic gates and truth tables</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> A logic gate gives an output of 1 or 0. Its truth table shows the output for every input.</p>
+      <p class="exam-ref">Past papers: <b>2025 Q4(a)</b> <b>2024 Q4(a)</b> <b>2024 Q4(b)</b> <b>2019 Q4(a)</b> <b>2019 Q4(b)</b> <b>2018 Q4(a)</b> <b>2018 Q4(b)</b> · asked in 4 of 5 exam years</p>
+      <div class="keywords" aria-label="Key words for this concept">
+        <h3>Key words</h3>
+        <table class="kwtable">
+          <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Logic gate</th><td>a part with digital inputs. Its output is 1 or 0, set by its inputs.</td></tr>
+            <tr><th scope="row">Logic 1</th><td>high. The voltage is near the supply voltage.</td></tr>
+            <tr><th scope="row">Logic 0</th><td>low. The voltage is near 0 V.</td></tr>
+            <tr><th scope="row">Truth table</th><td>a table of every input and the output it gives.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>How to fill in a truth table</h3>
+      <ol class="method-steps">
+        <li>Write every input. Two inputs give four rows: 00, 01, 10, 11.</li>
+        <li>Take one row at a time.</li>
+        <li>Ask the gate's question. AND: are all inputs 1? OR: is any input 1?</li>
+        <li>Write 1 for yes, 0 for no. For NAND and NOR, flip the answer.</li>
+      </ol>
+      <div class="widget" aria-label="Logic gate explorer">
+        <h3>Gate explorer</h3>
+        <p class="hint">Choose a gate. Tap A and B to change them. Watch the output and the truth table row.</p>
+        <div class="seg" id="lg-gate" role="group" aria-label="Choose a logic gate">
+          <button type="button" data-g="AND" aria-pressed="true">AND</button>
+          <button type="button" data-g="OR" aria-pressed="false">OR</button>
+          <button type="button" data-g="NAND" aria-pressed="false">NAND</button>
+          <button type="button" data-g="NOR" aria-pressed="false">NOR</button>
+          <button type="button" data-g="XOR" aria-pressed="false">XOR</button>
+          <button type="button" data-g="NOT" aria-pressed="false">NOT</button>
+        </div>
+        <div class="toggle-row">
+          <button class="tbtn" type="button" id="lg-a" aria-pressed="false">A = 0</button>
+          <button class="tbtn" type="button" id="lg-b" aria-pressed="false">B = 0</button>
+        </div>
+        <div class="readout" id="lg-out" aria-live="polite"></div>
+        <table class="ttable" id="lg-tt" aria-label="Live truth table"></table>
+      </div>
+
+      <div class="prog-cloze" data-prog-challenge="cloze-1" aria-label="Fill the gaps: logic gates">
+        <p class="cl-text">An <strong>AND</strong> gate gives an output of 1 only when
+          <select class="cl-sel" data-answer="both" aria-label="gap 1"><option value="">choose</option><option>both</option><option>either</option></select>
+          inputs are 1. An <strong>OR</strong> gate gives 1 when
+          <select class="cl-sel" data-answer="at least one" aria-label="gap 2"><option value="">choose</option><option>at least one</option><option>neither</option></select>
+          input is 1. A <strong>NOT</strong> gate
+          <select class="cl-sel" data-answer="inverts" aria-label="gap 3"><option value="">choose</option><option>inverts</option><option>copies</option></select>
+          its input.</p>
+        <div class="btnrow"><button class="btn primary cl-check" type="button">Check</button><button class="btn cl-reset" type="button">Reset</button></div>
+        <p class="fb-line" aria-live="polite"></p>
+      </div>
+      <div class="practice">
+        <span class="practice-tag">Practice 1</span>
+        <div class="ex-split">
+          <p class="stem">Inputs A and B go to both gates. Complete the truth table for outputs X and Y.</p>
+          <div class="efig wide" role="img" aria-label="Logic diagram. Inputs A and B both join an AND gate and a NOR gate. The AND gate gives output X. The NOR gate gives output Y.">{% include elec-figs/lg-p1.svg %}</div>
+        </div>
+        <details class="reveal"><summary>Answer</summary>
+          <div class="reveal-body"><table class="ttable" aria-label="Answer truth table for X and Y"><thead><tr><th>A</th><th>B</th><th>X</th><th>Y</th></tr></thead><tbody>
+            <tr><td>0</td><td>0</td><td class="out">0</td><td class="out">1</td></tr>
+            <tr><td>0</td><td>1</td><td class="out">0</td><td class="out">0</td></tr>
+            <tr><td>1</td><td>0</td><td class="out">0</td><td class="out">0</td></tr>
+            <tr><td>1</td><td>1</td><td class="out">1</td><td class="out">0</td></tr></tbody></table></div>
+        </details>
+      </div>
+      <div class="practice sqa-item">
+        <span class="practice-tag">Past paper: 2024 Q4(a) and (b)</span>
+        <p class="stem">Answer both parts. <span class="marks">2 marks</span></p>
+        <a href="/assets/electronics/sqa-2024-q4ab-logic-gates.png" target="_blank" rel="noopener" aria-label="Open the question full size in a new tab"><img src="/assets/electronics/sqa-2024-q4ab-logic-gates.png" width="1028" height="736" loading="lazy" alt="Past paper question. Part (a), 1 mark: complete the truth table for an AND gate, with inputs A and B and four rows. Part (b), 1 mark: name the logic gate shown. The gate drawn is an OR shape with a small circle on its output."></a>
+        <details class="reveal"><summary>Marking instructions</summary>
+          <div class="reveal-body"><a href="/assets/electronics/sqa-2024-q4ab-logic-gates-mi.png" target="_blank" rel="noopener" aria-label="Open the marking instructions full size in a new tab"><img src="/assets/electronics/sqa-2024-q4ab-logic-gates-mi.png" width="1100" height="365" loading="lazy" alt="Marking instructions. (a) Output column 0, 0, 0, 1, 1 mark. (b) NOR gate, 1 mark."></a></div>
+        </details>
+      </div>
+      <div class="cando" aria-label="What you can now do">
+        <h3>You can now</h3>
+        <ul>
+          <li>name a gate from its symbol or its truth table.</li>
+          <li>complete the truth table for one gate.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel" id="combine" aria-labelledby="combine-title">
+      <h2 id="combine-title">Gates joined together</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> When gates are joined, fill in the in-between columns first. Then work out the output.</p>
+      <p class="exam-ref">Past papers: <b>2026 Q4(b)</b> <b>2025 Q4(b)</b> <b>2025 Q4(c)</b> <b>2024 Q4(c)</b> <b>2019 Q4(c)</b> <b>2018 Q4(d)</b> · asked in 5 of 5 exam years</p>
+      <div class="keywords" aria-label="Key words for this concept">
+        <h3>Key words</h3>
+        <table class="kwtable">
+          <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Combinational logic</th><td>gates joined together. One gate's output is the next gate's input.</td></tr>
+            <tr><th scope="row">In-between level</th><td>the output of a gate inside the circuit. It is not the final output.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="figure"><div class="efig wide" role="img" aria-label="Logic diagram. Inputs A and B go into an AND gate. Its output is labelled G. G and input C go into an OR gate, which gives output F.">{% include elec-figs/lg-comb.svg %}</div><figcaption>G is the in-between level. F is the output.</figcaption></figure>
+      <h3>How to do it</h3>
+      <ol class="method-steps">
+        <li>Label every gate output with a letter, like G.</li>
+        <li>Fill in the G column first. G = A AND B.</li>
+        <li>Then fill in F. F = G OR C. Use the G column, not A and B.</li>
+        <li>Go down one column at a time. In the exam, each column earns its own mark.</li>
+      </ol>
+      <div class="table-scroll">
+      <table class="ttable" aria-label="Combinational logic truth table with the intermediate level G">
+        <caption>F = (A AND B) OR C</caption>
+        <thead><tr><th>A</th><th>B</th><th>C</th><th>G = A·B</th><th>F = G + C</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>0</td><td>0</td><td>0</td><td class="out">0</td></tr>
+          <tr><td>0</td><td>0</td><td>1</td><td>0</td><td class="out">1</td></tr>
+          <tr><td>0</td><td>1</td><td>0</td><td>0</td><td class="out">0</td></tr>
+          <tr><td>0</td><td>1</td><td>1</td><td>0</td><td class="out">1</td></tr>
+          <tr><td>1</td><td>0</td><td>0</td><td>0</td><td class="out">0</td></tr>
+          <tr><td>1</td><td>0</td><td>1</td><td>0</td><td class="out">1</td></tr>
+          <tr><td>1</td><td>1</td><td>0</td><td>1</td><td class="out">1</td></tr>
+          <tr><td>1</td><td>1</td><td>1</td><td>1</td><td class="out">1</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="practice sqa-item">
+        <span class="practice-tag">Past paper: 2025 Q4(b) and (c)</span>
+        <p class="stem">Answer both parts. Fill in D, E and F before Z. <span class="marks">5 marks</span></p>
+        <a href="/assets/electronics/sqa-2025-q4bc-combinational.png" target="_blank" rel="noopener" aria-label="Open the question full size in a new tab"><img src="/assets/electronics/sqa-2025-q4bc-combinational.png" width="1100" height="1345" loading="lazy" alt="Past paper question. Part (b), 1 mark: a NAND gate has inputs X and 1, and output 0. Determine the logic state of X. Part (c), 4 marks: complete the truth table for a logic circuit. Inputs A and B go into an AND gate, giving D. Inputs B and C go into an XOR gate, giving E. D and E go into an AND gate, giving F. F goes into a NOT gate, giving Z. The table has columns A, B, C, D, E, F and Z, with eight rows."></a>
+        <details class="reveal"><summary>Marking instructions</summary>
+          <div class="reveal-body"><a href="/assets/electronics/sqa-2025-q4bc-combinational-mi.png" target="_blank" rel="noopener" aria-label="Open the marking instructions full size in a new tab"><img src="/assets/electronics/sqa-2025-q4bc-combinational-mi.png" width="1100" height="609" loading="lazy" alt="Marking instructions. (b) Logic state 1, 1 mark. Accept 1, high, on. (c) 4 marks, 1 mark per column, follow through between columns. D: 0 0 0 0 0 0 1 1. E: 0 1 1 0 0 1 1 0. F: 0 0 0 0 0 0 1 0. Z: 1 1 1 1 1 1 0 1."></a></div>
+        </details>
+      </div>
+      <div class="cando" aria-label="What you can now do">
+        <h3>You can now</h3>
+        <ul>
+          <li>complete a truth table for gates joined together.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel" id="adder" aria-labelledby="adder-title">
+      <h2 id="adder-title">The half adder</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> A half adder adds two binary digits. An XOR gate gives the sum. An AND gate gives the carry.</p>
+      <div class="keywords" aria-label="Key words for this concept">
+        <h3>Key words</h3>
+        <table class="kwtable">
+          <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Binary</th><td>counting with only two digits, 0 and 1.</td></tr>
+            <tr><th scope="row">Sum (S)</th><td>the digit you write down.</td></tr>
+            <tr><th scope="row">Carry (C)</th><td>the digit you carry to the next column.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="figure"><div class="efig wide" role="img" aria-label="Logic diagram. Inputs A and B both join an XOR gate and an AND gate. The XOR gate gives output S, the sum. The AND gate gives output C, the carry.">{% include elec-figs/lg-half.svg %}</div><figcaption>A half adder: XOR for the sum, AND for the carry.</figcaption></figure>
+      <h3>How it works</h3>
+      <ol class="method-steps">
+        <li>0 + 0 = 0. Sum 0, carry 0.</li>
+        <li>0 + 1 = 1, and 1 + 0 = 1. Sum 1, carry 0.</li>
+        <li>1 + 1 = 2. In binary, 2 is written 10. Sum 0, carry 1.</li>
+        <li>The sum is 1 only when the inputs are different. That is an XOR gate.</li>
+        <li>The carry is 1 only when both inputs are 1. That is an AND gate.</li>
+      </ol>
+      <div class="table-scroll">
+      <table class="ttable" aria-label="Half adder truth table">
+        <caption>Half adder</caption>
+        <thead><tr><th>A</th><th>B</th><th>S = A XOR B</th><th>C = A AND B</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>0</td><td class="out">0</td><td class="out">0</td></tr>
+          <tr><td>0</td><td>1</td><td class="out">1</td><td class="out">0</td></tr>
+          <tr><td>1</td><td>0</td><td class="out">1</td><td class="out">0</td></tr>
+          <tr><td>1</td><td>1</td><td class="out">0</td><td class="out">1</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="practice">
+        <span class="practice-tag">Check yourself</span>
+        <p class="stem">Both inputs of a half adder are 1. State the sum S and the carry C. Explain your answer.</p>
+        <details class="reveal"><summary>Answer</summary>
+          <div class="reveal-body">S = 0 and C = 1. 1 + 1 = 2, which is 10 in binary. The XOR gate gives 0 because the inputs are the same. The AND gate gives 1 because both inputs are 1.</div>
+        </details>
+      </div>
+      <div class="cando" aria-label="What you can now do">
+        <h3>You can now</h3>
+        <ul>
+          <li>describe how a half adder uses an XOR gate and an AND gate to add two binary digits.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel" id="ics" aria-labelledby="ics-title">
+      <h2 id="ics-title">Logic ICs and the data sheet</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> Logic gates come in ICs. Use the pin-outs on the data sheet to find the chip, its gates and its pins.</p>
+      <p class="exam-ref">Past papers: <b>2026 Q4(a)(i)</b> <b>2026 Q4(a)(ii)</b> <b>2026 Q4(a)(iii)</b> <b>2018 Q4(c)</b></p>
+      <div class="keywords" aria-label="Key words for this concept">
+        <h3>Key words</h3>
+        <table class="kwtable">
+          <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">IC</th><td>an integrated circuit, or chip. One logic IC holds several gates.</td></tr>
+            <tr><th scope="row">Pin-out</th><td>a drawing that shows which job each pin does.</td></tr>
+            <tr><th scope="row">Notch</th><td>the half circle on one end of the chip. Pin 1 is next to it.</td></tr>
+            <tr><th scope="row">Vcc</th><td>the positive supply pin. Pin 14 on these chips.</td></tr>
+            <tr><th scope="row">Gnd</th><td>the 0 V pin. Pin 7 on these chips.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="figure sqa-fig ds-fig"><a href="/assets/electronics/sqa-datasheet-2026-7402-nor.png" target="_blank" rel="noopener" aria-label="Open the 7402 pin-out full size in a new tab"><img src="/assets/electronics/sqa-datasheet-2026-7402-nor.png" width="532" height="378" loading="lazy" alt="Data sheet pin-out for the 7402, four 2-input NOR gates. The notch is at the left end. Pins 1 to 7 run along the bottom, left to right, and pins 8 to 14 along the top, right to left. Pin 14 is Vcc and pin 7 is Gnd. The gate outputs are on pins 1, 4, 10 and 13."></a><figcaption>The 7402 from the data sheet. The other chips are in the table at the top of the page.</figcaption></figure>
+      <h3>How to read a pin-out</h3>
+      <ol class="method-steps">
+        <li>Find the gate shape. It tells you which chip it is. Four NOR shapes means a 7402.</li>
+        <li>Pin 1 is next to the notch. The pins count round the chip, anticlockwise.</li>
+        <li>Pin 14 is Vcc, the positive supply. Pin 7 is Gnd, 0 V.</li>
+        <li>Follow the lines from a gate. Its two inputs go to two pins. Its output goes to one pin.</li>
+        <li>Take care with the 7402. Its outputs are on pins 1, 4, 10 and 13, not 3, 6, 8 and 11.</li>
+      </ol>
+      <div class="practice sqa-item">
+        <span class="practice-tag">Past paper: 2026 Q4(a)</span>
+        <p class="stem">Answer all three parts. Use the IC pin-outs in the table at the top as the data sheet. <span class="marks">3 marks</span></p>
+        <a href="/assets/electronics/sqa-2026-q4a-logic-ic.png" target="_blank" rel="noopener" aria-label="Open the question full size in a new tab"><img src="/assets/electronics/sqa-2026-q4a-logic-ic.png" width="1100" height="764" loading="lazy" alt="Past paper question. A pin-out for a 74 series logic chip, with 14 pins and four gates labelled A, B, C and D. The gates are OR shapes with a small circle on the output. Part (i), 1 mark: using the data sheet, identify the IC. Part (ii), 1 mark: identify an output pin. Part (iii), 1 mark: pins 12 and 13 of gate A have logic state 0. State the logic state at pin 11."></a>
+        <details class="reveal"><summary>Marking instructions</summary>
+          <div class="reveal-body"><a href="/assets/electronics/sqa-2026-q4a-logic-ic-mi.png" target="_blank" rel="noopener" aria-label="Open the marking instructions full size in a new tab"><img src="/assets/electronics/sqa-2026-q4a-logic-ic-mi.png" width="1100" height="855" loading="lazy" alt="Marking instructions. (i) 7402, quad 2-input NOR gates, 1 mark. Do not accept NOR on its own. (ii) Any one of pins 1, 4, 10 or 13, 1 mark. Circles or arrows are accepted. 0 marks for any of pins 2, 3, 5, 6, 7, 8, 9, 11, 12 or 14. (iii) Logic state 1, 1 mark."></a></div>
+        </details>
+      </div>
+      <div class="cando" aria-label="What you can now do">
+        <h3>You can now</h3>
+        <ul>
+          <li>use the data sheet to name a logic IC and find its supply, input and output pins.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel" id="challenge" aria-label="Logic Lord truth-table builder">
+      <h2>Logic Lord: build the truth tables</h2>
+      <p class="notes">Fill in the <strong>output (Q)</strong> column for every gate. Tap a cell to cycle it
+        through <strong>0</strong> and <strong>1</strong>. Get <strong>every</strong> cell right to earn the
+        <strong>Logic Lord</strong> badge. Earn all six Theory badges to get Theory Triumph too.</p>
+      <div class="widget" aria-label="Truth-table builder">
+        <h3>Set every output <span class="challenge-tag">scored</span></h3>
+        <p class="hint">Tap each Q cell to set it. Then check your tables. Fix any red cells and check again.</p>
+        <div class="tt-tables" id="tt-tables"></div>
+        <div class="btnrow">
+          <button class="btn primary" id="tt-check" type="button">Check my tables</button>
+          <button class="btn" id="tt-reset" type="button">Clear</button>
+        </div>
+        <div class="score" id="tt-score" aria-live="polite"></div>
+        <p style="margin-top:.6rem;"><a class="backlink" href="/classes/electronics.html#progressHub" style="margin:0;">View my progress <span aria-hidden="true">→</span></a></p>
+      </div>
+    </section>
+
+    <section class="panel" id="check" aria-labelledby="check-title">
+      <h2 id="check-title">Check your understanding</h2>
+      <p>Pick an answer to see feedback on it. You can then try the others. Your score counts first tries only.</p>
+      <template id="fig-lg-q"><div class="efig" role="img" aria-label="A box marked with a question mark. Inputs A and B go in. Output Q comes out.">{% include elec-figs/lg-q.svg %}</div></template>
+      <template id="fig-lg-comb"><div class="efig wide" role="img" aria-label="Logic diagram. Inputs A and B go into an AND gate, giving G. G and input C go into an OR gate, giving output F.">{% include elec-figs/lg-comb.svg %}</div></template>
+      <template id="fig-g-nand"><div class="efig" role="img" aria-label="A gate symbol: the AND shape with a small circle on its output.">{% include elec-figs/sym-g-nand.svg %}</div></template>
+      <div id="quiz" aria-label="Multiple choice questions"></div>
+      <div class="btnrow">
+        <button class="btn primary" id="quiz-mark" type="button">Mark answers</button>
+        <button class="btn" id="quiz-reset" type="button">Reset</button>
+      </div>
+      <div class="score" id="quiz-score" aria-live="polite"></div>
+
+      <h3>How sure are you?</h3>
+      <p class="muted">Tap Red, Amber or Green for each.</p>
+      <div id="rag" aria-label="Red amber green self assessment"></div>
+      <div class="btnrow"><button class="btn" id="rag-reset" type="button">Clear RAG</button></div>
+      <div class="rag-summary" id="rag-summary" aria-live="polite"></div>
+    </section>
+
+    <section class="next-steps" id="next" aria-labelledby="next-title">
+      <h2 class="section-title" id="next-title">Practise and on the bench</h2>
+      <div class="ruled is-tools">
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/block-diagram-builder.html"><span>Block Diagram Builder</span></a>
+          <p class="rc-line">Practise: build input, process and output systems.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/assets/electronics/revision/n5-practical-electronics-exam-practice.pdf" target="_blank" rel="noopener"><span>Exam Practice by topic</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+          <p class="rc-line">Practise: logic questions, with the marking. PDF.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/timers-and-comparators.html"><span>Next: Unit 5 Timers and comparators</span></a>
+          <p class="rc-line">The 555 timer and the op-amp comparator.</p>
+        </div>
+      </div>
+    </section>
+
+    {% include external-block.html course="n5-electronics" area="logic" spec="LG1 LG2 LG3 LG4 LG5 LG6" end=true %}
+
+    <p class="credit-line" data-credit-note><a href="/classes/credits.html">Sources &amp; credits</a> · R Stewart - December 2026</p>
+  </main>
+
+  {% include site-footer.html %}
+  <script>
+  window.EL_THEORY = {
+    key: "el-thy-lg-",
+    badge: "thy-li",
+    qs: [
+      { q: "The gate in the box gives Q = 1 only when A and B are both 1. The gate is an", fig: "lg-q",
+        o: ["OR gate", "AND gate", "NOR gate", "XOR gate"], a: 1,
+        f: [
+          "An OR gate gives 1 when either input is 1, not only when both are.",
+          "Right. An AND gate gives 1 only when input A and input B are both 1.",
+          "A NOR gate gives 1 only when both inputs are 0. It is an OR gate followed by a NOT.",
+          "XOR gives 1 when the inputs are different. With both inputs at 1 it gives 0."
+        ] },
+      { q: "This gate symbol is a", fig: "g-nand",
+        o: ["AND gate", "NAND gate", "NOR gate", "NOT gate"], a: 1,
+        f: [
+          "The shape is AND, but look at the small circle on the output. The circle means NOT.",
+          "Right. It is the AND shape with a small circle on the output. AND then NOT is NAND.",
+          "A NOR gate has the curved OR shape. This one has a flat back and a round front, the AND shape.",
+          "A NOT gate is a triangle with one input. This gate has two inputs."
+        ] },
+      { q: "A = 1, B = 0 and C = 0. The output F is", fig: "lg-comb",
+        o: ["0, because G = 0 and C = 0", "1, because A = 1", "1, because G = 1", "0, because B = 1"], a: 0,
+        f: [
+          "Right. G = A AND B = 1 AND 0 = 0. Then F = G OR C = 0 OR 0 = 0.",
+          "A does not go straight to the output. Work out G first: G = A AND B.",
+          "Check G again. G = A AND B. With B = 0, G = 0.",
+          "B is 0 in this question, not 1. Read the inputs again, then work out G first."
+        ] },
+      { q: "On the 7400 series logic ICs on the data sheet, pin 14 is",
+        o: ["Vcc, the positive supply", "Gnd, 0 V", "the output of gate A", "always an input"], a: 0,
+        f: [
+          "Right. On these chips pin 14 is Vcc, the positive supply, and pin 7 is Gnd.",
+          "Gnd is pin 7, at the other end of the chip.",
+          "Gate outputs are on other pins. Pin 14 powers every gate on the chip.",
+          "Pin 14 is not joined to any gate input. It is the supply pin."
+        ] }
+    ],
+    crit: ["Identify a gate and complete a truth table.", "Complete a truth table for gates joined together.", "Use the data sheet to find a logic IC and its pins."]
+  };
+  </script>
+
+  <script>
+  /* Logic Lord — truth-table builder (badge: thy-li, pass all cells) */
+  (function(){
+    "use strict";
+    var wrap = document.getElementById("tt-tables");
+    if(!wrap) return;
+    var BADGE = "thy-li";
+
+    var GATES = [
+      { name: "AND",  rows: [[0,0,0],[0,1,0],[1,0,0],[1,1,1]] },
+      { name: "OR",   rows: [[0,0,0],[0,1,1],[1,0,1],[1,1,1]] },
+      { name: "NAND", rows: [[0,0,1],[0,1,1],[1,0,1],[1,1,0]] },
+      { name: "NOR",  rows: [[0,0,1],[0,1,0],[1,0,0],[1,1,0]] },
+      { name: "XOR",  rows: [[0,0,0],[0,1,1],[1,0,1],[1,1,0]] },
+      { name: "NOT",  single: true, rows: [[0,1],[1,0]] }
+    ];
+    var TOTAL = GATES.reduce(function(n,g){ return n + g.rows.length; }, 0);
+
+    function buildTable(g){
+      var card = document.createElement("div"); card.className = "tt-card";
+      var single = !!g.single;
+      var html = '<table class="ttable"><caption>' + g.name + "</caption><thead><tr>" +
+        (single ? "<th>A</th>" : "<th>A</th><th>B</th>") + "<th>Q</th></tr></thead><tbody>";
+      g.rows.forEach(function(r){
+        var ans = single ? r[1] : r[2];
+        var inputs = single ? ("<td>" + r[0] + "</td>") : ("<td>" + r[0] + "</td><td>" + r[1] + "</td>");
+        html += "<tr>" + inputs + '<td class="out"><button type="button" class="tt-cell unset" ' +
+          'data-ans="' + ans + '" aria-label="Output for ' + g.name + " with inputs " +
+          (single ? ("A=" + r[0]) : ("A=" + r[0] + ", B=" + r[1])) + '"></button></td></tr>';
+      });
+      html += "</tbody></table>";
+      card.innerHTML = html;
+      return card;
+    }
+    function render(){
+      wrap.innerHTML = "";
+      GATES.forEach(function(g){ wrap.appendChild(buildTable(g)); });
+      document.getElementById("tt-score").textContent = "";
+    }
+    render();
+
+    wrap.addEventListener("click", function(e){
+      var b = e.target.closest(".tt-cell"); if(!b) return;
+      var v = b.getAttribute("data-v");
+      v = (v === null || v === "") ? "0" : (v === "0" ? "1" : "0");
+      b.setAttribute("data-v", v);
+      b.textContent = v;
+      b.classList.remove("unset", "ok", "no");
+    });
+
+    document.getElementById("tt-check").addEventListener("click", function(){
+      var cells = wrap.querySelectorAll(".tt-cell");
+      var unset = false;
+      Array.prototype.forEach.call(cells, function(b){ if(b.getAttribute("data-v") === null || b.getAttribute("data-v") === "") unset = true; });
+      if(unset){ document.getElementById("tt-score").textContent = "Set every Q cell first (tap to choose 0 or 1)."; return; }
+      var score = 0;
+      Array.prototype.forEach.call(cells, function(b){
+        var ok = b.getAttribute("data-v") === b.getAttribute("data-ans");
+        b.classList.toggle("ok", ok); b.classList.toggle("no", !ok);
+        if(ok) score++;
+      });
+      var msg = "Score: " + score + " / " + TOTAL + (score === TOTAL ? ". All correct." : ". Fix the red cells and check again.");
+      if(window.Progress){
+        var res = Progress.record(BADGE, score, TOTAL);
+        if(res.justUnlocked){
+          msg = "Score: " + score + " / " + TOTAL + ". Logic Lord unlocked.";
+        }
+      }
+      document.getElementById("tt-score").textContent = msg;
+    });
+    document.getElementById("tt-reset").addEventListener("click", render);
+
+    if(window.Progress){ Progress.markSeen(BADGE); }
+  })();
+  </script>
+
+</body>
+</html>

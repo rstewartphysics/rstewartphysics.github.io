@@ -332,6 +332,34 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
     (`classes/electronics/practise-testing.html`), added 28 October 2026: text, drawings, the test bench,
     its boards and its solver © R Stewart, 2026. No photos.
 
+- **National 5 Electronics course pages** (refreshed December 2026) — the hub (`classes/electronics.html`), its five
+  units, the Toolbox and Revise pages (`classes/electronics/`). Text, diagrams, stripboards, simulators, games and the
+  planner guide screenshots (`assets/electronics/planner-guide/`) © R Stewart, 2026. Circuit diagrams and boards are
+  drawn with this site's stripboard engine (`_includes/elec-figs/`). The unit banners elec-u1 to elec-u5 and the
+  Toolbox banner art are drawn by R Stewart with AI assistance (drawing code), as the other banners. Circuit symbols:
+  shapes copied from Qualifications Scotland papers and redrawn by R Stewart, 2026 (National 5 Practical Electronics
+  question papers 2018, 2019, 2021, 2024, 2025 and 2026 and the specimen question paper; National 5 Engineering
+  Science question paper 2026, Q10, the solenoid); symbols with no paper source are drawn to match. No photos.
+  Past-paper questions (`assets/electronics/sqa-*.png`, each with its `-mi.png` marking instructions) and data
+  sheet crops (`assets/electronics/sqa-datasheet-2026-*.png`), by page:
+  - Resistor networks (`resistor-networks.html`): 2026 Q3.
+  - Voltage dividers (`voltage-dividers.html`): 2018 Q7(b) (the solar divider); 2019 Q7 (the thermistor divider).
+  - Transistor switching (`transistor-switching.html`): 2018 Q7(a) (the garden light, photo left out; Q7(a)(iii) quoted); 2026 Q7; the specimen marking instructions, Q7, cited.
+  - Magnetism and relays (`magnetism-and-relays.html`): specimen question paper Q7(b).
+  - Signals and capacitors (`signals-and-capacitors.html`): 2024 Q8 (the oscilloscope).
+  - Logic gates (`logic-gates.html`): 2024 Q4; 2025 Q4; 2026 Q4(a); the six logic IC pin-outs from the 2026 data sheet.
+  - Testing (`testing.html`): 2018 Q5; 2019 Q5; 2025 Q7 (the logic-probe picture).
+  - The comparator (`op-amp-comparator.html`): 2024 Q9; the 741 pin-out from the 2026 data sheet.
+  - The 555 monostable and The 555 bi-stable: the 555 pin-out from the 2026 data sheet.
+  - Symbols and pin-outs (`symbols.html`): the logic IC, 555 and 741 pin-outs from the 2026 data sheet.
+  - Resistor colour codes (`resistor-codes.html`): 2026 Q1; the resistor colour code table from the 2026 data sheet (`sqa-datasheet-2026-colour-code.png`).
+  - Wiring and soldering (`wiring-and-soldering.html`): 2021 Q2; 2025 Q6; 2026 Q2.
+  - Layout diagrams (`layout-diagrams.html`): 2026 Q10. The layout rules quote the headings of the National 5 Electronics (C884 75) course and assessment material and the external verification reports. The worked example is drawn on the real class boards (Rapid Electronics 34-0410 and 34-0411, datasheet 583629_v1); its conventions follow the Stripboard Layout Planning Sheet © 2002 Electronics in Meccano (eleinmec.com): the conventions reproduced, not the artwork.
+  - Simulation (`simulation.html`): 2025 Q5; specimen question paper Q6; 2026 Q8.
+  - Block Diagram Builder (`block-diagram-builder.html`): questions 1-6 are past-paper and specimen questions, found with J Keegan's compilation (below); questions 7-12 are original practice problems © R Stewart, 2026.
+  - Practical activity (`planning.html`): stage marks, evidence and conditions from the National 5 Electronics coursework assessment task and course specification.
+  All National 5 Practical Electronics material © Qualifications Scotland (SQA), reproduced for educational use.
+
 - **Higher Physics calculation checklist** (added 22 October 2026) —
   `classes/higher/calculation-checklist.html`. Text, the "typical answers that lose marks" and the
   sign diagram © R Stewart, 2026. The question stems, the throw figure
