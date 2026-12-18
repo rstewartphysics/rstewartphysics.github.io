@@ -1,0 +1,302 @@
+---
+layout: none
+title: The 555 bi-stable · National 5 Electronics
+search_keywords: 555 timer, bi-stable, bistable, latch, set, reset, memory, unit 5
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1a1614" media="(prefers-color-scheme: dark)" />
+  <title>The 555 bi-stable · National 5 Electronics</title>
+  <meta name="description" content="National 5 Electronics unit 5, the 555 bi-stable. Set it and it stays on; reset it and it stays off. The circuit, how it works, and how it compares with the monostable and astable." />
+  {% include site-head-icons.html %}
+
+  <link rel="stylesheet" href="/assets/css/site-menu.css">
+  <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261201b">
+  <link rel="stylesheet" href="/assets/css/electronics.css?v=el-20261119a">
+  <link rel="stylesheet" href="/assets/css/sbd-figs.css?v=sf-20261217a">
+  <link rel="stylesheet" href="/assets/css/elec-learn.css?v=ell-20261218b">
+  <link rel="stylesheet" href="/assets/css/elec-themes.css?v=elt-20261218a">
+  <link rel="stylesheet" href="/assets/css/site-ui.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; }
+    body { margin: 0; overflow-x: hidden; }
+    img, iframe { max-width: 100%; height: auto; display: block; }
+    .dual { display: grid; gap: 1rem 1.4rem; align-items: start; margin: .9rem 0 0; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+    .dual > * { min-width: 0; }
+    @media (max-width: 820px) { .dual { grid-template-columns: minmax(0,1fr); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+  <script src="/assets/js/site-menu.js" defer></script>
+  <script src="/assets/js/site-ui.js" defer></script>
+  <script src="/assets/js/progress.js" defer></script>
+  <script src="/assets/js/progress/electronics.js?v=pe-20261218a" defer></script>
+  <script src="/assets/js/widget-kit.js?v=wk-20261013a" defer></script>
+  <script src="/assets/js/electronics-theory.js?v=elt-20261217a" defer></script>
+  <script src="/assets/js/revise-check.js" defer></script>
+</head>
+
+<body class="ui legacy-map unit-elec-u5 theme-elec-u5">
+  {% include site-menu.html %}
+
+  {% include band-banner.html s="elec-u5" mark="elec" art="elec-u5" title="The 555 bi-stable" sub="Unit 5 Timers and comparators" %}
+
+  <div class="subnav-wrap">
+    <nav class="subnav" aria-label="On this page">
+      <div class="subnav-links">
+        <a class="subnav-link is-back" href="/classes/electronics/timers-and-comparators.html"><span aria-hidden="true">←</span><span class="sn-long">&nbsp;Unit 5</span><span class="visually-hidden"> Back to unit 5, Timers and comparators</span></a>
+        <a class="subnav-link" href="#what">Bi-stable</a>
+        <a class="subnav-link" href="#how">How it works</a>
+        <a class="subnav-link" href="#compare">Compare</a>
+        <a class="subnav-link" href="#check">Check</a>
+      </div>
+    </nav>
+  </div>
+
+  <main class="page-wrap" id="mainContent">
+    <details class="sc-box" open data-rt-store="el-ican-u5-bistable" aria-label="Success criteria">
+      <summary><span>Success criteria</span><span class="rt-tag" data-rt-count="bist">0/3</span></summary>
+      <div class="rt-list">
+        <label><input type="checkbox" data-rt-lesson="bist" data-rt-key="bist-1"><span>I can say what a bi-stable does.</span></label>
+        <label><input type="checkbox" data-rt-lesson="bist" data-rt-key="bist-2"><span>I can describe how the 555 bi-stable is set and reset, one step for each mark.</span></label>
+        <label><input type="checkbox" data-rt-lesson="bist" data-rt-key="bist-3"><span>I can compare the monostable, the astable and the bi-stable.</span></label>
+      </div>
+      <p class="rt-total"></p><div class="rt-bar"><div></div></div>
+      <button class="rt-reset" type="button" hidden>Clear all ticks</button>
+    </details>
+
+    <section class="panel" id="parts" aria-labelledby="parts-title">
+      <h2 id="parts-title">Symbols and footprints</h2>
+      <table class="symtable">
+        <thead><tr><th scope="col">Part</th><th scope="col">Symbol</th><th scope="col">On stripboard</th><th scope="col">Legs</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">555 timer<span class="sym-job">An 8-pin timer chip.</span></th><td class="sym-pic" role="img" aria-label="555 symbol: a box labelled 555 with pins 7, 6 and 2 on the left, 4 and 8 at the top, 3 on the right, and 1 and 5 at the bottom.">{% include elec-figs/sym-ic555.svg %}</td><td class="sym-pic fp-pic" role="img" aria-label="An 8-pin chip across the cut tracks: pins 1 to 4 down the left, pins 8 to 5 up the right, the notch at the top.">{% include elec-figs/fp-ic8.svg %}</td><td>8 pins. Notch at the top: pin 1 is top left. Pin numbers are on the data sheet below.</td></tr>
+          <tr><th scope="row">Push-to-make switch<span class="sym-job">Joins its two sides only while you press it.</span></th><td class="sym-pic" role="img" aria-label="Push-to-make switch symbol: a bar above two contacts, with a button on top.">{% include elec-figs/sym-push.svg %}</td><td class="sym-pic fp-pic" role="img" aria-label="A square push button with four legs.">{% include elec-figs/fp-push.svg %}</td><td>Four legs, in two joined pairs.</td></tr>
+          <tr><th scope="row">Resistor<span class="sym-job">Sets the current. Its value does not change.</span></th><td class="sym-pic" role="img" aria-label="Resistor symbol: a plain rectangle.">{% include elec-figs/sym-res.svg %}</td><td class="sym-pic fp-pic" role="img" aria-label="A resistor lying along one track.">{% include elec-figs/fp-res.svg %}</td><td>Two legs. Either way round.</td></tr>
+          <tr><th scope="row">LED<span class="sym-job">Gives out light when current flows through it from + to −. Always has a resistor in series.</span></th><td class="sym-pic" role="img" aria-label="LED symbol: a diode triangle and bar with two arrows pointing away.">{% include elec-figs/sym-led.svg %}</td><td class="sym-pic fp-pic" role="img" aria-label="An LED across two holes.">{% include elec-figs/fp-led.svg %}</td><td>Anode (+): the longer leg. Cathode (−): the shorter leg, by the flat edge.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" id="what" aria-labelledby="what-title">
+      <h2 id="what-title">What a bi-stable does</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> A bi-stable has two stable states. Set it and the output stays high. Reset it and the output stays low. You must be able to describe this circuit in the exam.</p>
+      <p class="exam-ref">Past papers: not yet asked. It is one of the four circuits you must be able to describe.</p>
+      <div class="keywords" aria-label="Key words for this lesson">
+        <h3>Key words</h3>
+        <table class="kwtable">
+          <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Bi-stable</th><td>A circuit with two stable states. Its output stays high or low until a switch changes it.</td></tr>
+            <tr><th scope="row">Set</th><td>Make the output high. Here, press SW1.</td></tr>
+            <tr><th scope="row">Reset</th><td>Make the output low. Here, press SW2.</td></tr>
+            <tr><th scope="row">Latch</th><td>Another name for a bi-stable. It holds its output, like a memory.</td></tr>
+            <tr><th scope="row">Trigger</th><td>Pin 2. When it goes low, the output goes high.</td></tr>
+            <tr><th scope="row">Pull-up resistor</th><td>Holds a pin high until a switch pulls it low. Here, R1 and R2.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="dual">
+        <div class="notes">
+          <ul>
+            <li>Press <strong>SW1</strong>, set. Pin 3 goes <strong>high</strong> and LED1 comes <strong>on</strong>.</li>
+            <li>Let go of SW1. LED1 <strong>stays on</strong>.</li>
+            <li>Press <strong>SW2</strong>, reset. Pin 3 goes <strong>low</strong> and LED1 goes <strong>off</strong>.</li>
+            <li>Let go of SW2. LED1 <strong>stays off</strong> until SW1 is pressed again.</li>
+          </ul>
+          <p>The bi-stable remembers which switch was pressed last. There is no timing: it has no capacitor.</p>
+          <p>You meet bi-stables in a burglar alarm. Once it is set off, it stays on until someone resets it.</p>
+        </div>
+        <figure class="figure">
+          <div class="efig" role="img" aria-label="Circuit diagram of the 555 bi-stable on 5 V. R1, 10 kΩ, holds pin 2 high; SW1, set, joins pin 2 to 0 V when pressed. R2, 10 kΩ, holds pin 4 high; SW2, reset, joins pin 4 to 0 V when pressed. Pins 6 and 7 go to 0 V. Pin 8 to +5 V, pin 1 to 0 V. Pin 3 goes through R3, 270 Ω, to LED1.">{% include elec-figs/bs-circ.svg %}</div>
+          <figcaption>The 555 bi-stable. SW1 sets it. SW2 resets it.</figcaption>
+        </figure>
+      </div>
+      <div class="practice">
+        <span class="practice-tag">Practice 1</span>
+        <div class="ex-split">
+          <p class="stem">LED1 is on. SW1 is let go. <strong>State</strong> what happens to LED1. <strong>Give</strong> a reason.</p>
+          <div class="efig" role="img" aria-label="Circuit diagram of the 555 bi-stable on 5 V. R1, 10 kΩ, holds pin 2 high; SW1, set, joins pin 2 to 0 V when pressed. R2, 10 kΩ, holds pin 4 high; SW2, reset, joins pin 4 to 0 V when pressed. Pins 6 and 7 go to 0 V. Pin 8 to +5 V, pin 1 to 0 V. Pin 3 goes through R3, 270 Ω, to LED1.">{% include elec-figs/bs-circ.svg %}</div>
+        </div>
+        <details class="reveal"><summary>Answer</summary>
+          <div class="reveal-body">LED1 <strong>stays on</strong>. A bi-stable holds its output until it is reset with SW2.</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="panel" id="how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> Pin 2 low sets the output high. Pin 4 low resets it. Pins 6 and 7 go to 0 V, so the 555 never ends the output by itself.</p>
+      <ol class="method-steps">
+        <li>R1 holds pin 2 <strong>high</strong>. R2 holds pin 4 <strong>high</strong>.</li>
+        <li>Pins 6 and 7 are joined to <strong>0 V</strong>. Pin 6 never reaches ⅔ of the supply, so the output never ends by itself.</li>
+        <li>Press SW1. Pin 2 goes <strong>low</strong>, so pin 3 goes <strong>high</strong>. LED1 comes on.</li>
+        <li>Let go of SW1. Pin 2 goes high again, but pin 3 <strong>stays high</strong>.</li>
+        <li>Press SW2. Pin 4 goes <strong>low</strong>, so the 555 resets. Pin 3 goes <strong>low</strong> and LED1 goes off.</li>
+        <li>Let go of SW2. Pin 3 <strong>stays low</strong> until SW1 is pressed again.</li>
+      </ol>
+      <figure class="figure sqa-fig ds-fig"><a href="/assets/electronics/sqa-datasheet-2026-555.png" target="_blank" rel="noopener" aria-label="Open the 555 pin-out full size in a new tab"><img src="/assets/electronics/sqa-datasheet-2026-555.png" width="522" height="369" loading="lazy" alt="Data sheet pin-out for the 555 timer. Pin 1 ground. Pin 2 trigger. Pin 3 output. Pin 4 reset. Pin 5 control voltage. Pin 6 threshold. Pin 7 discharge. Pin 8 V plus."></a><figcaption>The 555 on the data sheet you get in the exam.</figcaption></figure>
+      <h3>What each 555 pin joins to</h3>
+      <table class="dtable dtable-fit">
+        <thead><tr><th scope="col">Pin</th><th scope="col">Job</th><th scope="col">In this circuit it joins to</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1</th><td>0 V (ground)</td><td>0 V</td></tr>
+          <tr><th scope="row">2</th><td>Trigger</td><td>R1 and SW1 (set)</td></tr>
+          <tr><th scope="row">3</th><td>Output</td><td>R3 and LED1</td></tr>
+          <tr><th scope="row">4</th><td>Reset</td><td>R2 and SW2 (reset)</td></tr>
+          <tr><th scope="row">5</th><td>Control</td><td>nothing</td></tr>
+          <tr><th scope="row">6, 7</th><td>Threshold, discharge</td><td>0 V</td></tr>
+          <tr><th scope="row">8</th><td>+V</td><td>+5 V</td></tr>
+        </tbody>
+      </table>
+      <div class="practice">
+        <span class="practice-tag">Practice 2</span>
+        <div class="ex-split">
+          <p class="stem"><strong>Describe</strong> how this circuit switches LED1 on, and then off. <span class="marks">3 marks</span></p>
+          <div class="efig" role="img" aria-label="Circuit diagram of the 555 bi-stable on 5 V. R1, 10 kΩ, holds pin 2 high; SW1, set, joins pin 2 to 0 V when pressed. R2, 10 kΩ, holds pin 4 high; SW2, reset, joins pin 4 to 0 V when pressed. Pins 6 and 7 go to 0 V. Pin 8 to +5 V, pin 1 to 0 V. Pin 3 goes through R3, 270 Ω, to LED1.">{% include elec-figs/bs-circ.svg %}</div>
+        </div>
+        <details class="reveal"><summary>Answer</summary>
+          <div class="reveal-body"><ul>
+            <li>Pressing SW1 makes pin 2 low, so the output, pin 3, goes high and LED1 comes on (1).</li>
+            <li>LED1 stays on when SW1 is let go (1).</li>
+            <li>Pressing SW2 makes pin 4 low, which resets the 555: pin 3 goes low and LED1 goes off (1).</li>
+          </ul></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="panel" id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">Monostable, astable and bi-stable</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> Count the stable states. Monostable: one. Astable: none. Bi-stable: two.</p>
+      <table class="dtable dtable-fit" aria-label="The three 555 circuits compared">
+        <thead><tr><th scope="col">Circuit</th><th scope="col">Stable states</th><th scope="col">What changes the output</th><th scope="col">What the output does</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="/classes/electronics/555-monostable.html">Monostable</a></th><td>One: low</td><td>A trigger on pin 2</td><td>One pulse, then back to low. R2 and C1 set the time.</td></tr>
+          <tr><th scope="row"><a href="/classes/electronics/555-astable.html">Astable</a></th><td>None</td><td>Nothing: it switches by itself</td><td>High, low, high, low. R1, R2 and C1 set the rate.</td></tr>
+          <tr><th scope="row">Bi-stable</th><td>Two: high or low</td><td>SW1 on pin 2 sets it. SW2 on pin 4 resets it.</td><td>Stays where it is put. No timing parts.</td></tr>
+        </tbody>
+      </table>
+      <div class="practice">
+        <span class="practice-tag">Practice 3</span>
+        <p class="stem">A shop door alarm must sound when the door opens. It must keep sounding after the door closes, until the owner presses a button. <strong>State</strong> which 555 circuit to use. <strong>Give</strong> a reason.</p>
+        <details class="reveal"><summary>Answer</summary>
+          <div class="reveal-body">A <strong>bi-stable</strong>. Opening the door sets it, and it stays on until the owner's button resets it.</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="panel" id="check" aria-labelledby="check-title">
+      <h2 id="check-title">Check your understanding</h2>
+      <p>Pick an answer to see feedback on it. You can then try the others. Your score counts first tries only.</p>
+      <template id="fig-bs-circ"><div class="efig" role="img" aria-label="Circuit diagram of the 555 bi-stable on 5 V. R1, 10 kΩ, holds pin 2 high; SW1, set, joins pin 2 to 0 V when pressed. R2, 10 kΩ, holds pin 4 high; SW2, reset, joins pin 4 to 0 V when pressed. Pins 6 and 7 go to 0 V. Pin 8 to +5 V, pin 1 to 0 V. Pin 3 goes through R3, 270 Ω, to LED1.">{% include elec-figs/bs-circ.svg %}</div></template>
+      <div id="quiz" aria-label="Multiple choice questions"></div>
+      <div class="btnrow">
+        <button class="btn primary" id="quiz-mark" type="button">Mark answers</button>
+        <button class="btn" id="quiz-reset" type="button">Reset</button>
+      </div>
+      <div class="score" id="quiz-score" aria-live="polite"></div>
+
+      <h3>Fill the gaps</h3>
+      <div class="prog-cloze" data-prog-challenge="cloze-1" aria-label="Fill the gaps: the bi-stable">
+        <p class="cl-text">A bi-stable has
+          <select class="cl-sel" data-answer="two" aria-label="gap 1"><option value="">choose</option><option>one</option><option>two</option><option>no</option></select>
+          stable states. Pressing SW1 makes pin 2
+          <select class="cl-sel" data-answer="low" aria-label="gap 2"><option value="">choose</option><option>low</option><option>high</option></select>,
+          so LED1 comes on. LED1
+          <select class="cl-sel" data-answer="stays on" aria-label="gap 3"><option value="">choose</option><option>stays on</option><option>goes off</option></select>
+          when SW1 is let go. Pressing SW2 makes pin
+          <select class="cl-sel" data-answer="4" aria-label="gap 4"><option value="">choose</option><option>4</option><option>6</option></select>
+          low, which resets the 555.</p>
+        <div class="btnrow"><button class="btn primary cl-check" type="button">Check</button><button class="btn cl-reset" type="button">Reset</button></div>
+        <p class="fb-line" aria-live="polite"></p>
+      </div>
+
+      <h3>How sure are you?</h3>
+      <p class="muted">Tap Red, Amber or Green for each.</p>
+      <div id="rag" aria-label="Red amber green self assessment"></div>
+      <div class="btnrow"><button class="btn" id="rag-reset" type="button">Clear RAG</button></div>
+      <div class="rag-summary" id="rag-summary" aria-live="polite"></div>
+    </section>
+
+    <section class="next-steps" id="next" aria-labelledby="next-title">
+      <h2 class="section-title" id="next-title">Where next</h2>
+      <div class="ruled is-tools">
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/timers-and-comparators.html"><span>Unit 5: timers and comparators</span></a>
+          <p class="rc-line">Back to the unit.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/555-astable.html"><span>Lesson 4: the 555 astable</span></a>
+          <p class="rc-line">Compare: a 555 with no stable state.</p>
+        </div>
+      </div>
+    </section>
+
+    {% include external-block.html course="n5-electronics" area="analogue-circuits" spec="AN4" end=true %}
+
+    <p class="credit-line" data-credit-note><a href="/classes/credits.html">Sources &amp; credits</a> · R Stewart - December 2026</p>
+  </main>
+
+  {% include site-footer.html %}
+
+  <script>
+  window.EL_THEORY = {
+    key: "el-bist-",
+    qs: [
+      { q: "A bi-stable has",
+        o: ["one stable state", "two stable states", "no stable state", "three stable states"], a: 1,
+        f: [
+          "One stable state is a monostable. It always goes back to low.",
+          "Right. Its output stays high or stays low until a switch changes it.",
+          "No stable state is an astable. It keeps switching by itself.",
+          "A digital output has only two states, high and low."
+        ] },
+      { q: "LED1 is off. SW1 is pressed and let go. LED1 is now",
+        fig: "bs-circ", o: ["on, and it stays on", "on only while SW1 is held", "on for a set time, then off", "still off"], a: 0,
+        f: [
+          "Right. SW1 sets the bi-stable. It stays set until SW2 resets it.",
+          "That would be a plain switch. The bi-stable remembers the press.",
+          "That is a monostable. The bi-stable has no timing parts.",
+          "SW1 pulls pin 2 low. That sets the output high."
+        ] },
+      { q: "To switch LED1 off, you press SW2. This makes",
+        fig: "bs-circ", o: ["pin 2 high", "pin 4 low", "pin 6 high", "pin 3 high"], a: 1,
+        f: [
+          "Pin 2 is already high once SW1 is let go. That does not switch LED1 off.",
+          "Right. Pin 4 is reset. Pulling it low resets the 555 and pin 3 goes low.",
+          "Pin 6 is joined to 0 V in this circuit. SW2 is not on it.",
+          "Pin 3 high would keep LED1 on."
+        ] },
+      { q: "In the bi-stable, pins 6 and 7 are joined to 0 V so that",
+        fig: "bs-circ", o: ["the output never ends by itself", "the LED is protected", "the chip has power", "the output keeps switching"], a: 0,
+        f: [
+          "Right. Pin 6 never reaches ⅔ of the supply, so only SW2 can switch the output off.",
+          "R3 protects the LED.",
+          "Pins 8 and 1 power the chip.",
+          "That is an astable. The bi-stable holds its output."
+        ] },
+      { q: "A light must stay on after one button is pressed, until a second button is pressed. Use a",
+        o: ["monostable", "astable", "bi-stable", "comparator"], a: 2,
+        f: [
+          "A monostable switches off by itself after a set time.",
+          "An astable keeps flashing by itself.",
+          "Right. One button sets it, the other resets it.",
+          "A comparator compares two voltages. It does not hold an output."
+        ] }
+    ],
+    crit: [
+      "Say what a bi-stable does.",
+      "Describe how the 555 bi-stable is set and reset.",
+      "Compare the monostable, the astable and the bi-stable."
+    ]
+  };
+  </script>
+</body>
+</html>

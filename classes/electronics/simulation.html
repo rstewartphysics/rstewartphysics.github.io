@@ -1,6 +1,7 @@
 ---
 layout: none
-title: Circuit Simulation — National 5 Electronics
+title: Simulation · National 5 Electronics
+search_keywords: simulation, Yenka, simulate before building, fault finding, simulation printout, pre-power-up checklist, input process output, costing, supplier catalogue, product code, lowest cost
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -8,410 +9,283 @@ title: Circuit Simulation — National 5 Electronics
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#e8fbf5" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#06140f" media="(prefers-color-scheme: dark)" />
-  <title>Circuit Simulation — National 5 Electronics</title>
+  <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1a1614" media="(prefers-color-scheme: dark)" />
+  <title>Simulation · National 5 Electronics</title>
+  <meta name="description" content="National 5 Electronics Toolbox: why you simulate a circuit before you build it, how to find faults on a simulation printout, a pre-power-up checklist and costing a build from suppliers' catalogues." />
   {% include site-head-icons.html %}
 
   <link rel="stylesheet" href="/assets/css/site-menu.css">
-  <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261126b">
+  <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261201b">
   <link rel="stylesheet" href="/assets/css/electronics.css?v=el-20261119a">
-  <script src="/assets/js/site-menu.js" defer></script>
-  <script src="/assets/js/progress.js" defer></script>
-  <script src="/assets/js/progress/electronics.js" defer></script>
+  <link rel="stylesheet" href="/assets/css/sbd-figs.css?v=sf-20261217a">
+  <link rel="stylesheet" href="/assets/css/elec-learn.css?v=ell-20261218b">
+  <link rel="stylesheet" href="/assets/css/elec-themes.css?v=elt-20261218a">
+  <link rel="stylesheet" href="/assets/css/site-ui.css">
   <style>
-    .lead { color: var(--muted); font-weight: 800; line-height: 1.55; margin: .25rem 0 0; }
-    .concept-tag { display:inline-block; font-size:.72rem; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:var(--accent-2); margin-bottom:.1rem; }
-    .backlink { display: inline-flex; align-items: center; gap: .4rem; font-weight: 900; color: var(--accent-2); text-decoration: none; margin-bottom: .5rem; }
     .notes { color: var(--muted); font-weight: 800; line-height: 1.6; }
     .notes ul, .notes ol { padding-left: 1.1rem; margin: .4rem 0 0; }
     .notes li { margin: .3rem 0; }
     .notes strong { color: var(--text); }
-
-    .practice { border: 1px solid var(--border-accent); border-left: 5px solid var(--accent); border-radius: 12px; background: var(--surface-2); padding: .75rem .9rem; margin-top: 1rem; }
-    .practice-tag { display: inline-block; font-size: .72rem; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: #fff; background: linear-gradient(135deg, #008063, #00604a); padding: 3px 10px; border-radius: 999px; margin-bottom: .4rem; }
-    .stem { margin: .15rem 0 0; font-weight: 900; color: var(--text); }
-
-    details.reveal { margin-top: .5rem; border: 1px solid var(--border-accent); border-radius: 10px; overflow: hidden; background: var(--card); }
-    details.reveal > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: .5rem; min-height: 44px; padding: .6rem .8rem; font-weight: 900; color: var(--text); background: var(--surface-2); }
-    details.reveal > summary::-webkit-details-marker { display: none; }
-    details.reveal > summary::after { content: "▾"; margin-left: auto; font-weight: 900; opacity: .8; transition: transform .18s ease; }
-    details.reveal[open] > summary::after { transform: rotate(180deg); }
-    details.reveal .reveal-body { padding: .65rem .8rem; color: var(--muted); font-weight: 800; line-height: 1.55; }
-
-    /* data table */
-    .dtable-wrap { overflow-x: auto; }
-    .dtable { width: 100%; border-collapse: collapse; margin-top: .6rem; font-weight: 800; color: var(--text); }
-    .dtable th, .dtable td { border: 1px solid var(--border); padding: .45rem .6rem; text-align: center; }
-    .dtable thead th { background: var(--surface-2); }
-    .dtable td.l { text-align: left; }
-
-    /* steps */
-    .steps { counter-reset: step; list-style: none; padding: 0; margin: .6rem 0 0; }
-    .steps li { position: relative; padding: .55rem .7rem .55rem 2.6rem; border: 1px solid var(--border-soft); border-radius: 10px; background: var(--card); margin-bottom: .45rem; font-weight: 800; color: var(--text); }
-    .steps li::before { counter-increment: step; content: counter(step); position: absolute; left: .6rem; top: 50%; transform: translateY(-50%); width: 1.5rem; height: 1.5rem; border-radius: 999px; background: linear-gradient(135deg, #008063, #00604a); color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: .85rem; }
-
-    /* I/P/O block diagram */
+    .sim-steps { padding-left: 1.4rem; margin: .5rem 0 0; line-height: 1.6; }
+    .sim-steps li { margin: .3rem 0; }
     .blocks { display: flex; align-items: stretch; gap: .5rem; flex-wrap: wrap; margin-top: .7rem; justify-content: center; }
-    .blk { flex: 1; min-width: 150px; border: 1px solid var(--border-accent); border-radius: 12px; background: var(--surface-2); padding: .7rem; text-align: center; }
-    .blk .blk-t { font-weight: 900; color: var(--accent-2); text-transform: uppercase; font-size: .72rem; letter-spacing: .05em; }
+    .blk { flex: 1; min-width: 150px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); padding: .7rem; text-align: center; }
+    .blk .blk-t { font-weight: 900; color: var(--accent); }
     .blk .blk-b { font-weight: 800; color: var(--text); margin-top: .25rem; }
     .blk-arrow { align-self: center; font-weight: 900; color: var(--muted); font-size: 1.4rem; }
-    @media (max-width: 560px) { .blk-arrow { transform: rotate(90deg); } }
-
-    /* fault diagram */
-    .circuit { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; }
-    .circuit .wire { stroke: var(--text); stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-    .circuit .res  { fill: var(--card); stroke: var(--text); stroke-width: 2.2; }
-    .circuit .node { fill: var(--text); }
-    .circuit text  { fill: var(--text); font-family: inherit; font-weight: 800; font-size: 12px; }
-    .circuit .bad  { stroke: var(--warm); }
-    .circuit .sf   { fill: var(--card); stroke: var(--text); stroke-width: 2.2; }
-    .circuit .fill { fill: var(--text); }
-    .circuit .badfill { fill: var(--warm); }
-    .figure { margin: .8rem 0 .2rem; }
-    .figure figcaption { color: var(--muted); font-weight: 800; font-size: .85rem; text-align: center; margin-top: .25rem; }
-
-    /* buttons / quiz / rag */
-    .btn { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .55rem .95rem; border-radius: 10px; border: 1px solid var(--border-accent); background: var(--card); color: var(--text); font-weight: 900; cursor: pointer; font-family: inherit; font-size: 1rem; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-    .btn:hover { border-color: var(--border-strong); }
-    .btn.primary { background: linear-gradient(135deg, #008063, #00604a); color: #fff; border-color: transparent; }
-    .btn:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
-    .btnrow { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
-    .q { margin-top: .9rem; padding: .8rem; border: 1px solid var(--border-soft); border-radius: 12px; background: var(--card); }
-    .q p.qstem { margin: 0 0 .5rem; font-weight: 900; color: var(--text); }
-    .opt { display: block; padding: .65rem .6rem; border-radius: 8px; border: 1px solid var(--border-soft); margin-bottom: .4rem; font-weight: 800; color: var(--text); cursor: pointer; }
-    .opt input { margin-right: .5rem; }
-    .opt.correct { border-color: #15803d; background: rgba(21,128,61,.12); }
-    .opt.wrong { border-color: var(--warm); background: rgba(194,65,12,.12); }
-    .opt .mark-note { font-weight: 900; white-space: nowrap; margin-left: .4rem; }
-    .opt.correct .mark-note { color: #15803d; }
-    .opt.wrong .mark-note { color: var(--warm); }
-    @media (prefers-color-scheme: dark) { .opt.correct .mark-note { color: #5dd693; } .opt.correct { border-color: #5dd693; } }
-    .score { font-weight: 900; margin-top: .6rem; color: var(--text); }
-    .rag-item { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .55rem 0; border-bottom: 1px solid var(--border-soft); }
-    .rag-item .crit { flex: 1; min-width: 200px; font-weight: 800; color: var(--text); }
-    .rag-btns { display: inline-flex; gap: .35rem; }
-    .rag-btns button { min-width: 44px; min-height: 44px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 900; cursor: pointer; font-family: inherit; }
-    .rag-btns button[data-on="R"][aria-pressed="true"] { background: #c2410c; color: #fff; border-color: transparent; }
-    .rag-btns button[data-on="A"][aria-pressed="true"] { background: #b45309; color: #fff; border-color: transparent; }
-    .rag-btns button[data-on="G"][aria-pressed="true"] { background: #15803d; color: #fff; border-color: transparent; }
-    .rag-btns button[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: 2px; }
-    .rag-summary { margin-top: .7rem; font-weight: 900; color: var(--text); }
-    .note { border-left: 4px solid var(--accent); background: var(--surface-2); padding: .55rem .8rem; border-radius: 0 10px 10px 0; margin-top: .8rem; font-weight: 800; color: var(--muted); }
-    .note strong { color: var(--text); }
-
-    /* writing frame (sentence starters) */
-    .frame { border: 1px solid var(--border-accent); border-left: 5px solid var(--accent-2); border-radius: 12px; background: var(--card); padding: .7rem .85rem; margin-top: .8rem; }
-    .frame .frame-tag { display: inline-block; font-size: .72rem; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: var(--accent-2); margin-bottom: .3rem; }
-    .frame p { margin: .25rem 0; font-weight: 800; color: var(--text); line-height: 1.75; }
-    .frame .blank { color: var(--accent-2); font-weight: 900; }
-
-    /* The Operator — IPO designer */
-    .widget { margin-top: 1rem; padding: 1rem; border: 1px solid var(--border-accent); border-left: 5px solid var(--accent); border-radius: 14px; background: var(--surface-2); }
-    .widget h3 { margin: 0 0 .2rem; font-size: 1rem; font-weight: 900; color: var(--text); }
-    .widget .hint { color: var(--muted); font-weight: 800; font-size: .88rem; margin: 0 0 .6rem; }
-    .challenge-tag { display: inline-block; font-size: .7rem; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: #fff; background: #9a3412; padding: 2px 9px; border-radius: 999px; margin-left: .4rem; vertical-align: middle; }
-    .ipo-brief { border: 1px solid var(--border-soft); border-radius: 10px; background: var(--card); padding: .75rem .8rem; margin-top: .6rem; }
-    .ipo-brief .ipo-q { font-weight: 900; color: var(--text); margin: 0 0 .55rem; }
-    .ipo-brief .ipo-q b { color: var(--accent-2); }
-    .ipo-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; }
-    .ipo-cell { display: flex; flex-direction: column; gap: .25rem; font-weight: 900; color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; flex: 1 1 150px; }
-    .ipo-sel { min-height: 44px; padding: .4rem .5rem; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 800; font-family: inherit; font-size: .9rem; }
-    .ipo-sel:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
-    .ipo-arrow { font-weight: 900; color: var(--accent-2); align-self: center; padding-bottom: .55rem; }
-    .ipo-verdict { font-weight: 900; margin-top: .5rem; }
-    .ipo-brief.ok { border-color: #15803d; }
-    .ipo-brief.no { border-color: var(--warm); }
-    .ipo-brief.ok .ipo-verdict { color: #15803d; }
-    .ipo-brief.no .ipo-verdict { color: var(--warm); }
-    @media (prefers-color-scheme: dark) { .ipo-brief.ok .ipo-verdict { color: #5dd693; } .ipo-brief.ok { border-color: #5dd693; } }
-    @media (max-width: 520px) { .ipo-arrow { display: none; } }
-
+    .figure { margin: .8rem auto .2rem; }
+    .figure figcaption { color: var(--muted); font-weight: 800; font-size: .9rem; text-align: center; margin-top: .25rem; }
+    .sqa-item img { width: 100%; height: auto; display: block; }
     @media print {
-      .subnav-wrap, .backlink, .btnrow, #siteMenuButton, footer { display: none !important; }
-      .panel, .practice { box-shadow: none; break-inside: avoid; }
-      details.reveal > summary::after { content: ""; }
+      .subnav-wrap, .btnrow, #siteMenuButton, footer { display: none !important; }
       body { background: #fff; }
     }
   </style>
+  <script src="/assets/js/site-menu.js" defer></script>
+  <script src="/assets/js/site-ui.js" defer></script>
+  <script src="/assets/js/progress.js" defer></script>
+  <script src="/assets/js/progress/electronics.js?v=pe-20261218a" defer></script>
+  <script src="/assets/js/widget-kit.js?v=wk-20261013a" defer></script>
+  <script src="/assets/js/electronics-theory.js?v=elt-20261217a" defer></script>
 </head>
 
-<body>
+<body class="ui legacy-map unit-elec-toolbox theme-elec-toolbox">
   {% include site-menu.html %}
+  {% include electronics-icons.html %}
 
-  {% include band-banner.html s="elec" title="Circuit Simulation" sub="Using simulation software to design, test and fault-find before you build." %}
+  {% include band-banner.html s="elec-toolbox" mark="elec" art="elec-toolbox" title="Simulation" sub="Toolbox: design and cost" %}
 
-  <nav class="subnav-wrap" aria-label="On this page">
-    <div class="subnav">
+  <div class="subnav-wrap">
+    <nav class="subnav" aria-label="On this page">
       <div class="subnav-links">
-        <a class="subnav-link" href="#c1">What it is</a>
-        <a class="subnav-link" href="#c2">Why</a>
-        <a class="subnav-link" href="#c3">When</a>
-        <a class="subnav-link" href="#c4">How</a>
-        <a class="subnav-link" href="#c5">Design</a>
-        <a class="subnav-link" href="#c6">Fault-finding</a>
-        <a class="subnav-link" href="#c7">Costing</a>
+        <a class="subnav-link is-back" href="/classes/electronics.html#toolbox"><span aria-hidden="true">←</span><span class="sn-long">&nbsp;Toolbox</span><span class="visually-hidden"> Back to the Electronics Toolbox</span></a>
+        <a class="subnav-link" href="#why">Why simulate</a>
+        <a class="subnav-link" href="#how">How</a>
+        <a class="subnav-link" href="#faults">Faults</a>
+        <a class="subnav-link" href="#design">Design</a>
+        <a class="subnav-link" href="#costing">Costing</a>
         <a class="subnav-link" href="#check">Check</a>
       </div>
-      <a class="subnav-cta" href="/classes/electronics.html">Electronics hub →</a>
-    </div>
-  </nav>
+    </nav>
+  </div>
 
   <main class="page-wrap" id="mainContent">
-    <a class="backlink" href="/classes/electronics.html"><span aria-hidden="true">←</span> Back to Electronics hub</a>
-    <a class="backlink" href="/classes/electronics/glossary.html" style="margin-left:1rem;"><span aria-hidden="true">📖</span> Glossary</a>
-    <p class="lead">This is the <strong>Circuit simulation</strong> area of the course — how to <strong>use simulation
-      software</strong> to design a circuit, test it on screen and find faults before you build it for real. The
-      electrical theory, including <a href="/classes/electronics/theory/logic-and-ics.html">logic gates and IC pin-outs</a>,
-      is in the six theory topics on the <a href="/classes/electronics.html">Electronics hub</a>.</p>
+    <details class="sc-box" open data-rt-store="el-ican-sim" aria-label="Success criteria">
+      <summary><span>Success criteria</span><span class="rt-tag" data-rt-count="sim">0/5</span></summary>
+      <div class="rt-list">
+        <label><input type="checkbox" data-rt-lesson="sim" data-rt-key="sim-1"><span>I can give two reasons for simulating a circuit before it is built.</span></label>
+        <label><input type="checkbox" data-rt-lesson="sim" data-rt-key="sim-2"><span>I can identify the faults on a simulation printout.</span></label>
+        <label><input type="checkbox" data-rt-lesson="sim" data-rt-key="sim-3"><span>I can write a pre-power-up checklist for a circuit.</span></label>
+        <label><input type="checkbox" data-rt-lesson="sim" data-rt-key="sim-4"><span>I can split a design into input, process and output.</span></label>
+        <label><input type="checkbox" data-rt-lesson="sim" data-rt-key="sim-5"><span>I can cost a circuit at the lowest price from two suppliers.</span></label>
+      </div>
+      <p class="rt-total"></p><div class="rt-bar"><div></div></div>
+      <button class="rt-reset" type="button" hidden>Clear all ticks</button>
+    </details>
 
-    <!-- C1 -->
-    <section class="panel" id="c1" aria-label="What simulation software is">
-      <span class="concept-tag">Concept 1</span>
-      <h2>What is simulation software?</h2>
+    <section class="panel" id="why" aria-labelledby="why-title">
+      <h2 id="why-title">Why simulate before you build?</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> Simulating shows whether the circuit works, and lets you change it and test it again, before you spend any parts.</p>
+      <p class="exam-ref">Past papers: <b>2024 Q5(a)</b> <b>Specimen Q6(a)</b> · asked in 1 of 5 exam years</p>
+      <div class="keywords" aria-label="Key words">
+        <h3>Key words</h3>
+        <table class="kwtable">
+          <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Simulation software</th><td>A program that models a circuit on screen. Yenka is the one we use.</td></tr>
+            <tr><th scope="row">Virtual meter</th><td>A voltmeter, ammeter or oscilloscope inside the software.</td></tr>
+            <tr><th scope="row">Simulation printout</th><td>A picture of the simulated circuit. The exam asks you to find its faults.</td></tr>
+            <tr><th scope="row">Sub-system</th><td>One block of a system: an input, a process or an output.</td></tr>
+          </tbody>
+        </table>
+      </div>
       <div class="notes">
+        <p>You place parts, wire them up and run the circuit. The software works out how it behaves. You read voltages and currents with virtual meters and switch the inputs, with no real parts.</p>
+        <p><strong>Reasons the marking accepts:</strong></p>
         <ul>
-          <li><strong>Simulation software</strong> (such as <strong>Yenka</strong> and the on-site simulators) models a
-            circuit on screen: you place components, wire them together and the software calculates how it behaves.</li>
-          <li>You can read <strong>voltages and currents</strong> with virtual meters, view <strong>waveforms</strong> on a
-            virtual oscilloscope, and switch inputs — all without any real parts.</li>
+          <li>It shows whether the circuit works before you build it.</li>
+          <li>It is quick to change a value and try again, so you can improve the design.</li>
+          <li>You can test each sub-system on its own.</li>
+          <li>No parts are wasted or damaged.</li>
         </ul>
-        <div class="note"><strong>Try it:</strong> <a href="/classes/electronics/555-astable.html">Lesson 4 · The 555 astable</a> and the <a href="/classes/electronics/stripboard-builder.html">Stripboard Builder</a> are simple
-          simulators you can run in the browser; the <a href="/assets/electronics/Yenka.pdf">Yenka guide (PDF)</a> covers the full software.</div>
+        <p><strong>Not accepted:</strong> "it lets you cost the circuit". You cost a circuit from a parts list, not from the simulation.</p>
+        <p><strong>When:</strong> at the design stage, before you build, and each time you change a part's value.</p>
       </div>
-    </section>
-
-    <!-- C2 -->
-    <section class="panel" id="c2" aria-label="Why simulate">
-      <span class="concept-tag">Concept 2</span>
-      <h2>Why simulate before you build?</h2>
-      <div class="notes">
-        <ul>
-          <li><strong>Cheaper &amp; safer</strong> — no components are wasted and nothing is damaged while you experiment.</li>
-          <li><strong>Faster</strong> — change a value or a connection in seconds and see the effect immediately.</li>
-          <li><strong>Test the design</strong> — confirm it behaves as intended and measure voltages, currents and waveforms safely on screen.</li>
-          <li><strong>Find faults early</strong> — a printout or layout from the simulator shows up mistakes before any soldering.</li>
-        </ul>
-      </div>
-      <div class="frame" aria-label="How to write a why-simulate answer">
-        <span class="frame-tag">✍️ How to say it</span>
-        <p>I simulated the circuit first because <span class="blank">_______</span>.</p>
-        <p>It also means <span class="blank">_______</span>.</p>
-        <details class="reveal"><summary>See example reasons</summary>
-          <div class="reveal-body">"…because it does not waste or damage any parts." · "…it is quicker to change a value and test again." · "…it finds faults before I build it." · "…I can measure voltages safely on screen."</div>
-        </details>
-      </div>
-
       <div class="practice">
         <span class="practice-tag">Practice 1</span>
-        <p class="stem">Give <strong>two</strong> reasons an engineer simulates a circuit before constructing it.</p>
+        <p class="stem">Give two reasons an engineer simulates a circuit before building it.</p>
         <details class="reveal"><summary>Answer</summary>
-          <div class="reveal-body">Any two of: it avoids wasting/damaging components; it is quicker to change and re-test; faults and design errors are found before building; voltages and waveforms can be measured safely on screen.</div>
+          <div class="reveal-body">Any two. It shows whether the circuit works. It is quick to change and test again. Each sub-system can be tested. No parts are wasted or damaged.</div>
         </details>
-      </div>
-    </section>
-
-    <!-- C3 -->
-    <section class="panel" id="c3" aria-label="When to simulate">
-      <span class="concept-tag">Concept 3</span>
-      <h2>When to simulate</h2>
-      <div class="notes">
-        <ul>
-          <li>At the <strong>design stage</strong>, and always <strong>before construction</strong>.</li>
-          <li>Whenever you <strong>change a component value</strong> and want to see the effect (e.g. a different resistor or capacitor).</li>
-          <li>To <strong>investigate how a circuit behaves</strong> — resistor networks, logic, and timing such as a 555 astable.</li>
-        </ul>
       </div>
       <div class="practice">
         <span class="practice-tag">Practice 2</span>
-        <p class="stem">You have a working design but want to make an LED flash faster. State how simulation helps before you rebuild the circuit.</p>
+        <p class="stem">Your circuit works, but the LED should flash faster. State how simulation helps before you change the real circuit.</p>
         <details class="reveal"><summary>Answer</summary>
-          <div class="reveal-body">Change the timing resistor/capacitor in the simulator and re-run it to check the new flash rate (and that nothing else breaks) before changing the real circuit — saving parts and time.</div>
+          <div class="reveal-body">Change the timing resistor or capacitor in the simulator and run it again. Check the new flash rate, and that nothing else has stopped working, before you change the real circuit.</div>
         </details>
       </div>
     </section>
 
-    <!-- C4 -->
-    <section class="panel" id="c4" aria-label="How to use simulation software">
-      <span class="concept-tag">Concept 4</span>
-      <h2>How to use it</h2>
-      <div class="notes"><p>A simple loop you can follow with any simulator:</p></div>
-      <ol class="steps" aria-label="Simulation workflow">
-        <li><strong>Build the design</strong> — place the components and wire them up.</li>
-        <li><strong>Run it</strong> — power the circuit and switch the inputs.</li>
-        <li><strong>Take measurements</strong> — virtual voltmeter, ammeter and oscilloscope.</li>
-        <li><strong>Compare</strong> with the expected result from your calculations.</li>
-        <li><strong>Refine</strong> — change values or connections and run again until it works.</li>
+    <section class="panel" id="how" aria-labelledby="how-title">
+      <h2 id="how-title">How to simulate a circuit</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> Build, run, measure, compare, change. Repeat until it works.</p>
+      <ol class="sim-steps" aria-label="Simulation steps">
+        <li><strong>Build</strong> the circuit: place the parts and wire them up.</li>
+        <li><strong>Run</strong> it: switch on the supply and change the inputs.</li>
+        <li><strong>Measure</strong> with the virtual voltmeter, ammeter or oscilloscope.</li>
+        <li><strong>Compare</strong> each reading with the value you worked out.</li>
+        <li><strong>Change</strong> a value or a connection and run it again.</li>
       </ol>
-      <div class="note">You can also convert between a <strong>circuit diagram</strong> and a <strong>layout diagram</strong>,
-        and check the <a href="/classes/electronics/theory/logic-and-ics.html#pinouts">IC pin-outs</a> (741, 555, 7400-series) on the Theory page before wiring an IC.</div>
+      <p>The <a href="/assets/electronics/Yenka.pdf" target="_blank" rel="noopener">Yenka guide</a><span class="visually-hidden"> (PDF, opens in a new tab)</span> shows each step in the software.</p>
       <div class="practice">
         <span class="practice-tag">Practice 3</span>
-        <p class="stem">After building a circuit in the simulator, you measure 0 V where you expected 9 V. State the next two things you would do.</p>
+        <p class="stem">You simulate a circuit and measure 0 V where you expected 9 V. State the next two things you would do.</p>
         <details class="reveal"><summary>Answer</summary>
-          <div class="reveal-body">Compare the measurement with the expected value, then check the build for the fault (e.g. a missing wire, wrong component value or a part the wrong way round), correct it and re-run.</div>
+          <div class="reveal-body">Compare the reading with the expected value. Then check the circuit for the fault (a missing wire, a wrong value or a part the wrong way round), correct it and run it again.</div>
         </details>
       </div>
     </section>
 
-    <!-- C5 -->
-    <section class="panel" id="c5" aria-label="Input process output block design">
-      <span class="concept-tag">Concept 5</span>
-      <h2>Designing a system: input → process → output</h2>
+    <section class="panel" id="faults" aria-labelledby="faults-title">
+      <h2 id="faults-title">Fault-finding from a simulation printout</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> Check the supply, every value, every polarised part and every sensor against what the circuit has to do.</p>
+      <p class="exam-ref">Past papers: <b>2026 Q6</b> <b>2025 Q5</b> <b>2024 Q5(b)</b> <b>2019 Q8(b)</b> <b>2018 Q8</b> <b>2021 Q6</b> <b>Specimen Q6(b)</b> <b>Specimen Q6(c)</b> · asked in 5 of 5 exam years</p>
       <div class="notes">
-        <p>Before simulating, sketch the design as three stages and choose a <strong>sub-system</strong> for each block.
-          Identifying the stages also makes fault-finding easier.</p>
+        <p>The faults the marking instructions list most:</p>
+        <ul>
+          <li><strong>Supply voltage wrong</strong>: too big, too small, or the wrong unit (9 mV, not 9 V).</li>
+          <li><strong>LED the wrong way round</strong>, or a diode, electrolytic capacitor or transistor the wrong way round.</li>
+          <li><strong>Protective resistor too big</strong>: say "too high a resistance", not "too big". The marking does not accept "too big".</li>
+          <li><strong>Wrong sensor</strong>: an LDR where the circuit senses temperature, or a thermistor where it senses light.</li>
+          <li><strong>Wrong resistor value</strong>, or a chip pin joined to the wrong place. Check pins against the <a href="/classes/electronics/logic-gates.html#ics">pin-out reference</a>.</li>
+        </ul>
       </div>
+      <figure class="figure">
+        <div class="efig" role="img" aria-label="Circuit diagram. A 470 ohm resistor and an LED between the rails, the LED drawn the wrong way round (reverse-biased).">{% include elec-figs/sim-fault.svg %}</div>
+        <figcaption>Fault: the LED (orange) is the wrong way round. Its arrow points at the + rail, so it is reverse biased and does not light.</figcaption>
+      </figure>
+      <div class="practice">
+        <span class="practice-tag">Practice 4</span>
+        <p class="stem">A simulated LED circuit should have a 6 V supply, a 470 Ω resistor and the LED the right way round. The printout shows a <strong>9 V</strong> supply, a <strong>47 Ω</strong> resistor and the <strong>LED arrow pointing at the + rail</strong>. Identify the three errors and the fix for each.</p>
+        <details class="reveal"><summary>Answer</summary>
+          <div class="reveal-body">1. The supply is 9 V, not 6 V. Set it to 6 V. 2. The resistor is 47 Ω, not 470 Ω. Fit 470 Ω so the LED current is limited. 3. The LED is reverse biased, so it cannot light. Turn it round so its arrow points to the 0 V side.</div>
+        </details>
+      </div>
+      <div class="practice sqa-item">
+        <span class="practice-tag">Past paper: 2025 Q5</span>
+        <p class="stem">Identify four errors. <span class="marks">4 marks</span></p>
+        <a href="/assets/electronics/sqa-2025-q5-sim-faults.png" target="_blank" rel="noopener" aria-label="Open the question full size in a new tab"><img src="/assets/electronics/sqa-2025-q5-sim-faults.png" width="997" height="700" loading="lazy" alt="Past paper question, 4 marks. A student simulates a circuit that should turn on an LED when it gets too cold in a greenhouse. The simulation does not work. The circuit has a 9 millivolt supply, a 47 ohm variable resistor above an LDR of 8 kilohms, R2 of 1 kilohm to the base of a transistor, and R1 of 1 megohm in series with an LED in the collector. Identify four errors in the student's simulation."></a>
+        <details class="reveal"><summary>Marking instructions</summary>
+          <div class="reveal-body"><a href="/assets/electronics/sqa-2025-q5-sim-faults-mi.png" target="_blank" rel="noopener" aria-label="Open the marking instructions full size in a new tab"><img src="/assets/electronics/sqa-2025-q5-sim-faults-mi.png" width="1092" height="317" loading="lazy" alt="Marking instructions, any four, 1 mark each, in any order: voltage supply value too small; LED orientation or polarity wrong way round; protective resistor R1 for the LED has too high a resistance value; incorrect component symbol used to measure temperature, thermistor not LDR. Do not accept resistor too big or large."></a></div>
+        </details>
+      </div>
+
+      <h3>Pre-power-up checklist</h3>
+      <p class="exam-ref">Past papers: <b>2019 Q8(a)</b> <b>Specimen Q6(c)</b> · asked in 1 of 5 exam years</p>
+      <p>Before you switch on a real circuit, check the supply voltage, every resistor value, and that the chip, LEDs, diodes and electrolytic capacitors are the right way round. The full list is on <a href="/classes/electronics/testing.html#before">Testing</a>.</p>
+      <div class="practice sqa-item">
+        <span class="practice-tag">Past paper: Specimen Q6</span>
+        <p class="stem">Answer every part. <span class="marks">8 marks</span></p>
+        <a href="/assets/electronics/sqa-sqp-q6-simulation.png" target="_blank" rel="noopener" aria-label="Open the question full size in a new tab"><img src="/assets/electronics/sqa-sqp-q6-simulation.png" width="877" height="2426" loading="lazy" alt="Past paper question, 8 marks. (a) Give two reasons for simulating a circuit before it is constructed, 2 marks. (b) A circuit with a 90 V supply, a switch, a 1 kilohm resistor above an LDR, a 1 kilohm base resistor to a transistor, and a 3 megohm resistor in series with an LED in the collector. Identify the three errors, 3 marks. (c) A 555 timer circuit with a 6 V supply, 2.2 kilohm and 10 kilohm resistors, a 47 microfarad capacitor, and an LED with a 330 ohm resistor on pin 3. Complete a table with three pre-power up checks for this circuit; the first row, check IC orientation, is given, 3 marks."></a>
+        <details class="reveal"><summary>Marking instructions</summary>
+          <div class="reveal-body"><a href="/assets/electronics/sqa-sqp-q6-simulation-mi.png" target="_blank" rel="noopener" aria-label="Open the marking instructions full size in a new tab"><img src="/assets/electronics/sqa-sqp-q6-simulation-mi.png" width="1083" height="545" loading="lazy" alt="Marking instructions. (a) Any two, 1 mark each: to establish if the circuit works; to improve the circuit design; easily edited to try different combinations; allows testing of sub-systems; any other suitable response. Not accepted: allows you to cost the circuit. (b) 1 mark each: incorrect or too large supply voltage; protective resistance for the LED is too large; LED connected the wrong way round. (c) Any three, 1 mark each: orientation of capacitor; orientation of LED; supply voltage; resistance values."></a></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="panel" id="design" aria-labelledby="design-title">
+      <h2 id="design-title">Designing a system: input, process, output</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> Split the design into input, process and output before you simulate. Then you can test each block on its own.</p>
       <div class="blocks" aria-label="Input process output example">
         <div class="blk"><div class="blk-t">Input</div><div class="blk-b">LDR voltage divider (senses light)</div></div>
         <div class="blk-arrow" aria-hidden="true">→</div>
-        <div class="blk"><div class="blk-t">Process</div><div class="blk-b">741 comparator + transistor switch</div></div>
+        <div class="blk"><div class="blk-t">Process</div><div class="blk-b">Comparator and transistor switch</div></div>
         <div class="blk-arrow" aria-hidden="true">→</div>
-        <div class="blk"><div class="blk-t">Output</div><div class="blk-b">Relay drives a lamp</div></div>
+        <div class="blk"><div class="blk-t">Output</div><div class="blk-b">Relay switches a lamp</div></div>
       </div>
+      <p>Draw and check your own block diagrams in the <a href="/classes/electronics/block-diagram-builder.html">Block Diagram Builder</a>.</p>
       <div class="prog-cloze" data-prog-challenge="cloze-1" aria-label="Fill the gaps: input, process, output">
         <p class="cl-text">A system is built from three stages: an
-          <select class="cl-sel" data-answer="input" aria-label="gap 1"><option value="">choose…</option><option>input</option><option>output</option></select>
+          <select class="cl-sel" data-answer="input" aria-label="gap 1"><option value="">choose</option><option>input</option><option>output</option></select>
           senses the surroundings, a
-          <select class="cl-sel" data-answer="process" aria-label="gap 2"><option value="">choose…</option><option>process</option><option>sensor</option></select>
+          <select class="cl-sel" data-answer="process" aria-label="gap 2"><option value="">choose</option><option>process</option><option>sensor</option></select>
           decides what to do, and an
-          <select class="cl-sel" data-answer="output" aria-label="gap 3"><option value="">choose…</option><option>output</option><option>input</option></select>
+          <select class="cl-sel" data-answer="output" aria-label="gap 3"><option value="">choose</option><option>output</option><option>input</option></select>
           does the job. Simulating first lets you find faults
-          <select class="cl-sel" data-answer="before" aria-label="gap 4"><option value="">choose…</option><option>before</option><option>after</option></select>
+          <select class="cl-sel" data-answer="before" aria-label="gap 4"><option value="">choose</option><option>before</option><option>after</option></select>
           you build the real circuit.</p>
         <div class="btnrow"><button class="btn primary cl-check" type="button">Check</button><button class="btn cl-reset" type="button">Reset</button></div>
         <p class="fb-line" aria-live="polite"></p>
       </div>
       <div class="practice">
-        <span class="practice-tag">Practice 4</span>
-        <p class="stem">A circuit sounds a buzzer when it gets too hot. Identify a suitable input, process and output sub-system.</p>
+        <span class="practice-tag">Practice 5</span>
+        <p class="stem">A circuit sounds a buzzer when it gets too hot. State a suitable input, process and output sub-system.</p>
         <details class="reveal"><summary>Answer</summary>
-          <div class="reveal-body"><strong>Input:</strong> thermistor voltage divider. <strong>Process:</strong> comparator (switches when the temperature voltage passes a reference) driving a transistor. <strong>Output:</strong> a buzzer (or relay + buzzer).</div>
+          <div class="reveal-body"><strong>Input:</strong> a thermistor voltage divider. <strong>Process:</strong> a comparator driving a transistor switch. <strong>Output:</strong> a buzzer.</div>
         </details>
       </div>
     </section>
 
-    <!-- C6 -->
-    <section class="panel" id="c6" aria-label="Fault-finding from a printout">
-      <span class="concept-tag">Concept 6</span>
-      <h2>Fault-finding from a simulation printout</h2>
+    <section class="panel" id="costing" aria-labelledby="costing-title">
+      <h2 id="costing-title">Costing a build from suppliers' catalogues</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> For each part, find the lowest price in either catalogue. Write down that supplier, its product code and the cost.</p>
+      <p class="exam-ref">Past papers: <b>2026 Q8</b> <b>2018 Q9</b> <b>2021 Q8</b> · asked in 2 of 5 exam years</p>
+      <div class="keywords" aria-label="Key words">
+        <h3>Key words</h3>
+        <table class="kwtable">
+          <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Product code</th><td>The supplier's code for one part. Each supplier uses its own codes.</td></tr>
+            <tr><th scope="row">Catalogue</th><td>A supplier's list of parts, with each part's description, product code and price.</td></tr>
+            <tr><th scope="row">Costing sheet</th><td>A table of supplier, component, product code and cost for every part in the circuit.</td></tr>
+          </tbody>
+        </table>
+      </div>
       <div class="notes">
-        <p>Compare the voltages shown at the <strong>marked test points</strong> with what you expect, and check each part
-          against the design. Common faults are:</p>
-        <ul>
-          <li><strong>Wrong supply voltage</strong> set on the source.</li>
-          <li><strong>Wrong resistor value</strong> (or wrong colour code / BS1852 entered).</li>
-          <li><strong>Wrong orientation</strong> of a polarised part — diode, LED, electrolytic capacitor or transistor put in the wrong way round.</li>
-          <li><strong>Wrong IC pin connection</strong> — e.g. a 555 (or logic-gate) pin wired to the wrong place. Check it against the <a href="/classes/electronics/theory/logic-and-ics.html#pinouts">pin-out reference</a>.</li>
-        </ul>
+        <p>The exam gives you two catalogues. Take each part in turn. Find the same part (same value and type) in both. Keep the cheaper one, and copy its supplier and its own product code. Codes from one supplier are no use with the other.</p>
+        <p>Real suppliers: <a href="https://www.rapidonline.com" target="_blank" rel="noopener noreferrer">Rapid Electronics</a>, <a href="https://uk.rs-online.com/web/" target="_blank" rel="noopener noreferrer">RS</a> and <a href="https://kitronik.co.uk" target="_blank" rel="noopener noreferrer">Kitronik</a>. In the practical activity, cost your circuit for 100 prototypes.</p>
       </div>
-      <div class="note">Once the simulation is correct, work through the
-        <a href="/classes/electronics/testing.html#before">pre-power-up checklist</a> before building or powering the real circuit.</div>
-      <figure class="figure">
-        <svg class="circuit" viewBox="0 0 300 172" role="img" aria-labelledby="fault-t" style="max-width:320px">
-          <title id="fault-t">A power-rail circuit with a 470 ohm resistor and an LED drawn reversed (reverse-biased) between the rails</title>
-          <path class="wire" d="M24 26 H276"/><path class="wire" d="M24 150 H276"/>
-          <text x="20" y="22" text-anchor="end">+V</text><text x="20" y="162" text-anchor="end">0V</text>
-          <circle class="node" cx="150" cy="26" r="3"/><circle class="node" cx="150" cy="150" r="3"/>
-          <path class="wire" d="M150 26 V48"/>
-          <rect class="res" x="143" y="48" width="14" height="32"/>
-          <text x="165" y="70">R 470Ω</text>
-          <path class="wire" d="M150 80 V92"/>
-          <line class="bad" x1="136" y1="92" x2="164" y2="92" stroke-width="2.2"/>
-          <polygon class="sf bad" points="150,94 136,112 164,112"/>
-          <path class="wire" d="M150 112 V150"/>
-          <line class="bad" x1="170" y1="108" x2="184" y2="94" stroke-width="2.2"/><polygon class="badfill" points="184,94 180,103 175,98"/>
-          <line class="bad" x1="178" y1="114" x2="192" y2="100" stroke-width="2.2"/><polygon class="badfill" points="192,100 188,109 183,104"/>
-          <text x="130" y="106" text-anchor="end">LED</text>
-        </svg>
-        <figcaption>Fault: the LED (orange) is reversed — its cathode/arrow points to the + rail, so it is reverse-biased and will not light.</figcaption>
-      </figure>
-      <div class="practice">
-        <span class="practice-tag">Practice 5 — identify three errors</span>
-        <p class="stem">A simulated lamp circuit does not work. Checking the test points against the design, the printout
-          should show a 6 V supply, a 470 Ω resistor and a forward-biased LED, but instead shows: a <strong>9 V</strong>
-          supply, a <strong>47 Ω</strong> resistor, and the <strong>LED arrow pointing at the +&nbsp;rail</strong>.
-          Identify the three errors and the fix for each.</p>
-        <details class="reveal"><summary>Answer</summary>
-          <div class="reveal-body">1) Supply set to 9 V not 6 V — reset the source to 6 V. 2) Resistor is 47 Ω not 470 Ω — fit the correct value (it limits the LED current). 3) The LED is reversed (reverse biased) so it cannot light — turn it round so its arrow/cathode faces the 0 V side.</div>
-        </details>
-      </div>
-    </section>
-
-    <!-- C7 -->
-    <section class="panel" id="c7" aria-label="Costing a build from component codes">
-      <span class="concept-tag">Concept 7</span>
-      <h2>Costing a build from component codes</h2>
-      <div class="notes">
-        <p>Once a design works in the simulator you cost it from a parts list — each component's <strong>order code</strong>, <strong>pack quantity</strong> and <strong>pack price</strong> — to work out the <strong>total build cost</strong>. Real builds are rarely one-offs: here we cost the parts to make a <strong>class batch of 100 prototypes</strong>, which is why components are bought in packs.</p>
-        <p>Get prices and order codes from a supplier's online catalogue. The three used in Scottish schools are:</p>
-        <ul>
-          <li><a href="https://www.rapidonline.com" target="_blank" rel="noopener noreferrer">Rapid Electronics — rapidonline.com <span aria-hidden="true">↗</span></a></li>
-          <li><a href="https://uk.rs-online.com/web/" target="_blank" rel="noopener noreferrer">RS — uk.rs-online.com <span aria-hidden="true">↗</span></a></li>
-          <li><a href="https://kitronik.co.uk" target="_blank" rel="noopener noreferrer">Kitronik — kitronik.co.uk <span aria-hidden="true">↗</span></a></li>
-        </ul>
-        <p><strong>Resistors:</strong> always order <strong>0.25 W carbon-film</strong> resistors — they suit every National 5 circuit and are sold in <strong>bags of 100 for about £1.10</strong>, so buying 100 prototypes' worth costs barely more than buying one.</p>
-      </div>
-      <div class="dtable-wrap">
-      <table class="dtable" aria-label="Example parts list for 100 prototypes">
-        <thead><tr><th>Component</th><th>Supplier</th><th>Order code</th><th>Description</th><th>Pack qty</th><th>Pack price</th></tr></thead>
-        <tbody>
-          <tr><td class="l">Resistor 1 kΩ 0.25 W carbon film</td><td>Rapid</td><td>62-0356</td><td class="l">0.25 W ±5% CF, 250 V</td><td>100</td><td>£1.10</td></tr>
-          <tr><td class="l">Resistor 10 kΩ 0.25 W carbon film</td><td>Rapid</td><td>62-0394</td><td class="l">0.25 W ±5% CF, 250 V</td><td>100</td><td>£1.10</td></tr>
-          <tr><td class="l">Red LED 5 mm</td><td>Kitronik</td><td>3520</td><td class="l">5 mm, 2.0 V fwd, 20 mA</td><td>100</td><td>£6.00</td></tr>
-          <tr><td class="l">Electrolytic cap 100 µF 25 V</td><td>RS</td><td>711-1418</td><td class="l">radial, 25 V, ±20%</td><td>100</td><td>£8.50</td></tr>
-          <tr><td class="l">BC548 NPN transistor</td><td>Rapid</td><td>81-0030</td><td class="l">45 V, 100 mA, TO-92</td><td>100</td><td>£6.00</td></tr>
-          <tr><td class="l">555 timer IC (DIP-8)</td><td>Kitronik</td><td>2452</td><td class="l">NE555, 4.5–15 V</td><td>10</td><td>£2.50</td></tr>
-        </tbody>
-      </table>
-      </div>
-      <p class="muted" style="font-weight:800;font-size:.9rem;margin-top:.5rem;">Example codes and prices only — always check the supplier's live catalogue before ordering.</p>
+      <h3>Example</h3>
+        <p>A circuit needs two 10 kΩ resistors, one red LED and one 555 timer. Cost it at the lowest price.</p>
+        <table class="dtable" aria-label="Two suppliers' prices">
+          <thead><tr><th scope="col">Part</th><th scope="col">Supplier A: code, cost</th><th scope="col">Supplier B: code, cost</th><th scope="col">Cheaper</th></tr></thead>
+          <tbody>
+            <tr><td class="l">10 kΩ resistor</td><td>A-1010, 2 p</td><td>B-210, 1.5 p</td><td>B</td></tr>
+            <tr><td class="l">Red LED 5 mm</td><td>A-3005, 9 p</td><td>B-405, 12 p</td><td>A</td></tr>
+            <tr><td class="l">555 timer</td><td>A-5550, 30 p</td><td>B-555, 25 p</td><td>B</td></tr>
+          </tbody>
+        </table>
+        <table class="dtable" aria-label="Costing sheet">
+          <thead><tr><th scope="col">Supplier</th><th scope="col">Component</th><th scope="col">Product code</th><th scope="col">Cost (p)</th></tr></thead>
+          <tbody>
+            <tr><td>B</td><td class="l">10 kΩ resistor × 2</td><td>B-210</td><td>3</td></tr>
+            <tr><td>A</td><td class="l">Red LED 5 mm</td><td>A-3005</td><td>9</td></tr>
+            <tr><td>B</td><td class="l">555 timer</td><td>B-555</td><td>25</td></tr>
+            <tr><th scope="row" colspan="3">Total</th><td><strong>37</strong></td></tr>
+          </tbody>
+        </table>
       <div class="practice">
         <span class="practice-tag">Practice 6</span>
-        <p class="stem">Each prototype uses 3 resistors, 1 red LED and one 555 timer. Using the packs above, work out the cost of the resistor, LED and 555 packs needed to build <strong>100 prototypes</strong>.</p>
+        <p class="stem">Using the example above, calculate the cost of the parts for 100 prototypes. Give your answer in pounds.</p>
         <details class="reveal"><summary>Answer</summary>
-          <div class="reveal-body">Resistors: 100 boards × 3 = 300, so 3 bags of 100 = 3 × £1.10 = £3.30. LEDs: 100 needed = 1 bag of 100 = £6.00. 555 timers: 100 needed = 10 packs of 10 = 10 × £2.50 = £25.00. Total for these parts = £3.30 + £6.00 + £25.00 = <strong>£34.30</strong> (about <strong>34p per board</strong>).</div>
+          <div class="reveal-body">One board costs 37 p. 100 × 37 = 3700 p = <strong>£37.00</strong>.</div>
+        </details>
+      </div>
+      <div class="practice sqa-item">
+        <span class="practice-tag">Past paper: 2026 Q8</span>
+        <p class="stem">Complete the costings sheet at the lowest cost. <span class="marks">5 marks</span></p>
+        <a href="/assets/electronics/sqa-2026-q8-costing.png" target="_blank" rel="noopener" aria-label="Open the question full size in a new tab"><img src="/assets/electronics/sqa-2026-q8-costing.png" width="980" height="2618" loading="lazy" alt="Past paper question, 5 marks. A circuit with a 9 V supply, R1 50 kilohm, VR1 10 kilohm, IC1 LM741, R2 330 ohm, LED LD1 and a 25 kilohm at 25 degrees C thermistor TH1. Using two suppliers' catalogues, SWIFT and JIMSON, complete the costings sheet for the lowest cost. The first two rows are given: JIMSON LM741CN TC 133 56 p, and SWIFT 8 way DIL SK-0080 10 p. Rows to complete: LED 5 mm std, 330 R, 50 K, 10 K potentiometer, thermistor. The catalogues list integrated circuits, semiconductors, thermistors, resistors and potentiometers with product codes and costs in pence."></a>
+        <details class="reveal"><summary>Marking instructions</summary>
+          <div class="reveal-body"><a href="/assets/electronics/sqa-2026-q8-costing-mi.png" target="_blank" rel="noopener" aria-label="Open the marking instructions full size in a new tab"><img src="/assets/electronics/sqa-2026-q8-costing-mi.png" width="1093" height="460" loading="lazy" alt="Marking instructions, 1 mark for each correct row: SWIFT LED 5 mm std red SC-0155 4 p; JIMSON 330R CR 656 1.2 p; JIMSON 50 K CR 654 2.5 p; SWIFT 10 K potentiometer PT-0744 55 p; JIMSON thermistor TH 116 22 p."></a></div>
         </details>
       </div>
     </section>
 
-    <!-- Tools -->
-    <section class="panel" aria-label="Simulation tools">
-      <h2>Simulation tools</h2>
-      <p>Open the on-site simulators to design and test circuits.</p>
-      <div class="topic-list">
-        <a class="topic-link" href="/classes/electronics/555-astable.html">Lesson 4 · The 555 astable <span class="go" aria-hidden="true">→</span></a>
-        <a class="topic-link" href="/classes/electronics/stripboard-builder.html">Stripboard builder <span class="go" aria-hidden="true">→</span></a>
-        <a class="topic-link" href="/assets/electronics/Yenka.pdf">Yenka simulation guide (PDF) <span class="go" aria-hidden="true">→</span></a>
-      </div>
-    </section>
-
-    <!-- Challenge -->
-    <section class="panel" id="challenge" aria-label="The Operator system designer">
-      <span class="concept-tag">Interactive</span>
-      <h2>The Operator — design the system</h2>
-      <p class="notes">For each brief, choose an <strong>input</strong>, a <strong>process</strong> and an
-        <strong>output</strong> sub-system that work together. Satisfy all three briefs to earn the 🎛️
-        <strong>The Operator</strong> badge.</p>
-      <div class="widget" aria-label="Input process output design challenge">
-        <h3>Choose the sub-systems <span class="challenge-tag">scored</span></h3>
-        <p class="hint">Match the sensor to what is sensed, a switching process, and an output that does the job.</p>
-        <div id="ipo-list"></div>
-        <div class="btnrow">
-          <button class="btn primary" id="ipo-check" type="button">Check my designs</button>
-          <button class="btn" id="ipo-reset" type="button">Reset</button>
-        </div>
-        <div class="score" id="ipo-score" aria-live="polite"></div>
-        <p style="margin-top:.6rem;"><a class="backlink" href="/classes/electronics.html#progressHub" style="margin:0;">View my progress <span aria-hidden="true">→</span></a></p>
-      </div>
-    </section>
-
-    <!-- Check -->
-    <section class="panel" id="check" aria-label="Check your understanding">
-      <span class="concept-tag">Check</span>
-      <h2>Check your understanding</h2>
-      <p>Answer the multiple-choice questions, then mark yourself with the RAG self-check.</p>
+    <section class="panel" id="check" aria-labelledby="check-title">
+      <h2 id="check-title">Check your understanding</h2>
+      <p>Pick an answer to see feedback on it. You can then try the others. Your score counts first tries only.</p>
       <div id="quiz" aria-label="Multiple choice questions"></div>
       <div class="btnrow">
         <button class="btn primary" id="quiz-mark" type="button">Mark answers</button>
@@ -419,236 +293,106 @@ title: Circuit Simulation — National 5 Electronics
       </div>
       <div class="score" id="quiz-score" aria-live="polite"></div>
 
-      <h3 style="margin-top:1.2rem;font-weight:900;">RAG self-check</h3>
-      <p class="muted" style="font-weight:800;">Tap Red / Amber / Green for how confident you feel.</p>
+      <h3>How sure are you?</h3>
+      <p class="muted">Tap Red, Amber or Green for each.</p>
       <div id="rag" aria-label="Red amber green self assessment"></div>
       <div class="btnrow"><button class="btn" id="rag-reset" type="button">Clear RAG</button></div>
       <div class="rag-summary" id="rag-summary" aria-live="polite"></div>
     </section>
+
+    <section class="next-steps" id="next" aria-labelledby="next-title">
+      <h2 class="section-title" id="next-title">Practise and on the bench</h2>
+      <div class="ruled is-tools">
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/block-diagram-builder.html"><span>Block Diagram Builder</span></a>
+          <p class="rc-line">Build and check a block diagram for a brief.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/assets/electronics/Yenka.pdf" target="_blank" rel="noopener"><span>Yenka guide</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+          <p class="rc-line">Each step in the simulation software. PDF.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/testing-tools.html"><span>Testing</span></a>
+          <p class="rc-line">The pre-power-up checklist, then test the real board.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/layout-diagrams.html"><span>Layout diagrams</span></a>
+          <p class="rc-line">Turn the working circuit into a stripboard layout.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/assets/electronics/revision/n5-practical-electronics-exam-practice.pdf" target="_blank" rel="noopener"><span>Exam Practice by topic</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+          <p class="rc-line">Practise: the simulation and costing questions, with the marking. PDF.</p>
+        </div>
+      </div>
+    </section>
+    <p class="credit-line" data-credit-note><a href="/classes/credits.html">Sources &amp; credits</a> · R Stewart - December 2026</p>
   </main>
 
   {% include site-footer.html %}
 
-  <button class="reading-toggle" id="readingToggle" type="button" aria-pressed="false" aria-label="Reading help: make the text bigger and the page calmer">🔤 Reading help</button>
   <script>
-  (function(){
-    var KEY="el-reading-help", el=document.documentElement, btn=document.getElementById("readingToggle");
-    if(!btn) return;
-    function apply(on){ el.classList.toggle("reading-help", on); btn.setAttribute("aria-pressed", on?"true":"false"); }
-    var on=false; try{ on=localStorage.getItem(KEY)==="1"; }catch(e){}
-    apply(on);
-    btn.addEventListener("click", function(){ on=!on; apply(on); try{ localStorage.setItem(KEY, on?"1":"0"); }catch(e){} });
-  })();
-  </script>
-
-  <script>
-  (function(){
-    "use strict";
-    var KEY="el-sim-";
-    function save(k,v){ try{ localStorage.setItem(KEY+k, JSON.stringify(v)); }catch(e){} }
-    function load(k,d){ try{ var x=localStorage.getItem(KEY+k); return x?JSON.parse(x):d; }catch(e){ return d; } }
-    function $(id){ return document.getElementById(id); }
-    function setT(id,v){ var e=$(id); if(e) e.textContent=v; }
-
-    /* Quiz */
-    (function(){
-      var QS=[
-        { q:"The main benefit of simulating before building is", o:["it earns more marks","faults and design errors are found without wasting parts","it removes the need to test","it makes soldering optional"], a:1 },
-        { q:"The best time to simulate a circuit is", o:["after it is built and soldered","at the design stage, before construction","only if it fails","never — go straight to building"], a:1 },
-        { q:"In the simulator you compare your measurements with", o:["a friend's circuit","the expected result from your calculations","the cost of the parts","the colour code"], a:1 },
-        { q:"A simulated LED does not light and its arrow points to the +9 V rail. The most likely fault is", o:["resistor too small","supply too high","LED connected in reverse","missing earth"], a:2 },
-        { q:"A printout shows a 9 V supply, a 47 Ω resistor and a reversed LED when 6 V, 470 Ω and a forward LED were required. The number of errors is", o:["one","two","three","none"], a:2 },
-        { q:"5 resistors at £0.05, 2 LEDs at £0.12 and one IC at £0.40 cost in total", o:["£0.57","£0.89","£1.17","£0.77"], a:1 }
-      ];
-      var box=$("quiz");
-      QS.forEach(function(item,qi){
-        var d=document.createElement("div"); d.className="q";
-        var html='<p class="qstem">'+(qi+1)+". "+item.q+'</p>';
-        item.o.forEach(function(opt,oi){ html+='<label class="opt" data-qi="'+qi+'" data-oi="'+oi+'"><input type="radio" name="q'+qi+'" value="'+oi+'">'+opt+'</label>'; });
-        d.innerHTML=html; box.appendChild(d);
-      });
-      function clearNotes(){ box.querySelectorAll(".mark-note").forEach(function(s){ s.parentNode.removeChild(s); }); }
-      function addNote(el, txt){ var s=document.createElement("span"); s.className="mark-note"; s.textContent=txt; el.appendChild(s); }
-      $("quiz-mark").addEventListener("click", function(){
-        if(!box.querySelector("input:checked")){ setT("quiz-score","Choose at least one answer first."); return; }
-        var score=0; clearNotes();
-        QS.forEach(function(item,qi){
-          var chosen=box.querySelector('input[name="q'+qi+'"]:checked');
-          box.querySelectorAll('.opt[data-qi="'+qi+'"]').forEach(function(l){ l.classList.remove("correct","wrong"); });
-          var right=box.querySelector('.opt[data-qi="'+qi+'"][data-oi="'+item.a+'"]');
-          right.classList.add("correct"); addNote(right, "✓ correct answer");
-          if(chosen){ var oi=parseInt(chosen.value,10);
-            if(oi===item.a) score++;
-            else { var w=box.querySelector('.opt[data-qi="'+qi+'"][data-oi="'+oi+'"]'); w.classList.add("wrong"); addNote(w, "✗ your answer"); }
-          }
-        });
-        var best=Math.max(load("quizbest",0), score); save("quizbest",best);
-        setT("quiz-score","Score: "+score+" / "+QS.length+"   (best: "+best+")");
-      });
-      $("quiz-reset").addEventListener("click", function(){
-        box.querySelectorAll("input").forEach(function(i){ i.checked=false; });
-        box.querySelectorAll(".opt").forEach(function(l){ l.classList.remove("correct","wrong"); });
-        clearNotes(); setT("quiz-score","");
-      });
-      var best=load("quizbest",null); if(best!=null) setT("quiz-score","Best so far: "+best+" / "+QS.length);
-    })();
-
-    /* RAG */
-    (function(){
-      var CRIT=[
-        "Explain what simulation software does.",
-        "Give reasons to simulate before building.",
-        "Say when in the design you should simulate.",
-        "Build, run, measure, compare and refine a simulation.",
-        "Sketch input, process and output stages of a design.",
-        "Identify common faults on a simulation printout.",
-        "Work out a build cost from component codes."
-      ];
-      var box=$("rag"), state=load("rag",{});
-      function summary(){
-        var g=0,a=0,r=0; CRIT.forEach(function(_,i){ var s=state[i]; if(s==="G")g++; else if(s==="A")a++; else if(s==="R")r++; });
-        setT("rag-summary", g+" green · "+a+" amber · "+r+" red  (of "+CRIT.length+")");
-      }
-      CRIT.forEach(function(c,i){
-        var row=document.createElement("div"); row.className="rag-item";
-        var lab=document.createElement("span"); lab.className="crit"; lab.textContent=c; row.appendChild(lab);
-        var btns=document.createElement("span"); btns.className="rag-btns";
-        ["R","A","G"].forEach(function(k){
-          var b=document.createElement("button"); b.type="button"; b.dataset.on=k; b.textContent=k;
-          b.setAttribute("aria-label", c+" — "+(k==="R"?"not yet":k==="A"?"getting there":"confident"));
-          b.setAttribute("aria-pressed", state[i]===k);
-          b.addEventListener("click", function(){
-            state[i]=k; save("rag",state);
-            btns.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.on===k); });
-            summary();
-          });
-          btns.appendChild(b);
-        });
-        row.appendChild(btns); box.appendChild(row);
-      });
-      $("rag-reset").addEventListener("click", function(){
-        state={}; save("rag",state);
-        box.querySelectorAll(".rag-btns button").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
-        summary();
-      });
-      summary();
-    })();
-
-    /* Scrollspy */
-    (function(){
-      if(!("IntersectionObserver" in window)) return;
-      var links=document.querySelectorAll(".subnav-link"), map={};
-      [].forEach.call(links, function(l){ map[l.getAttribute("href").slice(1)]=l; });
-      var obs=new IntersectionObserver(function(entries){
-        entries.forEach(function(en){
-          if(!en.isIntersecting) return;
-          [].forEach.call(links, function(l){ l.classList.remove("is-active"); l.removeAttribute("aria-current"); });
-          var l=map[en.target.id]; if(l){ l.classList.add("is-active"); l.setAttribute("aria-current","true"); }
-        });
-      }, { rootMargin: "-25% 0px -65% 0px" });
-      Object.keys(map).forEach(function(id){ var s=document.getElementById(id); if(s) obs.observe(s); });
-    })();
-
-    /* Print reveal */
-    (function(){
-      var opened=[];
-      window.addEventListener("beforeprint", function(){ opened=[]; document.querySelectorAll("details.reveal:not([open])").forEach(function(d){ d.setAttribute("open",""); opened.push(d); }); });
-      window.addEventListener("afterprint", function(){ opened.forEach(function(d){ d.removeAttribute("open"); }); opened=[]; });
-    })();
-  })();
-  </script>
-
-  <script>
-  /* The Operator — input/process/output designer (badge: sim-io, pass all briefs) */
-  (function(){
-    "use strict";
-    var listEl = document.getElementById("ipo-list");
-    if(!listEl) return;
-    var BADGE = "sim-io";
-
-    var INPUTS = [
-      { id: "ldr", t: "LDR light sensor (voltage divider)" },
-      { id: "thermistor", t: "Thermistor temperature sensor" },
-      { id: "moisture", t: "Moisture / water probe" },
-      { id: "switch", t: "Push switch" }
-    ];
-    var PROCESS = [
-      { id: "comp", t: "Comparator + transistor switch" },
-      { id: "tsw", t: "Transistor switch" },
-      { id: "timer", t: "555 timer (delay)" },
-      { id: "logic", t: "Logic gate" }
-    ];
-    var OUTPUTS = [
-      { id: "lamp", t: "Relay → lamp" },
-      { id: "led", t: "LED indicator" },
-      { id: "buzzer", t: "Buzzer / sounder" },
-      { id: "motor", t: "Motor" }
-    ];
-    var SWITCHERS = ["comp", "tsw"];
-    var BRIEFS = [
-      { text: "Sound a <b>buzzer when it gets too hot</b>.", input: "thermistor", process: SWITCHERS, outputs: ["buzzer"] },
-      { text: "Switch on a <b>lamp automatically when it gets dark</b>.", input: "ldr", process: SWITCHERS, outputs: ["lamp", "led"] },
-      { text: "Sound an <b>alarm when a sensor detects water</b> (a flood warning).", input: "moisture", process: SWITCHERS, outputs: ["buzzer"] }
-    ];
-
-    function selectHTML(group, list, bi){
-      var h = '<select class="ipo-sel" data-group="' + group + '" data-bi="' + bi + '"><option value="">choose…</option>';
-      list.forEach(function(o){ h += '<option value="' + o.id + '">' + o.t + "</option>"; });
-      return h + "</select>";
-    }
-    function build(){
-      listEl.innerHTML = "";
-      BRIEFS.forEach(function(b, bi){
-        var d = document.createElement("div"); d.className = "ipo-brief";
-        d.innerHTML =
-          '<p class="ipo-q">' + (bi+1) + ". " + b.text + "</p>" +
-          '<div class="ipo-row">' +
-            '<label class="ipo-cell">Input' + selectHTML("input", INPUTS, bi) + "</label>" +
-            '<span class="ipo-arrow" aria-hidden="true">→</span>' +
-            '<label class="ipo-cell">Process' + selectHTML("process", PROCESS, bi) + "</label>" +
-            '<span class="ipo-arrow" aria-hidden="true">→</span>' +
-            '<label class="ipo-cell">Output' + selectHTML("output", OUTPUTS, bi) + "</label>" +
-          "</div><p class='ipo-verdict' id='ipo-v" + bi + "'></p>";
-        listEl.appendChild(d);
-      });
-      document.getElementById("ipo-score").textContent = "";
-    }
-    function val(group, bi){ return listEl.querySelector('select[data-group="' + group + '"][data-bi="' + bi + '"]').value; }
-
-    document.getElementById("ipo-check").addEventListener("click", function(){
-      var complete = BRIEFS.every(function(_, bi){ return val("input", bi) && val("process", bi) && val("output", bi); });
-      if(!complete){ document.getElementById("ipo-score").textContent = "Choose all three blocks for every brief first."; return; }
-      var score = 0;
-      BRIEFS.forEach(function(b, bi){
-        var i = val("input", bi), p = val("process", bi), o = val("output", bi);
-        var inOk = i === b.input, pOk = b.process.indexOf(p) >= 0, oOk = b.outputs.indexOf(o) >= 0;
-        var ok = inOk && pOk && oOk;
-        if(ok) score++;
-        var card = listEl.children[bi], v = document.getElementById("ipo-v" + bi);
-        card.classList.toggle("ok", ok); card.classList.toggle("no", !ok);
-        if(ok){ v.textContent = "✓ This design works."; }
-        else {
-          var probs = [];
-          if(!inOk) probs.push("the input doesn't sense the right thing");
-          if(!pOk) probs.push("the process won't switch the output on");
-          if(!oOk) probs.push("the output doesn't do the job");
-          v.textContent = "✗ Not yet — " + probs.join("; ") + ".";
-        }
-      });
-      var msg = "Briefs satisfied: " + score + " / " + BRIEFS.length;
-      if(window.Progress){
-        var res = Progress.record(BADGE, score, BRIEFS.length);
-        if(res.justUnlocked){
-          msg = "All briefs satisfied — 🎛️ The Operator unlocked!";
-        }
-      }
-      document.getElementById("ipo-score").textContent = msg;
-    });
-    document.getElementById("ipo-reset").addEventListener("click", build);
-
-    build();
-    if(window.Progress){ Progress.markSeen(BADGE); }
-  })();
+  window.EL_THEORY = {
+    key: "el-sim-",
+    qs: [
+      { q: "The main benefit of simulating before building is",
+        o: ["it earns more marks", "faults are found without wasting parts", "it removes the need to test", "it lets you cost the circuit"], a: 1,
+        f: [
+          "Marks come from the circuit working, not from using software.",
+          "Right. You see if it works, and change it, before any parts are used.",
+          "You still test the real board. Simulation comes before that.",
+          "The marking does not accept this. You cost a circuit from a parts list."
+        ] },
+      { q: "The best time to simulate a circuit is",
+        o: ["after it is soldered", "at the design stage, before you build", "only if the board fails", "after you cost it"], a: 1,
+        f: [
+          "By then a fault means unsoldering. Simulate first.",
+          "Right. Find faults before any parts are used.",
+          "Simulate every design, not only one that fails.",
+          "Costing comes once the design works, so simulate first."
+        ] },
+      { q: "In the simulator you compare each reading with",
+        o: ["a friend's circuit", "the value you worked out", "the cost of the parts", "the colour code"], a: 1,
+        f: [
+          "A friend's circuit may have the same fault. Compare with your own working.",
+          "Right. A reading that does not match points to a fault.",
+          "Cost has nothing to do with whether the circuit works.",
+          "The colour code gives a resistor's value. It is not a reading."
+        ] },
+      { q: "A simulated LED does not light and its arrow points at the + rail. The most likely fault is",
+        o: ["resistor too small", "supply too high", "LED the wrong way round", "missing 0 V"], a: 2,
+        f: [
+          "A small resistor lets too much current through. The LED would still light, at first.",
+          "Too high a supply lets too much current through. The LED would still light, at first.",
+          "Right. It is reverse biased, so no current flows through it.",
+          "A missing 0 V stops the whole circuit, not just the LED."
+        ] },
+      { q: "A circuit should sense temperature but the printout shows an LDR. The fault is",
+        o: ["wrong supply", "wrong sensor", "LED reversed", "resistor too small"], a: 1,
+        f: [
+          "The supply may be fine. The sensor is what is wrong.",
+          "Right. Temperature needs a thermistor. An LDR senses light.",
+          "The LED is not the problem here.",
+          "The value is not the problem here. The part is."
+        ] },
+      { q: "A resistor costs 2 p from Supplier A and 1.5 p from Supplier B. The board needs 4. The lowest cost is",
+        o: ["6 p", "8 p", "1.5 p", "3.5 p"], a: 0,
+        f: [
+          "Right. 4 × 1.5 p = 6 p from Supplier B.",
+          "That is 4 × 2 p, from the dearer supplier.",
+          "That is the cost of one resistor, not four.",
+          "That adds one from each supplier."
+        ] }
+    ],
+    crit: [
+      "Explain what simulation software does.",
+      "Give reasons to simulate before building.",
+      "Say when in the design you should simulate.",
+      "Build, run, measure, compare and change a simulation.",
+      "Split a design into input, process and output.",
+      "Identify the faults on a simulation printout.",
+      "Cost a circuit at the lowest price from two catalogues."
+    ]
+  };
   </script>
 </body>
 </html>

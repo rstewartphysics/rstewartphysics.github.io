@@ -17,27 +17,29 @@
 
   var TOPIC = [
     { id: "thy-qc", name: "Number Cruncher", emoji: "🧮", section: "Theory",
-      href: "/classes/electronics/theory/quantities-and-calculations.html",
+      href: "/classes/electronics/quantities.html",
       cond: "Score 8/10 in the prefix & Ohm's-law challenge" },
     { id: "thy-rc", name: "Network Navigator", emoji: "🔗", section: "Theory",
-      href: "/classes/electronics/theory/resistor-circuits.html",
+      href: "/classes/electronics/resistor-networks.html",
       cond: "Get 8/10 resistor totals right" },
     { id: "thy-ts", name: "Bright Spark", emoji: "💡", section: "Theory", thr: 1,
-      href: "/classes/electronics/theory/transistor-switching-circuits.html",
+      href: "/classes/electronics/transistor-switching.html",
       cond: "Pass every transistor-switch scenario" },
     { id: "thy-sc", name: "Wave Reader", emoji: "🌊", section: "Theory",
-      href: "/classes/electronics/theory/signals-and-capacitors.html",
+      href: "/classes/electronics/signals-and-capacitors.html",
       cond: "Score 8/10 reading traces & RC curves" },
     { id: "thy-cd", name: "Component Collector", emoji: "🔌", section: "Theory",
-      href: "/classes/electronics/theory/components-and-devices.html",
+      href: "/classes/electronics/symbols.html",
       cond: "Match 80% of the component symbols" },
     { id: "thy-li", name: "Logic Lord", emoji: "🚦", section: "Theory", thr: 1,
-      href: "/classes/electronics/theory/logic-and-ics.html",
+      href: "/classes/electronics/logic-gates.html",
       cond: "Complete the target truth tables" },
-    { id: "sim-io", name: "The Operator", emoji: "🎛️", section: "Simulation", thr: 1,
+    /* retired 17 Dec 2026 (Toolbox step 4: the game left the page); kept for pupils who earned it */
+    { id: "sim-io", name: "The Operator", emoji: "🎛️", section: "Simulation", thr: 1, retired: true,
       href: "/classes/electronics/simulation.html",
       cond: "Satisfy the input → process → output brief" },
-    { id: "pln-st", name: "Master Planner", emoji: "🗂️", section: "Planning", thr: 1,
+    /* retired 17 Dec 2026 (Toolbox step 4: the game left the page); kept for pupils who earned it */
+    { id: "pln-st", name: "Master Planner", emoji: "🗂️", section: "Planning", thr: 1, retired: true,
       href: "/classes/electronics/planning.html",
       cond: "Sequence the five marked stages correctly" },
     { id: "blk-bd", name: "System Sketcher", emoji: "\u{1F9F1}", section: "Planning",
@@ -64,7 +66,7 @@
       href: "/classes/electronics/breadboard-builder.html",
       cond: "Get one right in each of the five breadboard tasks" },
     { id: "con-cc", name: "Solder Master", emoji: "🪛", section: "Construction",
-      href: "/classes/electronics/construction.html",
+      href: "/classes/electronics/resistor-codes.html",
       cond: "Read 8/10 resistor colour codes" },
     /* Learn to Test (Block 6 bench, Phase 4): a task passes on any try with
        no safety error, so thr 1 means all nine passed. */
@@ -87,7 +89,95 @@
       cond: "Pick stock R1, R2 and C1 for 4 of 5 target flash rates on your first try" }
   ];
 
-  var ALL_TOPIC_IDS = TOPIC.map(function (t) { return t.id; });
+  /* Site audit 2027 (PLAN-ELEC): pages moved, so ticked challenges and finished pages, which are saved by page
+     address, are copied to the new address before the engine loads. Copies only, never deletes, so undoing the
+     release is safe. Each entry: old path -> new path, and the challenge ids that moved (null = all of them).
+     A split page also carries its share of the theory self-check (RAG), which is saved by row number. */
+  var MOVES = [
+    { from: "/classes/electronics/theory/transistor-switching-circuits.html",
+      to: "/classes/electronics/transistor-switching.html", ids: null },
+    { from: "/classes/electronics/theory/resistor-circuits.html",
+      to: "/classes/electronics/voltage-dividers.html", ids: ["fillin-2", "cloze-2", "quiz"] },
+    { from: "/classes/electronics/theory/resistor-circuits.html",
+      to: "/classes/electronics/resistor-networks.html", ids: ["fillin-1", "cloze-1", "quiz"] },
+    { from: "/classes/electronics/theory/quantities-and-calculations.html",
+      to: "/classes/electronics/quantities.html", ids: null },
+    { from: "/classes/electronics/theory/components-and-devices.html",
+      to: "/classes/electronics/magnetism-and-relays.html", ids: ["cloze-1"] },
+    /* 5b, 17 Dec 2026: the page itself is gone; its symbols, quiz and check are on Symbols and pin-outs */
+    { from: "/classes/electronics/theory/components-and-devices.html",
+      to: "/classes/electronics/symbols.html", ids: null },
+    { from: "/classes/electronics/theory/signals-and-capacitors.html",
+      to: "/classes/electronics/signals-and-capacitors.html", ids: null },
+    { from: "/classes/electronics/theory/logic-and-ics.html",
+      to: "/classes/electronics/logic-gates.html", ids: ["cloze-1"] },
+    /* final steps, 18 Dec 2026: colour codes moved from the Toolbox page into Unit 1; boards went to Wiring and soldering */
+    { from: "/classes/electronics/construction.html",
+      to: "/classes/electronics/resistor-codes.html", ids: ["fillin-1", "cloze-1", "quiz"] }
+  ];
+  var RAG_MOVES = [ { from: "el-thy-rc-rag", row: 1, to: "el-thy-dv-rag", newRow: 0 },
+                    { from: "el-thy-rc-rag", row: 0, to: "el-thy-rn-rag", newRow: 0 },
+                    { from: "el-thy-cd-rag", row: 0, to: "el-thy-mr-rag", newRow: 2 },
+                    { from: "el-thy-cd-rag", row: 1, to: "el-thy-cs-rag", newRow: 0 },
+                    { from: "el-thy-li-rag", row: 0, to: "el-thy-lg-rag", newRow: 0 },
+                    { from: "el-thy-li-rag", row: 1, to: "el-thy-ic-rag", newRow: 0 },
+                    { from: "el-thy-li-rag", row: 2, to: "el-thy-ic-rag", newRow: 1 },
+                    /* unit 5: theory/logic-and-ics removed; Lessons 3 and 4 split into Learn + Build and test */
+                    { from: "el-thy-ic-rag", row: 0, to: "el-cmp2-rag", newRow: 3 },
+                    { from: "el-thy-ic-rag", row: 0, to: "el-mono3-rag", newRow: 2 },
+                    { from: "el-thy-ic-rag", row: 0, to: "el-ast4-rag", newRow: 2 },
+                    { from: "el-thy-ic-rag", row: 1, to: "el-mono3-rag", newRow: 1 },
+                    { from: "el-thy-ic-rag", row: 1, to: "el-ast4-rag", newRow: 1 },
+                    { from: "el-mono3-rag", row: 4, to: "el-mono3b-rag", newRow: 0 },
+                    { from: "el-mono3-rag", row: 5, to: "el-mono3b-rag", newRow: 1 },
+                    { from: "el-mono3-rag", row: 6, to: "el-mono3b-rag", newRow: 2 },
+                    { from: "el-mono3-rag", row: 7, to: "el-mono3b-rag", newRow: 3 },
+                    { from: "el-ast4-rag", row: 4, to: "el-ast4b-rag", newRow: 0 },
+                    { from: "el-ast4-rag", row: 5, to: "el-ast4b-rag", newRow: 1 },
+                    { from: "el-ast4-rag", row: 6, to: "el-ast4b-rag", newRow: 2 },
+                    /* Toolbox 4b: construction.html split; it keeps rows 0-3 under its own key */
+                    { from: "el-con-rag", row: 4, to: "el-wire-rag", newRow: 0 },
+                    { from: "el-con-rag", row: 5, to: "el-wire-rag", newRow: 1 },
+                    { from: "el-con-rag", row: 6, to: "el-lay-rag", newRow: 0 },
+                    /* final steps: the boards row (3) moved to Wiring and soldering */
+                    { from: "el-con-rag", row: 3, to: "el-wire-rag", newRow: 3 } ];
+  (function migrateMoves() {
+    var KEY = "progress-electronics-v1", raw, data, changed = false;
+    try { raw = window.localStorage.getItem(KEY); } catch (e) { return; }
+    if (raw) {
+      try { data = JSON.parse(raw); } catch (e) { data = null; }
+    }
+    if (data && typeof data === "object") {
+      data.challenges = data.challenges || {};
+      data.pageDone = data.pageDone || {};
+      MOVES.forEach(function (m) {
+        var moved = 0, wanted = m.ids ? m.ids.length : 0;
+        Object.keys(data.challenges).forEach(function (k) {
+          if (k.indexOf(m.from + "::") !== 0 || !data.challenges[k]) { return; }
+          var id = k.slice(m.from.length + 2);
+          if (m.ids && m.ids.indexOf(id) < 0) { return; }
+          moved++;
+          var nk = m.to + "::" + id;
+          if (!data.challenges[nk]) { data.challenges[nk] = true; changed = true; }
+        });
+        var done = m.ids ? moved >= wanted : !!data.pageDone[m.from];
+        if (done && !data.pageDone[m.to]) { data.pageDone[m.to] = true; changed = true; }
+      });
+      if (changed) { try { window.localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+    }
+    RAG_MOVES.forEach(function (r) {
+      try {
+        var old = JSON.parse(window.localStorage.getItem(r.from) || "null");
+        var cur = JSON.parse(window.localStorage.getItem(r.to) || "null") || {};
+        if (old && old[r.row] && !cur[r.newRow]) {
+          cur[r.newRow] = old[r.row];
+          window.localStorage.setItem(r.to, JSON.stringify(cur));
+        }
+      } catch (e) {}
+    });
+  })();
+
+  var ALL_TOPIC_IDS = TOPIC.filter(function (t) { return !t.retired; }).map(function (t) { return t.id; });
   var THEORY_IDS = TOPIC.filter(function (t) { return t.section === "Theory"; })
     .map(function (t) { return t.id; });
 
@@ -105,8 +195,8 @@
       cond: "Master all six Theory topics",
       test: function (b) { return allUnlocked(b, THEORY_IDS); } },
     { id: "ach-practical", name: "Workshop Ready", emoji: "🛠️",
-      cond: "Master Simulation, Planning & Construction",
-      test: function (b) { return allUnlocked(b, ["sim-io", "pln-st", "con-cc"]); } },
+      cond: "Earn Solder Master, Bench Tester and Probe Detective",
+      test: function (b) { return allUnlocked(b, ["con-cc", "tst-lt", "tst-ff"]); } },
     { id: "ach-full", name: "Circuit Master", emoji: "🏆",
       cond: "Unlock every topic badge",
       test: function (b) { return allUnlocked(b, ALL_TOPIC_IDS); } },
@@ -146,7 +236,8 @@
 
   window.Progress.init({
     ns: "electronics",
-    hubTitle: "🎖 Electronics badges",
+    hubTitle: "Electronics badges",
+    plain: true,
     threshold: 0.8,
     /* one-time, lossless copy of the legacy key on first load (Phase 1 shim) */
     migrateFrom: "el-progress-v1",

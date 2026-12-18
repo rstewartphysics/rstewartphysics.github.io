@@ -1,0 +1,335 @@
+---
+layout: none
+title: Wiring and soldering · National 5 Electronics
+search_keywords: soldering safety, soldering iron, fume extraction, permanent joint, cable types, multi-strand, ribbon cable, co-axial, fibre optic, colour coding, cable ties, spiral wrap, crimp, terminal block
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1a1614" media="(prefers-color-scheme: dark)" />
+  <title>Wiring and soldering · National 5 Electronics</title>
+  <meta name="description" content="National 5 Electronics Toolbox: solder safely, choose a cable for the job and keep the wiring on a build tidy and easy to trace." />
+  {% include site-head-icons.html %}
+
+  <link rel="stylesheet" href="/assets/css/site-menu.css">
+  <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261201b">
+  <link rel="stylesheet" href="/assets/css/electronics.css?v=el-20261119a">
+  <link rel="stylesheet" href="/assets/css/sbd-figs.css?v=sf-20261217a">
+  <link rel="stylesheet" href="/assets/css/elec-learn.css?v=ell-20261218b">
+  <link rel="stylesheet" href="/assets/css/elec-themes.css?v=elt-20261218a">
+  <link rel="stylesheet" href="/assets/css/site-ui.css">
+  <style>
+    .lead { color: var(--muted); font-weight: 800; line-height: 1.55; margin: .25rem 0 0; }
+    .notes { color: var(--muted); font-weight: 800; line-height: 1.6; }
+    .notes ul { padding-left: 1.1rem; margin: .4rem 0 0; }
+    .notes li { margin: .3rem 0; }
+    .notes strong { color: var(--text); }
+    .sqa-fig img, .sqa-item img { width: 100%; height: auto; display: block; }
+    /* resistor decoder and Solder Master */
+    .controls { display: flex; flex-wrap: wrap; gap: .9rem; align-items: flex-end; }
+    .field { display: flex; flex-direction: column; gap: .3rem; font-weight: 900; color: var(--muted); font-size: .9rem; }
+    .csel { min-height: 44px; padding: .4rem .5rem; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 800; font-size: 1rem; font-family: inherit; }
+    .res-preview { display: flex; align-items: center; gap: 4px; margin: .8rem 0 .2rem; }
+    .res-body { display: flex; align-items: center; gap: 6px; background: #d8b889; border-radius: 6px; padding: 10px 16px; border: 1px solid rgba(0,0,0,.25); }
+    .res-lead { width: 26px; height: 3px; background: var(--text); }
+    .band { width: 9px; height: 34px; border-radius: 2px; outline: 1px solid rgba(0,0,0,.3); }
+    .readout { font-weight: 900; font-size: 1.15rem; margin-top: .5rem; }
+    .working { white-space: pre-line; color: var(--muted); font-weight: 800; }
+    .cc-item { padding: .8rem 0; border-bottom: 1px solid var(--border-soft); }
+    .cc-item .cc-q { font-weight: 900; color: var(--text); margin-bottom: .2rem; }
+    .cc-bands { font-weight: 800; color: var(--muted); font-size: .9rem; margin: .15rem 0 .3rem; }
+    .cc-item.ok .cc-note { color: #15803d; }
+    .cc-item.no .cc-note { color: #b42318; }
+    .cc-note { font-weight: 900; margin-top: .2rem; }
+    @media (prefers-color-scheme: dark) { .cc-item.ok .cc-note { color: #5dd693; } .cc-item.no .cc-note { color: #ff8a7a; } }
+    /* layout method */
+    .msteps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+    .mstep { border: 1px solid var(--border); border-radius: 6px; padding: .8rem .9rem; }
+    .mstep h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
+    .mstep p { margin: 0; line-height: 1.55; }
+    .mstep img { display: block; width: auto; max-width: 100%; height: auto; margin: .7rem auto 0; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+    .mnav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+    .mcount { font-weight: 900; color: var(--muted); }
+    .mrules th, .mrules td { text-align: left; }
+    .mcheck { line-height: 1.6; }
+    .mcheck li { margin-bottom: .25rem; }
+    @media print {
+      .subnav-wrap, .btnrow, #siteMenuButton, footer { display: none !important; }
+      details.reveal > summary::after { content: ""; }
+      body { background: #fff; }
+    }
+  </style>
+  <script src="/assets/js/site-menu.js" defer></script>
+  <script src="/assets/js/site-ui.js" defer></script>
+  <script src="/assets/js/progress.js" defer></script>
+  <script src="/assets/js/progress/electronics.js?v=pe-20261218a" defer></script>
+  <script src="/assets/js/widget-kit.js?v=wk-20261013a" defer></script>
+  <script src="/assets/js/electronics-theory.js?v=elt-20261217a" defer></script>
+</head>
+
+<body class="ui legacy-map unit-elec-toolbox theme-elec-toolbox">
+  {% include site-menu.html %}
+  {% include electronics-icons.html %}
+
+  {% include band-banner.html s="elec-toolbox" mark="elec" art="elec-toolbox" title="Wiring and soldering" sub="Toolbox: construction" %}
+
+  <div class="subnav-wrap">
+    <nav class="subnav" aria-label="On this page">
+      <div class="subnav-links">
+        <a class="subnav-link is-back" href="/classes/electronics.html#toolbox"><span aria-hidden="true">←</span><span class="sn-long">&nbsp;Toolbox</span><span class="visually-hidden"> Back to the Electronics Toolbox</span></a>
+        <a class="subnav-link" href="#soldering">Soldering</a>
+        <a class="subnav-link" href="#cables">Cables</a>
+        <a class="subnav-link" href="#wiring">Wiring a build</a>
+        <a class="subnav-link" href="#boards">Boards</a>
+        <a class="subnav-link" href="#check">Check</a>
+      </div>
+    </nav>
+  </div>
+
+  <main class="page-wrap" id="mainContent">
+    <details class="sc-box" open data-rt-store="el-ican-con-wiring" aria-label="Success criteria">
+      <summary><span>Success criteria</span><span class="rt-tag" data-rt-count="wir">0/6</span></summary>
+      <div class="rt-list">
+        <label><input type="checkbox" data-rt-lesson="wir" data-rt-key="wir-1"><span>I can state two safety measures when soldering.</span></label>
+        <label><input type="checkbox" data-rt-lesson="wir" data-rt-key="wir-2"><span>I can say which joints are permanent and which are not.</span></label>
+        <label><input type="checkbox" data-rt-lesson="wir" data-rt-key="wir-3"><span>I can state a use for each cable type.</span></label>
+        <label><input type="checkbox" data-rt-lesson="wir" data-rt-key="wir-4"><span>I can give an advantage of colour coding or numbering wires, and an example.</span></label>
+        <label><input type="checkbox" data-rt-lesson="wir" data-rt-key="wir-5"><span>I can name ways to secure a bundle of wires.</span></label>
+        <label><input type="checkbox" data-rt-lesson="wir" data-rt-key="wir-6"><span>I can choose a prototype board, stripboard or PCB for a job.</span></label>
+      </div>
+      <p class="rt-total"></p><div class="rt-bar"><div></div></div>
+      <button class="rt-reset" type="button" hidden>Clear all ticks</button>
+    </details>
+
+    <section class="panel" id="soldering" aria-labelledby="soldering-title">
+      <h2 id="soldering-title">Soldering safely</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> Be ready to state two safety measures. Each one is a mark.</p>
+      <p class="exam-ref">Past papers: <b>2026 Q2</b> <b>2024 Q2</b> <b>Specimen Q9(a)</b> · asked in 2 of 5 exam years</p>
+      <div class="keywords" aria-label="Key words">
+        <h3>Key words</h3>
+        <table class="kwtable">
+          <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Soldering</th><td>Joining a part to a board with melted solder. The joint is permanent.</td></tr>
+            <tr><th scope="row">Fume extraction</th><td>A fan and filter that draw solder fumes away from your face.</td></tr>
+            <tr><th scope="row">Permanent joint</th><td>A joint that stays made. Soldering makes one.</td></tr>
+            <tr><th scope="row">Non-permanent joint</th><td>A joint you can undo: a prototype board, a screw terminal or a plug and socket.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="warn" role="note" aria-labelledby="warn-solder">
+        <h3 id="warn-solder"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 L23 21 H1 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 9 V14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.4" fill="currentColor"/></svg>Warning: a soldering iron is over 350&nbsp;°C</h3>
+        <ul>
+          <li>The iron, the molten solder and the fumes can burn or harm you.</li>
+          <li>Put the iron back in its <strong>stand</strong> as soon as you stop using it.</li>
+          <li>Solder in a <strong>well-ventilated</strong> room or use <strong>fume extraction</strong>. Do not breathe the fumes.</li>
+          <li>Hold the work in a <strong>clamp or stand</strong>, not your fingers. Let joints <strong>cool</strong> before you touch them.</li>
+          <li>Wear <strong>eye protection</strong>. <strong>Wash your hands</strong> afterwards.</li>
+        </ul>
+      </div>
+      <p><strong>Permanent</strong> joints are soldered. <strong>Non-permanent</strong> joints use a prototype board, screw terminals, or a plug and socket.</p>
+      <div class="practice">
+        <span class="practice-tag">Practice 1</span>
+        <p class="stem">State two safety measures you must follow when soldering a circuit.</p>
+        <details class="reveal"><summary>Answer</summary>
+          <div class="reveal-body">Any two. Keep the iron in its stand when you are not using it. Solder in a well-ventilated room or use fume extraction. Clamp the work instead of holding it. Wear eye protection. Let joints cool before you touch them.</div>
+        </details>
+      </div>
+      <div class="practice sqa-item">
+        <span class="practice-tag">Past paper: 2026 Q2</span>
+        <p class="stem">State two safety precautions. <span class="marks">2 marks</span></p>
+        <a href="/assets/electronics/sqa-2026-q2-soldering.png" target="_blank" rel="noopener" aria-label="Open the question full size in a new tab"><img src="/assets/electronics/sqa-2026-q2-soldering.png" width="1062" height="70" loading="lazy" alt="Past paper question, 2 marks. State two safety precautions that must be taken when using a soldering iron."></a>
+        <details class="reveal"><summary>Marking instructions</summary>
+          <div class="reveal-body"><a href="/assets/electronics/sqa-2026-q2-soldering-mi.png" target="_blank" rel="noopener" aria-label="Open the marking instructions full size in a new tab"><img src="/assets/electronics/sqa-2026-q2-soldering-mi.png" width="1092" height="223" loading="lazy" alt="Marking instructions, any two from: wear eye protection; use the stand; use a heat proof mat; avoid breathing in fumes; well-ventilated room; hold the soldering iron correctly. Any acceptable alternative answer. Any mention of clothing needs a justification."></a></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="panel" id="cables" aria-labelledby="cables-title">
+      <h2 id="cables-title">Cable types</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> Learn one use for each of the four cable types.</p>
+      <p class="exam-ref">Past papers: <b>2021 Q2</b> <b>2018 Q2</b> · asked in 1 of 5 exam years</p>
+      <table class="dtable" aria-label="Cable types">
+        <thead><tr><th scope="col">Cable</th><th scope="col">What it is</th><th scope="col">A use</th></tr></thead>
+        <tbody>
+          <tr><td class="l"><strong>Multi-strand</strong></td><td class="l">Many thin strands. It bends without breaking.</td><td class="l">Connecting wire that has to flex</td></tr>
+          <tr><td class="l"><strong>Ribbon</strong></td><td class="l">Many cores side by side in a flat strip</td><td class="l">Neat connections between boards, computer cabling</td></tr>
+          <tr><td class="l"><strong>Co-axial</strong></td><td class="l">A screened signal cable that resists interference</td><td class="l">TV aerial and cable TV</td></tr>
+          <tr><td class="l"><strong>Fibre-optic</strong></td><td class="l">Carries data as light. Fast, and electrical interference does not affect it.</td><td class="l">Broadband and telephone lines</td></tr>
+        </tbody>
+      </table>
+      <div class="practice sqa-item">
+        <span class="practice-tag">Past paper: 2021 Q2</span>
+        <p class="stem">State a typical use for each cable. <span class="marks">2 marks</span></p>
+        <a href="/assets/electronics/sqa-2021-q2-cables.png" target="_blank" rel="noopener" aria-label="Open the question full size in a new tab"><img src="/assets/electronics/sqa-2021-q2-cables.png" width="937" height="470" loading="lazy" alt="Past paper question, 2 marks. Complete the table by stating a typical use for each cable type shown: fibre optic, with a photo of the cable, and ribbon cable, with a photo of the cable."></a>
+        <details class="reveal"><summary>Marking instructions</summary>
+          <div class="reveal-body"><a href="/assets/electronics/sqa-2021-q2-cables-mi.png" target="_blank" rel="noopener" aria-label="Open the marking instructions full size in a new tab"><img src="/assets/electronics/sqa-2021-q2-cables-mi.png" width="1093" height="262" loading="lazy" alt="Marking instructions, any two suitable answers. Fibre optic: cable TV, telephone cabling, secure landline communications cabling, broadband, 1 mark. Ribbon: computer cabling, internal connections inside mobile phones, computer peripheral cabling, 1 mark."></a></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="panel" id="wiring" aria-labelledby="wiring-title">
+      <h2 id="wiring-title">Wiring a build</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> Colour coding or numbering makes each wire easy to identify. That makes it quicker to connect and to find faults.</p>
+      <p class="exam-ref">Past papers: <b>2026 Q5(a)</b> <b>2026 Q5(b)(i)</b> <b>2025 Q6(a)</b> <b>2025 Q6(b)</b> <b>2019 Q2(b)(i)</b> <b>2019 Q2(b)(ii)</b> <b>Specimen Q2(a)</b> <b>Specimen Q2(c)</b> · asked in 3 of 5 exam years</p>
+      <table class="dtable" aria-label="Wiring conventions">
+        <thead><tr><th scope="col">Do this</th><th scope="col">Why, and where</th></tr></thead>
+        <tbody>
+          <tr><td class="l"><strong>Single-core</strong> wire</td><td class="l">For links and fixed connections <strong>on the board</strong>. It holds its shape and lies flat.</td></tr>
+          <tr><td class="l"><strong>Multicore (stranded)</strong> wire</td><td class="l">For <strong>flying leads</strong>: wires that move or flex, to switches and off-board parts. The core does not snap.</td></tr>
+          <tr><td class="l"><strong>Colour coding</strong></td><td class="l">Each signal can be seen at a glance: <strong>red = +</strong>, <strong>black = 0&nbsp;V</strong>, a different colour for each other signal.</td></tr>
+          <tr><td class="l"><strong>Joining separate boards</strong></td><td class="l">Use <strong>crimped connectors</strong> or <strong>terminal blocks</strong>, so boards can be linked and unplugged cleanly.</td></tr>
+          <tr><td class="l"><strong>Securing a bundle</strong></td><td class="l"><strong>Cable ties</strong>, <strong>spiral wrap</strong>, <strong>heat-shrink</strong>, <strong>cable lacing (a loom)</strong> or <strong>P-clips</strong>. Wires then do not pull on their joints, snag or get trapped.</td></tr>
+        </tbody>
+      </table>
+      <div class="notes">
+        <ul>
+          <li><strong>Where colour coding is used:</strong> mains plug wiring (brown = live, blue = neutral, green and yellow = earth), the red stripe on ribbon cable that marks pin 1, and resistor colour bands.</li>
+          <li><strong>Where numbering is used:</strong> numbered terminal blocks and network cables.</li>
+        </ul>
+      </div>
+      <div class="practice">
+        <span class="practice-tag">Practice 2</span>
+        <p class="stem">(a) A signal must travel a long way without picking up electrical interference. State a suitable cable. (b) State one way to secure a bundle of wires. (c) Give one advantage of colour coding wiring, and one example of where it is used.</p>
+        <details class="reveal"><summary>Answer</summary>
+          <div class="reveal-body">(a) <strong>Co-axial</strong> (screened) or <strong>fibre-optic</strong> cable. (b) A <strong>cable tie</strong>, <strong>spiral wrap</strong>, <strong>heat-shrink</strong>, <strong>cable lacing (a loom)</strong> or a <strong>P-clip</strong>. (c) Advantage: each wire is <strong>quick to identify</strong>, so it is easier to connect correctly and to trace faults. Example: <strong>mains plug wiring</strong>, the <strong>red stripe on ribbon cable</strong>, or <strong>numbered terminal blocks</strong>.</div>
+        </details>
+      </div>
+      <div class="practice sqa-item">
+        <span class="practice-tag">Past paper: 2025 Q6</span>
+        <p class="stem">Answer both parts. <span class="marks">2 marks</span></p>
+        <a href="/assets/electronics/sqa-2025-q6-wiring.png" target="_blank" rel="noopener" aria-label="Open the question full size in a new tab"><img src="/assets/electronics/sqa-2025-q6-wiring.png" width="1012" height="1010" loading="lazy" alt="Past paper question, 2 marks. A photo shows a stripboard joined to a motor by two wires with crimped connectors. The wiring technique used is crimping. (a) State another wiring technique that could have been used to secure the wires together, 1 mark. (b) State one method that could be used to identify the correct wiring between the stripboard and motor, 1 mark."></a>
+        <details class="reveal"><summary>Marking instructions</summary>
+          <div class="reveal-body"><a href="/assets/electronics/sqa-2025-q6-wiring-mi.png" target="_blank" rel="noopener" aria-label="Open the marking instructions full size in a new tab"><img src="/assets/electronics/sqa-2025-q6-wiring-mi.png" width="1092" height="380" loading="lazy" alt="Marking instructions. (a) Connector blocks or terminal blocks, 1 mark. Not accepted: cable ties, heat shrink, velcro straps, spiral wrap, or connector on its own. Solder and heat shrink together is accepted, and screw terminal. (b) Colour coding, or wire or cable numbering, 1 mark. Any other suitable response."></a></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="panel" id="boards" aria-labelledby="boards-title">
+      <h2 id="boards-title">Boards: prototype board, stripboard and PCB</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> Prototype board to try a circuit out. Stripboard for one permanent build. PCB to make many the same.</p>
+      <p class="exam-ref">Past papers: not yet asked. It is in the course specification.</p>
+      <table class="dtable" aria-label="Board types">
+        <thead><tr><th scope="col">Board</th><th scope="col">How parts join</th><th scope="col">Best for</th></tr></thead>
+        <tbody>
+          <tr><td class="l"><strong>Prototype board (breadboard)</strong></td><td class="l">Parts push in. Nothing is soldered.</td><td class="l">Trying a circuit out and changing it</td></tr>
+          <tr><td class="l"><strong>Stripboard</strong></td><td class="l">Soldered onto copper strips, with tracks cut where needed</td><td class="l">One permanent build</td></tr>
+          <tr><td class="l"><strong>PCB</strong></td><td class="l">Soldered to a printed copper layout</td><td class="l">Making many boards the same, reliably</td></tr>
+        </tbody>
+      </table>
+      <p>Plan a board with the <a href="/classes/electronics/board-tools.html">Board tools</a>. Turn a circuit into a layout on <a href="/classes/electronics/layout-diagrams.html">Layout diagrams</a>.</p>
+      <div class="practice">
+        <span class="practice-tag">Practice 3</span>
+        <p class="stem">State which board you would use to test an idea you will change several times. Explain why.</p>
+        <details class="reveal"><summary>Answer</summary>
+          <div class="reveal-body">A <strong>prototype board (breadboard)</strong>. Parts push in and pull out without soldering, so the circuit is quick to change.</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="panel" id="check" aria-labelledby="check-title">
+      <h2 id="check-title">Check your understanding</h2>
+      <p>Pick an answer to see feedback on it. You can then try the others. Your score counts first tries only.</p>
+      <div id="quiz" aria-label="Multiple choice questions"></div>
+      <div class="btnrow">
+        <button class="btn primary" id="quiz-mark" type="button">Mark answers</button>
+        <button class="btn" id="quiz-reset" type="button">Reset</button>
+      </div>
+      <div class="score" id="quiz-score" aria-live="polite"></div>
+
+      <h3>How sure are you?</h3>
+      <p class="muted">Tap Red, Amber or Green for each.</p>
+      <div id="rag" aria-label="Red amber green self assessment"></div>
+      <div class="btnrow"><button class="btn" id="rag-reset" type="button">Clear RAG</button></div>
+      <div class="rag-summary" id="rag-summary" aria-live="polite"></div>
+    </section>
+
+    <section class="next-steps" id="next" aria-labelledby="next-title">
+      <h2 class="section-title" id="next-title">Practise and on the bench</h2>
+      <div class="ruled is-tools">
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/resistor-codes.html"><span>Resistor colour codes</span></a>
+          <p class="rc-line">Read a colour code and choose a board.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/layout-diagrams.html"><span>Layout diagrams</span></a>
+          <p class="rc-line">Turn a circuit diagram into a stripboard layout, and back.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/testing-tools.html"><span>Testing</span></a>
+          <p class="rc-line">Check a board before you switch it on.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/assets/electronics/revision/n5-practical-electronics-exam-practice.pdf" target="_blank" rel="noopener"><span>Exam Practice by topic</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+          <p class="rc-line">Practise: the construction questions, with the marking. PDF.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/glossary.html"><span>Glossary</span></a>
+          <p class="rc-line">Every Electronics word in one place.</p>
+        </div>
+      </div>
+    </section>
+    <p class="credit-line" data-credit-note><a href="/classes/credits.html">Sources &amp; credits</a> · R Stewart - December 2026</p>
+  </main>
+
+  {% include site-footer.html %}
+
+  <script>
+  window.EL_THEORY = {
+    key: "el-wire-",
+    qs: [
+      { q: "A safe soldering practice is to",
+        o: ["hold the work in your fingers", "leave the iron on the bench", "keep the iron in its stand when not used", "blow on the joint to cool it"], a: 2,
+        f: [
+          "The work gets hot. Hold it in a clamp or stand.",
+          "An iron left on the bench can burn you or the bench. Put it in its stand.",
+          "Right. The stand keeps the hot tip away from hands and the bench.",
+          "Blowing can spray solder and moves the joint before it sets. Let it cool."
+        ] },
+      { q: "A screened cable that resists electrical interference is",
+        o: ["ribbon", "multi-strand", "co-axial", "single-core"], a: 2,
+        f: [
+          "Ribbon cable is many cores side by side, with no screen.",
+          "Multi-strand wire is flexible but has no screen.",
+          "Right. Co-axial cable has a screen round the core, so interference is kept out.",
+          "Single-core wire has no screen."
+        ] },
+      { q: "A valid way to secure a bundle of wires is",
+        o: ["a cable tie or loom", "extra solder", "a fuse", "a bigger battery"], a: 0,
+        f: [
+          "Right. A cable tie or loom holds the wires together so they do not pull on their joints.",
+          "Solder joins a wire to a board. It does not hold a bundle together.",
+          "A fuse protects a circuit from too much current. It does not hold wires.",
+          "The battery has nothing to do with how the wires are held."
+        ] },
+      { q: "A joint that can be undone is made with",
+        o: ["solder", "a screw terminal", "a PCB track", "heat-shrink"], a: 1,
+        f: [
+          "Soldering makes a permanent joint.",
+          "Right. Loosen the screw and the wire comes out.",
+          "A PCB track is part of the board. It is not a joint you undo.",
+          "Heat-shrink covers a joint. It does not make one you can undo."
+        ] },
+      { q: "To test an idea you will change many times, the best board is",
+        o: ["PCB", "stripboard", "prototype board", "fibreglass"], a: 2,
+        f: [
+          "A PCB is for making many boards the same. You cannot change it easily.",
+          "Stripboard is soldered, so each change means unsoldering.",
+          "Right. Parts push in and pull out with no soldering.",
+          "Fibreglass is what a PCB is made from. It is not a type of board you build on."
+        ] }
+    ],
+    crit: [
+      "State two safety measures for soldering.",
+      "Name cable types, ways to secure wires, and the use of colour coding.",
+      "Say which joints are permanent and which are not.",
+      "Choose between prototype board, stripboard and PCB."
+    ]
+  };
+  </script>
+</body>
+</html>

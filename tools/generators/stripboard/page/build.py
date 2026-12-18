@@ -98,7 +98,7 @@ def render(v):
     # existed.  READ = the dyslexia-standard styling (the `reading` variants,
     # 29 Sep 2026); PLAN = planner-only copy.
     # ownership line (global CLAUDE.md §6): month last revised, beside the credit note
-    month = "December 2026" if v["id"] == "plan" else "October 2026"
+    month = "December 2026"  # Toolbox shell, 17 Dec 2026
     p = p.replace("@@OWNER@@", f" R Stewart - {month}" if v.get("reading") else "", 1)
     # every page links the planner's guide (RS, 17 Oct 2026); only the planner calls it "this planner"
     if v["id"] == "plan":
@@ -115,7 +115,7 @@ def render(v):
         else:
             p = re.sub(r"^[ \t]*/\*@%s\*/[ \t]*\n.*?^[ \t]*/\*@/%s\*/[ \t]*\n" % (tag, tag), "", p, flags=re.M | re.S)
     if v.get("reading"):
-        p = re.sub(r"^<body>$", '<body class="v-read">', p, count=1, flags=re.M)
+        p = re.sub(r'^<body class="', '<body class="v-read ', p, count=1, flags=re.M)
     # `beta` drives the beta notice and the version chip; `features` the
     # Free-build tools.  Absent means off.  No variant is in beta now.
     cfg = "{ id: \"%s\", modes: %s, boards: %s, beta: %s, features: %s }" % (

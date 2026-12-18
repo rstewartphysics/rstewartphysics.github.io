@@ -1,7 +1,7 @@
 ---
 layout: none
-title: Lesson 2 The comparator — Timers and Comparators · National 5 Electronics
-search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage divider, logic indicator, Yenka, Threshold Hunter
+title: The comparator · National 5 Electronics
+search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage divider, logic indicator, Yenka, Threshold Hunter, unit 5
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -9,40 +9,25 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#e8fbf5" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#06140f" media="(prefers-color-scheme: dark)" />
-  <title>Lesson 2 The comparator — Timers and Comparators · National 5 Electronics</title>
+  <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1a1614" media="(prefers-color-scheme: dark)" />
+  <title>The comparator · National 5 Electronics</title>
+  <meta name="description" content="National 5 Electronics unit 5, Lesson 2: how an op-amp comparator switches an LED on when it gets hot, how to describe one, and the comparator bench." />
   {% include site-head-icons.html %}
 
   <link rel="stylesheet" href="/assets/css/site-menu.css">
-  <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261126b">
+  <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261201b">
   <link rel="stylesheet" href="/assets/css/electronics.css?v=el-20261119a">
   <link rel="stylesheet" href="/assets/css/sims.css?v=sim-20261013a">
-  <link rel="stylesheet" href="/assets/css/reading.css">
-  <script src="/assets/js/site-menu.js" defer></script>
-  <script src="/assets/js/progress.js" defer></script>
-  <script src="/assets/js/progress/electronics.js?v=pe-20261028b" defer></script>
-  <script src="/assets/js/widget-kit.js?v=wk-20261013a" defer></script>
-  <script src="/assets/js/electronics-theory.js?v=elt-20261017a" defer></script>
-  <script src="/assets/js/comparator-bench.js?v=cb-20261027a" defer></script>
+  <link rel="stylesheet" href="/assets/css/sbd-figs.css?v=sf-20261217a">
+  <link rel="stylesheet" href="/assets/css/elec-learn.css?v=ell-20261218b">
+  <link rel="stylesheet" href="/assets/css/elec-themes.css?v=elt-20261218a">
+  <link rel="stylesheet" href="/assets/css/site-ui.css">
   <style>
-    .concept-tag { display:inline-block; font-size:.72rem; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:var(--accent-2); margin-bottom:.1rem; }
-    .backlink { display: inline-flex; align-items: center; gap: .4rem; font-weight: 900; color: var(--accent-2); text-decoration: none; margin-bottom: .5rem; min-height: 44px; }
-    .notes { color: var(--muted); font-weight: 800; line-height: 1.6; }
-    .notes ul { padding-left: 1.1rem; margin: .4rem 0 0; }
-    .notes li { margin: .3rem 0; }
-    .notes p { margin: .5rem 0 0; }
-    .notes p:first-child { margin-top: 0; }
-    .notes strong { color: var(--text); }
-    .notes a { color: var(--accent-2); font-weight: 900; }
-    .panel h3 { font-weight: 900; margin: 1.2rem 0 .3rem; }
-
-    .keywords { border: 1px solid var(--border-accent); border-radius: 12px; background: var(--surface-2); padding: .65rem .85rem; margin: .7rem 0; }
-    .keywords h3 { margin: 0 0 .35rem; font-size: .74rem; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: var(--accent-2); }
-    .keywords dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .25rem .7rem; }
-    .keywords dt { font-weight: 900; color: var(--text); }
-    .keywords dd { margin: 0; font-weight: 800; color: var(--muted); }
-
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; }
+    body { margin: 0; overflow-x: hidden; }
+    img, iframe { max-width: 100%; height: auto; display: block; }
     /* words and picture together */
     .dual { display: grid; gap: 1rem 1.4rem; align-items: start; margin: .9rem 0 0; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
     .dual.fig-wide { grid-template-columns: minmax(0,2fr) minmax(0,3fr); }
@@ -89,38 +74,18 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
     .circ .is-dim { opacity: .2; }
     .circ .is-hi .w, .circ .is-hi .res, .circ .is-hi .opa, .circ .is-hi .led { stroke: var(--accent-2); }
     .circ .is-hi text { fill: var(--accent-2); }
+    /* circuit symbols as the papers draw them (DRAWING-RULES §6, 17 Dec 2026): 1 pt lines are 1.5 units here */
+    :is(.circ, .symfig) .w, :is(.circ, .symfig) .thin { stroke-width: 1.5; }
+    :is(.circ, .symfig) .plate { stroke-width: 2.25; stroke-linecap: butt; }
+    :is(.circ, .symfig) :is(.res, .ic, .led, .term, .mtr, .opa) { stroke-width: 1.5; }
+    :is(.circ, .symfig) .hair { stroke-width: .75; }
+    :is(.circ, .symfig) .knock { fill: var(--card); }
+    :is(.circ, .symfig) .dot { fill: var(--text); stroke: var(--text); stroke-width: 1.5; }
 
     /* the diagram guide */
-    .guide-card { margin-top: .7rem; border: 1px solid var(--border-accent); border-left: 5px solid var(--accent); border-radius: 12px; background: var(--surface-2); padding: .65rem .85rem; }
-    .guide-card h4 { margin: 0 0 .3rem; font-size: 1.05rem; font-weight: 900; color: var(--text); }
+    .guide-card h3 { margin: 0 0 .3rem; font-size: 1.05rem; font-weight: 900; color: var(--text); }
     .guide-card p { margin: .3rem 0 0; font-weight: 800; color: var(--muted); line-height: 1.5; }
     .guide-card p strong { color: var(--text); }
-
-    /* formula */
-    .eq-card { border: 1px solid var(--border-accent); border-left: 5px solid var(--accent); border-radius: 12px; background: var(--surface-2); padding: .75rem .9rem; margin-top: .8rem; }
-    .eq-name { font-weight: 900; color: var(--accent-2); }
-    .eq-formula { font-family: "Times New Roman", Times, Georgia, serif; font-size: 1.55rem; font-weight: 700; color: var(--text); text-align: center; margin: .55rem 0 .4rem; }
-    .eq-formula .frac { margin: 0 .2rem; }
-    .eq-formula var, .calc var { font-style: italic; font-family: inherit; }
-    .eq-desc { font-size: .95rem; font-weight: 800; color: var(--muted); text-align: center; }
-    .frac { display: inline-flex; flex-direction: column; text-align: center; vertical-align: middle; line-height: 1.1; }
-    .frac > span { padding: 0 .4em; }
-    .frac > .fr-n { border-bottom: 2.5px solid currentColor; padding-bottom: 1px; }
-    .frac > .fr-d { padding-top: 1px; }
-    .example { margin-top: 1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: .75rem .9rem; }
-    .ex-type { display: block; font-size: .74rem; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: var(--accent-2); margin-bottom: .3rem; }
-    .ex-q { display: block; font-weight: 900; color: var(--text); margin-bottom: .6rem; }
-    .calc { display: inline-grid; grid-template-columns: auto auto auto auto; gap: .32rem .6rem; text-align: left; font-family: "Times New Roman", Times, Georgia, serif; font-weight: 600; color: var(--text); font-size: 1.2rem; }
-    .calc-row { display: contents; }
-    .calc .lhs { text-align: right; white-space: nowrap; }
-    .calc .note-cell { font-family: var(--font-stack, "Trebuchet MS", sans-serif); font-weight: 800; font-size: .9rem; color: var(--accent-2); align-self: center; }
-    .calc .note-cell:not(:empty)::before { content: "← "; }
-    @media (max-width: 600px) {
-      .calc { grid-template-columns: auto auto auto; }
-      .calc .note-cell { grid-column: 1 / -1; }
-      .calc .note-cell:empty { display: none; }
-      .calc .note-cell:not(:empty)::before { content: "↳ "; }
-    }
 
     /* two cases, a figure each */
     .cases { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(min(240px,100%), 1fr)); margin-top: .8rem; }
@@ -130,43 +95,6 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
     .case h3 { margin: .1rem 0 .4rem; }
     .case .chk-list { margin-top: .2rem; }
     .case p strong { color: var(--text); }
-
-    .dtable { width: 100%; border-collapse: collapse; margin-top: .6rem; font-weight: 800; color: var(--text); }
-    .dtable th, .dtable td { border: 1px solid var(--border); padding: .45rem .6rem; text-align: left; vertical-align: top; }
-    .dtable thead th { background: var(--surface-2); }
-    .tbl-wrap { overflow-x: auto; }
-
-    .practice { border: 1px solid var(--border-accent); border-left: 5px solid var(--accent); border-radius: 12px; background: var(--surface-2); padding: .75rem .9rem; margin-top: 1rem; }
-    .practice-tag { display: inline-block; font-size: .72rem; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: #fff; background: linear-gradient(135deg, #008063, #00604a); padding: 3px 10px; border-radius: 999px; margin-bottom: .4rem; }
-    .stem { margin: .6rem 0 0; font-weight: 900; color: var(--text); }
-    .stem:first-of-type { margin-top: .15rem; }
-    .practice ul.data { margin: .3rem 0 0; padding-left: 1.3rem; font-weight: 800; color: var(--text); }
-    details.reveal { margin-top: .5rem; border: 1px solid var(--border-accent); border-radius: 10px; overflow: hidden; background: var(--card); }
-    details.reveal > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: .5rem; min-height: 44px; padding: .6rem .8rem; font-weight: 900; color: var(--text); background: var(--surface-2); }
-    details.reveal > summary::-webkit-details-marker { display: none; }
-    details.reveal > summary::after { content: "▾"; margin-left: auto; font-weight: 900; opacity: .8; transition: transform .18s ease; }
-    details.reveal[open] > summary::after { transform: rotate(180deg); }
-    details.reveal .reveal-body { padding: .65rem .8rem; color: var(--muted); font-weight: 800; line-height: 1.55; }
-    details.reveal .reveal-body strong { color: var(--text); }
-    details.reveal .reveal-body ul { margin: .2rem 0 0; padding-left: 1.2rem; }
-    details.reveal .reveal-body p { margin: .3rem 0 0; }
-    details.reveal .reveal-body p:first-child { margin-top: 0; }
-
-    .note { border-left: 4px solid var(--warm); background: var(--surface-2); padding: .55rem .8rem; border-radius: 0 10px 10px 0; margin-top: .8rem; font-weight: 800; color: var(--muted); }
-    .note strong { color: var(--text); }
-    .chk-list { margin: .5rem 0 0; padding-left: 1.4rem; }
-    .chk-list li { margin: .35rem 0; font-weight: 800; color: var(--text); }
-
-    .cando { border: 1px solid var(--border-accent); border-radius: 12px; background: var(--surface-2); padding: .65rem .85rem; margin-top: 1rem; }
-    .cando h3 { margin: 0 0 .35rem; font-size: .74rem; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: #15803d; }
-    .cando ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .25rem; }
-    .cando li { position: relative; padding-left: 1.6rem; font-weight: 800; color: var(--text); line-height: 1.4; }
-    .cando li::before { content: "✓"; position: absolute; left: 0; top: 0; color: #15803d; font-weight: 900; }
-    @media (prefers-color-scheme: dark) { .cando h3, .cando li::before { color: #5dd693; } }
-
-    .booklet-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 48px; padding: .6rem 1rem; margin-top: .6rem; border-radius: 10px; border: 1px solid var(--border-accent); background: var(--card); color: var(--accent-2); font-weight: 900; text-decoration: none; }
-    .booklet-link:hover, .booklet-link:focus-visible { border-color: var(--border-strong); text-decoration: underline; }
-    .booklet-link svg { width: 30px; height: 30px; flex: none; }
 
     /* the comparator bench */
     .sim [hidden] { display: none !important; }
@@ -179,43 +107,10 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
     .th { border-top: 1px solid var(--border); padding-top: .6rem; display: grid; gap: .5rem; }
     .th-q { margin: 0; font-weight: 900; color: var(--text); line-height: 1.45; }
     .th-fb p { margin: 0; font-weight: 800; color: var(--text); line-height: 1.5; }
-    .th-fb .is-right { border-left: 4px solid #15803d; padding-left: .5rem; }
-    .th-fb .is-wrong { border-left: 4px solid var(--warm); padding-left: .5rem; }
+    .th-fb .is-right { border: 1px solid #15803d; border-radius: 6px; padding: .4rem .6rem; }
+    .th-fb .is-wrong { border: 1px solid var(--warm); border-radius: 6px; padding: .4rem .6rem; }
     .th-score { margin: 0; font-weight: 900; color: var(--text); }
-    body.reading main :is(.reveal-body, .backlink, .booklet-link, .guide-card p, .case p, .th-q, .th-fb p, .rag-item .crit, .rag-summary, .score, .ex-q, .eq-name, .eq-desc, .calc .note-cell) { font-size: 1.125rem; }
-    body.reading #cmpBench :is(.sim-name, .sim-out .k, .sim-out .v) { font-size: 1.125rem; line-height: 1.5; }
     #cmpBench .sim-q { line-height: 1.5; }
-
-    /* quiz + RAG (behaviour: electronics-theory.js) */
-    .q { margin-top: .9rem; padding: .8rem; border: 1px solid var(--border-soft); border-radius: 12px; background: var(--card); }
-    .q p.qstem { margin: 0 0 .5rem; font-weight: 900; color: var(--text); }
-    .opt { display: block; padding: .65rem .6rem; border-radius: 8px; border: 1px solid var(--border-soft); margin-bottom: .4rem; font-weight: 800; color: var(--text); cursor: pointer; }
-    .opt input { margin-right: .5rem; }
-    .opt.correct { border-color: #15803d; background: rgba(21,128,61,.12); }
-    .opt.wrong { border-color: var(--warm); background: rgba(194,65,12,.12); }
-    .opt .mark-note { font-weight: 900; white-space: nowrap; margin-left: .4rem; }
-    .opt-fb { margin: .2rem 0 0; padding: .55rem .75rem; border-radius: 10px; border-left: 4px solid var(--border-accent); background: var(--surface-2); font-weight: 800; color: var(--text); line-height: 1.5; }
-    .opt-fb:empty { display: none; }
-    .opt-fb.is-right { border-left-color: #15803d; }
-    .opt-fb.is-wrong { border-left-color: var(--warm); }
-    .opt.correct .mark-note { color: #15803d; }
-    .opt.wrong .mark-note { color: var(--warm); }
-    @media (prefers-color-scheme: dark) { .opt.correct .mark-note { color: #5dd693; } .opt.correct { border-color: #5dd693; } }
-    .score { font-weight: 900; margin-top: .6rem; color: var(--text); }
-    .btn { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .55rem .95rem; border-radius: 10px; border: 1px solid var(--border-accent); background: var(--card); color: var(--text); font-weight: 900; cursor: pointer; font-family: inherit; font-size: 1rem; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-    .btn:hover { border-color: var(--border-strong); }
-    .btn.primary { background: linear-gradient(135deg, #008063, #00604a); color: #fff; border-color: transparent; }
-    .btn:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
-    .btnrow { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
-    .rag-item { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .55rem 0; border-bottom: 1px solid var(--border-soft); }
-    .rag-item .crit { flex: 1; min-width: 200px; font-weight: 800; color: var(--text); }
-    .rag-btns { display: inline-flex; gap: .35rem; }
-    .rag-btns button { min-width: 44px; min-height: 44px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 900; cursor: pointer; font-family: inherit; }
-    .rag-btns button[data-on="R"][aria-pressed="true"] { background: #c2410c; color: #fff; border-color: transparent; }
-    .rag-btns button[data-on="A"][aria-pressed="true"] { background: #b45309; color: #fff; border-color: transparent; }
-    .rag-btns button[data-on="G"][aria-pressed="true"] { background: #15803d; color: #fff; border-color: transparent; }
-    .rag-btns button[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: 2px; }
-    .rag-summary { margin-top: .7rem; font-weight: 900; color: var(--text); }
 
     /* picture glossary */
     .gloss { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(min(300px,100%), 1fr)); margin-top: .7rem; }
@@ -224,66 +119,102 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
     .gloss-term { margin: 0; font-weight: 900; color: var(--text); }
     .gloss-def { margin: .15rem 0 0; font-weight: 800; color: var(--muted); }
 
-    .topic-link.soon { opacity: .75; cursor: default; }
-    .topic-link.soon .soon-tag { margin-left: auto; font-size: .85rem; font-weight: 900; color: var(--muted); }
-
+    .guide-card { margin-top: .7rem; border: 1px solid var(--rule); border-radius: var(--r, 8px); background: var(--card); padding: .7rem .85rem; }
+    .guide-card h3 { margin: 0 0 .3rem; font-size: 1.05rem; font-weight: 900; color: var(--text); }
+    .guide-card p { margin: .3rem 0 0; font-weight: 800; color: var(--muted); line-height: 1.5; }
+    .guide-card p strong { color: var(--text); }
+    .case ul { margin: .2rem 0 0; padding-left: 1.2rem; font-weight: 800; color: var(--text); }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
     }
-    @media print {
-      .backlink, .btnrow, #siteMenuButton, footer, .sim { display: none !important; }
-      .panel, .practice { box-shadow: none; break-inside: avoid; }
-      details.reveal > summary::after { content: ""; }
-      body { background: #fff; }
-    }
   </style>
+  <script src="/assets/js/site-menu.js" defer></script>
+  <script src="/assets/js/site-ui.js" defer></script>
+  <script src="/assets/js/progress.js" defer></script>
+  <script src="/assets/js/progress/electronics.js?v=pe-20261218a" defer></script>
+  <script src="/assets/js/widget-kit.js?v=wk-20261013a" defer></script>
+  <script src="/assets/js/electronics-theory.js?v=elt-20261217a" defer></script>
+  <script src="/assets/js/comparator-bench.js?v=cb-20261027a" defer></script>
+  <script src="/assets/js/board-figure.js?v=bf-20261214a" defer></script>
+  <script src="/assets/js/elec-pair.js?v=ep-20261214a" defer></script>
+  <script src="/assets/js/revise-check.js" defer></script>
 </head>
 
-<body class="reading">
+<body class="ui legacy-map unit-elec-u5 theme-elec-u5">
   {% include site-menu.html %}
 
-  {% include band-banner.html s="elec" title="Lesson 2 · The comparator" sub="The op-amp comparator: how a thermistor circuit switches an LED on when it gets hot." %}
+  {% include band-banner.html s="elec-u5" mark="elec" art="elec-u5" title="The comparator" sub="Unit 5 Timers and comparators, Lesson 2" %}
+
+  <div class="subnav-wrap">
+    <nav class="subnav" aria-label="On this page">
+      <div class="subnav-links">
+        <a class="subnav-link is-back" href="/classes/electronics/timers-and-comparators.html"><span aria-hidden="true">←</span><span class="sn-long">&nbsp;Unit 5</span><span class="visually-hidden"> Back to unit 5, Timers and comparators</span></a>
+        <a class="subnav-link" href="#compare">Comparator</a>
+        <a class="subnav-link" href="#dividers">Dividers</a>
+        <a class="subnav-link" href="#how">How it works</a>
+        <a class="subnav-link" href="#bench">Bench</a>
+        <a class="subnav-link" href="#yenka">Yenka</a>
+        <a class="subnav-link" href="#versus">Or a transistor?</a>
+        <a class="subnav-link" href="#check">Check</a>
+      </div>
+      <span class="subnav-count" data-prog-count="cmp-th"></span>
+    </nav>
+  </div>
 
   <main class="page-wrap" id="mainContent">
-    <a class="backlink" href="/classes/electronics/timers-and-comparators.html"><span aria-hidden="true">&larr;</span> Timers &amp; comparators</a>
+    <details class="sc-box" open data-rt-store="el-ican-u5-comparator" aria-label="Success criteria">
+      <summary><span>Success criteria</span><span class="rt-tag" data-rt-count="cmp">0/5</span></summary>
+      <div class="rt-list">
+        <label><input type="checkbox" data-rt-lesson="cmp" data-rt-key="cmp-1"><span>I can state when the output of a comparator is high and when it is low.</span></label>
+        <label><input type="checkbox" data-rt-lesson="cmp" data-rt-key="cmp-2"><span>I can calculate the voltage from a voltage divider.</span></label>
+        <label><input type="checkbox" data-rt-lesson="cmp" data-rt-key="cmp-3"><span>I can describe how a thermistor comparator circuit works, one step for each mark.</span></label>
+        <label><input type="checkbox" data-rt-lesson="cmp" data-rt-key="cmp-4"><span>I can test a comparator in Yenka with voltmeters and a logic indicator.</span></label>
+        <label><input type="checkbox" data-rt-lesson="cmp" data-rt-key="cmp-5"><span>I can give an advantage and a disadvantage of a comparator and of a transistor switch.</span></label>
+      </div>
+      <p class="rt-total"></p><div class="rt-bar"><div></div></div>
+      <button class="rt-reset" type="button" hidden>Clear all ticks</button>
+    </details>
 
-    <div class="panel-pair">
-      <section class="panel" aria-labelledby="learn-title">
-        <h2 id="learn-title">In this lesson</h2>
-        <ul class="chk-list">
-          <li>Say when a comparator's output is high.</li>
-          <li>Calculate a voltage from a divider.</li>
-          <li>Describe how a thermistor comparator works.</li>
-          <li>Test a comparator in Yenka.</li>
-          <li>Compare a comparator with a transistor switch.</li>
-        </ul>
-      </section>
-      <section class="panel" aria-labelledby="book-title">
-        <h2 id="book-title">Booklet and slides</h2>
-        <p>Lesson 2 is the second lesson in the booklet. Your tasks and exam questions are there.</p>
-        <a class="booklet-link" href="/assets/electronics/block6/n5-electronics-block6-timers-and-comparators.pdf" target="_blank" rel="noopener" aria-label="Block 6 booklet, Timers and comparators, PDF, 35 pages. Opens in a new tab">
-          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="10" y="6" width="28" height="36" rx="3" style="fill:none;stroke:currentColor;stroke-width:3"/><path d="M16 16h16M16 23h16M16 30h10" style="stroke:currentColor;stroke-width:3;stroke-linecap:round"/></svg>
-          Block 6 booklet (PDF) <span aria-hidden="true">↗</span>
-        </a>
-        <a class="booklet-link" href="/classes/electronics/slides.html#b6-l2" aria-label="Lesson 2 slides, The comparator, on the slides page">
-          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="6" y="9" width="36" height="24" rx="3" style="fill:none;stroke:currentColor;stroke-width:3"/><path d="M24 33v7M16 40h16" style="stroke:currentColor;stroke-width:3;stroke-linecap:round"/></svg>
-          Lesson slides <span aria-hidden="true">→</span>
-        </a>
-      </section>
-    </div>
+    <section class="panel" id="parts" aria-labelledby="parts-title">
+      <h2 id="parts-title">Symbols and footprints</h2>
+      <table class="symtable">
+        <thead><tr><th scope="col">Part</th><th scope="col">Symbol</th><th scope="col">On stripboard</th><th scope="col">Legs</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">741 op-amp<span class="sym-job">Used as a comparator. Compares two voltages and switches its output.</span></th><td class="sym-pic" role="img" aria-label="Op-amp symbol: a triangle with the − input at the top left, the + input at the bottom left, the output at the point, and a supply lead at the top and bottom.">{% include elec-figs/sym-opamp.svg %}</td><td class="sym-pic fp-pic" role="img" aria-label="An 8-pin chip across the cut tracks: pins 1 to 4 down the left, pins 8 to 5 up the right, the notch at the top.">{% include elec-figs/fp-ic8.svg %}</td><td>8 pins. Notch at the top: pin 1 is top left. Pin numbers are on the data sheet below.</td></tr>
+          <tr><th scope="row">Thermistor<span class="sym-job">Senses temperature. Hotter: less resistance.</span></th><td class="sym-pic" role="img" aria-label="Thermistor symbol: a resistor rectangle with a line through it, bent at one end.">{% include elec-figs/sym-ther.svg %}</td><td class="sym-pic fp-pic" role="img" aria-label="A thermistor lying along one track.">{% include elec-figs/fp-ther.svg %}</td><td>Two legs. Either way round.</td></tr>
+          <tr><th scope="row">Variable resistor<span class="sym-job">A resistor you can adjust. Sets the temperature that switches.</span></th><td class="sym-pic" role="img" aria-label="Variable resistor symbol: a resistor rectangle with an arrow through it.">{% include elec-figs/sym-vres.svg %}</td><td class="sym-pic fp-pic" role="img" aria-label="A preset with three legs in a row.">{% include elec-figs/fp-vres.svg %}</td><td>Three legs: two ends and the wiper (the middle leg). We use the wiper and one end.</td></tr>
+          <tr><th scope="row">Resistor<span class="sym-job">Sets the current. Its value does not change.</span></th><td class="sym-pic" role="img" aria-label="Resistor symbol: a plain rectangle.">{% include elec-figs/sym-res.svg %}</td><td class="sym-pic fp-pic" role="img" aria-label="A resistor lying along one track.">{% include elec-figs/fp-res.svg %}</td><td>Two legs. Either way round.</td></tr>
+          <tr><th scope="row">LDR<span class="sym-job">Light-dependent resistor. Darker: more resistance.</span></th><td class="sym-pic" role="img" aria-label="LDR symbol: a resistor rectangle with two arrows pointing at it.">{% include elec-figs/sym-ldr.svg %}</td><td class="sym-pic fp-pic" role="img" aria-label="An LDR across two holes.">{% include elec-figs/fp-ldr.svg %}</td><td>Two legs. Either way round.</td></tr>
+          <tr><th scope="row">LED<span class="sym-job">Gives out light when current flows through it from + to −. Always has a resistor in series.</span></th><td class="sym-pic" role="img" aria-label="LED symbol: a diode triangle and bar with two arrows pointing away.">{% include elec-figs/sym-led.svg %}</td><td class="sym-pic fp-pic" role="img" aria-label="An LED across two holes.">{% include elec-figs/fp-led.svg %}</td><td>Anode (+): the longer leg. Cathode (−): the shorter leg, by the flat edge.</td></tr>
+        </tbody>
+      </table>
+    </section>
 
-    <!-- ================= CONCEPT 1 ================= -->
     <section class="panel" id="compare" aria-labelledby="compare-title">
-      <span class="concept-tag">Concept 1</span>
       <h2 id="compare-title">What a comparator does</h2>
-      <div class="keywords" aria-label="Key words for this concept">
+      <p class="keypoint"><span class="kp-tag">Key point</span> A comparator compares two voltages. When the + input is bigger, the output is high. When the − input is bigger, the output is low. You must be able to describe this circuit in the exam.</p>
+      <p class="exam-ref">Past papers: <b>2024 Q9(c)</b></p>
+      <div class="keywords" aria-label="Key words for this lesson">
         <h3>Key words</h3>
-        <dl>
-          <dt>Comparator</dt><dd>compares two voltages and switches its output.</dd>
-          <dt>Op-amp</dt><dd>the chip used as a comparator. Ours is the 741.</dd>
-          <dt>+ input</dt><dd>pin 3. Also called the non-inverting input.</dd>
-          <dt>− input</dt><dd>pin 2. Also called the inverting input.</dd>
-        </dl>
+        <table class="kwtable">
+          <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Comparator</th><td>Compares two voltages and switches its output high or low.</td></tr>
+            <tr><th scope="row">Op-amp</th><td>The chip used as a comparator. Ours is the 741.</td></tr>
+            <tr><th scope="row">+ input</th><td>Pin 3. Also called the non-inverting input.</td></tr>
+            <tr><th scope="row">− input</th><td>Pin 2. Also called the inverting input.</td></tr>
+            <tr><th scope="row">Voltage divider</th><td>Two resistors in series. They share the supply voltage.</td></tr>
+            <tr><th scope="row">Thermistor</th><td>Its resistance falls as it warms up.</td></tr>
+            <tr><th scope="row"><var>V</var><sub>in</sub></th><td>The input voltage. It changes with temperature.</td></tr>
+            <tr><th scope="row"><var>V</var><sub>ref</sub></th><td>The reference voltage. It stays the same. Exam papers may call it <var>V</var><sub>x</sub>.</td></tr>
+            <tr><th scope="row">Variable resistor</th><td>A resistor you can adjust. VR1 sets the temperature at which LED1 comes on.</td></tr>
+            <tr><th scope="row">Describe</th><td>Give the steps in order. Each step is worth one mark.</td></tr>
+            <tr><th scope="row">Voltmeter</th><td>Measures the voltage at a point. Connect it from the point to 0 V.</td></tr>
+            <tr><th scope="row">Logic indicator</th><td>Shows the logic level. In Yenka, <strong>red = high</strong> and <strong>white = low</strong>.</td></tr>
+            <tr><th scope="row">Transistor switch</th><td>A divider feeds the base of a transistor. It switches on when the base reaches about 0.7 V.</td></tr>
+            <tr><th scope="row">Switching point</th><td>The temperature (or light level) at which the output comes on.</td></tr>
+          </tbody>
+        </table>
       </div>
       <div class="dual">
         <div class="notes">
@@ -295,38 +226,22 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
           <p>The output has only these two states. It switches from one to the other. It is a digital output.</p>
           <p>Pin 7 goes to <strong>+9 V</strong> and pin 4 to <strong>0 V</strong>. These power the chip.</p>
         </div>
-        <figure>
-          <div class="fig-card">
-            <svg class="fig" viewBox="0 0 360 230" role="img" aria-label="The 741 op-amp symbol: a triangle. The − input is pin 2 at the top left. The + input is pin 3 at the bottom left. The output is pin 6 at the point on the right. Pin 7 at the top goes to +9 V. Pin 4 at the bottom goes to 0 V.">
-              <path class="w" d="M62 75 H110 M62 145 H110 M250 110 H322 M180 75 V24 M180 145 V196"/>
-              <path class="opa" d="M110 40 L250 110 L110 180 Z"/>
-              <text class="big" x="120" y="82">−</text><text class="big" x="118" y="152">+</text>
-              <text x="162" y="116">741</text>
-              <text x="54" y="80" text-anchor="end">− input</text><text x="54" y="150" text-anchor="end">+ input</text>
-              <text class="sm ink2" x="86" y="68" text-anchor="middle">2</text><text class="sm ink2" x="86" y="138" text-anchor="middle">3</text>
-              <text class="sm ink2" x="286" y="102" text-anchor="middle">6</text>
-              <text class="sm ink2" x="190" y="48">7</text><text class="sm ink2" x="190" y="182">4</text>
-              <text x="180" y="16" text-anchor="middle">+9 V</text><text x="180" y="216" text-anchor="middle">0 V</text>
-              <text x="300" y="132" text-anchor="middle">output</text>
-            </svg>
-          </div>
-          <figcaption>The 741 op-amp. Pin numbers in green.</figcaption>
-        </figure>
+        <figure class="figure sqa-fig ds-fig"><a href="/assets/electronics/sqa-datasheet-2026-741.png" target="_blank" rel="noopener" aria-label="Open the 741 pin-out full size in a new tab"><img src="/assets/electronics/sqa-datasheet-2026-741.png" width="613" height="375" loading="lazy" alt="Data sheet pin-out for the 741 op-amp. Pin 1 offset null. Pin 2 inverting, minus. Pin 3 non-inverting, plus. Pin 4 power, V minus. Pin 5 offset null. Pin 6 output. Pin 7 power, V plus. Pin 8 not connected."></a><figcaption>The 741 on the data sheet you get in the exam.</figcaption></figure>
       </div>
       <div class="cases" aria-label="Two cases">
         <div class="case">
-          <svg class="fig" viewBox="0 0 230 110" role="img" aria-label="+ input at 3.0 V, − input at 2.0 V. The + input is bigger, so the output is high.">
-            <path class="w" d="M44 35 H66 M44 75 H66 M146 55 H170"/><path class="opa" d="M66 15 L146 55 L66 95 Z"/>
-            <text class="big" x="72" y="41">−</text><text class="big" x="71" y="81">+</text>
+          <svg class="fig symfig" viewBox="0 0 230 110" role="img" aria-label="+ input at 3.0 V, − input at 2.0 V. The + input is bigger, so the output is high.">
+            <path class="w" d="M44 35 L66 35 M44 75 L66 75 M117.96 55 L170 55"/><path class="led" d="M117.96 54.92 L66 21.2 L66 88.64 L117.96 54.92"/><path class="w" d="M75.15 69.06 L75.15 77.56"/><path class="w" d="M79.41 73.3 L70.91 73.3"/><path class="w" d="M79.41 36.64 L70.91 36.64"/>
+            
             <text x="40" y="40" text-anchor="end">2.0 V</text><text x="40" y="80" text-anchor="end">3.0 V</text>
             <text class="big ink2" x="174" y="61">HIGH</text>
           </svg>
           <p><strong>+ bigger</strong>: output high.</p>
         </div>
         <div class="case">
-          <svg class="fig" viewBox="0 0 230 110" role="img" aria-label="+ input at 1.0 V, − input at 2.0 V. The − input is bigger, so the output is low.">
-            <path class="w" d="M44 35 H66 M44 75 H66 M146 55 H170"/><path class="opa" d="M66 15 L146 55 L66 95 Z"/>
-            <text class="big" x="72" y="41">−</text><text class="big" x="71" y="81">+</text>
+          <svg class="fig symfig" viewBox="0 0 230 110" role="img" aria-label="+ input at 1.0 V, − input at 2.0 V. The − input is bigger, so the output is low.">
+            <path class="w" d="M44 35 L66 35 M44 75 L66 75 M117.96 55 L170 55"/><path class="led" d="M117.96 54.92 L66 21.2 L66 88.64 L117.96 54.92"/><path class="w" d="M75.15 69.06 L75.15 77.56"/><path class="w" d="M79.41 73.3 L70.91 73.3"/><path class="w" d="M79.41 36.64 L70.91 36.64"/>
+            
             <text x="40" y="40" text-anchor="end">2.0 V</text><text x="40" y="80" text-anchor="end">1.0 V</text>
             <text class="big" x="174" y="61">LOW</text>
           </svg>
@@ -335,35 +250,22 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
       </div>
       <div class="practice">
         <span class="practice-tag">Practice 1</span>
-        <p class="stem">A comparator has these input voltages:</p>
-        <ul class="data"><li>+ input = 4.5 V</li><li>− input = 5.0 V</li></ul>
-        <p class="stem"><strong>State</strong> whether the output is high or low. <strong>Give</strong> a reason.</p>
+        <div class="ex-split">
+          <p class="stem">A comparator has 4.5 V on its + input and 5.0 V on its − input. State whether the output is high or low. Give a reason.</p>
+          <div class="efig" role="img" aria-label="Op-amp symbol. The − input is at 5.0 V and the + input at 4.5 V. The output is marked with a question mark.">{% include elec-figs/cmp-p1.svg %}</div>
+        </div>
         <details class="reveal"><summary>Answer</summary>
           <div class="reveal-body"><strong>Low.</strong> The − input is bigger than the + input.</div>
         </details>
       </div>
-      <div class="cando" aria-label="What you can now do">
-        <h3>You can now…</h3>
-        <ul><li>name the + input, the − input and the output of a 741.</li><li>say when the output is high and when it is low.</li></ul>
-      </div>
     </section>
 
-    <!-- ================= CONCEPT 2 ================= -->
     <section class="panel" id="dividers" aria-labelledby="dividers-title">
-      <span class="concept-tag">Concept 2</span>
       <h2 id="dividers-title">Two voltage dividers</h2>
-      <div class="keywords" aria-label="Key words for this concept">
-        <h3>Key words</h3>
-        <dl>
-          <dt>Voltage divider</dt><dd>two resistors that share the supply voltage.</dd>
-          <dt>Thermistor</dt><dd>its resistance falls as it warms up.</dd>
-          <dt><var>V</var><sub>in</sub></dt><dd>the input voltage. It changes with temperature.</dd>
-          <dt><var>V</var><sub>ref</sub></dt><dd>the reference voltage. It stays the same. Exam papers may call it <var>V</var><sub>x</sub>.</dd>
-        </dl>
-      </div>
+      <p class="keypoint"><span class="kp-tag">Key point</span> Each input comes from a voltage divider. The sensor's divider gives <var>V</var><sub>in</sub>, which changes. Two fixed resistors give <var>V</var><sub>ref</sub>, which stays the same.</p>
+      <p class="exam-ref">Past papers: <b>2024 Q9(a)(b)</b></p>
       <div class="dual">
         <div class="notes">
-          <p>Each input of the comparator comes from a <strong>voltage divider</strong>.</p>
           <ul>
             <li><strong>TH1 over VR1</strong> makes <strong><var>V</var><sub>in</sub></strong>. It goes to the + input.</li>
             <li><strong>R2 over R3</strong> makes <strong><var>V</var><sub>ref</sub></strong>. It goes to the − input.</li>
@@ -374,18 +276,18 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
         </div>
         <figure>
           <div class="fig-card">
-            <svg class="fig" viewBox="0 0 360 240" role="img" aria-label="Two voltage dividers across 9 V. Left: thermistor TH1 on top, variable resistor VR1 below. The point between them is V in, going to the + input. Right: R2 10 k on top, R3 2.2 k below. The point between them is V ref, going to the − input.">
+            <svg class="fig symfig" viewBox="0 0 360 240" role="img" aria-label="Two voltage dividers across 9 V. Left: thermistor TH1 on top, variable resistor VR1 below. The point between them is V in, going to the + input. Right: R2 10 k on top, R3 2.2 k below. The point between them is V ref, going to the − input.">
               <path class="w" d="M40 20 H330 M40 220 H330"/>
               <text x="36" y="25" text-anchor="end" class="sm">+9 V</text><text x="36" y="225" text-anchor="end" class="sm">0 V</text>
               <path class="w" d="M90 20 V45 M90 105 V135 M90 195 V220 M90 120 H150"/>
-              <rect class="res" x="81" y="45" width="18" height="60"/><path class="w thin" d="M72 107 H80 L108 43"/>
-              <rect class="res" x="81" y="135" width="18" height="60"/><path class="w thin" d="M74 202 L104 136"/><polygon class="arrow" points="107,130 106.3,142.5 97.6,138.5"/>
-              <circle class="node" cx="90" cy="20" r="3.5"/><circle class="node" cx="90" cy="220" r="3.5"/><circle class="node" cx="90" cy="120" r="3.5"/>
+              <path class="w" d="M90 45 V105"/><path class="knock" d="M96.77 48.32 L96.77 101.68 L83.23 101.68 L83.23 48.32 Z"/><path class="w" d="M96.77 48.32 L96.77 101.68 L83.23 101.68 L83.23 48.32 Z"/><path class="w" d="M104.75 47.66 L104.75 58.06 L70.42 102.5"/>
+              <path class="w" d="M90 135 V195"/><path class="knock" d="M96.78 131.91 L96.78 198.09 L83.22 198.09 L83.22 131.91 Z"/><path class="w" d="M96.78 131.91 L96.78 198.09 L83.22 198.09 L83.22 131.91 Z"/><path class="w" d="M70.14 140.85 L108.57 184.08"/><path class="arrow" d="M105 184.46 L114.84 190.94 L109.56 180.41 L105 184.46"/>
+              <circle class="node" cx="90" cy="20" r="2.69"/><circle class="node" cx="90" cy="220" r="2.69"/><circle class="node" cx="90" cy="120" r="2.69"/>
               <text x="70" y="80" text-anchor="end">TH1</text><text x="68" y="160" text-anchor="end">VR1</text>
               <text x="156" y="126" class="ink2">V<tspan font-size="10" dy="4">in</tspan></text><text x="156" y="146" class="sm">to +</text>
               <path class="w" d="M230 20 V45 M230 105 V135 M230 195 V220 M230 120 H290"/>
-              <rect class="res" x="221" y="45" width="18" height="60"/><rect class="res" x="221" y="135" width="18" height="60"/>
-              <circle class="node" cx="230" cy="20" r="3.5"/><circle class="node" cx="230" cy="220" r="3.5"/><circle class="node" cx="230" cy="120" r="3.5"/>
+              <path class="w" d="M230 45 V105"/><path class="knock" d="M236.76 48.3 L236.76 101.7 L223.24 101.7 L223.24 48.3 Z"/><path class="w" d="M236.76 48.3 L236.76 101.7 L223.24 101.7 L223.24 48.3 Z"/><path class="w" d="M230 135 V195"/><path class="knock" d="M236.76 138.3 L236.76 191.7 L223.24 191.7 L223.24 138.3 Z"/><path class="w" d="M236.76 138.3 L236.76 191.7 L223.24 191.7 L223.24 138.3 Z"/>
+              <circle class="node" cx="230" cy="20" r="2.69"/><circle class="node" cx="230" cy="220" r="2.69"/><circle class="node" cx="230" cy="120" r="2.69"/>
               <text x="212" y="72" text-anchor="end">R2</text><text x="212" y="90" text-anchor="end" class="sm">10 k</text>
               <text x="212" y="162" text-anchor="end">R3</text><text x="212" y="180" text-anchor="end" class="sm">2.2 k</text>
               <text x="296" y="126" class="ink2">V<tspan font-size="10" dy="4">ref</tspan></text><text x="296" y="146" class="sm">to −</text>
@@ -400,40 +302,38 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
         <div class="eq-desc"><var>R</var><sub>1</sub> = top resistor (Ω) · <var>R</var><sub>2</sub> = bottom resistor (Ω) · <var>V</var><sub>s</sub> = supply voltage (V) · <var>V</var><sub>2</sub> = voltage across the bottom resistor (V)</div>
       </div>
       <div class="example">
-        <span class="ex-type">Worked example</span>
-        <span class="ex-q">A reference divider has 10 kΩ on top and 5.0 kΩ below. The supply is 12 V. <strong>Calculate</strong> <var>V</var><sub>ref</sub>.</span>
-        <div class="calc">
-          <div class="calc-row"><span class="lhs"><var>V</var><sub>ref</sub></span><span class="eq">=</span><span class="rhs"><span class="frac" aria-label="R2 over R1 plus R2"><span class="fr-n"><var>R</var><sub>2</sub></span><span class="fr-d"><var>R</var><sub>1</sub> + <var>R</var><sub>2</sub></span></span> × <var>V</var><sub>s</sub></span><span class="note-cell"></span></div>
-          <div class="calc-row"><span class="lhs"><var>V</var><sub>ref</sub></span><span class="eq">=</span><span class="rhs">(5.0 ÷ (10 + 5.0)) × 12</span><span class="note-cell">both in kΩ, so no need to convert</span></div>
-          <div class="calc-row"><span class="lhs"><var>V</var><sub>ref</sub></span><span class="eq">=</span><span class="rhs">4.0 V</span><span class="note-cell"></span></div>
+        <span class="ex-type">Example</span>
+        <div class="ex-split">
+          <p class="ex-q">A reference divider has 10 kΩ on top and 5.0 kΩ below. The supply is 12 V. Calculate <var>V</var><sub>ref</sub>.</p>
+          <div class="efig" role="img" aria-label="Circuit diagram. A +12 V rail and a 0 V rail. R1, 10 kΩ, is on top and R2, 5.0 kΩ, below it. A voltmeter across R2 reads V ref, marked with a question mark.">{% include elec-figs/cmp-ex.svg %}</div>
         </div>
+        <div class="iessuu"><div class="ie-info"><span class="ie-step">Information</span><p><var>V</var><sub>s</sub> = 12 V</p><p><var>R</var><sub>1</sub> = 10 kΩ</p><p><var>R</var><sub>2</sub> = 5.0 kΩ</p><p><var>V</var><sub>ref</sub> = ?</p></div><div class="ie-work"><div class="ie-row"><span class="ie-step">Equation</span><span class="ie-m"><var>V</var><sub>2</sub> = <span class="frac" aria-label="R2 over R1 plus R2"><span class="fr-n"><var>R</var><sub>2</sub></span><span class="fr-d"><var>R</var><sub>1</sub> + <var>R</var><sub>2</sub></span></span> × <var>V</var><sub>s</sub></span></div><div class="ie-row"><span class="ie-step">Substitution</span><span class="ie-m"><var>V</var><sub>ref</sub> = (5.0 ÷ (10 + 5.0)) × 12</span></div><div class="ie-row"><span class="ie-step">Solution</span><span class="ie-m"><var>V</var><sub>ref</sub> = 4.0</span></div><div class="ie-row"><span class="ie-step">Units, Underline</span><span class="ie-m"><span class="ie-ans"><var>V</var><sub>ref</sub> = 4.0 V</span></span></div></div></div>
+        <p class="ie-note">Both resistors are in kΩ, so leave them in kΩ.</p>
       </div>
       <div class="practice">
         <span class="practice-tag">Practice 2</span>
-        <p class="stem">An input divider is on a 9.0 V supply:</p>
-        <ul class="data"><li>TH1 (top) = 6.0 kΩ</li><li>VR1 (bottom) = 3.0 kΩ</li></ul>
-        <p class="stem">(a) <strong>Calculate</strong> <var>V</var><sub>in</sub>.</p>
-        <p class="stem">(b) <strong>State</strong> whether the output is high or low when <var>V</var><sub>ref</sub> = 1.6 V.</p>
+        <div class="ex-split">
+          <p class="stem">An input divider is on a 9.0 V supply. TH1 (top) is 6.0 kΩ and VR1 (bottom) is 3.0 kΩ. (a) Calculate <var>V</var><sub>in</sub>. (b) <var>V</var><sub>ref</sub> = 1.6 V. State whether the output is high or low.</p>
+          <div class="efig" role="img" aria-label="Circuit diagram. A +9.0 V rail and a 0 V rail. TH1, 6.0 kΩ, is on top and VR1, 3.0 kΩ, below it. A voltmeter across VR1 reads V in, marked with a question mark.">{% include elec-figs/cmp-p2.svg %}</div>
+        </div>
         <details class="reveal"><summary>Answer</summary>
           <div class="reveal-body">
-            <p><strong>(a)</strong> <var>V</var><sub>in</sub> = (3.0 ÷ (6.0 + 3.0)) × 9.0 = <strong>3.0 V</strong></p>
-            <p><strong>(b)</strong> <strong>High.</strong> <var>V</var><sub>in</sub> (3.0 V) is bigger than <var>V</var><sub>ref</sub> (1.6 V).</p>
+            <p><strong>(a)</strong></p>
+            <div class="iessuu"><div class="ie-info"><span class="ie-step">Information</span><p><var>V</var><sub>s</sub> = 9.0 V</p><p><var>R</var><sub>1</sub> = 6.0 kΩ</p><p><var>R</var><sub>2</sub> = 3.0 kΩ</p><p><var>V</var><sub>in</sub> = ?</p></div><div class="ie-work"><div class="ie-row"><span class="ie-step">Equation</span><span class="ie-m"><var>V</var><sub>2</sub> = <span class="frac" aria-label="R2 over R1 plus R2"><span class="fr-n"><var>R</var><sub>2</sub></span><span class="fr-d"><var>R</var><sub>1</sub> + <var>R</var><sub>2</sub></span></span> × <var>V</var><sub>s</sub></span></div><div class="ie-row"><span class="ie-step">Substitution</span><span class="ie-m"><var>V</var><sub>in</sub> = (3.0 ÷ (6.0 + 3.0)) × 9.0</span></div><div class="ie-row"><span class="ie-step">Solution</span><span class="ie-m"><var>V</var><sub>in</sub> = 3.0</span></div><div class="ie-row"><span class="ie-step">Units, Underline</span><span class="ie-m"><span class="ie-ans"><var>V</var><sub>in</sub> = 3.0 V</span></span></div></div></div>
+            <p><strong>(b) High.</strong> <var>V</var><sub>in</sub> (3.0 V) is bigger than <var>V</var><sub>ref</sub> (1.6 V).</p>
           </div>
         </details>
       </div>
-      <div class="cando" aria-label="What you can now do">
-        <h3>You can now…</h3>
-        <ul><li>calculate the voltage from a divider.</li><li>say why <var>V</var><sub>in</sub> rises as TH1 warms up.</li></ul>
-      </div>
     </section>
 
-    <!-- ================= CONCEPT 3: DIAGRAM GUIDE ================= -->
-    <section class="panel" id="diagram" aria-labelledby="diagram-title">
-      <span class="concept-tag">Concept 3</span>
-      <h2 id="diagram-title">Read the circuit diagram</h2>
+
+    <section class="panel" id="how" aria-labelledby="how-title">
+      <h2 id="how-title">How the circuit works</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> Describe the chain from the sensor to the output. Each step is one mark.</p>
+      <p class="exam-ref">Past papers: <b>2024 Q9(c)</b></p>
       <div class="dual fig-wide">
         <div>
-          <p>This is the circuit in your booklet. Tap each part to see what it does.</p>
+          <p class="notes">This is the circuit in your booklet. Tap each part to see what it does.</p>
           <div class="sim-seg" id="cmpGuide" role="group" aria-label="Parts of the circuit">
             <button type="button" data-part="all" aria-pressed="true">Whole circuit</button>
             <button type="button" data-part="supply" aria-pressed="false">Supply</button>
@@ -443,61 +343,61 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
             <button type="button" data-part="out" aria-pressed="false">Output</button>
           </div>
           <div class="guide-card" id="cmpGuideCard" aria-live="polite">
-            <h4>The whole circuit</h4>
+            <h3>The whole circuit</h3>
             <p>It switches LED1 on when TH1 gets hot. There are five parts. Tap one to see it.</p>
           </div>
-          <template id="guide-all"><h4>The whole circuit</h4><p>It switches LED1 on when TH1 gets hot. There are five parts. Tap one to see it.</p></template>
-          <template id="guide-supply"><h4>Supply</h4><p>The <strong>+9 V</strong> and <strong>0 V</strong> rails. Test points <strong>T1</strong> and <strong>T2</strong> check the supply.</p></template>
-          <template id="guide-in"><h4>Input divider</h4><p><strong>TH1</strong> over <strong>VR1</strong>. Its output is <strong><var>V</var><sub>in</sub></strong>, on the + input (pin 3). It changes with temperature. Test point <strong>T3</strong>.</p></template>
-          <template id="guide-ref"><h4>Reference divider</h4><p><strong>R2</strong> over <strong>R3</strong>. Its output is <strong><var>V</var><sub>ref</sub></strong>, on the − input (pin 2). It stays the same. Test point <strong>T4</strong>.</p></template>
-          <template id="guide-ic"><h4>Comparator</h4><p><strong>IC1</strong>, a 741 op-amp. It compares <var>V</var><sub>in</sub> with <var>V</var><sub>ref</sub>. Its power comes from the two rails.</p></template>
-          <template id="guide-out"><h4>Output</h4><p>The output drives <strong>LED1</strong>. <strong>R4</strong> protects LED1 by limiting the current. Test point <strong>T5</strong>.</p></template>
+          <template id="guide-all"><h3>The whole circuit</h3><p>It switches LED1 on when TH1 gets hot. There are five parts. Tap one to see it.</p></template>
+          <template id="guide-supply"><h3>Supply</h3><p>The <strong>+9 V</strong> and <strong>0 V</strong> rails. Test points <strong>T1</strong> and <strong>T2</strong> check the supply.</p></template>
+          <template id="guide-in"><h3>Input divider</h3><p><strong>TH1</strong> over <strong>VR1</strong>. Its output is <strong><var>V</var><sub>in</sub></strong>, on the + input (pin 3). It changes with temperature. Test point <strong>T3</strong>.</p></template>
+          <template id="guide-ref"><h3>Reference divider</h3><p><strong>R2</strong> over <strong>R3</strong>. Its output is <strong><var>V</var><sub>ref</sub></strong>, on the − input (pin 2). It stays the same. Test point <strong>T4</strong>.</p></template>
+          <template id="guide-ic"><h3>Comparator</h3><p><strong>IC1</strong>, a 741 op-amp. It compares <var>V</var><sub>in</sub> with <var>V</var><sub>ref</sub>. Its power comes from the two rails.</p></template>
+          <template id="guide-out"><h3>Output</h3><p>The output drives <strong>LED1</strong>. <strong>R4</strong> protects LED1 by limiting the current. Test point <strong>T5</strong>.</p></template>
         </div>
         <figure id="cmpCircuit">
           <div class="fig-card">
             <svg class="fig circ" viewBox="0 0 640 360" role="img" aria-label="The comparator circuit on 9 V. Thermistor TH1 on top of variable resistor VR1, 10 k. The point between them is V in, on the + input, test point T3. R2, 10 k, on top of R3, 2.2 k. The point between them is V ref, on the − input, test point T4. IC1 is a 741. Its output, test point T5, goes through R4, 680 ohms, to LED1 and 0 V. T1 is +9 V and T2 is 0 V.">
               <g data-part="supply">
                 <path class="w" d="M70 30 H596 M70 330 H596"/>
-                <circle class="term" cx="64" cy="30" r="5"/><circle class="term" cx="64" cy="330" r="5"/>
+                <circle class="term" cx="64" cy="30" r="4.75"/><circle class="term" cx="64" cy="330" r="4.75"/>
                 <text x="54" y="36" text-anchor="end">+9 V</text><text x="54" y="336" text-anchor="end">0 V</text>
-                <g data-tp><circle class="term" cx="602" cy="30" r="5"/><text x="612" y="36">T1</text><circle class="term" cx="602" cy="330" r="5"/><text x="612" y="336">T2</text></g>
+                <g data-tp><circle class="term" cx="602" cy="30" r="4.75"/><text x="612" y="36">T1</text><circle class="term" cx="602" cy="330" r="4.75"/><text x="612" y="336">T2</text></g>
               </g>
               <g data-part="in">
                 <path class="w" d="M136 30 V70 M136 130 V230 M136 290 V330 M136 215 H340"/>
-                <rect class="res" x="127" y="70" width="18" height="60"/><path class="w thin" d="M110 132 H118 L154 68"/>
-                <rect class="res" x="127" y="230" width="18" height="60"/><path class="w thin" d="M118 298 L151 228"/><polygon class="arrow" points="154,222 153.4,235 144.4,230.7"/>
-                <circle class="node" cx="136" cy="30" r="4"/><circle class="node" cx="136" cy="330" r="4"/><circle class="node" cx="136" cy="215" r="4"/>
+                <path class="w" d="M136 70 V130"/><path class="knock" d="M142.76 73.32 L142.76 126.68 L129.24 126.68 L129.24 73.32 Z"/><path class="w" d="M142.76 73.32 L142.76 126.68 L129.24 126.68 L129.24 73.32 Z"/><path class="w" d="M150.75 72.66 L150.75 83.06 L116.42 127.5"/>
+                <path class="w" d="M136 230 V290"/><path class="knock" d="M142.78 226.91 L142.78 293.09 L129.22 293.09 L129.22 226.91 Z"/><path class="w" d="M142.78 226.91 L142.78 293.09 L129.22 293.09 L129.22 226.91 Z"/><path class="w" d="M116.14 235.85 L154.57 279.08"/><path class="arrow" d="M151 279.45 L160.84 285.94 L155.56 275.4 L151 279.45"/>
+                <circle class="node" cx="136" cy="30" r="2.69"/><circle class="node" cx="136" cy="330" r="2.69"/><circle class="node" cx="136" cy="215" r="2.69"/>
                 <text x="104" y="90" text-anchor="end">TH1</text>
                 <text x="104" y="256" text-anchor="end">VR1</text><text class="guide-only" x="104" y="276" text-anchor="end">10 k</text>
                 <text x="250" y="207">V<tspan class="sb" dy="4">in</tspan></text>
-                <g data-tp><path class="w thin" d="M300 215 V232"/><circle class="term" cx="300" cy="237" r="5"/><text x="310" y="254">T3</text><circle class="node" cx="300" cy="215" r="4"/></g>
+                <g data-tp><path class="w thin" d="M300 215 L300 232.25"/><circle class="term" cx="300" cy="237" r="4.75"/><text x="310" y="254">T3</text><circle class="node" cx="300" cy="215" r="2.69"/></g>
               </g>
               <g data-part="ref">
                 <path class="w" d="M232 30 V70 M232 130 V230 M232 290 V330 M232 165 H340"/>
-                <rect class="res" x="223" y="70" width="18" height="60"/><rect class="res" x="223" y="230" width="18" height="60"/>
-                <circle class="node" cx="232" cy="30" r="4"/><circle class="node" cx="232" cy="330" r="4"/><circle class="node" cx="232" cy="165" r="4"/>
+                <path class="w" d="M232 70 V130"/><path class="knock" d="M238.76 73.3 L238.76 126.7 L225.24 126.7 L225.24 73.3 Z"/><path class="w" d="M238.76 73.3 L238.76 126.7 L225.24 126.7 L225.24 73.3 Z"/><path class="w" d="M232 230 V290"/><path class="knock" d="M238.76 233.3 L238.76 286.7 L225.24 286.7 L225.24 233.3 Z"/><path class="w" d="M238.76 233.3 L238.76 286.7 L225.24 286.7 L225.24 233.3 Z"/>
+                <circle class="node" cx="232" cy="30" r="2.69"/><circle class="node" cx="232" cy="330" r="2.69"/><circle class="node" cx="232" cy="165" r="2.69"/>
                 <text x="250" y="96">R2</text><text x="250" y="116">10 k</text>
                 <text x="250" y="256">R3</text><text x="250" y="276">2.2 k</text>
                 <text x="250" y="157">V<tspan class="sb" dy="4">ref</tspan></text>
-                <g data-tp><path class="w thin" d="M300 165 V148"/><circle class="term" cx="300" cy="143" r="5"/><text x="310" y="140">T4</text><circle class="node" cx="300" cy="165" r="4"/></g>
+                <g data-tp><path class="w thin" d="M300 165 L300 147.75"/><circle class="term" cx="300" cy="143" r="4.75"/><text x="310" y="140">T4</text><circle class="node" cx="300" cy="165" r="2.69"/></g>
               </g>
               <g data-part="ic">
-                <path class="w" d="M390 30 V165 M390 215 V330"/>
-                <path class="opa" d="M340 140 L440 190 L340 240 Z"/>
-                <text class="big" x="350" y="172">−</text><text class="big" x="349" y="223">+</text>
-                <circle class="node" cx="390" cy="30" r="4"/><circle class="node" cx="390" cy="330" r="4"/>
+                <path class="w" d="M371.18 30 L371.18 176.51 M371.18 203.49 L371.18 330"/>
+                <path class="led" d="M391.96 189.93 L340 156.2 L340 223.64 L391.96 189.93"/><path class="w" d="M349.15 204.06 L349.15 212.56"/><path class="w" d="M353.41 208.3 L344.9 208.3"/><path class="w" d="M353.41 171.64 L344.9 171.64"/>
+                
+                <circle class="node" cx="371.18" cy="30" r="2.69"/><circle class="node" cx="371.18" cy="330" r="2.69"/>
                 <text x="402" y="264">IC1</text><text x="402" y="284">741</text>
               </g>
               <g data-part="out">
-                <path class="w" d="M440 190 H560 V215 M560 265 V280 M560 300 V330"/>
-                <rect class="res" x="551" y="215" width="18" height="50"/>
+                <path class="w" d="M391.96 190 L560 190 L560 215 M560 265 L560 280 M560 300 L560 330"/>
+                <path class="w" d="M560 213.3 V266.7"/><path class="knock" d="M566.76 213.3 L566.76 266.7 L553.24 266.7 L553.24 213.3 Z"/><path class="w" d="M566.76 213.3 L566.76 266.7 L553.24 266.7 L553.24 213.3 Z"/>
                 <circle class="glow live" cx="560" cy="290" r="17" data-live="glow"/>
-                <polygon class="led" points="548,280 572,280 560,300"/><path class="w" d="M546 300 H574"/>
-                <path class="w thin" d="M578 284 L590 277 M582 294 L594 287"/><polygon class="arrow" points="594,275 589.1,282.5 585.1,275.5"/><polygon class="arrow" points="598,285 593.1,292.5 589.1,285.5"/>
-                <circle class="node" cx="560" cy="330" r="4"/>
+                <path class="w" d="M560 277.86 V319.44"/><path class="knock" d="M545.98 302.14 L574.02 302.14 L545.98 302.14"/><path class="w" d="M545.98 302.14 L574.02 302.14"/><path class="w" d="M574.02 277.86 L560 302.14 L545.98 277.86 L574.02 277.86"/><path class="w" d="M585.42 290.61 L600.97 303.12"/><path class="arrow" d="M598.36 303.85 L606.51 307.45 L601.25 300.25 L598.36 303.85"/><path class="w" d="M579.65 302.58 L595.19 315.09"/><path class="arrow" d="M592.58 315.82 L600.73 319.44 L595.48 312.24 L592.58 315.82"/>
+                
+                <circle class="node" cx="560" cy="330" r="2.69"/>
                 <text x="580" y="236">R4</text><text x="580" y="256">680</text>
-                <text x="582" y="320">LED1</text>
-                <g data-tp><path class="w thin" d="M500 190 V173"/><circle class="term" cx="500" cy="168" r="5"/><text x="510" y="164">T5</text><circle class="node" cx="500" cy="190" r="4"/></g>
+                <text x="544" y="300" text-anchor="end">LED1</text>
+                <g data-tp><path class="w thin" d="M500 190 L500 172.75"/><circle class="term" cx="500" cy="168" r="4.75"/><text x="510" y="164">T5</text><circle class="node" cx="500" cy="190" r="2.69"/></g>
               </g>
               <g class="live">
                 <text class="ink2" x="104" y="112" text-anchor="end" data-live="temp">25 °C</text>
@@ -505,7 +405,7 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
                 <text class="ink2" x="104" y="278" text-anchor="end" data-live="vr">2.00 kΩ</text>
                 <text class="ink2 sm" x="286" y="207" data-live="vin">0 V</text>
                 <text class="ink2 sm" x="286" y="157" data-live="vref">1.62 V</text>
-                <path class="w thin" d="M500 190 V178"/><circle class="node" cx="500" cy="190" r="4"/>
+                <path class="w thin" d="M500 190 V178"/><circle class="node" cx="500" cy="190" r="2.69"/>
                 <circle class="li" cx="500" cy="166" r="12" data-live="li"/><circle class="li-in" cx="500" cy="166" r="5"/>
                 <text class="sm" x="500" y="144" text-anchor="middle">logic indicator</text>
                 <text class="ink2" x="500" y="216" text-anchor="middle" data-live="out">0 V</text>
@@ -515,50 +415,41 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
           <figcaption>The booklet circuit, with test points T1 to T5.</figcaption>
         </figure>
       </div>
-      <div class="tbl-wrap">
-        <table class="dtable" aria-label="What each test point measures">
-          <thead><tr><th>Test point</th><th>What it measures</th><th>What to expect</th></tr></thead>
+        <table class="dtable dtable-fit" aria-label="What each test point measures">
+          <thead><tr><th scope="col">Test point</th><th scope="col">What it measures</th><th scope="col">What to expect</th></tr></thead>
           <tbody>
-            <tr><td><strong>T1</strong></td><td>the +9 V rail</td><td>about 9 V</td></tr>
-            <tr><td><strong>T2</strong></td><td>the 0 V rail</td><td>0 V</td></tr>
-            <tr><td><strong>T3</strong></td><td><var>V</var><sub>in</sub>, the + input</td><td>changes with temperature</td></tr>
-            <tr><td><strong>T4</strong></td><td><var>V</var><sub>ref</sub>, the − input</td><td>about 1.6 V, all the time</td></tr>
-            <tr><td><strong>T5</strong></td><td>the output</td><td>close to 9 V when LED1 is on, close to 0 V when off</td></tr>
+            <tr><th scope="row">T1</th><td>the +9 V rail</td><td>about 9 V</td></tr>
+            <tr><th scope="row">T2</th><td>the 0 V rail</td><td>0 V</td></tr>
+            <tr><th scope="row">T3</th><td><var>V</var><sub>in</sub>, the + input</td><td>changes with temperature</td></tr>
+            <tr><th scope="row">T4</th><td><var>V</var><sub>ref</sub>, the − input</td><td>about 1.6 V, all the time</td></tr>
+            <tr><th scope="row">T5</th><td>the output</td><td>close to 9 V when LED1 is on, close to 0 V when off</td></tr>
           </tbody>
         </table>
-      </div>
+      <figure class="cpair" aria-label="Comparator: circuit diagram and stripboard">
+        <div class="cpair-draw">
+          <div class="cpair-circ" data-pair="/assets/boards/elec-comparator.json" role="img" aria-label="Circuit diagram. R2, 10 kΩ, and R3, 2.2 kΩ, are in series from +9 V to 0 V; the point between them, V ref, goes to the − input of IC1, a 741. TH1 and VR1, 10 kΩ, are in series from +9 V to 0 V; the point between them, V in, goes to the + input. The supply leads of IC1 go to +9 V and 0 V. The output goes through R4, 680 Ω, and LED1 to 0 V."></div>
+          <div class="cpair-board" data-board="/assets/boards/elec-comparator.json" data-crop="A1:X33" data-label="The same circuit on a large stripboard. Track A is +9 V and track X is 0 V. IC1 sits across tracks P to S, with the four tracks cut between its two rows of pins. TH1 goes from track A to track C. VR1 has its end leg on track C, its wiper on track D and its third leg alone on track E; a black link joins track D to 0 V. A blue link takes track C, V in, to pin 3. R2 goes from track H, linked to +9 V, to track K. R3 goes from track K to track N, which is linked to 0 V. An orange link takes track K, V ref, to pin 2. A red link takes +9 V to pin 7 and a black link takes pin 4 to 0 V. R4 goes from pin 6's track R to track U, and a green link joins track U to LED1 on tracks W and X."></div>
+        </div>
+        <figcaption>The booklet circuit drawn both ways. Tap a part or a connection: it lights in both drawings.</figcaption>
+      </figure>
       <div class="practice">
         <span class="practice-tag">Practice 3</span>
-        <p class="stem">LED1 is off. <strong>State</strong> the voltage you expect at T5.</p>
+        <div class="ex-split">
+          <p class="stem">LED1 is off. State the voltage you expect at the output, pin 6.</p>
+          <div class="efig" role="img" aria-label="Circuit diagram of the booklet comparator: TH1 over VR1 to the + input, R2 over R3 to the − input, the output through R4 to LED1.">{% include elec-figs/cmp-circ.svg %}</div>
+        </div>
         <details class="reveal"><summary>Answer</summary>
           <div class="reveal-body">Close to <strong>0 V</strong>. The output is low, so LED1 is off.</div>
         </details>
       </div>
-      <div class="cando" aria-label="What you can now do">
-        <h3>You can now…</h3>
-        <ul><li>find the input divider, the reference divider and the output on the diagram.</li><li>say what each test point measures.</li></ul>
-      </div>
-    </section>
-
-    <!-- ================= CONCEPT 4: HOW IT WORKS ================= -->
-    <section class="panel" id="how" aria-labelledby="how-title">
-      <span class="concept-tag">Concept 4</span>
-      <h2 id="how-title">How the circuit works</h2>
-      <div class="keywords" aria-label="Key words for this concept">
-        <h3>Key words</h3>
-        <dl>
-          <dt>Variable resistor</dt><dd>a resistor you can adjust. VR1 sets the temperature at which LED1 comes on.</dd>
-          <dt>Describe</dt><dd>give the steps in order. Each step is worth one mark.</dd>
-        </dl>
-      </div>
       <div class="dual">
         <div class="notes">
           <p>To <strong>describe</strong> how it works, follow the chain from the sensor to the output:</p>
-          <ul>
+          <ol class="method-steps">
             <li>As the temperature <strong>rises</strong>, the resistance of TH1 <strong>falls</strong>.</li>
             <li>So <var>V</var><sub>in</sub> <strong>rises</strong>.</li>
             <li>When <var>V</var><sub>in</sub> is <strong>bigger than</strong> <var>V</var><sub>ref</sub>, the output goes <strong>high</strong> and LED1 comes <strong>on</strong>.</li>
-          </ul>
+          </ol>
           <p><strong>VR1</strong> sets the temperature at which this happens. Turn VR1 <strong>up</strong>: <var>V</var><sub>in</sub> is bigger at every temperature, so LED1 comes on when it is <strong>colder</strong>.</p>
         </div>
         <figure>
@@ -576,43 +467,44 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
           <figcaption>Describe it as a chain: one step, one mark.</figcaption>
         </figure>
       </div>
-      <h3>Another way to build it</h3>
-      <div class="dual">
-        <div class="notes">
-          <p>Swap TH1 for a fixed resistor, <strong>R1</strong>. Swap VR1 for an <strong>LDR</strong>. Now LED1 comes on when it gets <strong>dark</strong>, like a night light.</p>
-          <p>The rest of the circuit stays the same.</p>
-        </div>
-        <figure>
-          <div class="fig-card">
-            <svg class="fig fig-sm" viewBox="0 0 230 240" role="img" aria-label="The LDR version of the input divider. R1, 10 k, on top. An LDR below, with two arrows for light. The point between them is V in, going to the + input.">
-              <path class="w" d="M40 20 H200 M40 220 H200 M110 20 V45 M110 105 V137 M110 193 V220 M110 120 H166"/>
-              <text x="36" y="25" text-anchor="end" class="sm">+9 V</text><text x="36" y="225" text-anchor="end" class="sm">0 V</text>
-              <rect class="res" x="101" y="45" width="18" height="60"/>
-              <circle class="res" cx="110" cy="165" r="30"/><rect class="res" x="101" y="140" width="18" height="50"/>
-              <path class="w thin" d="M44 118 L70 138 M36 136 L62 156"/><polygon class="arrow" points="76,143 63.6,140.5 69.7,132.6"/><polygon class="arrow" points="68,161 55.6,158.5 61.7,150.6"/>
-              <circle class="node" cx="110" cy="20" r="3.5"/><circle class="node" cx="110" cy="220" r="3.5"/><circle class="node" cx="110" cy="120" r="3.5"/>
-              <text x="92" y="70" text-anchor="end">R1</text><text x="92" y="88" text-anchor="end" class="sm">10 k</text>
-              <text x="74" y="212" text-anchor="end">LDR</text>
-              <text x="172" y="126" class="ink2">V<tspan font-size="10" dy="4">in</tspan></text><text x="172" y="146" class="sm">to +</text>
-            </svg>
-          </div>
-          <figcaption>The night-light version: R1 over an LDR.</figcaption>
-        </figure>
+      <h3>What each 741 pin joins to</h3>
+      <table class="dtable dtable-fit">
+        <thead><tr><th scope="col">Pin</th><th scope="col">Job</th><th scope="col">In this circuit it joins to</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">2</th><td>− input</td><td><var>V</var><sub>ref</sub>: between R2 and R3</td></tr>
+          <tr><th scope="row">3</th><td>+ input</td><td><var>V</var><sub>in</sub>: between TH1 and VR1</td></tr>
+          <tr><th scope="row">4</th><td>V− (power)</td><td>0 V</td></tr>
+          <tr><th scope="row">6</th><td>Output</td><td>R4 and LED1</td></tr>
+          <tr><th scope="row">7</th><td>V+ (power)</td><td>+9 V</td></tr>
+          <tr><th scope="row">1, 5, 8</th><td>Not used</td><td>nothing</td></tr>
+        </tbody>
+      </table>
+      <h3>The night-light version</h3>
+      <div class="notes">
+        <p>Swap TH1 for a fixed resistor, <strong>R1</strong>. Swap VR1 for an <strong>LDR</strong>. Now LED1 comes on when it gets <strong>dark</strong>, like a night light. The rest of the circuit stays the same.</p>
       </div>
       <div class="practice">
         <span class="practice-tag">Practice 4</span>
-        <p class="stem"><strong>Describe</strong> how the night-light version switches LED1 on as it gets dark. (3)</p>
+        <div class="ex-split">
+          <p class="stem">This is the night-light version. Describe how it switches LED1 on as it gets dark. <span class="marks">3 marks</span></p>
+          <div class="efig" role="img" aria-label="Circuit diagram. The comparator with R1, 10 kΩ, on top and an LDR below in the input divider. V in goes to the + input. R2 and R3 give V ref on the − input. The output goes through R4 to LED1.">{% include elec-figs/cmp-ldr.svg %}</div>
+        </div>
         <details class="reveal"><summary>Answer</summary>
           <div class="reveal-body"><ul>
-            <li>As it gets darker, the resistance of the LDR <strong>rises</strong> (1).</li>
-            <li>So <var>V</var><sub>in</sub> <strong>rises</strong> (1).</li>
-            <li>When <var>V</var><sub>in</sub> is bigger than <var>V</var><sub>ref</sub>, the output goes high and LED1 comes on (1).</li>
+            <li>As it gets darker, the resistance of the LDR <strong>increases</strong> (1).</li>
+            <li>So the voltage across the LDR, <var>V</var><sub>in</sub>, <strong>increases</strong> (1).</li>
+            <li>When <var>V</var><sub>in</sub> is bigger than <var>V</var><sub>ref</sub>, the comparator's output switches on and LED1 lights (1).</li>
           </ul></div>
         </details>
       </div>
-      <div class="cando" aria-label="What you can now do">
-        <h3>You can now…</h3>
-        <ul><li>describe how the circuit works, one step for each mark.</li><li>say what VR1 does.</li></ul>
+
+      <div class="practice sqa-item">
+        <span class="practice-tag">Past paper: 2024 Q9</span>
+        <p class="stem">A night light like the one above. Answer all three parts. <span class="marks">7 marks</span></p>
+        <a href="/assets/electronics/sqa-2024-q9-comparator.png" target="_blank" rel="noopener" aria-label="Open the question full size in a new tab"><img src="/assets/electronics/sqa-2024-q9-comparator.png" width="1029" height="783" loading="lazy" alt="2024 question 9. A child's LED night light is controlled using an LM741 comparator circuit. A 6 V supply. A 12 kilohm resistor over an LDR feeds the + input. An 8 kilohm resistor over a 4 kilohm resistor gives the reference voltage V x on the − input. The output drives a 330 ohm resistor and an LED. (a) Calculate the reference voltage V x, 3 marks. (b) State the resistance of the light dependent resistor when the voltage across it is equal to the reference voltage V x, 1 mark. (c) Describe how this circuit works, 3 marks."></a>
+        <details class="reveal"><summary>Marking instructions</summary>
+          <div class="reveal-body"><a href="/assets/electronics/sqa-2024-q9-comparator-mi.png" target="_blank" rel="noopener" aria-label="Open the marking instructions full size in a new tab"><img src="/assets/electronics/sqa-2024-q9-comparator-mi.png" width="1101" height="1003" loading="lazy" alt="Marking. (a) V x equals R2 over R1 plus R2 times V s, 1 mark; 4000 over 8000 plus 4000 times 6, 1 mark; V x = 2 V, 1 mark. (b) 6 kilohms, or 6000 ohms; must have a unit; accept an answer consistent with part (a). (c) As the light level reduces, the LDR's resistance increases, 1 mark. As the LDR's resistance increases, the voltage across the LDR increases, 1 mark. When the voltage across the LDR equals V x, the LM741, comparator, IC or op amp output switches on, powering the LED, 1 mark. Accept marks independently; do not accept arrow symbols for increase and decrease."></a></div>
+        </details>
       </div>
     </section>
 
@@ -672,20 +564,12 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
       <p class="notes" id="thRules" hidden>In <strong>Threshold Hunter</strong>, set VR1 so LED1 comes on at the target temperature, within 1.5 °C. Change the temperature to test it first. Get 4 of 5 on your first try to earn the Threshold Hunter badge.</p>
     </section>
 
-    <!-- ================= CONCEPT 5: YENKA ================= -->
     <section class="panel" id="yenka" aria-labelledby="yenka-title">
-      <span class="concept-tag">Concept 5</span>
       <h2 id="yenka-title">Test it in Yenka</h2>
-      <div class="keywords" aria-label="Key words for this concept">
-        <h3>Key words</h3>
-        <dl>
-          <dt>Voltmeter</dt><dd>measures the voltage at a point. Connect it from the point to 0 V.</dd>
-          <dt>Logic indicator</dt><dd>shows the logic level. In Yenka, <strong>red = high</strong> and <strong>white = low</strong>.</dd>
-        </dl>
-      </div>
+      <p class="keypoint"><span class="kp-tag">Key point</span> In Yenka, put a voltmeter on each input and a logic indicator on the output. Red is high. White is low.</p>
       <div class="dual fig-wide">
         <div class="notes">
-          <p>In Yenka you can't touch a test point with a probe. Add meters to the circuit instead.</p>
+          <p>In Yenka you cannot touch a test point with a probe. Add meters to the circuit instead.</p>
           <ul>
             <li>A <strong>voltmeter</strong> on <var>V</var><sub>in</sub> (where T3 is).</li>
             <li>A <strong>voltmeter</strong> on <var>V</var><sub>ref</sub> (where T4 is).</li>
@@ -697,31 +581,31 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
           <div class="fig-card">
             <svg class="fig circ" viewBox="0 0 640 360" role="img" aria-label="The comparator circuit set up in Yenka. A voltmeter from V in to 0 V. A voltmeter from V ref to 0 V. A logic indicator on the output of IC1.">
               <path class="w" d="M70 30 H596 M70 330 H596"/>
-              <circle class="term" cx="64" cy="30" r="5"/><circle class="term" cx="64" cy="330" r="5"/>
+              <circle class="term" cx="64" cy="30" r="4.75"/><circle class="term" cx="64" cy="330" r="4.75"/>
               <text x="54" y="36" text-anchor="end">+9 V</text><text x="54" y="336" text-anchor="end">0 V</text>
               <path class="w" d="M136 30 V70 M136 130 V230 M136 290 V330 M136 215 H340"/>
-              <rect class="res" x="127" y="70" width="18" height="60"/><path class="w thin" d="M110 132 H118 L154 68"/>
-              <rect class="res" x="127" y="230" width="18" height="60"/><path class="w thin" d="M118 298 L151 228"/><polygon class="arrow" points="154,222 153.4,235 144.4,230.7"/>
+              <path class="w" d="M136 70 V130"/><path class="knock" d="M142.76 73.32 L142.76 126.68 L129.24 126.68 L129.24 73.32 Z"/><path class="w" d="M142.76 73.32 L142.76 126.68 L129.24 126.68 L129.24 73.32 Z"/><path class="w" d="M150.75 72.66 L150.75 83.06 L116.42 127.5"/>
+              <path class="w" d="M136 230 V290"/><path class="knock" d="M142.78 226.91 L142.78 293.09 L129.22 293.09 L129.22 226.91 Z"/><path class="w" d="M142.78 226.91 L142.78 293.09 L129.22 293.09 L129.22 226.91 Z"/><path class="w" d="M116.14 235.85 L154.57 279.08"/><path class="arrow" d="M151 279.45 L160.84 285.94 L155.56 275.4 L151 279.45"/>
               <text x="104" y="90" text-anchor="end">TH1</text><text x="104" y="256" text-anchor="end">VR1</text>
-              <path class="w" d="M232 30 V70 M232 130 V230 M232 290 V330 M232 165 H340 M232 165 H184 V266 M184 294 V330"/>
-              <rect class="res" x="223" y="70" width="18" height="60"/><rect class="res" x="223" y="230" width="18" height="60"/>
+              <path class="w" d="M232 30 L232 70 M232 130 L232 230 M232 290 L232 330 M232 165 L340 165 M232 165 L184 165 L184 268.33 M184 291.67 L184 330"/>
+              <path class="w" d="M232 70 V130"/><path class="knock" d="M238.76 73.3 L238.76 126.7 L225.24 126.7 L225.24 73.3 Z"/><path class="w" d="M238.76 73.3 L238.76 126.7 L225.24 126.7 L225.24 73.3 Z"/><path class="w" d="M232 230 V290"/><path class="knock" d="M238.76 233.3 L238.76 286.7 L225.24 286.7 L225.24 233.3 Z"/><path class="w" d="M238.76 233.3 L238.76 286.7 L225.24 286.7 L225.24 233.3 Z"/>
               <text x="250" y="96">R2</text><text x="250" y="256">R3</text>
-              <circle class="mtr" cx="184" cy="280" r="14"/><text class="big" x="184" y="287" text-anchor="middle">V</text>
+              <circle class="mtr" cx="184" cy="280" r="11.67"/><text class="big" x="184" y="287" text-anchor="middle">V</text>
               <text x="178" y="318" text-anchor="end" class="sm">V<tspan font-size="11" dy="3">ref</tspan></text>
-              <path class="w" d="M310 215 V266 M310 294 V330"/>
-              <circle class="mtr" cx="310" cy="280" r="14"/><text class="big" x="310" y="287" text-anchor="middle">V</text>
+              <path class="w" d="M310 215 L310 268.33 M310 291.67 L310 330"/>
+              <circle class="mtr" cx="310" cy="280" r="11.67"/><text class="big" x="310" y="287" text-anchor="middle">V</text>
               <text x="330" y="286" class="sm">V<tspan font-size="11" dy="3">in</tspan></text>
-              <path class="w" d="M390 30 V165 M390 215 V330"/>
-              <path class="opa" d="M340 140 L440 190 L340 240 Z"/>
-              <text class="big" x="350" y="172">−</text><text class="big" x="349" y="223">+</text>
+              <path class="w" d="M371.18 30 L371.18 176.51 M371.18 203.49 L371.18 330"/>
+              <path class="led" d="M391.96 189.93 L340 156.2 L340 223.64 L391.96 189.93"/><path class="w" d="M349.15 204.06 L349.15 212.56"/><path class="w" d="M353.41 208.3 L344.9 208.3"/><path class="w" d="M353.41 171.64 L344.9 171.64"/>
+              
               <text x="402" y="264">IC1</text><text x="402" y="284">741</text>
-              <path class="w" d="M440 190 H560 V215 M560 265 V280 M560 300 V330 M500 190 V178"/>
+              <path class="w" d="M391.96 190 L560 190 L560 215 M560 265 L560 280 M560 300 L560 330 M500 190 L500 178"/>
               <circle class="li on" cx="500" cy="166" r="12"/><circle class="li-in" cx="500" cy="166" r="5"/>
               <text class="sm" x="500" y="144" text-anchor="middle">logic indicator</text>
-              <rect class="res" x="551" y="215" width="18" height="50"/>
-              <polygon class="led" points="548,280 572,280 560,300"/><path class="w" d="M546 300 H574"/>
-              <text x="580" y="236">R4</text><text x="582" y="320">LED1</text>
-              <g class="nodes"><circle class="node" cx="136" cy="30" r="4"/><circle class="node" cx="136" cy="330" r="4"/><circle class="node" cx="136" cy="215" r="4"/><circle class="node" cx="232" cy="30" r="4"/><circle class="node" cx="232" cy="330" r="4"/><circle class="node" cx="232" cy="165" r="4"/><circle class="node" cx="184" cy="330" r="4"/><circle class="node" cx="310" cy="215" r="4"/><circle class="node" cx="310" cy="330" r="4"/><circle class="node" cx="390" cy="30" r="4"/><circle class="node" cx="390" cy="330" r="4"/><circle class="node" cx="500" cy="190" r="4"/><circle class="node" cx="560" cy="330" r="4"/></g>
+              <path class="w" d="M560 213.3 V266.7"/><path class="knock" d="M566.76 213.3 L566.76 266.7 L553.24 266.7 L553.24 213.3 Z"/><path class="w" d="M566.76 213.3 L566.76 266.7 L553.24 266.7 L553.24 213.3 Z"/>
+              <path class="w" d="M560 277.86 V319.44"/><path class="knock" d="M545.98 302.14 L574.02 302.14 L545.98 302.14"/><path class="w" d="M545.98 302.14 L574.02 302.14"/><path class="w" d="M574.02 277.86 L560 302.14 L545.98 277.86 L574.02 277.86"/><path class="w" d="M585.42 290.61 L600.97 303.12"/><path class="arrow" d="M598.36 303.85 L606.51 307.45 L601.25 300.25 L598.36 303.85"/><path class="w" d="M579.65 302.58 L595.19 315.09"/><path class="arrow" d="M592.58 315.82 L600.73 319.44 L595.48 312.24 L592.58 315.82"/>
+              <text x="580" y="236">R4</text><text x="544" y="300" text-anchor="end">LED1</text>
+              <g class="nodes"><circle class="node" cx="136" cy="30" r="2.69"/><circle class="node" cx="136" cy="330" r="2.69"/><circle class="node" cx="136" cy="215" r="2.69"/><circle class="node" cx="232" cy="30" r="2.69"/><circle class="node" cx="232" cy="330" r="2.69"/><circle class="node" cx="232" cy="165" r="2.69"/><circle class="node" cx="184" cy="330" r="2.69"/><circle class="node" cx="310" cy="215" r="2.69"/><circle class="node" cx="310" cy="330" r="2.69"/><circle class="node" cx="371.18" cy="30" r="2.69"/><circle class="node" cx="371.18" cy="330" r="2.69"/><circle class="node" cx="500" cy="190" r="2.69"/><circle class="node" cx="560" cy="330" r="2.69"/></g>
             </svg>
           </div>
           <figcaption>The Yenka set-up: two voltmeters and a logic indicator. Here the indicator is red: the output is high.</figcaption>
@@ -729,77 +613,46 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
       </div>
       <div class="practice">
         <span class="practice-tag">Practice 5</span>
-        <p class="stem">In Yenka, the meters read:</p>
-        <ul class="data"><li><var>V</var><sub>in</sub> = 1.2 V</li><li><var>V</var><sub>ref</sub> = 1.6 V</li></ul>
-        <p class="stem"><strong>State</strong> the colour of the logic indicator, and whether LED1 is on.</p>
+        <div class="ex-split">
+          <p class="stem">In Yenka, the meters read <var>V</var><sub>in</sub> = 1.2 V and <var>V</var><sub>ref</sub> = 1.6 V. State the colour of the logic indicator, and whether LED1 is on.</p>
+          <div class="efig" role="img" aria-label="Circuit diagram of the booklet comparator with V in marked 1.2 V and V ref marked 1.6 V.">{% include elec-figs/cmp-yenka.svg %}</div>
+        </div>
         <details class="reveal"><summary>Answer</summary>
           <div class="reveal-body"><strong>White</strong>, and LED1 is <strong>off</strong>. <var>V</var><sub>in</sub> is smaller than <var>V</var><sub>ref</sub>, so the output is low.</div>
         </details>
       </div>
-      <div class="cando" aria-label="What you can now do">
-        <h3>You can now…</h3>
-        <ul><li>add voltmeters and a logic indicator to a Yenka circuit.</li><li>read a logic indicator: red is high, white is low.</li></ul>
-      </div>
     </section>
 
-    <!-- ================= CONCEPT 6: COMPARATOR OR TRANSISTOR ================= -->
     <section class="panel" id="versus" aria-labelledby="versus-title">
-      <span class="concept-tag">Concept 6</span>
       <h2 id="versus-title">Comparator or transistor switch?</h2>
-      <div class="keywords" aria-label="Key words for this concept">
-        <h3>Key words</h3>
-        <dl>
-          <dt>Transistor switch</dt><dd>a divider feeds the base of a transistor. It turns on when the base reaches about 0.7 V.</dd>
-          <dt>Switching point</dt><dd>the temperature (or light level) at which the output comes on.</dd>
-        </dl>
-      </div>
+      <p class="keypoint"><span class="kp-tag">Key point</span> A transistor switch always switches at about 0.7 V. A comparator switches sharply at <var>V</var><sub>ref</sub>, a voltage you choose.</p>
       <div class="dual">
         <div class="notes">
-          <p>A <strong>transistor switch</strong> can do the same job. The same divider, TH1 over VR1, feeds the <strong>base</strong> of transistor TR1 through a base resistor.</p>
-          <p>As TH1 warms up, the base voltage rises. At about <strong>0.7 V</strong>, TR1 turns <strong>on</strong> and LED1 lights.</p>
+          <p>A <strong>transistor switch</strong> can do the same job. The same divider, TH1 over VR1, feeds the <strong>base</strong> of transistor Q1 through R1.</p>
+          <p>As TH1 warms up, the base voltage rises. At about <strong>0.7 V</strong>, Q1 switches <strong>on</strong> and LED1 lights.</p>
           <p>So the transistor always switches at about 0.7 V. The comparator switches at <strong><var>V</var><sub>ref</sub></strong>, a voltage you choose.</p>
-          <p>See <a href="/classes/electronics/theory/transistor-switching-circuits.html">Transistor switching circuits</a> for more.</p>
+          <p>See <a href="/classes/electronics/transistor-switching.html">Transistor switching</a> for more.</p>
         </div>
-        <figure>
-          <div class="fig-card">
-            <svg class="fig fig-md" viewBox="0 0 380 300" role="img" aria-label="A transistor switch on 9 V. Thermistor TH1 on top of variable resistor VR1. The point between them goes through a base resistor to the base of transistor TR1. The collector goes through LED1 and R4, 680 ohms, to +9 V. The emitter goes to 0 V.">
-              <path class="w" d="M50 20 H360 M50 280 H360"/>
-              <text x="46" y="25" text-anchor="end" class="sm">+9 V</text><text x="46" y="285" text-anchor="end" class="sm">0 V</text>
-              <path class="w" d="M110 20 V50 M110 110 V170 M110 230 V280 M110 140 H150 M200 140 H250"/>
-              <rect class="res" x="101" y="50" width="18" height="60"/><path class="w thin" d="M92 112 H100 L128 48"/>
-              <rect class="res" x="101" y="170" width="18" height="60"/><path class="w thin" d="M94 236 L124 168"/><polygon class="arrow" points="127,161 127.1,172 118.9,168.4"/>
-              <rect class="res" x="150" y="131" width="50" height="18"/>
-              <circle class="res" cx="264" cy="140" r="27"/>
-              <path class="w" d="M250 124 V156 M250 133 L272 115 V94 M250 147 L272 165 V280 M272 20 V30 M272 64 V76"/>
-              <polygon class="arrow" points="272,166 267.9,156.8 262.2,163.8"/>
-              <rect class="res" x="263" y="30" width="18" height="34"/>
-              <polygon class="led" points="260,76 284,76 272,94"/><path class="w" d="M258 94 H286"/><path class="w thin" d="M244 80 L232 73 M244 90 L232 83"/><polygon class="arrow" points="228,71 237.6,71.2 233.6,78"/><polygon class="arrow" points="228,81 237.6,81.2 233.6,88"/>
-              <circle class="node" cx="110" cy="20" r="3.5"/><circle class="node" cx="110" cy="280" r="3.5"/><circle class="node" cx="110" cy="140" r="3.5"/><circle class="node" cx="272" cy="20" r="3.5"/><circle class="node" cx="272" cy="280" r="3.5"/>
-              <text x="88" y="84" text-anchor="end">TH1</text><text x="86" y="204" text-anchor="end">VR1</text>
-              <text x="175" y="122" text-anchor="middle" class="sm">base resistor</text>
-              <text x="175" y="172" text-anchor="middle" class="sm ink2">turns on at</text><text x="175" y="188" text-anchor="middle" class="sm ink2">about 0.7 V</text>
-              <text x="298" y="146">TR1</text>
-              <text x="290" y="52" class="sm">R4 680</text><text x="292" y="90">LED1</text>
-            </svg>
-          </div>
+        <figure class="figure">
+          <div class="efig" role="img" aria-label="Circuit diagram. A transistor switch on 9 V. TH1 on top of VR1, 10 kΩ. The point between them goes through R1, 1 kΩ, to the base of Q1. R4, 680 Ω, and LED1 go from +9 V to the collector. The emitter goes to 0 V.">{% include elec-figs/cmp-ts.svg %}</div>
           <figcaption>The same job done by a transistor switch.</figcaption>
         </figure>
       </div>
-      <div class="cases" aria-label="Pros and cons of each circuit">
+      <div class="cases" aria-label="Advantages and disadvantages of each circuit">
         <div class="case">
           <h3>Transistor switch</h3>
           <svg class="fig" viewBox="0 0 230 140" role="img" aria-label="Graph of LED brightness against temperature for a transistor switch. The brightness rises gradually over a range of temperatures.">
             <path class="w thin" d="M30 15 V110 H212"/><path class="w" d="M30 106 C 90 106, 100 100, 120 70 S 150 22, 205 20" style="stroke:var(--warm)"/>
             <text x="34" y="12" class="sm">LED brightness</text><text x="120" y="132" text-anchor="middle" class="sm">temperature</text>
           </svg>
-          <p><strong>Pros</strong></p>
-          <ul class="chk-list">
+          <p><strong>Advantages</strong></p>
+          <ul>
             <li>Fewer parts, so it is cheaper and simpler to build.</li>
             <li>It can switch a bigger current, such as a relay.</li>
           </ul>
-          <p><strong>Cons</strong></p>
-          <ul class="chk-list">
-            <li>It turns on <strong>gradually</strong>. LED1 can glow dimly near the switching point.</li>
+          <p><strong>Disadvantages</strong></p>
+          <ul>
+            <li>It switches on <strong>gradually</strong>. LED1 can glow dimly near the switching point.</li>
             <li>It always switches at about 0.7 V on the base.</li>
             <li>The switching point drifts as the transistor itself warms up.</li>
           </ul>
@@ -810,39 +663,42 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
             <path class="w thin" d="M30 15 V110 H212"/><path class="w" d="M30 106 H120 V20 H205" style="stroke:var(--accent-2)"/>
             <text x="34" y="12" class="sm">LED brightness</text><text x="120" y="132" text-anchor="middle" class="sm">temperature</text>
           </svg>
-          <p><strong>Pros</strong></p>
-          <ul class="chk-list">
+          <p><strong>Advantages</strong></p>
+          <ul>
             <li>It switches <strong>sharply</strong>: the output is fully high or fully low.</li>
             <li>It switches at <var>V</var><sub>ref</sub>, any voltage you choose.</li>
             <li>The switching point is precise and easy to set with VR1.</li>
           </ul>
-          <p><strong>Cons</strong></p>
-          <ul class="chk-list">
+          <p><strong>Disadvantages</strong></p>
+          <ul>
             <li>More parts: an IC and a reference divider. It costs more.</li>
             <li>Its output current is small. It can light an LED, but a relay or motor needs a transistor after it.</li>
           </ul>
         </div>
       </div>
-      <p class="note">Many circuits use <strong>both</strong>. The comparator decides when to switch. A transistor after it drives the big load.</p>
+      <p class="notes">Many circuits use <strong>both</strong>. The comparator decides when to switch. A transistor after it drives the big load.</p>
       <div class="practice">
         <span class="practice-tag">Practice 6</span>
-        <p class="stem">A greenhouse heater must switch on at exactly 12 °C.</p>
-        <p class="stem"><strong>State</strong> whether a transistor switch or a comparator is better. <strong>Give</strong> a reason.</p>
+        <p class="stem">A greenhouse heater must switch on at exactly 12 °C. Circuit A is a transistor switch. Circuit B is a comparator. State which is better. Give a reason.</p>
+        <div class="efig-pair">
+          <div class="efig" role="img" aria-label="Circuit A: the transistor switch, TH1 over VR1 feeding the base of Q1 through R1.">{% include elec-figs/cmp-ts.svg %}<p class="efig-lab">A</p></div>
+          <div class="efig" role="img" aria-label="Circuit B: the comparator, TH1 over VR1 to the + input and R2 over R3 to the − input.">{% include elec-figs/cmp-circ.svg %}<p class="efig-lab">B</p></div>
+        </div>
         <details class="reveal"><summary>Answer</summary>
-          <div class="reveal-body"><strong>A comparator.</strong> It switches sharply at a set point, and VR1 lets you set that point precisely. (The heater itself would need a transistor or relay after the comparator.)</div>
+          <div class="reveal-body"><strong>B, the comparator.</strong> It switches sharply at a set point, and VR1 lets you set that point precisely. The heater itself would need a transistor or relay after the comparator.</div>
         </details>
-      </div>
-      <div class="cando" aria-label="What you can now do">
-        <h3>You can now…</h3>
-        <ul><li>compare a comparator with a transistor switch.</li><li>give a pro and a con of each.</li></ul>
       </div>
     </section>
 
-    <!-- ===================== CHECK ===================== -->
     <section class="panel" id="check" aria-labelledby="check-title">
-      <span class="concept-tag">Check</span>
       <h2 id="check-title">Check your understanding</h2>
       <p>Pick an answer to see feedback on it. You can then try the others. Your score counts first tries only.</p>
+      <template id="fig-cmp-q1"><div class="efig" role="img" aria-label="Op-amp symbol with its − input at the top and its + input at the bottom. The output is marked with a question mark.">{% include elec-figs/cmp-q1.svg %}</div></template>
+      <template id="fig-cmp-circ"><div class="efig" role="img" aria-label="Circuit diagram of the booklet comparator: TH1 over VR1 gives V in on the + input; R2 over R3 gives V ref on the − input; the output goes through R4 to LED1.">{% include elec-figs/cmp-circ.svg %}</div></template>
+      <template id="fig-cmp-q4"><div class="efig" role="img" aria-label="Circuit diagram. A +6.0 V rail and a 0 V rail. 8.0 kΩ on top and 4.0 kΩ below. A voltmeter across the 4.0 kΩ resistor reads V, marked with a question mark.">{% include elec-figs/cmp-q4.svg %}</div></template>
+      <template id="fig-cmp-q6"><div class="efig" role="img" aria-label="Op-amp symbol. The − input is at 1.6 V and the + input at 2.4 V. The output is marked with a question mark.">{% include elec-figs/cmp-q6.svg %}</div></template>
+      <template id="fig-cmp-box"><div class="efig" role="img" aria-label="Circuit diagram of the comparator with two empty boxes in the input divider: box A at the top, next to +9 V, and box B at the bottom, next to 0 V. The point between them goes to the + input.">{% include elec-figs/cmp-box.svg %}</div></template>
+      <template id="fig-cmp-ts"><div class="efig" role="img" aria-label="Circuit diagram of a transistor switch: TH1 over VR1 feeding the base of Q1 through R1, with R4 and LED1 on the collector.">{% include elec-figs/cmp-ts.svg %}</div></template>
       <div id="quiz" aria-label="Multiple choice questions"></div>
       <div class="btnrow">
         <button class="btn primary" id="quiz-mark" type="button">Mark answers</button>
@@ -853,122 +709,52 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
       <h3>Fill the gaps</h3>
       <div class="prog-cloze" data-prog-challenge="cloze-1" aria-label="Fill the gaps: the comparator">
         <p class="cl-text">The output of a comparator is
-          <select class="cl-sel" data-answer="high" aria-label="gap 1"><option value="">choose…</option><option>high</option><option>low</option></select>
+          <select class="cl-sel" data-answer="high" aria-label="gap 1"><option value="">choose</option><option>high</option><option>low</option></select>
           when the + input is bigger than the − input.
           <var>V</var><sub>ref</sub> comes from
-          <select class="cl-sel" data-answer="two fixed resistors" aria-label="gap 2"><option value="">choose…</option><option>two fixed resistors</option><option>the thermistor</option></select>.
+          <select class="cl-sel" data-answer="two fixed resistors" aria-label="gap 2"><option value="">choose</option><option>two fixed resistors</option><option>the thermistor</option></select>.
           As TH1 warms up, <var>V</var><sub>in</sub>
-          <select class="cl-sel" data-answer="rises" aria-label="gap 3"><option value="">choose…</option><option>rises</option><option>falls</option></select>.
+          <select class="cl-sel" data-answer="rises" aria-label="gap 3"><option value="">choose</option><option>rises</option><option>falls</option></select>.
           In Yenka, a white logic indicator means
-          <select class="cl-sel" data-answer="low" aria-label="gap 4"><option value="">choose…</option><option>low</option><option>high</option></select>.</p>
+          <select class="cl-sel" data-answer="low" aria-label="gap 4"><option value="">choose</option><option>low</option><option>high</option></select>.</p>
         <div class="btnrow"><button class="btn primary cl-check" type="button">Check</button><button class="btn cl-reset" type="button">Reset</button></div>
         <p class="fb-line" aria-live="polite"></p>
       </div>
 
-      <h3>RAG self-check</h3>
-      <p>Tap Red, Amber or Green for how sure you feel.</p>
+      <h3>How sure are you?</h3>
+      <p class="muted">Tap Red, Amber or Green for each.</p>
       <div id="rag" aria-label="Red amber green self assessment"></div>
       <div class="btnrow"><button class="btn" id="rag-reset" type="button">Clear RAG</button></div>
       <div class="rag-summary" id="rag-summary" aria-live="polite"></div>
     </section>
 
-    <!-- ===================== BOOKLET ANSWERS ===================== -->
-    <section class="panel" id="answers" aria-labelledby="answers-title">
-      <h2 id="answers-title">Booklet answers: Lesson 2</h2>
-      <p>Try the task in your booklet first. Then tap to check.</p>
-      <details class="reveal"><summary>Task 1: Read the diagram</summary>
-        <div class="reveal-body"><ul>
-          <li><strong>1.</strong> The thermistor, TH1.</li>
-          <li><strong>2.</strong> T3 measures <var>V</var><sub>in</sub>. T4 measures <var>V</var><sub>ref</sub>.</li>
-          <li><strong>3.</strong> <var>V</var><sub>ref</sub> = (2.2 ÷ (10 + 2.2)) × 9 = <strong>1.6 V</strong> (1.62 V).</li>
-          <li><strong>4.</strong> <var>V</var><sub>in</sub> rises.</li>
-          <li><strong>5.</strong> When <var>V</var><sub>in</sub> is bigger than <var>V</var><sub>ref</sub>.</li>
-        </ul></div>
-      </details>
-      <details class="reveal"><summary>Task 2: Yenka build and test</summary>
-        <div class="reveal-body">
-          <p>Your numbers depend on how VR1 is set. Check the pattern:</p>
-          <ul>
-            <li><var>V</var><sub>ref</sub> stays at about <strong>1.6 V</strong> at every temperature.</li>
-            <li><var>V</var><sub>in</sub> <strong>rises</strong> as TH1 warms up.</li>
-            <li>Once <var>V</var><sub>in</sub> is bigger than <var>V</var><sub>ref</sub>, the logic indicator is <strong>red</strong> and LED1 is <strong>on</strong>. Below that, it is white and LED1 is off.</li>
-          </ul>
-        </div>
-      </details>
-      <details class="reveal"><summary>Task 3: Threshold Hunter</summary>
-        <div class="reveal-body">
-          <p>At 30 °C, <var>V</var><sub>in</sub> should be just above <var>V</var><sub>ref</sub>, about 1.6 V.</p>
-          <p><strong>Purpose of VR1:</strong> it sets the temperature at which LED1 comes on.</p>
-        </div>
-      </details>
-      <details class="reveal"><summary>Exam question 1: three errors</summary>
-        <div class="reveal-body"><ul>
-          <li>The supply voltage is too small: 9 mV. It should be 9 V.</li>
-          <li>A diode is used, not an LED.</li>
-          <li>The LED's protective resistor is too large: 680 kΩ. ("Resistor too big" on its own is not enough.)</li>
-        </ul></div>
-      </details>
-      <details class="reveal"><summary>Exam question 2 (2019 Q7)</summary>
-        <div class="reveal-body"><ul>
-          <li><strong>(a)</strong> <var>V</var><sub>x</sub> = (4000 ÷ 5000) × 6 = <strong>4.8 V</strong> (3 marks: formula, substitution, answer).</li>
-          <li><strong>(b)</strong> <strong>20 kΩ</strong>. Give the unit.</li>
-          <li><strong>(c)</strong> As the temperature falls, the thermistor's resistance rises (1). The voltage across the thermistor rises (1). When it is bigger than <var>V</var><sub>x</sub>, the comparator output switches high and the buzzer sounds (1).</li>
-        </ul></div>
-      </details>
-      <details class="reveal"><summary>Exam question 3: pre-power-up checks</summary>
-        <div class="reveal-body">
-          <p>Any three of:</p>
-          <ul>
-            <li>The IC is the right way round.</li>
-            <li>The LED is the right way round.</li>
-            <li>The resistor values are correct (10 kΩ, 330 Ω).</li>
-            <li>The supply is connected the right way round.</li>
-            <li>No short circuit across the supply.</li>
-            <li>The thermistor value is correct.</li>
-          </ul>
-        </div>
-      </details>
-      <details class="reveal"><summary>Key words</summary>
-        <div class="reveal-body">1. comparator · 2. divider · 3. reference · 4. high · 5. thermistor · 6. variable resistor</div>
-      </details>
-    </section>
 
-    <!-- ===================== GLOSSARY ===================== -->
-    <section class="panel" id="glossary" aria-labelledby="gloss-title">
-      <h2 id="gloss-title">Picture glossary</h2>
-      <div class="gloss">
-        <div class="gloss-item">
-          <svg class="fig" viewBox="0 0 76 76" role="img" aria-label="An op-amp triangle with − and + inputs"><path class="w" d="M4 26 H18 M4 50 H18 M62 38 H72"/><path class="opa" d="M18 12 L62 38 L18 64 Z"/><text x="22" y="31" class="sm">−</text><text x="21" y="55" class="sm">+</text></svg>
-          <div><p class="gloss-term">Comparator</p><p class="gloss-def">Compares two voltages. Output high when the + input is bigger.</p></div>
+
+    <section class="next-steps" id="next" aria-labelledby="next-title">
+      <h2 class="section-title" id="next-title">Practise and on the bench</h2>
+      <div class="ruled is-tools">
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/booklet-answers.html#lesson-2"><span>Booklet answers: Lesson 2</span></a>
+          <p class="rc-line">The answers to the Lesson 2 booklet tasks.</p>
         </div>
-        <div class="gloss-item">
-          <svg class="fig" viewBox="0 0 76 76" role="img" aria-label="Thermistor symbol: a resistor with a diagonal line and a short foot"><path class="w" d="M38 2 V16 M38 60 V74"/><rect class="res" x="29" y="16" width="18" height="44"/><path class="w thin" d="M16 62 H24 L54 14"/></svg>
-          <div><p class="gloss-term">Thermistor</p><p class="gloss-def">Its resistance falls as it warms up.</p></div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/assets/electronics/revision/n5-practical-electronics-exam-practice.pdf" target="_blank" rel="noopener"><span>Exam Practice by topic</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+          <p class="rc-line">Practise: the analogue circuits questions, with the marking. PDF.</p>
         </div>
-        <div class="gloss-item">
-          <svg class="fig" viewBox="0 0 76 76" role="img" aria-label="Variable resistor symbol: a resistor with an arrow through it"><path class="w" d="M38 2 V16 M38 60 V74"/><rect class="res" x="29" y="16" width="18" height="44"/><path class="w thin" d="M22 66 L52 16"/><polygon class="arrow" points="55,11 54,23 46,18"/></svg>
-          <div><p class="gloss-term">Variable resistor</p><p class="gloss-def">A resistor you can adjust. VR1 sets the switching temperature.</p></div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/simulation.html"><span>Simulation</span></a>
+          <p class="rc-line">On the bench: build the comparator in Yenka before the real board.</p>
         </div>
-        <div class="gloss-item">
-          <svg class="fig" viewBox="0 0 76 76" role="img" aria-label="Two resistors in a column with an output taken from between them"><path class="w" d="M30 2 V8 M30 32 V44 M30 68 V74 M30 38 H62"/><rect class="res" x="23" y="8" width="14" height="24"/><rect class="res" x="23" y="44" width="14" height="24"/><circle class="node" cx="30" cy="38" r="3"/><circle class="node" cx="64" cy="38" r="3"/></svg>
-          <div><p class="gloss-term">Voltage divider</p><p class="gloss-def">Two resistors that share the supply. The output is between them.</p></div>
-        </div>
-        <div class="gloss-item">
-          <svg class="fig" viewBox="0 0 76 76" role="img" aria-label="A flat dashed line labelled V ref"><path class="w" d="M6 44 H70" style="stroke-dasharray:6 5"/><text x="38" y="32" text-anchor="middle">V<tspan font-size="10" dy="3">ref</tspan></text></svg>
-          <div><p class="gloss-term">Reference voltage</p><p class="gloss-def">The fixed voltage the input is compared with.</p></div>
-        </div>
-        <div class="gloss-item">
-          <svg class="fig" viewBox="0 0 76 76" role="img" aria-label="Two logic indicators: a red one marked high and a white one marked low"><circle class="li on" cx="20" cy="32" r="12"/><circle class="li-in" cx="20" cy="32" r="5"/><circle class="li" cx="56" cy="32" r="12"/><circle class="li-in" cx="56" cy="32" r="5"/><text x="20" y="66" text-anchor="middle" class="sm">high</text><text x="56" y="66" text-anchor="middle" class="sm">low</text></svg>
-          <div><p class="gloss-term">Logic indicator</p><p class="gloss-def">In Yenka: red for high, white for low.</p></div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/555-monostable.html"><span>Lesson 3: the 555 monostable</span></a>
+          <p class="rc-line">Next lesson: one press, one timed pulse.</p>
         </div>
       </div>
     </section>
 
-    <nav class="topic-list" aria-label="Next lesson" style="margin-top:1.4rem;">
-      <a class="topic-link" href="/classes/electronics/555-monostable.html">Next: Lesson 3 · The 555 monostable <span class="go" aria-hidden="true">→</span></a>
-    </nav>
+    {% include external-block.html course="n5-electronics" area="analogue-circuits" spec="AN1" end=true %}
 
-    <p data-credit-note style="font-size:0.82rem;opacity:0.78;margin-top:1.2rem;">Sources &amp; credits: booklet answers to 2019 Q7 follow the National 5 Practical Electronics marking instructions, © Qualifications Scotland (SQA). Text, drawings, simulator and booklet by R Stewart. R Stewart - October 2026.</p>
+    <p class="credit-line" data-credit-note><a href="/classes/credits.html">Sources &amp; credits</a> · R Stewart - December 2026</p>
   </main>
 
   {% include site-footer.html %}
@@ -979,7 +765,7 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
     badge: "cmp-th",
     qs: [
       { q: "The output of a comparator is high when",
-        o: ["the + input is bigger than the − input", "the − input is bigger than the + input", "both inputs are the same", "the supply is switched on"], a: 0,
+        fig: "cmp-q1", o: ["the + input is bigger than the − input", "the − input is bigger than the + input", "both inputs are the same", "the supply is switched on"], a: 0,
         f: [
           "Right. A bigger + input sends the output high, close to the supply voltage.",
           "That is the case for a low output. Think about which input has to win for high.",
@@ -987,7 +773,7 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
           "The supply powers the chip. The output depends on which input is bigger."
         ] },
       { q: "In the booklet circuit, V<sub>ref</sub> goes to",
-        o: ["the + input, pin 3", "the output, pin 6", "the − input, pin 2", "+9 V, pin 7"], a: 2,
+        fig: "cmp-circ", o: ["the + input, pin 3", "the output, pin 6", "the − input, pin 2", "+9 V, pin 7"], a: 2,
         f: [
           "The + input takes V<sub>in</sub>, from TH1 and VR1.",
           "Pin 6 is the output. It drives LED1.",
@@ -995,7 +781,7 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
           "Pin 7 is the power supply to the chip."
         ] },
       { q: "TH1 warms up. Its resistance",
-        o: ["rises", "falls", "stays the same", "drops to zero"], a: 1,
+        fig: "cmp-circ", o: ["rises", "falls", "stays the same", "drops to zero"], a: 1,
         f: [
           "That is how an LDR behaves in the dark. A thermistor's resistance falls with heat.",
           "Right. A thermistor's resistance falls as it warms up.",
@@ -1003,7 +789,7 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
           "It falls, but not to zero. It is still a resistor."
         ] },
       { q: "A divider has 8.0 kΩ on top and 4.0 kΩ below, on 6.0 V. The voltage across the bottom resistor is",
-        o: ["4.0 V", "3.0 V", "0.33 V", "2.0 V"], a: 3,
+        fig: "cmp-q4", o: ["4.0 V", "3.0 V", "0.33 V", "2.0 V"], a: 3,
         f: [
           "That is the voltage across the top resistor. The bottom resistor is smaller, so it gets the smaller share.",
           "Half the supply only happens when the two resistors are equal.",
@@ -1011,7 +797,7 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
           "Right. (4.0 ÷ (8.0 + 4.0)) × 6.0 = 2.0 V."
         ] },
       { q: "As the temperature rises, V<sub>ref</sub>",
-        o: ["rises", "stays the same", "falls", "swaps with V<sub>in</sub>"], a: 1,
+        fig: "cmp-circ", o: ["rises", "stays the same", "falls", "swaps with V<sub>in</sub>"], a: 1,
         f: [
           "V<sub>in</sub> rises. V<sub>ref</sub> comes from fixed resistors.",
           "Right. R2 and R3 are fixed resistors, so V<sub>ref</sub> does not change.",
@@ -1019,7 +805,7 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
           "The inputs never swap. V<sub>ref</sub> always goes to the − input."
         ] },
       { q: "V<sub>in</sub> = 2.4 V and V<sub>ref</sub> = 1.6 V. LED1 is",
-        o: ["off", "dim", "on", "flashing"], a: 2,
+        fig: "cmp-q6", o: ["off", "dim", "on", "flashing"], a: 2,
         f: [
           "Off would need V<sub>in</sub> smaller than V<sub>ref</sub>. Compare the two numbers.",
           "The output is either high or low, so LED1 is fully on or off.",
@@ -1027,15 +813,15 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
           "A comparator does not make pulses. The output stays high while V<sub>in</sub> is bigger."
         ] },
       { q: "The job of R4 is to",
-        o: ["limit the current through LED1", "set V<sub>ref</sub>", "set the switching temperature", "make the output high"], a: 0,
+        fig: "cmp-circ", o: ["limit the current through LED1", "set V<sub>ref</sub>", "set the switching temperature", "make the output high"], a: 0,
         f: [
           "Right. R4 protects LED1 by limiting the current.",
           "R2 and R3 set V<sub>ref</sub>.",
           "VR1 sets the switching temperature.",
           "The comparator decides the output. R4 is after the output."
         ] },
-      { q: "To make LED1 come on when it gets dark, the input divider should be",
-        o: ["an LDR on top, a fixed resistor below", "two LDRs", "a thermistor below a fixed resistor", "a fixed resistor on top, an LDR below"], a: 3,
+      { q: "To make LED1 come on when it gets dark, what goes in box A and box B?",
+        fig: "cmp-box", o: ["A: an LDR. B: a fixed resistor.", "A and B: two LDRs", "A: a fixed resistor. B: a thermistor.", "A: a fixed resistor. B: an LDR."], a: 3,
         f: [
           "With the LDR on top, V<sub>in</sub> falls in the dark. LED1 would come on when it gets light.",
           "Two LDRs change together, so V<sub>in</sub> hardly changes.",
@@ -1043,12 +829,20 @@ search_keywords: comparator, op-amp, 741, thermistor, reference voltage, voltage
           "Right. In the dark the LDR's resistance rises, so the bottom of the divider gets a bigger share. V<sub>in</sub> rises."
         ] }
       ,{ q: "One advantage of a comparator over a transistor switch is that it",
-        o: ["needs fewer parts", "switches sharply at a voltage you choose", "can drive a motor on its own", "always switches at 0.7 V"], a: 1,
+        fig: "cmp-ts", o: ["needs fewer parts", "switches sharply at a voltage you choose", "can drive a motor on its own", "always switches at 0.7 V"], a: 1,
         f: [
           "A comparator needs more parts: an IC and a reference divider. Fewer parts is an advantage of the transistor switch.",
           "Right. The output is fully high or fully low, and it switches at V<sub>ref</sub>, which you set.",
           "A comparator's output current is small. A motor needs a transistor or relay after it.",
           "That is the transistor switch. A comparator switches at V<sub>ref</sub>."
+        ] },
+      { q: "An op-amp comparator switches its output when the sensor voltage passes the",
+        fig: "cmp-circ", o: ["supply voltage", "reference voltage", "ground", "output voltage"], a: 1,
+        f: [
+          "A sensor voltage from a divider can never rise above the supply, so it could never pass it. The comparator compares it with a voltage you set.",
+          "Right. The comparator compares the sensor voltage with a fixed reference voltage. When the sensor voltage passes the reference, the output switches between LOW and HIGH.",
+          "Ground is 0 V. The comparator compares the sensor voltage with a voltage you set, usually from a second divider.",
+          "The output is what the comparator produces, not what it compares the sensor voltage with."
         ] }
     ],
     crit: [

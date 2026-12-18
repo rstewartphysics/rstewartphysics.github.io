@@ -1,0 +1,384 @@
+---
+layout: none
+title: Magnetism and relays · National 5 Electronics
+search_keywords: magnetic field, coil, relay, solenoid, motor, buzzer, flyback diode, back EMF, reverse bias, unit 3
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1a1614" media="(prefers-color-scheme: dark)" />
+  <title>Magnetism and relays · National 5 Electronics</title>
+  <meta name="description" content="National 5 Electronics unit 3: the magnetic effect of a current, relays, solenoids, motors and buzzers, and why a diode goes across a relay coil." />
+  {% include site-head-icons.html %}
+  <link rel="stylesheet" href="/assets/css/site-menu.css">
+  <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261201b">
+  <link rel="stylesheet" href="/assets/css/electronics.css?v=el-20261119a">
+  <link rel="stylesheet" href="/assets/css/sbd-figs.css?v=sf-20261217a">
+  <link rel="stylesheet" href="/assets/css/elec-learn.css?v=ell-20261218b">
+  <link rel="stylesheet" href="/assets/css/elec-themes.css?v=elt-20261218a">
+  <link rel="stylesheet" href="/assets/css/site-ui.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; }
+    body { margin: 0; overflow-x: hidden; }
+    img, iframe { max-width: 100%; height: auto; display: block; }
+  </style>
+  <script src="/assets/js/site-menu.js" defer></script>
+  <script src="/assets/js/site-ui.js" defer></script>
+  <script src="/assets/js/progress.js" defer></script>
+  <script src="/assets/js/progress/electronics.js?v=pe-20261218a" defer></script>
+  <script src="/assets/js/revise-check.js" defer></script>
+  <script src="/assets/js/electronics-theory.js?v=elt-20261217a" defer></script>
+</head>
+
+<body class="ui legacy-map unit-elec-u3 theme-elec-u3">
+  {% include site-menu.html %}
+
+  {% include band-banner.html s="elec-u3" mark="elec" art="elec-u3" title="Magnetism and relays" sub="Unit 3 Electromechanical devices" %}
+
+  <div class="subnav-wrap">
+    <nav class="subnav" aria-label="On this page">
+      <div class="subnav-links">
+        <a class="subnav-link is-back" href="/classes/electronics/electromechanical-devices.html"><span aria-hidden="true">←</span><span class="sn-long">&nbsp;Unit 3</span><span class="visually-hidden"> Back to unit 3, Electromechanical devices</span></a>
+        <a class="subnav-link" href="#field">Field</a>
+        <a class="subnav-link" href="#devices">Devices</a>
+        <a class="subnav-link" href="#relay">Relay</a>
+        <a class="subnav-link" href="#check">Check</a>
+      </div>
+    </nav>
+  </div>
+
+  <main class="page-wrap" id="mainContent">
+    <details class="sc-box" open data-rt-store="el-ican-u3-relays" aria-label="Success criteria">
+      <summary><span>Success criteria</span><span class="rt-tag" data-rt-count="mr">0/4</span></summary>
+      <div class="rt-list">
+        <label><input type="checkbox" data-rt-lesson="mr" data-rt-key="mr-1"><span>I can state that a current in a wire makes a magnetic field, and a coil makes it stronger.</span></label>
+        <label><input type="checkbox" data-rt-lesson="mr" data-rt-key="mr-2"><span>I can describe what a relay, a solenoid, a motor and a buzzer do.</span></label>
+        <label><input type="checkbox" data-rt-lesson="mr" data-rt-key="mr-3"><span>I can explain how a transistor switches on a relay.</span></label>
+        <label><input type="checkbox" data-rt-lesson="mr" data-rt-key="mr-4"><span>I can state why a diode is connected in reverse bias across a relay coil.</span></label>
+      </div>
+      <p class="rt-total"></p><div class="rt-bar"><div></div></div>
+      <button class="rt-reset" type="button" hidden>Clear all ticks</button>
+    </details>
+    <section class="panel" id="parts" aria-labelledby="parts-title">
+      <h2 id="parts-title">Symbols and footprints</h2>
+      <table class="symtable">
+        <thead><tr><th scope="col">Part</th><th scope="col">Symbol</th><th scope="col">On stripboard</th><th scope="col">Legs</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Relay<span class="sym-job">A switch worked by a coil.</span></th><td class="sym-pic" role="img" aria-label="Relay symbol: a rectangle for the coil, joined by a dashed line to a switch below it.">{% include elec-figs/sym-relay.svg %}</td><td class="sym-pic fp-pic"><span aria-hidden="true">–</span><span class="visually-hidden">No stripboard footprint shown.</span></td><td>Coil: two pins. Switch: two or three pins. Look on the case for which is which.</td></tr>
+          <tr><th scope="row">Solenoid<span class="sym-job">A coil that pulls an iron core in a straight line.</span></th><td class="sym-pic" role="img" aria-label="Solenoid symbol: a rectangle for the coil, with a solid bar under it for the iron core.">{% include elec-figs/sym-sol.svg %}</td><td class="sym-pic fp-pic"><span aria-hidden="true">–</span><span class="visually-hidden">No stripboard footprint shown.</span></td><td>Two connections. Either way round.</td></tr>
+          <tr><th scope="row">Motor<span class="sym-job">Turns a current into turning movement.</span></th><td class="sym-pic" role="img" aria-label="Motor symbol: a circle with the letter M inside.">{% include elec-figs/sym-motor.svg %}</td><td class="sym-pic fp-pic"><span aria-hidden="true">–</span><span class="visually-hidden">No stripboard footprint shown.</span></td><td>Two connections. Swap them and it turns the other way.</td></tr>
+          <tr><th scope="row">Buzzer<span class="sym-job">Turns a current into sound.</span></th><td class="sym-pic" role="img" aria-label="Buzzer symbol: a half circle sitting on the line, its flat side down.">{% include elec-figs/sym-buzz.svg %}</td><td class="sym-pic fp-pic" role="img" aria-label="Buzzer on stripboard: a round body with legs four holes apart along one track, the + leg on the left.">{% include elec-figs/fp-buzz.svg %}</td><td>Two legs, + and −. Join + to the positive side.</td></tr>
+          <tr><th scope="row">Diode<span class="sym-job">Lets current flow one way only.</span></th><td class="sym-pic" role="img" aria-label="Diode symbol: a triangle pointing at a bar. Current flows the way the triangle points.">{% include elec-figs/sym-diode.svg %}</td><td class="sym-pic fp-pic" role="img" aria-label="Diode on stripboard: a small body with a band at one end, legs four holes apart along one track.">{% include elec-figs/fp-diode.svg %}</td><td>Two legs. The band marks the cathode (the bar on the symbol).</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" id="field" aria-labelledby="field-title">
+      <h2 id="field-title">A current makes a magnetic field</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> A current in a wire makes a magnetic field around it. Wind the wire into a coil and the field is stronger.</p>
+      <div class="keywords" aria-label="Key words for this concept">
+        <h3>Key words</h3>
+        <table class="kwtable">
+          <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Magnetic field</th><td>the space round a magnet, or round a wire with a current, where a magnet feels a force.</td></tr>
+            <tr><th scope="row">Coil</th><td>wire wound round and round. A current in it makes a magnetic field.</td></tr>
+            <tr><th scope="row">Iron core</th><td>a bar of iron inside a coil. It makes the field stronger again.</td></tr>
+            <tr><th scope="row">Electromagnet</th><td>a coil, usually with an iron core. It is a magnet only while a current flows in it.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="figure"><div class="efig wide" role="img" aria-label="Two drawings. Left: a wire seen end on, with current coming out of the page. Three circles round it show the magnetic field, with arrows going anticlockwise. Right: a coil of wire wound round an iron core. Field lines run through the middle of the coil and loop round the outside from one end to the other.">{% include elec-figs/mr-field.svg %}</div><figcaption>Left: one wire, a weak field. Right: a coil with an iron core, a much stronger field.</figcaption></figure>
+      <div class="notes">
+        <ul>
+          <li>A current flows in a wire. A magnetic field forms round the wire. It is weak.</li>
+          <li>Wind the wire into a <strong>coil</strong>. Each turn makes its own field. The fields add together, so the field is <strong>stronger</strong>.</li>
+          <li>Put an <strong>iron core</strong> inside the coil. The field is stronger again.</li>
+          <li>This is an <strong>electromagnet</strong>. It is a magnet only while the current flows. Switch the current off and it stops being a magnet.</li>
+        </ul>
+      </div>
+      <div class="cando" aria-label="What you can now do">
+        <h3>You can now</h3>
+        <ul>
+          <li>state that a current makes a magnetic field, and a coil makes it stronger.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel" id="devices" aria-labelledby="devices-title">
+      <h2 id="devices-title">Electromechanical devices</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> An electromechanical device uses the magnetic field of a coil to make movement or sound.</p>
+      <p class="exam-ref">Past papers: <b>2024 Q1(a)</b> <b>2018 Q1(a)</b></p>
+      <div class="keywords" aria-label="Key words for this concept">
+        <h3>Key words</h3>
+        <table class="kwtable">
+          <thead><tr><th scope="col">Device</th><th scope="col">What the coil's field does</th><th scope="col">You get</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Relay</th><td>pulls the switch contacts closed.</td><td>a switch for a separate circuit. A small current switches a much bigger one.</td></tr>
+            <tr><th scope="row">Solenoid</th><td>pulls an iron core in a straight line.</td><td>straight-line movement, for example a door lock or a valve.</td></tr>
+            <tr><th scope="row">Motor</th><td>pushes against magnets, so the shaft turns.</td><td>turning movement, for example a fan.</td></tr>
+            <tr><th scope="row">Buzzer</th><td>makes a part vibrate quickly.</td><td>sound.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notes">
+        <p>All four work the same way at the start. Current flows in the coil, so the coil becomes an electromagnet. What the magnet pulls or pushes is what makes each device different.</p>
+        <h3>How a relay works</h3>
+        <ol class="method-steps">
+          <li>A small current flows in the coil. The coil becomes an electromagnet.</li>
+          <li>The electromagnet pulls the iron <strong>armature</strong> down. The armature is a bar that tips on a pivot.</li>
+          <li>The armature pushes the two <strong>contacts</strong> together. The second circuit is now complete, so current flows in it.</li>
+          <li>Switch the coil current off. The coil is no longer a magnet. The spring pulls the armature back up and the contacts open.</li>
+        </ol>
+      </div>
+      <div class="circ-pair">
+        <figure class="figure"><div class="efig wide" role="img" aria-label="Inside a relay with the current off. A coil wound on an iron core. Above it an iron bar, the armature, tips on a pivot at the left. A spring holds the armature up, so the contact on its end is apart from the fixed contact below. The contacts are open.">{% include elec-figs/mr-off.svg %}</div><figcaption>Current off: the spring holds the armature up. The contacts are open.</figcaption></figure>
+        <figure class="figure"><div class="efig wide" role="img" aria-label="Inside a relay with the current on. The coil pulls the armature down onto it, stretching the spring. The contact on the end of the armature touches the fixed contact. The contacts are closed.">{% include elec-figs/mr-on.svg %}</div><figcaption>Current on: the coil pulls the armature down. The contacts close.</figcaption></figure>
+      </div>
+      <div class="notes">
+        <ul>
+          <li>The coil and the contacts are in two separate circuits. They are not joined by any wire. Only the magnetism links them.</li>
+          <li>So a small current in a 6 V circuit can switch a 230 V heater safely.</li>
+          <li>Some exam papers call a relay an <strong>electromagnetic switch</strong>.</li>
+        </ul>
+        <h3>How a solenoid works</h3>
+        <ol class="method-steps">
+          <li>Current flows in the coil. The coil becomes an electromagnet.</li>
+          <li>The electromagnet pulls an iron rod, the <strong>plunger</strong>, into the middle of the coil.</li>
+          <li>The plunger moves in a straight line. In a door lock it pulls the bolt back.</li>
+          <li>Switch the current off. A spring pushes the plunger back out.</li>
+        </ol>
+        <h3>How a motor works</h3>
+        <ol class="method-steps">
+          <li>Current flows in the coil. The coil becomes an electromagnet.</li>
+          <li>Fixed magnets sit on each side of the coil. They push one side of the coil up and the other side down.</li>
+          <li>So the coil turns, and the shaft turns with it.</li>
+          <li>While the current flows, the shaft keeps turning. Swap the two connections and it turns the other way.</li>
+        </ol>
+        <h3>How a buzzer works</h3>
+        <ol class="method-steps">
+          <li>Current flows in the coil. The coil becomes an electromagnet and pulls a thin metal disc towards it.</li>
+          <li>As the disc moves, it breaks the circuit. The current stops, so the disc springs back.</li>
+          <li>Springing back completes the circuit again, and the coil pulls the disc again.</li>
+          <li>This happens hundreds of times a second. The disc vibrates and makes a sound.</li>
+        </ol>
+      </div>
+      <div class="practice">
+        <span class="practice-tag">Practice 1</span>
+        <div class="ex-split">
+          <p class="stem">S1 is closed. Name the device in box A when it must: (a) pull an iron bolt in a straight line to lock a door (b) make a sound (c) turn a fan.</p>
+          <div class="efig" role="img" aria-label="Circuit diagram. A +12 V rail and a 0 V rail. Switch S1 and an empty box labelled A are in series between the rails.">{% include elec-figs/mr-dev.svg %}</div>
+        </div>
+        <details class="reveal"><summary>Answer</summary>
+          <div class="reveal-body">(a) solenoid (b) buzzer (c) motor</div>
+        </details>
+      </div>
+      <div class="cando" aria-label="What you can now do">
+        <h3>You can now</h3>
+        <ul>
+          <li>name what a relay, solenoid, motor and buzzer do.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel" id="relay" aria-labelledby="relay-title">
+      <h2 id="relay-title">Switching a relay with a transistor</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> The transistor switches on the relay coil. The relay switch closes and works a separate circuit. A diode in reverse bias across the coil stops back EMF damaging the transistor.</p>
+      <p class="exam-ref">Past papers: <b>2025 Q9(b)(i)</b> <b>2025 Q9(b)(ii)</b> <b>Specimen Q7(b)(i)</b> <b>Specimen Q7(b)(ii)</b></p>
+      <div class="keywords" aria-label="Key words for this concept">
+        <h3>Key words</h3>
+        <table class="kwtable">
+          <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Relay coil</th><td>the coil in the transistor's circuit. A current in it closes the relay switch.</td></tr>
+            <tr><th scope="row">Relay switch</th><td>the contacts in the separate circuit. Also called the relay contacts.</td></tr>
+            <tr><th scope="row">Back EMF</th><td>a large voltage the coil makes for a moment when it is switched off.</td></tr>
+            <tr><th scope="row">Reverse bias</th><td>a diode joined the way that stops current. The bar (cathode) faces the positive side.</td></tr>
+            <tr><th scope="row">Flyback diode</th><td>a diode in reverse bias across a relay coil. It stops back EMF damaging the transistor.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="figure"><div class="efig wide" role="img" aria-label="Circuit diagram. On the left, a +6 V rail and a 0 V rail. Switch S1 joins the +6 V rail through a 1 kΩ resistor to the base of transistor Q1. The relay coil is between the +6 V rail and the collector of Q1. Diode D1 is across the coil, in reverse bias: its cathode joins the +6 V side. The emitter joins 0 V. A dashed line joins the coil to the relay switch. On the right, a separate circuit: a 9 V supply, the relay switch and a lamp in series.">{% include elec-figs/mr-relay.svg %}</div><figcaption>Two separate circuits. The 6 V circuit on the left works the coil. The 9 V circuit on the right lights the lamp.</figcaption></figure>
+      <h3>How the circuit works</h3>
+      <ol class="method-steps">
+        <li>Close S1. A small current flows into the base of Q1, so Q1 switches on.</li>
+        <li>Current flows from +6 V, through the relay coil and through Q1 to 0 V.</li>
+        <li>The coil becomes an electromagnet. It pulls the relay switch closed.</li>
+        <li>The 9 V circuit is now complete. The lamp lights.</li>
+        <li>Open S1. Q1 switches off, the coil current stops, and the relay switch opens. The lamp goes out.</li>
+      </ol>
+      <div class="notes">
+        <ul>
+          <li>Q1 only switches the coil. The relay switch carries the lamp's current, which can be much bigger.</li>
+        </ul>
+      </div>
+      <div class="warn" role="note" aria-labelledby="warn-diode">
+        <h3 id="warn-diode"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 L23 21 H1 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 9 V14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.4" fill="currentColor"/></svg>Warning: always fit a diode across a relay coil</h3>
+        <ul>
+          <li>When Q1 switches the coil off, the coil makes a sudden, large voltage. This is <strong>back EMF</strong>. It can be much bigger than the supply voltage.</li>
+          <li>Back EMF can destroy the transistor.</li>
+          <li>Connect a diode across the coil in <strong>reverse bias</strong>: the bar (cathode) joins the + side of the coil.</li>
+          <li>While the relay is on, no current flows through the diode, so the circuit works as normal.</li>
+          <li>At switch-off, the diode gives the back EMF current a safe path round the coil. The transistor is protected.</li>
+          <li>Fit it the wrong way round and it shorts out the coil. The relay never switches on, and Q1 can overheat.</li>
+        </ul>
+      </div>
+
+      <div class="example">
+        <span class="ex-type">Example: explain</span>
+        <div class="ex-split">
+          <p class="ex-q">Explain how the circuit switches on the motor when it gets dark. <span class="marks">3 marks</span></p>
+          <div class="efig wide" role="img" aria-label="Circuit diagram. A +6 V rail and a 0 V rail. A variable resistor VR is on top of an LDR, making a voltage divider. The middle of the divider joins through a 1 kΩ resistor to the base of transistor Q1. The relay coil is between the +6 V rail and the collector, with diode D1 across it in reverse bias. The emitter joins 0 V. The relay switch works a motor in a separate 12 V circuit.">{% include elec-figs/mr-ex.svg %}</div>
+        </div>
+        <ol class="method-steps">
+          <li>It gets dark. The resistance of the LDR increases, so the voltage across it increases.</li>
+          <li>The voltage across the LDR reaches 0.7 V and the transistor switches on.</li>
+          <li>Current flows in the relay coil. The relay switch closes and the motor switches on.</li>
+        </ol>
+        <p class="ie-note">One mark for each step. Say what happens to the resistance, then the voltage, then the transistor, then the relay.</p>
+      </div>
+      <div class="frame prog-cloze" data-prog-challenge="cloze-1" aria-label="How to say it — fill the gaps">
+        <span class="frame-tag">How to say it</span>
+        <p>The diode is connected in
+          <select class="cl-sel" data-answer="reverse bias" aria-label="gap 1"><option value="">choose</option><option>reverse bias</option><option>forward bias</option></select>
+          across the relay coil.</p>
+        <p>When the coil is switched off it makes a large voltage called
+          <select class="cl-sel" data-answer="back EMF" aria-label="gap 2"><option value="">choose</option><option>back EMF</option><option>resistance</option></select>.</p>
+        <p>The diode stops this damaging the
+          <select class="cl-sel" data-answer="transistor" aria-label="gap 3"><option value="">choose</option><option>transistor</option><option>battery</option></select>.</p>
+        <div class="btnrow"><button class="btn primary cl-check" type="button">Check</button><button class="btn cl-reset" type="button">Reset</button></div>
+        <p class="fb-line" aria-live="polite"></p>
+        <details class="reveal"><summary>See a full answer</summary>
+          <div class="reveal-body">The diode is connected <strong>in reverse bias</strong> across the relay coil. When the coil is switched off it makes a large voltage called <strong>back EMF</strong>. The diode stops this damaging the <strong>transistor</strong>.</div>
+        </details>
+      </div>
+
+      <div class="practice">
+        <span class="practice-tag">Practice 2</span>
+        <div class="ex-split">
+          <p class="stem">State why a diode is connected across a relay coil. Explain why it is connected in reverse bias.</p>
+          <div class="efig wide" role="img" aria-label="Circuit diagram. On the left, a +6 V rail and a 0 V rail. Switch S1 joins the +6 V rail through a 1 kΩ resistor to the base of transistor Q1. The relay coil is between the +6 V rail and the collector of Q1. Diode D1 is across the coil, in reverse bias: its cathode joins the +6 V side. The emitter joins 0 V. A dashed line joins the coil to the relay switch. On the right, a separate circuit: a 9 V supply, the relay switch and a lamp in series.">{% include elec-figs/mr-relay.svg %}</div>
+        </div>
+        <details class="reveal"><summary>Answer</summary>
+          <div class="reveal-body">It stops back EMF damaging the transistor when the coil is switched off. In reverse bias, no current flows through it while the relay is on, so it does not change how the circuit works. At switch-off it carries the back EMF current safely round the coil.</div>
+        </details>
+      </div>
+      <div class="practice sqa-item">
+        <span class="practice-tag">Past paper: Specimen Q7(b)</span>
+        <p class="stem">Answer both parts. Look at which kind of transistor the circuit uses. <span class="marks">4 marks</span></p>
+        <a href="/assets/electronics/sqa-2026sqp-q7b-relay.png" target="_blank" rel="noopener" aria-label="Open the question full size in a new tab"><img src="/assets/electronics/sqa-2026sqp-q7b-relay.png" width="1100" height="839" loading="lazy" alt="Past paper question. A thermistor and a variable resistor R make a voltage divider across a 5.0 V supply. The divider switches a MOSFET. The relay coil is in the MOSFET's circuit, and the relay switch works a heater on a 230 V supply. Part (i), 3 marks: explain how the circuit switches on the heater when the temperature falls below a certain value. Part (ii), 1 mark: name the one component that could be added across the relay to improve the circuit."></a>
+        <details class="reveal"><summary>Marking instructions</summary>
+          <div class="reveal-body"><a href="/assets/electronics/sqa-2026sqp-q7b-relay-mi.png" target="_blank" rel="noopener" aria-label="Open the marking instructions full size in a new tab"><img src="/assets/electronics/sqa-2026sqp-q7b-relay-mi.png" width="1100" height="239" loading="lazy" alt="Marking instructions. (b)(i), 3 marks: resistance of thermistor increases so voltage across it increases, 1 mark. Transistor switches on at a certain voltage, 2 V, 1 mark. Relay activates and closes contacts in heater circuit, 1 mark. If the switching voltage is given as 0.7 V, award a maximum of 2 marks. (b)(ii), 1 mark: diode."></a></div>
+        </details>
+      </div>
+      <div class="cando" aria-label="What you can now do">
+        <h3>You can now</h3>
+        <ul>
+          <li>explain how a transistor switches on a relay.</li>
+          <li>explain why a diode is fitted across a relay coil.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel" id="check" aria-labelledby="check-title">
+      <h2 id="check-title">Check your understanding</h2>
+      <p>Pick an answer to see feedback on it. You can then try the others. Your score counts first tries only.</p>
+      <template id="fig-mr-field"><div class="efig wide" role="img" aria-label="Two drawings. Left: a wire seen end on, with current coming out of the page. Three circles round it show the magnetic field, with arrows going anticlockwise. Right: a coil of wire wound round an iron core. Field lines run through the middle of the coil and loop round the outside from one end to the other.">{% include elec-figs/mr-field.svg %}</div></template>
+      <template id="fig-mr-dev"><div class="efig" role="img" aria-label="Circuit diagram. A +12 V rail and a 0 V rail. Switch S1 and an empty box labelled A are in series between the rails.">{% include elec-figs/mr-dev.svg %}</div></template>
+      <template id="fig-mr-relay"><div class="efig wide" role="img" aria-label="Circuit diagram. On the left, a +6 V rail and a 0 V rail. Switch S1 joins the +6 V rail through a 1 kΩ resistor to the base of transistor Q1. The relay coil is between the +6 V rail and the collector of Q1. Diode D1 is across the coil, in reverse bias: its cathode joins the +6 V side. The emitter joins 0 V. A dashed line joins the coil to the relay switch. On the right, a separate circuit: a 9 V supply, the relay switch and a lamp in series.">{% include elec-figs/mr-relay.svg %}</div></template>
+      <template id="fig-mr-nod"><div class="efig wide" role="img" aria-label="Circuit diagram. The same relay circuit with no diode: switch S1, a 1 kΩ base resistor, transistor Q1, and the relay coil between the +6 V rail and the collector. The relay switch works a lamp in a separate 9 V circuit.">{% include elec-figs/mr-nod.svg %}</div></template>
+      <template id="fig-mr-ex"><div class="efig wide" role="img" aria-label="Circuit diagram. A +6 V rail and a 0 V rail. A variable resistor VR is on top of an LDR, making a voltage divider. The middle of the divider joins through a 1 kΩ resistor to the base of transistor Q1. The relay coil is between the +6 V rail and the collector, with diode D1 across it in reverse bias. The emitter joins 0 V. The relay switch works a motor in a separate 12 V circuit.">{% include elec-figs/mr-ex.svg %}</div></template>
+      <div id="quiz" aria-label="Multiple choice questions"></div>
+      <div class="btnrow">
+        <button class="btn primary" id="quiz-mark" type="button">Mark answers</button>
+        <button class="btn" id="quiz-reset" type="button">Reset</button>
+      </div>
+      <div class="score" id="quiz-score" aria-live="polite"></div>
+
+      <h3>How sure are you?</h3>
+      <p class="muted">Tap Red, Amber or Green for each.</p>
+      <div id="rag" aria-label="Red amber green self assessment"></div>
+      <div class="btnrow"><button class="btn" id="rag-reset" type="button">Clear RAG</button></div>
+      <div class="rag-summary" id="rag-summary" aria-live="polite"></div>
+    </section>
+
+    <section class="next-steps" id="next" aria-labelledby="next-title">
+      <h2 class="section-title" id="next-title">Practise and on the bench</h2>
+      <div class="ruled is-tools">
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/assets/electronics/revision/n5-practical-electronics-exam-practice.pdf" target="_blank" rel="noopener"><span>Exam Practice by topic</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+          <p class="rc-line">Practise: the relay questions, with the marking. PDF.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/simulation.html"><span>Simulation</span></a>
+          <p class="rc-line">On the bench: build a relay circuit in Yenka.</p>
+        </div>
+        <div class="ruled-row">
+          <a class="rc-link rc-tool" href="/classes/electronics/logic.html"><span>Next: Unit 4 Logic</span></a>
+          <p class="rc-line">Analogue and digital signals, then logic gates.</p>
+        </div>
+      </div>
+    </section>
+
+    {% include external-block.html course="n5-electronics" area="analogue-circuits" spec="AN5 AN6" end=true %}
+
+    <p class="credit-line" data-credit-note><a href="/classes/credits.html">Sources &amp; credits</a> · R Stewart - December 2026</p>
+  </main>
+
+  {% include site-footer.html %}
+
+  <script>
+  window.EL_THEORY = {
+    key: "el-thy-mr-",
+    qs: [
+      { q: "In this circuit, the relay is best described as", fig: "mr-relay",
+        o: ["a coil-operated switch for a separate circuit", "a resistor that drops voltage", "a one-way valve for current", "a store of charge"], a: 0,
+        f: [
+          "Right. Current in the coil makes an electromagnet that closes the switch contacts. The contacts can switch a separate circuit, even one with a bigger current.",
+          "That describes a resistor. A relay has a coil and a set of switch contacts.",
+          "A one-way valve for current is a diode. A relay is a switch worked by an electromagnet.",
+          "Storing charge is what a capacitor does. A relay is a switch worked by a coil."
+        ] },
+      { q: "A diode is added to protect Q1 from back EMF. It is fitted", fig: "mr-nod",
+        o: ["in series, forward biased", "in reverse bias across the coil", "in series with the supply", "across the transistor base"], a: 1,
+        f: [
+          "In series it would sit in the path of the coil current. The diode goes across the coil, not in series with it.",
+          "Right. It goes across the coil in reverse bias. Normally no current flows through it. At switch-off the coil makes a large voltage. The diode carries that current safely, so the transistor is not damaged.",
+          "In series with the supply it would not protect anything from the coil. The danger comes from the coil itself.",
+          "The danger comes from the coil when it switches off, so the diode belongs across the coil."
+        ] },
+      { q: "A current flows in a wire. Winding the wire into a coil makes its magnetic field", fig: "mr-field",
+        o: ["weaker", "stronger", "disappear", "turn into a current"], a: 1,
+        f: [
+          "Coiling does the opposite. The fields of the turns add together.",
+          "Right. The fields of all the turns add together, so a coil makes a stronger field. An iron core makes it stronger again.",
+          "The field is there whenever a current flows. Coiling the wire does not remove it.",
+          "The field does not turn into a current. Coiling changes how strong the field is."
+        ] },
+      { q: "S1 is closed. The part in box A pulls an iron bolt in a straight line to lock a door. Box A is a", fig: "mr-dev",
+        o: ["solenoid", "motor", "buzzer", "lamp"], a: 0,
+        f: [
+          "Right. The coil of a solenoid pulls its iron core in a straight line.",
+          "A motor gives turning movement. The bolt moves in a straight line.",
+          "A buzzer vibrates to make a sound. It does not move a bolt.",
+          "A lamp gives out light. It has no coil to pull a bolt."
+        ] },
+      { q: "It gets dark and the motor switches on. What carries the motor's current?", fig: "mr-ex",
+        o: ["the transistor", "the relay switch", "the LDR", "the diode"], a: 1,
+        f: [
+          "The transistor is in the 6 V circuit. It only switches the relay coil.",
+          "Right. The motor is in a separate 12 V circuit. The relay switch closes and carries its current.",
+          "The LDR is part of the voltage divider. It only sets the base voltage.",
+          "The diode only carries current for a moment, when the coil is switched off."
+        ] }
+    ],
+    crit: ["State that a current makes a magnetic field, and a coil makes it stronger.", "Describe what a relay, solenoid, motor and buzzer do.", "Explain the relay and the flyback diode."]
+  };
+  </script>
+</body>
+</html>

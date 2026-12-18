@@ -220,20 +220,28 @@
 
     /* circuit diagrams (PLAN.md §4.1: the diagram beside the board).  Same
        table, so a schematic and a layout cannot drift apart in colour. */
+    /* Line weights are the papers' (DRAWING-RULES §6, 17 Dec 2026): a 1 pt line
+       is 1.24 units at this scale, plates 1.5 pt, hairlines 0.5 pt. */
     "sbd-wire":  { fill: [null, "none"], stroke: ["--sbd-ink", "#1d2a24"],
-                   "stroke-width": [null, "1.8"], "stroke-linecap": [null, "round"] },
+                   "stroke-width": [null, "1.24"], "stroke-linecap": [null, "round"] },
+    "sbd-thick": { fill: [null, "none"], stroke: ["--sbd-ink", "#1d2a24"], "stroke-width": [null, "1.85"] },
+    "sbd-hair":  { fill: [null, "none"], stroke: ["--sbd-ink", "#1d2a24"], "stroke-width": [null, "0.62"] },
     "sbd-part":  { fill: ["--sbd-body", "#ffffff"], stroke: ["--sbd-ink", "#1d2a24"],
-                   "stroke-width": [null, "1.8"] },
+                   "stroke-width": [null, "1.24"] },
+    "sbd-parth": { fill: ["--sbd-body", "#ffffff"], stroke: ["--sbd-ink", "#1d2a24"], "stroke-width": [null, "0.62"] },
+    "sbd-knock": { fill: ["--sbd-body", "#ffffff"] },
     "sbd-node":  { fill: ["--sbd-ink", "#1d2a24"] },
+    "sbd-inks":  { fill: ["--sbd-ink", "#1d2a24"], stroke: ["--sbd-ink", "#1d2a24"], "stroke-width": [null, "1.24"] },
+    "sbd-sym":   { fill: ["--sbd-ink", "#1d2a24"], "font-family": [null, SANS], "font-weight": [null, "400"] },
     "sbd-clab":  { fill: ["--sbd-ink", "#1d2a24"], "font-family": [null, SANS],
                    "font-size": [null, "11px"], "font-weight": [null, "700"] },
     /* Supply convention, the same one the wiring schedule uses: +5 V red,
        0 V black.  Only the positive rail needs a class — everything else is
        already drawn in ink. */
     "sbd-pos":   { fill: [null, "none"], stroke: ["--sbd-pos", "#c0392b"],
-                   "stroke-width": [null, "1.8"], "stroke-linecap": [null, "round"] },
+                   "stroke-width": [null, "1.24"], "stroke-linecap": [null, "round"] },
     "sbd-posf":  { fill: ["--sbd-body", "#ffffff"], stroke: ["--sbd-pos", "#c0392b"],
-                   "stroke-width": [null, "1.8"] },
+                   "stroke-width": [null, "1.24"] },
     "sbd-poslab":{ fill: ["--sbd-pos", "#c0392b"], "font-family": [null, SANS],
                    "font-size": [null, "11px"], "font-weight": [null, "700"] },
     "sbd-posid": { fill: ["--sbd-pos", "#c0392b"], "font-family": [null, SANS],

@@ -87,9 +87,9 @@
         while (dyn.firstChild) { dyn.removeChild(dyn.firstChild); }
         svgText(dyn, 56, 34, "+" + plain(vs) + " V", "", "end");
         svgText(dyn, 94, 86, plain(r1) + " kΩ", "val", "end");
-        svgText(dyn, 94, 182, plain(r2) + " kΩ", "val", "end");
-        svgText(dyn, 122, 112, "<i>V</i><sub>2</sub> = " + K.fmt(v2) + " V", "key");
-        svgText(dyn, 182, 200, plain(vref) + " V", "val", "middle");
+        svgText(dyn, 94, 202, plain(r2) + " kΩ", "val", "end");
+        svgText(dyn, 122, 150, "<i>V</i><sub>2</sub> = " + K.fmt(v2) + " V", "key");
+        svgText(dyn, 182, 96, plain(vref) + " V", "val", "middle");
         svgText(dyn, 306, 128, high ? "HIGH" : "LOW", "state");
         svg.setAttribute("aria-label", "Voltage divider and comparator. Supply " + plain(vs) + " volts. R1 " +
           plain(r1) + " kilohms on top, R2 " + plain(r2) + " kilohms below. V2 " + K.fmt(v2) +
@@ -143,25 +143,12 @@
       }
     }
 
-    function el(name, attrs) {
-      var e = document.createElementNS(SVGNS, name);
-      Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
-      arms.appendChild(e);
-      return e;
-    }
-    /* one arm of the divider, centred on cy: a sensor or the variable resistor */
+    /* one arm of the divider, centred on cy: the approved symbols (sym pass, 17 Dec 2026), drawn by fix_sims_s6.py */
+    var ARM = {"ldr": {"82": "<path class=\"knock\" d=\"M126.77 55.3 L126.77 108.7 L113.23 108.7 L113.23 55.3 Z\"/><path class=\"w\" d=\"M126.77 55.3 L126.77 108.7 L113.23 108.7 L113.23 55.3 Z\"/><path class=\"w\" d=\"M152.66 74.14 L138.88 85.22\"/><path class=\"arrow\" d=\"M142.34 86.19 L131.56 90.95 L138.51 81.44 L142.34 86.19\"/><path class=\"w\" d=\"M152.24 56.8 L138.48 67.89\"/><path class=\"arrow\" d=\"M141.93 68.86 L131.15 73.61 L138.1 64.11 L141.93 68.86\"/>", "218": "<path class=\"knock\" d=\"M126.77 191.3 L126.77 244.7 L113.23 244.7 L113.23 191.3 Z\"/><path class=\"w\" d=\"M126.77 191.3 L126.77 244.7 L113.23 244.7 L113.23 191.3 Z\"/><path class=\"w\" d=\"M152.66 210.14 L138.88 221.22\"/><path class=\"arrow\" d=\"M142.34 222.19 L131.56 226.96 L138.51 217.44 L142.34 222.19\"/><path class=\"w\" d=\"M152.24 192.8 L138.48 203.88\"/><path class=\"arrow\" d=\"M141.93 204.86 L131.15 209.62 L138.1 200.1 L141.93 204.86\"/>"}, "ther": {"82": "<path class=\"knock\" d=\"M126.77 55.32 L126.77 108.68 L113.23 108.68 L113.23 55.32 Z\"/><path class=\"w\" d=\"M126.77 55.32 L126.77 108.68 L113.23 108.68 L113.23 55.32 Z\"/><path class=\"w\" d=\"M134.75 54.66 L134.75 65.06 L100.42 109.5\"/>", "218": "<path class=\"knock\" d=\"M126.77 191.32 L126.77 244.68 L113.23 244.68 L113.23 191.32 Z\"/><path class=\"w\" d=\"M126.77 191.32 L126.77 244.68 L113.23 244.68 L113.23 191.32 Z\"/><path class=\"w\" d=\"M134.75 190.66 L134.75 201.06 L100.42 245.5\"/>"}, "r": {"82": "<path class=\"knock\" d=\"M126.78 48.91 L126.78 115.09 L113.22 115.09 L113.22 48.91 Z\"/><path class=\"w\" d=\"M126.78 48.91 L126.78 115.09 L113.22 115.09 L113.22 48.91 Z\"/><path class=\"w\" d=\"M100.14 57.85 L138.57 101.08\"/><path class=\"arrow\" d=\"M135 101.45 L144.84 107.94 L139.56 97.41 L135 101.45\"/>", "218": "<path class=\"knock\" d=\"M126.78 184.91 L126.78 251.09 L113.22 251.09 L113.22 184.91 Z\"/><path class=\"w\" d=\"M126.78 184.91 L126.78 251.09 L113.22 251.09 L113.22 184.91 Z\"/><path class=\"w\" d=\"M100.14 193.85 L138.57 237.08\"/><path class=\"arrow\" d=\"M135 237.46 L144.84 243.94 L139.56 233.41 L135 237.46\"/>"}};
     function drawArm(kind, cy) {
-      el("rect", { "class": "res", x: 113, y: cy - 22, width: 14, height: 44 });
-      if (kind === "ldr") {
-        el("circle", { "class": "w", cx: 120, cy: cy, r: 27 });
-        el("path", { "class": "w thin", d: "M76 " + (cy - 42) + " l15 15 M86 " + (cy - 50) + " l15 15" });
-        el("path", { "class": "fill", d: "M94 " + (cy - 24) + " l-3 -9 l-6 6 z M104 " + (cy - 32) + " l-3 -9 l-6 6 z" });
-      } else if (kind === "ther") {
-        el("path", { "class": "w", d: "M94 " + (cy + 26) + " H102 L140 " + (cy - 26) });
-      } else {
-        el("path", { "class": "w", d: "M100 " + (cy + 24) + " L139 " + (cy - 21) });
-        el("path", { "class": "fill", d: "M143 " + (cy - 26) + " l-10 3 l6 6 z" });
-      }
+      var g = document.createElementNS(SVGNS, "g");
+      g.innerHTML = ARM[kind][String(cy)];
+      arms.appendChild(g);
     }
 
     api = K.liveSim(root, {
@@ -268,6 +255,9 @@
     QS.forEach(function (item, qi) {
       var d = document.createElement("div"); d.className = "q";
       var html = '<p class="qstem">' + (qi + 1) + ". " + item.q + "</p>";
+      // optional circuit for the question: the page holds it in <template id="fig-<name>">
+      var tpl = item.fig && document.getElementById("fig-" + item.fig);
+      if (tpl) { html += '<div class="q-fig">' + tpl.innerHTML + "</div>"; }
       item.o.forEach(function (opt, oi) {
         html += '<label class="opt" data-qi="' + qi + '" data-oi="' + oi + '"><input type="radio" name="q' + qi + '" value="' + oi + '">' + opt + "</label>";
       });
@@ -325,7 +315,7 @@
     function summary() {
       var g = 0, a = 0, r = 0;
       CRIT.forEach(function (_, i) { var s = state[i]; if (s === "G") { g++; } else if (s === "A") { a++; } else if (s === "R") { r++; } });
-      setT("rag-summary", g + " green · " + a + " amber · " + r + " red  (of " + CRIT.length + ")");
+      setT("rag-summary", g + " green, " + a + " amber, " + r + " red (of " + CRIT.length + ")");
     }
     CRIT.forEach(function (c, i) {
       var row = document.createElement("div"); row.className = "rag-item";
