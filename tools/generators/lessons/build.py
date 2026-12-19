@@ -190,50 +190,76 @@ def ui_more(tid, links, cls=""):
         out.append(f'<a class="rc-more" href="{href}"{tgt} aria-label="{label}"{b}>{k}<span class="rc-txt">{text}</span></a>')
     joined = "\n            ".join(out)
     return f'''<div class="ruled-row is-more{cls}" id="{tid}-more">
-          <span class="rc-num" aria-hidden="true"></span>
           <span class="rc-links">
             {joined}
           </span>
         </div>'''
 
 
+def ui_pills(items, cap, kind):
+    """One cell, one or more pills. items: (href, text, aria, new_tab, cls). Several pills carry a caption that only
+    phones show (desktop has the column heads)."""
+    if not items:
+        return NONE
+    pills = "".join(cell(h, t, a, nt, cls) for h, t, a, nt, cls in items)
+    c = f'<span class="rc-cap">{cap}</span>' if len(items) > 1 or kind == "more" else ""
+    return f'<span class="rc-cell is-{kind}">{c}{pills}</span>'
+
+
+def short_test(label):
+    return label.replace("Practice test", "Test")
+
+
 def ui_topic(c, t):
+    """Teacher, 19 Dec 2026: one line per key area. Several decks or practice pages become numbered pills in their own
+    cell; labs, topic pages, tests and sims sit in a More cell on the same line. The old part-row ids (#m-p1, #l-2,
+    #pw6-more ...) stay as empty anchors in the row, so every practice page's back link still lands here."""
     tid, name = t["id"], t["name"]
     say = t.get("say") or plain(name)
     parts = t["parts"]
-    rows = []
-    rid1 = tid if c.get("topic_ids") else f"{tid}-slides"   # Higher: keep the old #pw1-style anchors
-    pr0 = parts[0].get("practice")
-    if len(parts) == 1 and not isinstance(pr0, list):
-        badge = pr0.get("badge", "") if pr0 else ""
-        rows.append(ui_row(rid1, "", name, ui_deck_cells(c, say, parts[0]) + [ui_practice_cell(say, pr0)],
-                           badge, "h3", f"{tid}-name"))
-    elif len(parts) == 1:                     # one deck, practice in parts (AH j, m): parts name the practice pages
-        rows.append(ui_row(rid1, "", name, ui_deck_cells(c, say, parts[0]) + [NONE], head_tag="h3", hid=f"{tid}-name"))
-        for n, x in enumerate(pr0, 1):
-            who = f'{say}, {x["say"].rstrip(",")}'
-            rows.append(ui_row(f"{tid}-p{n}", n, x["name"], [ui_practice_cell(who, x)], x.get("badge", ""), cls=" is-part"))
-    else:                                     # several decks: heading row, then one row per deck
-        rows.append(ui_row(tid, "", name, [], head_tag="h3", hid=f"{tid}-name", cls=" is-topic"))
-        for n, p in enumerate(parts, 1):
-            who = f'{say} {n}, {p.get("say") or plain(p["name"])}'
-            pr = p.get("practice")
-            assert not isinstance(pr, list), f"{tid}: practice parts on a multi-deck topic"
-            rows.append(ui_row(f"{tid}-{n}", n, p["name"], ui_deck_cells(c, who, p) + [ui_practice_cell(who, pr)],
-                               pr.get("badge", "") if pr else ""))
-    more = [(lab["href"], lab["label"], f'Lab sheet: {plain(lab["label"])}', "", "Lab sheet") for lab in t.get("labs", [])]
-    if t.get("sim"):                          # Higher H1 (14 Dec 2026): the sim's own name says what it is
+    rid = tid if c.get("topic_ids") else f"{tid}-slides"
+    multi = len(parts) > 1
+    slides, answers, practice, anchors = [], [], [], []
+    for n, p in enumerate(parts, 1):
+        base, cnt = c["base"] + p["file"], f'{p["count"]} slides'
+        who = f'{say} {n}, {p.get("say") or plain(p["name"])}' if multi else say
+        txt = str(n) if multi else ""          # numbers, as Practice: the column head says what they are
+        slides.append((base + ".pdf", txt or "Slides", f"{who} — slides, PDF, {cnt}. {NEW_TAB}", True, "rc-link"))
+        if p.get("answers"):
+            answers.append((base + "-answers.pdf", txt or "Answers",
+                            f"{who} — slides with answers, PDF, {cnt}. {NEW_TAB}", True, "rc-link"))
+        if multi:
+            anchors.append(f"{tid}-{n}")
+        pr = p.get("practice")
+        for k, x in enumerate(pr if isinstance(pr, list) else [pr] if pr else [], 1):
+            many = isinstance(pr, list)
+            label = (x["label"].replace("Practice ", "") if many else (str(n) if multi else "Practice"))
+            whox = f'{say}, {x["say"].rstrip(",")}' if many else who
+            practice.append((x["href"], label, f"{whox} — practice page", False, "rc-link is-practice"))
+            if many:
+                anchors.append(f"{tid}-p{k}")
+    more = [(lab["href"], "Lab", f'Lab sheet: {plain(lab["label"])}', False, "rc-link is-more") for lab in t.get("labs", [])]
+    if t.get("sim"):
         s = t["sim"]
-        more.append((s["href"], s["label"], f'{say} — {plain(s["label"]).lower()}', s.get("badge", ""), ""))
-    more += [(x["href"], f'{x["label"]} (PDF)', f'{say} — {x["say"]}, PDF. {NEW_TAB}', "", "", True)
+        more.append((s["href"], "Simulation", f'{say} — {plain(s["label"]).lower()}', False, "rc-link is-more"))
+    more += [(x["href"], x.get("short", "Printouts"), f'{say} — {x["say"]}, PDF. {NEW_TAB}', True, "rc-link is-more")
              for x in t.get("extras", [])]
     if not any(p.get("practice") for p in parts):        # D5: until the topic has practice pages
         if t.get("topic_page"):
-            more.append((t["topic_page"]["href"], "Topic page", f"{say} — topic page", t["topic_page"].get("badge", ""), ""))
-        more += [(x["href"], x["label"], f'{say} — {x["label"].lower()}', x.get("badge", ""), "") for x in t.get("tests", [])]
+            more.append((t["topic_page"]["href"], "Topic page", f"{say} — topic page", False, "rc-link is-more"))
+        more += [(x["href"], short_test(x["label"]), f'{say} — {x["label"].lower()}', False, "rc-link is-more")
+                 for x in t.get("tests", [])]
     if more:
-        rows.append(ui_more(tid, more))
-    return rows
+        anchors.append(f"{tid}-more")
+    b = badges(t)
+    battr = f' data-prog-badges="{b}"' if b else ""
+    anc = "".join(f'<span class="rc-anchor" id="{a}"></span>' for a in anchors if a != rid)
+    cells = [ui_pills(slides, "Slides", "slides"), ui_pills(answers, "Answers", "answers"),
+             ui_pills(practice, "Practice", "practice"), ui_pills(more, "More", "more")]
+    cs = "".join("\n          " + x for x in cells)
+    return [f'''<article class="ruled-row is-key" id="{rid}" aria-labelledby="{tid}-name">
+          <h3 class="rc-name" id="{tid}-name"{battr}><span>{name}</span>{anc}</h3>{cs}
+        </article>''']
 
 
 def ui_unit(c, u):
@@ -251,7 +277,7 @@ def ui_unit(c, u):
         table = f'''
 
       <div class="ruled is-decks {c.get("table_class", "is-lessons-ah")}">
-        <div class="ruled-row ruled-head" aria-hidden="true"><span></span><span>Topic</span><span class="rc-c">Slides</span><span class="rc-c">Answers</span><span class="rc-c">Practice</span></div>
+        <div class="ruled-row ruled-head" aria-hidden="true"><span>Topic</span><span class="rc-c">Slides</span><span class="rc-c">Answers</span><span class="rc-c">Practice</span><span class="rc-c">More</span></div>
         {rows}
       </div>'''
     later = ""
