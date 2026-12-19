@@ -151,9 +151,11 @@ def p2(q, n):
 
 
 def mi_body(q, cls="pp-img"):
-    if q.get("mi"):
-        return img(q["mi"], cls)
-    return f'<p class="mi-note">{q["mi_note"]}</p>'
+    # Open-ended (COMM) items carry both: the generic scale crop, then points a good answer could make.
+    out = img(q["mi"], cls) if q.get("mi") else ""
+    if q.get("mi_note"):
+        out += f'<p class="mi-note">{q["mi_note"]}</p>'
+    return out
 
 
 def check(x, n):
