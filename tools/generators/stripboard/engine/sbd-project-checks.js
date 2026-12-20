@@ -61,7 +61,7 @@
 
     C10: { loose:    "{id} pin {pin} is a gate input joined to nothing. It can switch on its own. Join it to 0 V or to an output.",
            button:   "{id} pin {pin} is joined to a push button ({sw}), but nothing pulls it down. When the button is up, the input can switch on its own. Join a pull-down resistor from this track to 0 V.",
-           pulldown: "{id} pin {pin} has no pull-down resistor. The input can float and read as 0 or 1." },
+           pulldown: "{id} pin {pin} has no pull-down resistor. The input can switch on its own. Join a pull-down resistor from this track to 0 V." },
 
     C11: { all: "{id} pin {pin} is an output, but it is not joined to anything. Its signal goes nowhere." },
 
