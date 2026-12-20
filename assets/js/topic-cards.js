@@ -1,5 +1,5 @@
 /* Binds every Predict and misconception card ([data-poe]) to WidgetKit.poeCard, and reports
-   learn-page challenges to the shared progress engine (progress-system-guide.md):
+   learn-page challenges to the shared progress engine (docs/progress-system-guide.md):
    a card counts when the right answer is chosen; an exam item when its marking instructions
    are opened; <body data-prog-page="badge-id"> marks the page's badge as seen.
    Load after widget-kit.js (and progress.js on learn pages), all with defer. */

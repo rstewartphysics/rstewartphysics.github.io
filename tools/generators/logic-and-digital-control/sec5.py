@@ -107,7 +107,7 @@ def html():
           </ol>
         </div>
         <figure class="dual-fig">
-          {fig("l5_fan", alt="A goes straight to an AND gate. B goes through a NOT gate to the same AND gate. Its output is Z.")}
+          {fig("l5-fan", alt="A goes straight to an AND gate. B goes through a NOT gate to the same AND gate. Its output is Z.")}
           {_tt(["A", "B", "D", "Z"], fan_rows, hl=True)}
           <figcaption>D = {nt('B')}, Z = A • D. Z = 1 only in the shaded row.</figcaption>
         </figure>
@@ -126,7 +126,7 @@ def html():
           <p><b>In class:</b> you build this on the logic board and test all 8 rows. Switches J, K, L are A, B, C.</p>
         </div>
         <figure class="dual-fig">
-          {fig("l5_lift", alt="B and C go into an OR gate. A and the OR output go into an AND gate. Its output is Z.")}
+          {fig("l5-lift", alt="B and C go into an OR gate. A and the OR output go into an AND gate. Its output is Z.")}
           {_tt(["A", "B", "C", "D", "Z"], lift_rows, hl=True)}
           <figcaption>D = B + C, Z = A • D. Z = 1 only in the shaded rows.</figcaption>
         </figure>

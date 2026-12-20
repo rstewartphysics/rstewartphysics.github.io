@@ -15,7 +15,7 @@ marks: 25
 minutes: 35
 badge: elec1-test-a
 prefix: n5pt-e1a-
-hub: /classes/s3-physics/electricity1.html
+hub: /classes/s3-n5-physics/electricity-1.html
 @end
 
 @values

@@ -160,7 +160,7 @@ def html():
           <p><b>NoSyntaxSim</b> draws the same symbols. Each input or output box picks a pin from the hardware panel. <b>Run Programme</b> lights each box as it runs. It writes a delay as <b>Wait 3000ms</b>; on paper we still write <b>pause 3&nbsp;s</b>.</p>
           <p><b>Yenka</b> builds the same flowchart with its own symbols. In class you use both, so you know both.</p>
         </div>
-        <figure class="dual-fig"><img src="{WEB}/figures/sim_l2.png" alt="A flowchart in NoSyntaxSim: TRAIN_SENSOR = ON?, then LAMPS = ON, Wait 3000ms, LAMPS = OFF, beside the virtual microcontroller." loading="lazy">
+        <figure class="dual-fig"><img src="{WEB}/figures/sim-l2.png" alt="A flowchart in NoSyntaxSim: TRAIN_SENSOR = ON?, then LAMPS = ON, Wait 3000ms, LAMPS = OFF, beside the virtual microcontroller." loading="lazy">
           <figcaption>NoSyntaxSim V2 by Peter Strain (NoStrainSims), free and open to all.</figcaption></figure>
       </div>
 

@@ -123,7 +123,7 @@
 
   function safetyLine(sc) {
     var s = el("p", "pr-safety");
-    s.appendChild(img("icon_safety.png", ""));
+    s.appendChild(img("icon-safety.png", ""));
     var t = el("span");
     t.appendChild(el("strong", null, "SAFETY "));
     t.appendChild(document.createTextNode(sc.safety || DATA.safety));
@@ -507,7 +507,7 @@
     var card = el("section", "pr-stop");
     card.setAttribute("aria-label", "Stop");
     var head = el("div", "pr-stop-head");
-    head.appendChild(img(b.pic || D.pic || "hand_up.png", "", "pr-stop-pic"));
+    head.appendChild(img(b.pic || D.pic || "hand-up.png", "", "pr-stop-pic"));
     var h = el("p", "pr-stop-title");
     h.appendChild(el("strong", null, "STOP. "));
     h.appendChild(document.createTextNode(b.title || D.title || "No air yet."));
@@ -1231,7 +1231,7 @@
 
     if (sc.pause && !S.pause[sc.id]) {
       var card = el("div", "pr-pause");
-      card.appendChild(img(sc.pause.pic || "icon_eyes_board.png", "", "pr-pause-pic"));
+      card.appendChild(img(sc.pause.pic || "icon-eyes-board.png", "", "pr-pause-pic"));
       var t = el("div");
       t.appendChild(el("p", "pr-pause-title", "Eyes on the board"));
       t.appendChild(para("pr-p", sc.pause.text));
@@ -1863,7 +1863,7 @@
       bar.appendChild(dots);
       if (T.screen >= 0) {
         var sf = el("p", "pr-safety");
-        sf.appendChild(img("icon_safety.png", ""));
+        sf.appendChild(img("icon-safety.png", ""));
         var st = el("span");
         st.appendChild(el("strong", null, "SAFETY "));
         st.appendChild(document.createTextNode(TS[T.screen].safety || DATA.safety));

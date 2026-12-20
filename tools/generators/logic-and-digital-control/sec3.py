@@ -45,7 +45,7 @@ def _we1():
         d, e = NOT_(a), NOT_(b)
         rows.append(f"<tr><td>{a}</td><td>{b}</td><td data-col=\"1\">{d}</td>"
                     f"<td data-col=\"2\">{e}</td><td data-col=\"3\">{AND_(d, e)}</td></tr>")
-    diagram = fig("l3_we1", alt="Logic diagram: A into a NOT gate gives D. B into a NOT gate gives E. "
+    diagram = fig("l3-we1", alt="Logic diagram: A into a NOT gate gives D. B into a NOT gate gives E. "
                          "D and E go into an AND gate. Its output is Z.")
     return f"""
       <div class="dual wide-fig s3-we" id="s3-we1">
@@ -79,7 +79,7 @@ def _task():
             f'aria-label="Row {i + 1}, column {k}: empty. Tap to set 0 or 1.">–</button></td>'
             for k, v in (("D", d), ("E", e), ("Z", z)))
         rows.append(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td>{cells}</tr>")
-    diagram = fig("l3_yt2", alt="Logic diagram: A and B go into an AND gate, giving D. C goes into a NOT "
+    diagram = fig("l3-yt2", alt="Logic diagram: A and B go into an AND gate, giving D. C goes into a NOT "
                          "gate, giving E. D and E go into an AND gate. Its output is Z.")
     return f"""
       <div class="widget" id="s3-fill" data-prog-challenge="ch-ttable">
@@ -118,7 +118,7 @@ def _sqa():
 
 
 def html():
-    bridge = fig("l3_we2", alt="Logic diagram: A into a NOT gate gives D. B and C into an OR gate give E. "
+    bridge = fig("l3-we2", alt="Logic diagram: A into a NOT gate gives D. B and C into an OR gate give E. "
                         "D and E go into an AND gate. Its output is Z.")
     return f"""
     <!-- ================= SECTION 3 — L3 Truth Tables for Combinations ================= -->

@@ -19,10 +19,10 @@ def nt(x):
 
 # Match: (figure, alt, right expression)
 MATCH = [
-    ("l3_we2", "A into a NOT gate; B and C into an OR gate; both into an AND gate, output Z.", "Z = A" + BAR + " • (B + C)"),
-    ("m_and_or", "A and B into an AND gate; that and C into an OR gate, output Z.", "Z = (A • B) + C"),
-    ("m_or_and", "B and C into an AND gate; A and that into an OR gate, output Z.", "Z = A + (B • C)"),
-    ("l4_yt2", "A and B into an OR gate; C into a NOT gate; both into an AND gate, output Z.", "Z = (A + B) • C" + BAR),
+    ("l3-we2", "A into a NOT gate; B and C into an OR gate; both into an AND gate, output Z.", "Z = A" + BAR + " • (B + C)"),
+    ("m-and-or", "A and B into an AND gate; that and C into an OR gate, output Z.", "Z = (A • B) + C"),
+    ("m-or-and", "B and C into an AND gate; A and that into an OR gate, output Z.", "Z = A + (B • C)"),
+    ("l4-yt2", "A and B into an OR gate; C into a NOT gate; both into an AND gate, output Z.", "Z = (A + B) • C" + BAR),
 ]
 
 
@@ -68,11 +68,11 @@ def html():
     gates = "".join(
         f'<div class="nota"><span class="nota-x">{x}</span>{fig(f, alt=a, max_w=200)}<span class="nota-w">{w}</span></div>'
         for x, f, a, w in (
-            ("Z = A • B", "l2_gate_and", "AND gate, inputs A and B, output Z.", "AND is a dot"),
-            ("Z = A + B", "l2_gate_or", "OR gate, inputs A and B, output Z.", "OR is a plus"),
-            (f"Z = {nt('A')}", "l2_gate_not", "NOT gate, input A, output Z.", "NOT is a bar")))
-    we1 = fig("l4_we1", alt="A and B into an AND gate, giving D. C into a NOT gate, giving E. D and E into an OR gate, giving Z.")
-    we2 = fig("l4_we2", alt="A into a NOT gate. B and C into an AND gate. Both outputs into an OR gate, giving Z.")
+            ("Z = A • B", "l2-gate-and", "AND gate, inputs A and B, output Z.", "AND is a dot"),
+            ("Z = A + B", "l2-gate-or", "OR gate, inputs A and B, output Z.", "OR is a plus"),
+            (f"Z = {nt('A')}", "l2-gate-not", "NOT gate, input A, output Z.", "NOT is a bar")))
+    we1 = fig("l4-we1", alt="A and B into an AND gate, giving D. C into a NOT gate, giving E. D and E into an OR gate, giving Z.")
+    we2 = fig("l4-we2", alt="A into a NOT gate. B and C into an AND gate. Both outputs into an OR gate, giving Z.")
     return f"""
     <!-- ================= SECTION 4 — L4 Boolean Expressions ================= -->
     <section class="panel sec" id="s4" aria-labelledby="s4-title">
@@ -104,7 +104,7 @@ def html():
             <li><b>Z = A • B</b></li>
           </ol>
         </div>
-        <figure class="dual-fig">{fig("l2_gate_and", alt="AND gate: A is the start button, B is the guard, Z is the motor.", max_w=260)}</figure>
+        <figure class="dual-fig">{fig("l2-gate-and", alt="AND gate: A is the start button, B is the guard, Z is the motor.", max_w=260)}</figure>
       </div>
 
       <div class="dual wide-fig">
@@ -147,7 +147,7 @@ def html():
         <p class="stem">2. <b>Write</b> the Boolean expression. A pump runs when no water is detected (A). <span class="marks">1 mark</span></p>
         <details class="reveal"><summary>Answer</summary><div class="reveal-body">Z = {nt('A')}</div></details>
         <p class="stem">3. <b>Draw</b> the logic diagram for Z = (A + B) • C. <span class="marks">2 marks</span></p>
-        <details class="reveal"><summary>Answer</summary><div class="reveal-body">{fig("p_or_and", alt="A and B into an OR gate. Its output and C into an AND gate, giving Z.")}<p>1 mark for each gate wired to the right inputs.</p></div></details>
+        <details class="reveal"><summary>Answer</summary><div class="reveal-body">{fig("p-or-and", alt="A and B into an OR gate. Its output and C into an AND gate, giving Z.")}<p>1 mark for each gate wired to the right inputs.</p></div></details>
 {_sqa()}
       </div>
     </section>"""

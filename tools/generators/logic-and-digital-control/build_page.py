@@ -184,7 +184,7 @@ CSS = r"""
     .gl-pic .logicfig { max-width: 70px !important; }
 """
 
-JS_COLLAPSE = open(os.path.join(HERE, "js_common.js")).read()
+JS_COLLAPSE = open(os.path.join(HERE, "js-common.js")).read()
 
 
 def shell(sections, data_booklet_link):

@@ -24,8 +24,8 @@ P.use(bb="electricity", bb_art="electricity", body_class="unit-electricity theme
                   '\n  <script src="/assets/js/site-ui.js" defer></script>'))
 
 SRC = os.path.join(HERE, "test-a.md")
-OUT = (P.REPO + "/classes/s3-physics/"
-       "electricity1/practice-test-a.html")
+OUT = (P.REPO + "/classes/s3-n5-physics/"
+       "electricity-1/practice-test-a.html")
 
 # ------------------------------------------------------------------ physics
 

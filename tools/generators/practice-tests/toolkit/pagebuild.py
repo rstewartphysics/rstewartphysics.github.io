@@ -1626,8 +1626,8 @@ COLOUR_SHEET = """
 BB_SUB = {"s3n5": "S3 &amp; N5 Physics", "electricity": "S3 &amp; N5 Physics", "higher": "Higher Physics", "ah": "Advanced Higher Physics"}
 
 PROFILE = {
-    "css": "/assets/css/s3-physics.css?v=s3-20261014c",
-    "progress_js": "/assets/js/progress/s3-physics.js",
+    "css": "/assets/css/s3-n5-physics.css?v=s3-20261014c",
+    "progress_js": "/assets/js/progress/s3-n5-physics.js",
     "bb": "s3n5",                         # the drawn banner's subject (_includes/band-banner.html)
     "bb_art": None,                       # a unit's drawn art under the banner title (S3 units)
     "bb_mark": None,                      # band-banner mark= (Engineering: "eng"); None = the include's default
@@ -1638,7 +1638,7 @@ PROFILE = {
     "head_extra": "",                     # links loaded last in <head>, after the page's own <style>
     "theme_light": "#eaf7fa",
     "theme_dark": "#0d1f1a",
-    "back_href": "/classes/s3-physics/electricity1.html",
+    "back_href": "/classes/s3-n5-physics/electricity-1.html",
     "back_label": "← Back to Electricity 1",
     "back_class": "back-to-s3",
     "subnav": "links",                    # "links", None, or a callable(slug)
@@ -1655,7 +1655,7 @@ PROFILE = {
                "circuits have been changed; the resistor colour-code question is original. "
                "Circuit diagrams and graphs drawn for this site &copy; R Stewart, 2026."),
     "source_note": "National 5 Physics past papers",
-    "page_url": "mrstewartphysics.co.uk/classes/s3-physics/electricity1/practice-test-a.html",
+    "page_url": "mrstewartphysics.co.uk/classes/s3-n5-physics/electricity-1/practice-test-a.html",
     "builder": "tools/generators/practice-tests/n5-physics/electricity1/build.py",
     "cover_note": ("<strong>Have your jotter and a pen beside you.</strong> Do every "
                    "calculation in your jotter, the way you would in the real test — this "
@@ -1704,14 +1704,14 @@ def subnav(slug):
     out = []
     for href, label in SUBNAV_LINKS:
         active = (href == slug)
-        out.append('      <a class="subnav-link%s" href="/classes/s3-physics/'
-                   'electricity1/%s.html"%s>%s</a>'
+        out.append('      <a class="subnav-link%s" href="/classes/s3-n5-physics/'
+                   'electricity-1/%s.html"%s>%s</a>'
                    % (" is-active" if active else "", href,
                       ' aria-current="page"' if active else "", label))
     return ('<div class="subnav-wrap">\n'
             '  <nav class="subnav" aria-label="Electricity 1 parts">\n'
             '    <div class="subnav-links">\n%s\n    </div>\n'
-            '    <a class="subnav-cta" href="/classes/s3-physics/electricity1.html" aria-label="Electricity 1 hub">'
+            '    <a class="subnav-cta" href="/classes/s3-n5-physics/electricity-1.html" aria-label="Electricity 1 hub">'
             '<span class="sn-long">Electricity 1 hub</span><span class="sn-short" aria-hidden="true">&larr; Hub</span>'
             '</a>\n  </nav>\n</div>\n' % "\n".join(out))
 

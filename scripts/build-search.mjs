@@ -26,7 +26,7 @@ const COURSES = [
   { prefix: "/classes/adv-higher-physics", label: "Advanced Higher Physics", subject: "physics", levels: ["ah"] },
   { prefix: "/classes/adv/", label: "Advanced Higher Physics", subject: "physics", levels: ["ah"] },
   { prefix: "/assets/adv/", label: "Advanced Higher Physics", subject: "physics", levels: ["ah"] },
-  { prefix: "/assets/s3/", label: "S3 Physics", subject: "physics", levels: ["s3"] },
+  { prefix: "/assets/s3-n5-physics/", label: "S3 & N5 Physics", subject: "physics", levels: ["s3", "n5"] },
   { prefix: "/assets/n5/", label: "N5 Physics", subject: "physics", levels: ["n5"] },
   { prefix: "/classes/physics", label: "Physics", subject: "physics", levels: [] },
   { prefix: "/classes/electronics", label: "Electronics", subject: "electronics", levels: [] },

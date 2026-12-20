@@ -9,8 +9,8 @@ description: Put a page or a whole subject on the shared progress/badge engine (
 a config file, not a copy. Pages add markup hooks + a flagship widget's two calls, nothing more.
 
 ## 0. Read first (source of truth)
-- `progress-system-guide.md` (repo root) — the real engine API: config shape, hooks, storage, theming.
-- `progress-system-rollout-plan.md` **§5 guardrails** + the **Phase 1 guardrails** block — hard rules.
+- `docs/progress-system-guide.md` (repo root) — the real engine API: config shape, hooks, storage, theming.
+- `docs/progress-system-rollout-plan.md` **§5 guardrails** + the **Phase 1 guardrails** block — hard rules.
 - `.claude/skills/shared/page-checklist.md` — all a11y/platform rules still apply.
 Decide the mode: **A** = add tracking to a page whose subject already has a config; **B** = migrate a
 page off a legacy/inline engine; **C** = stand up a brand-new subject (do C's config first, then A/B).

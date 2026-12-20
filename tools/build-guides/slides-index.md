@@ -40,7 +40,7 @@ is **one card carrying two named pills**:
 - **One component, per-subject palettes.** The three rules — `.deck-card.has-answers:hover,
   :focus-within`, `.deck-pills`, `.deck-pill` — are copied verbatim into the course's sheet and
   coloured by its own `--accent-2`, `--surface-2`, `--border-strong`, `--border-accent` and
-  `--shadow-soft`. Live in `assets/css/s3-physics.css` and `assets/css/higher-physics.css`; copy
+  `--shadow-soft`. Live in `assets/css/s3-n5-physics.css` and `assets/css/higher-physics.css`; copy
   from either, never write a second version.
 - **Bump the sheet's `?v=` when the rules land** on a subject, or pupils keep the cached CSS and
   see unstyled pills.
