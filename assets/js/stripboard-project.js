@@ -810,6 +810,7 @@
    SBD.projectRender.between(model, opts)      -> { svg, w, h }   the white strips between boards
    SBD.projectRender.project(model, opts)      -> { boards: [...], between }
    opts.scale: px per logical px (the check sheets use 1.5 = 36 px per hole).
+   opts.shortPads: a pad shows its name and wire number only (the Board Planner; teacher 20 Dec 2026).
 
    The look is the approved stage 3 footprint set (footprints/tools/fp.py and
    batch1-5.py) as used on the approved stage 4 sheets: flat planner style,
@@ -2071,6 +2072,7 @@
         var other = s.wire.from === s.pd.p.id + ".1" ? s.wire.to : s.wire.from, op = model.pins[other];
         far = (s.wire.via ? s.wire.via.replace(".", " way ") + " " : "") + (op ? "to " + model.boards[op.board - 1].name + " " + op.comp : "");
       }
+      if (opts.shortPads) far = "";              // the planner shows the far end in its details panel, not on the board
       if (s.dir === "left" || s.dir === "right") {
         var bx = ex + sign * 11, tx = bx + sign * 15;
         if (s.wire) c.badge(bx, ey, s.wire.colour || colour, s.wire.n); else tx = ex + sign * 6;
