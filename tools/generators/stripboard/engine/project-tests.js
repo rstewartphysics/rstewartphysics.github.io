@@ -213,5 +213,16 @@
     if (missing.length) { fail++; print("  FAIL  wording table: no words for " + missing.join(", ")); } else pass++;
   })();
 
+  /* The fuse covers the holes between its clips: a part there is a placement error (teacher, 20 Dec 2026). */
+  (function () {
+    var file = function (at) {
+      return { app: "board-planner", v: 1, title: "fuse", name: "", boardType: "stripboard", supply: 5, strips: [], wires: [], netNames: {},
+               boards: [{ name: "Power", size: { tracks: 10, holes: 12 }, links: [], cuts: [], offBoard: [],
+                          parts: [{ id: "F1", footprint: "fuse-clips", at: "B4" }, { id: "R1", footprint: "res-4", at: at }] }] };
+    };
+    var under = P.build(file("D4")).errors.length, clear = P.build(file("D8")).errors.length;
+    if (under > 0 && clear === 0) pass++; else { fail++; print("  FAIL  fuse body: under " + under + " errors, clear " + clear); }
+  })();
+
   print("  project checks: " + pass + " passed, " + fail + " failed");
 })();

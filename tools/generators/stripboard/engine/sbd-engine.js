@@ -275,7 +275,10 @@
        project model treats as closed only when the checks look for the supply. */
     "fuse-clips": { pins: [{ pin: "a1", dr: 0, dc: 0 }, { pin: "a2", dr: 0, dc: 2 },
                            { pin: "b1", dr: 6, dc: 0 }, { pin: "b2", dr: 6, dc: 2 }],
-                    body: [], joined: [["a1", "a2"], ["b1", "b2"]],
+                    /* the clips and the fuse cover every hole between the four legs (teacher, 20 Dec 2026) */
+                    body: [{ dr: 0, dc: 1 }, { dr: 6, dc: 1 }].concat([1, 2, 3, 4, 5].reduce(function (acc, dr) {
+                      return acc.concat([{ dr: dr, dc: 0 }, { dr: dr, dc: 1 }, { dr: dr, dc: 2 }]); }, [])),
+                    joined: [["a1", "a2"], ["b1", "b2"]],
                     symmetric: false, kind: "fuse", fixedRot: true },
     "dip-8":   dil(8),
     "dip-14":  dil(14),
