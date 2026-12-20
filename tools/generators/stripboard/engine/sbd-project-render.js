@@ -32,7 +32,7 @@
 
   var INK = "#1d2a24", TRACK = "#d7ded9", HOLE = "#fbfdfc", HOLELINE = "#b9c4bd", LAB = "#6b7a72",
       POS = "#c0392b", CUT = "#c0392b", BLACK = "#26292b", METAL = "#c9ced2", BLUE = "#2f6db5",
-      PLASTIC = "#3d4144";
+      PLASTIC = "#3d4144", PRESET = "#3a6fb5";
   var WIRE = { red: "#c0392b", black: "#2b2b2b", yellow: "#d3a017", blue: "#2668b8", green: "#1d8a4e",
                orange: "#d2691e", white: "#8a8a8a", purple: "#8e44ad", brown: "#7b4a2a", grey: "#607078" };
   var LED_COL = { red: "#d8322b", green: "#2fa84f", yellow: "#f2c230", blue: "#2f6fd6" };
@@ -266,8 +266,9 @@
   }
 
   function drawEcap(g, part, cp) {
-    var x = cp["+"].x, ym = (cp["+"].y + cp["-"].y) / 2, R0 = mm(6.3) / 2, ri = R0 * 0.78;
-    legsTo(g, x, [ym - mm(1.25), ym + mm(1.25)], ["+", "-"], cp);
+    var big = part.footprint === "ecap-3";                         // 10 mm can, legs 0.2 in apart (220 uF and up)
+    var x = cp["+"].x, ym = (cp["+"].y + cp["-"].y) / 2, R0 = mm(big ? 10.0 : 6.3) / 2, ri = R0 * 0.78, half = mm(big ? 5.0 : 2.5) / 2;
+    legsTo(g, x, [ym - half, ym + half], ["+", "-"], cp);
     g.circle(x, ym, R0, "#1e2224", 1.6);
     var a0 = 35 * Math.PI / 180, a1 = 145 * Math.PI / 180;       // the stripe is on the - leg's side
     g.raw('<path d="M ' + n(x + R0 * Math.cos(a0)) + " " + n(ym + R0 * Math.sin(a0)) + " A " + n(R0) + " " + n(R0) + " 0 0 1 " +
@@ -332,16 +333,70 @@
 
   function drawTo92(g, part, cp, fp) {
     var names = fp.pins.map(function (p) { return p.pin; }), x = cp[names[0]].x, yc = cp[names[1]].y;
-    legsTo(g, x, [yc - mm(2.54), yc, yc + mm(2.54)], names, cp);
+    var fet = part.footprint === "mosfet-92", sp = mm(fet ? 1.27 : 2.54);      // the 2N7000's legs leave 1.27 mm apart
+    legsTo(g, x, [yc - sp, yc, yc + sp], names, cp);
     var hw = mm(2.4), dep = mm(3.8), R0 = mm(2.4), f = x - mm(1.3);        // flat face on the left
     g.raw('<path d="M ' + n(f) + " " + n(yc - hw) + " L " + n(f + dep - R0) + " " + n(yc - hw) + " A " + n(R0) + " " + n(R0) + " 0 0 1 " +
-      n(f + dep - R0) + " " + n(yc + hw) + " L " + n(f) + " " + n(yc + hw) + ' Z" fill="' + g.c.shade("#26292b") + '" stroke="' + INK + '" stroke-width="1.6"/>');
+      n(f + dep - R0) + " " + n(yc + hw) + " L " + n(f) + " " + n(yc + hw) + ' Z" fill="' + g.c.shade(fet ? "#5d6266" : "#26292b") + '" stroke="' + INK + '" stroke-width="1.6"/>');
     g.raw('<line x1="' + n(f) + '" y1="' + n(yc - hw + 2) + '" x2="' + n(f) + '" y2="' + n(yc + hw - 2) + '" stroke="#ffffff" stroke-width="1.4"/>');
     names.forEach(function (k) { g.pin(k); g.label(f - 4, cp[k].y, -1, 0, k, 10); });
     return [f, yc - P, f + dep, yc + P];
   }
 
+  function valueCode(v) {                  // the three-figure code printed on a preset: 10 k is 103
+    var ohms = ohmsOf(v), e = 0;
+    if (!ohms || ohms < 10) return "";
+    while (ohms >= 100) { ohms /= 10; e++; }
+    return String(Math.round(ohms)) + e;
+  }
+  function drawMulti(g, part, cp) {        // Bourns 3296W multi-turn: square blue block, brass screw at one corner
+    var x = cp.w.x, y = cp.w.y, W = mm(4.83), L = mm(9.53), bx = x - W / 2, by = y - L / 2;
+    g.rect(bx, by, W, L, PRESET, 1, 1.6);
+    var sx = bx + W - mm(1.2), sy = by + mm(1.2);
+    g.circle(sx, sy, mm(1.0), g.c.shade("#d9b44a"), 1);
+    g.mark([[sx - mm(0.8), sy], [sx + mm(0.8), sy]], 1.4);
+    g.txt(bx + W / 2, by + L - mm(0.55), valueCode(part.value), mm(1.4), "middle", 700, "#ffffff");
+    [["1", "1"], ["w", "2"], ["2", "3"]].forEach(function (k) { g.pin(k[0]); g.label(bx - 5, cp[k[0]].y, -1, 0, k[1], 10); });
+    return [bx, by, bx + W, by + L];
+  }
+  function drawTri1(g, part, cp) {         // Bourns 3306P, lying flat: clipped white plate, blue D-shaped rotor, cross socket
+    var x = cp["1"].x, y = cp.w.y, cx = x + mm(1.25), hx = mm(4.05), hy = mm(3.4), k = mm(1.3);
+    g.tab("1", x, cp["1"].y, x, y - hy - mm(0.9), mm(1.4));
+    g.tab("2", x, cp["2"].y, x, y + hy + mm(0.9), mm(1.4));
+    g.tab("w", cp.w.x, y, cx + hx + mm(0.9), y, mm(1.4));
+    var pts = [[cx - hx + k, y - hy], [cx + hx - k, y - hy], [cx + hx, y - hy + k], [cx + hx, y + hy - k],
+               [cx + hx - k, y + hy], [cx - hx + k, y + hy], [cx - hx, y + hy - k], [cx - hx, y - hy + k]];
+    g.raw('<polygon points="' + pts.map(function (q) { return n(q[0]) + "," + n(q[1]); }).join(" ") + '" fill="#f4f6f7" stroke="' + INK + '" stroke-width="1.6"/>');
+    var R0 = mm(3.25), fx = cx - mm(2.4), dy = Math.sqrt(R0 * R0 - (fx - cx) * (fx - cx));      // flat side faces the two end pins
+    g.raw('<path d="M ' + n(fx) + " " + n(y - dy) + " A " + n(R0) + " " + n(R0) + " 0 1 1 " + n(fx) + " " + n(y + dy) + ' Z" fill="' + PRESET +
+      '" stroke="' + INK + '" stroke-width="1.4"/>');
+    var rx = cx + mm(0.3);
+    g.circle(rx, y, mm(1.9), "#2c5a96", 1.1);
+    g.mark([[rx - mm(1.3), y], [rx + mm(1.3), y]], 2.4, "#183a66"); g.mark([[rx, y - mm(1.3)], [rx, y + mm(1.3)]], 2.4, "#183a66");
+    g.pin("1"); g.pin("w"); g.pin("2");
+    g.label(x - 8, cp["1"].y, -1, 0, "1", 10); g.label(x - 8, cp["2"].y, -1, 0, "3", 10);
+    g.label(cx + hx + mm(0.9), y - 6, 0, -1, "2", 10);
+    return [cx - hx, y - hy - mm(0.9), cx + hx + mm(0.9), y + hy + mm(0.9)];
+  }
+  function drawTri2(g, part, cp) {         // Piher PT-10: black disc, white rotor with cross socket, end legs as flat tabs over the rim
+    var x = cp["1"].x, y = cp.w.y, cx = x + mm(2.5), R0 = mm(5.15);
+    g.circle(cx, y, R0, "#2e3234", 1.6);
+    ["1", "2"].forEach(function (k) {
+      var ux = cp[k].x - cx, uy = cp[k].y - y, L0 = Math.sqrt(ux * ux + uy * uy);
+      ux /= L0; uy /= L0;
+      g.flat(k, cx + ux * mm(3.6), y + uy * mm(3.6), cp[k].x + ux * mm(0.9), cp[k].y + uy * mm(0.9), mm(2.4));
+    });
+    var rx = cx + mm(0.8);                 // the rotor sits towards the wiper
+    g.circle(rx, y, mm(2.1), "#f3f5f6", 1.2); g.circle(rx, y, mm(1.2), "#c9cfd2", 0.9);
+    g.mark([[rx - mm(1.0), y], [rx + mm(1.0), y]], 2.0, "#3b4246"); g.mark([[rx, y - mm(1.0)], [rx, y + mm(1.0)]], 2.0, "#3b4246");
+    g.pin("1"); g.pin("w"); g.pin("2");
+    g.label(x - 12, cp["1"].y, -1, 0, "1", 10); g.label(x - 12, cp["2"].y, -1, 0, "3", 10);
+    g.label(cp.w.x + 8, y - 6, 1, -1, "2", 10);
+    return [cx - R0, y - R0, cx + R0, y + R0];
+  }
+
   function drawPreset(g, part, cp) {       // 3306W in-line: engine pins 1, w, 2 are the data sheet's 1, 2, 3
+    if (/multi|3296/i.test(String(part.type || ""))) return drawMulti(g, part, cp);
     var x = cp.w.x, y = cp.w.y;
     ["1", "w", "2"].forEach(function (k) { g.tab(k, x + mm(1.2), cp[k].y, cp[k].x - mm(0.4), cp[k].y, mm(1.2)); });
     g.rect(x + mm(0.6), y - mm(3.4), mm(0.8), mm(6.8), "#f4f6f7", 1);
@@ -370,7 +425,12 @@
   }
 
   function drawCan(g, part, cp) {          // TO-39 metal can from the top: tab beside the emitter
-    var x = cp.c.x, yc = cp.b.y, Rf = mm(9.39) / 2, Rc = mm(8.5) / 2, twd = mm(0.86), tl = mm(1.0);
+    var small = /BC10[789]|TO-?18/i.test(String(part.type || "") + " " + String(part.value || ""));     // BC108 / BC109
+    var x = cp.c.x, yc = cp.b.y, Rf = mm(small ? 5.84 : 9.39) / 2, Rc = mm(small ? 4.97 : 8.5) / 2, twd = mm(small ? 0.8 : 0.86), tl = mm(small ? 0.9 : 1.0);
+    if (small) {                           // legs on a 2.54 mm circle, spread out to the holes
+      var rp = mm(1.27);
+      g.leg("c", [[x, yc - rp], [cp.c.x, cp.c.y]], 1.6); g.leg("b", [[x + rp, yc], [cp.b.x, cp.b.y]], 1.6); g.leg("e", [[x, yc + rp], [cp.e.x, cp.e.y]], 1.6);
+    }
     var ang = 135 * Math.PI / 180, tx = x + (Rf + tl / 2 - 1) * Math.cos(ang), ty = yc + (Rf + tl / 2 - 1) * Math.sin(ang);
     g.raw('<rect x="' + n(tx - tl / 2) + '" y="' + n(ty - twd / 2) + '" width="' + n(tl) + '" height="' + n(twd) + '" fill="#c2c8cc" stroke="' + INK +
       '" stroke-width="1.2" transform="rotate(-45 ' + n(tx) + " " + n(ty) + ')"/>');
@@ -467,6 +527,60 @@
     return [xm - bw, ym - bh, xm + bw, ym + bh];
   }
 
+  function drawTher(g, part, cp) {         // EPCOS K164 disc seen edge-on; dark green, the department's own
+    var x = cp["1"].x, ym = (cp["1"].y + cp["2"].y) / 2, L = mm(5.5), T = mm(3.0);
+    legsTo(g, x, [ym - mm(2.5), ym + mm(2.5)], ["1", "2"], cp);
+    g.rect(x - T / 2, ym - L / 2, T, L, g.c.shade("#24513a"), T / 2, 1.5);
+    g.pin("1"); g.pin("2");
+    return [x - T / 2, Math.min(cp["1"].y, ym - L / 2), x + T / 2, Math.max(cp["2"].y, ym + L / 2)];
+  }
+
+  function drawBuzzer(g, part, cp) {       // SoniCrest HCM1205X from the top: + marked, legs 7.6 mm apart
+    var x = cp["+"].x, ym = (cp["+"].y + cp["-"].y) / 2, R0 = mm(6.0);
+    legsTo(g, x, [ym - mm(3.8), ym + mm(3.8)], ["+", "-"], cp);
+    g.circle(x, ym, R0, g.c.dome("#33373a"), 1.6);
+    g.circle(x, ym, mm(1.0), "#0e1011", 1);
+    g.pin("+", { fill: "#c9d0d4", stroke: true, layer: "label" }); g.pin("-", { fill: "#c9d0d4", stroke: true, layer: "label" });
+    g.label(x + 7, cp["+"].y, 1, 0, "+", 13, { fill: "#ffffff", halo: false, free: true });
+    return [x - R0, ym - R0, x + R0, ym + R0];
+  }
+
+  function drawTerm(g, part, cp, fp) {     // 5.08 mm screw terminal from the top: wire entry on the left, screws towards the back
+    var names = fp.pins.map(function (p) { return p.pin; }), x = cp[names[0]].x;
+    var y0 = cp[names[0]].y - mm(2.54), y1 = cp[names[names.length - 1]].y + mm(2.54), sx = x + mm(2.2);
+    g.rect(x - mm(5.3), y0, mm(10.1), y1 - y0, "#8cbf6a", 1.5, 1.5);
+    g.rect(x - mm(5.3), y0, mm(2.0), y1 - y0, "#6f9e52", 1.5, 1.2);
+    names.slice(0, -1).forEach(function (k) { var yy = cp[k].y + mm(2.54); g.mark([[x - mm(5.3), yy], [x + mm(4.8), yy]], 1.0, "#4f7a3a"); });
+    names.forEach(function (k) {
+      g.circle(sx, cp[k].y, mm(2.1), "#6f9e52", 1.0);
+      g.circle(sx, cp[k].y, mm(1.7), g.c.shade("#cfd5d8"), 1.1);
+      g.mark([[sx - mm(1.6), cp[k].y - mm(0.5)], [sx + mm(1.6), cp[k].y + mm(0.5)]], 1.6, INK);
+      g.pin(k);
+    });
+    return [x - mm(5.3), y0, x + mm(4.8), y1];
+  }
+
+  /* Bi-colour and round RGB LEDs: a clear or white 5 mm lens with the chips showing, the flat beside pin 1. */
+  var MULTI = {
+    "led-bi-2":   { lens: "#efe9e4", chips: ["#d8322b", "#2fa84f"], labels: ["1", "2"], pitch: 2.54 },
+    "led-bi-3":   { lens: "#efe9e4", chips: ["#d8322b", "#2fa84f"], labels: ["1 R+", "2 \u2212", "3 G+"], pitch: 2.54, up: 1.27 },
+    "led-rgb-rd": { lens: "#f4f6f7", chips: ["#d8322b", "#2f6fd6", "#2fa84f"], labels: ["1 R+", "2 \u2212", "3 B+", "4 G+"], pitch: 1.27 }
+  };
+  function drawLedMulti(g, part, cp, fp) {
+    var m = MULTI[part.footprint], names = fp.pins.map(function (p) { return p.pin; }), N = names.length;
+    var x = cp[names[0]].x, ym = (cp[names[0]].y + cp[names[N - 1]].y) / 2;
+    legsTo(g, x, names.map(function (k, i) { return ym + (i - (N - 1) / 2) * mm(m.pitch); }), names, cp);
+    var Rf = mm(5.9) / 2, Rl = mm(5.0) / 2, cutd = Rf - mm(0.6), hx = Math.sqrt(Rf * Rf - cutd * cutd);
+    g.raw('<path d="M ' + n(x - hx) + " " + n(ym - cutd) + " A " + n(Rf) + " " + n(Rf) + " 0 1 0 " + n(x + hx) + " " + n(ym - cutd) +
+      ' Z" fill="' + mix(m.lens, "#ffffff", 0.15) + '" stroke="' + INK + '" stroke-width="1.4"/>');
+    g.circle(x, ym, Rl, g.c.dome(m.lens), 1.1);
+    m.chips.forEach(function (col, i) {
+      g.rect(x - mm(0.45) * m.chips.length + i * mm(0.9) + mm(0.15), ym - mm(m.up || 0) - mm(0.35), mm(0.6), mm(0.7), col, 0.5, 0.8);
+    });
+    names.forEach(function (k, i) { g.pin(k); g.label(x - mm(3) - 3, cp[k].y, -1, 0, m.labels[i], N === 2 ? 10 : 9, { weight: N === 2 ? undefined : 700 }); });
+    return [x - Rf, Math.min(cp[names[0]].y, ym - Rf), x + Rf, Math.max(cp[names[N - 1]].y, ym + Rf)];
+  }
+
   function drawUnknown(g, part, cp, fp) {  // a footprint with no drawing yet: outline and pins, never a crash
     var xs = [], ys = [];
     fp.pins.forEach(function (p) { xs.push(cp[p.pin].x); ys.push(cp[p.pin].y); });
@@ -480,8 +594,9 @@
      down a column, which is the engine's 90. */
   var DRAW = [
     [/^res-/, drawResistor, 90], [/^diode-/, drawDiode, 90], [/^ecap-/, drawEcap, 90], [/^cap-/, drawCeramic, 90],
-    [/^led-rgb-sq$/, drawRgb, 0], [/^led-[23]$/, drawLed, 90], [/^ldr-/, drawLdr, 90], [/^npn-92$/, drawTo92, 90],
-    [/^pot-3$/, drawPreset, 90], [/^spdt-3$/, drawSlide, 90], [/^mosfet-3$/, drawTo220, 90], [/^npn-can$/, drawCan, 0],
+    [/^led-rgb-sq$/, drawRgb, 0], [/^led-(bi-[23]|rgb-rd)$/, drawLedMulti, 90], [/^led-[23]$/, drawLed, 90], [/^ldr-/, drawLdr, 90], [/^(npn|mosfet)-92$/, drawTo92, 90],
+    [/^pot-3$/, drawPreset, 90], [/^pot-tri1$/, drawTri1, 0], [/^pot-tri2$/, drawTri2, 0], [/^ther-/, drawTher, 90],
+    [/^buzzer-2$/, drawBuzzer, 90], [/^term-[23]$/, drawTerm, 90], [/^spdt-3$/, drawSlide, 90], [/^mosfet-3$/, drawTo220, 90], [/^npn-can$/, drawCan, 0],
     [/^button-s4$/, drawTactile, 0], [/^relay-g5v1$/, drawRelay, 0], [/^fuse-clips$/, drawFuse, 0],
     [/^dip-(8|14|16)$/, drawDil, 0]
   ];
@@ -698,6 +813,69 @@
     return { svg: g.s, w: M(41), h: M(26), terms: { "+": { x: cx + M(2.5), y: 2, dir: "up" }, "-": { x: cx - M(2.5), y: 2, dir: "up" } } };
   }
 
+  var fitK = function (w, h) { return Math.min(1, 200 / mm(w), 110 / mm(h)); };       // every off-board part fits one box
+
+  function offFuse(c, o) {                 // in-line holder in a lead: the fuse shows through the clear body
+    var k = fitK(48.6, 15.5) * 0.85, M = function (v) { return mm(v) * k; }, g = new Pen(c), S = 92, w = M(48.6), h = M(15.5), y = h / 2;
+    var out = o.leads.filter(function (l) { return l.at; }).pop() || o.leads[o.leads.length - 1];
+    var inn = o.leads.filter(function (l) { return l !== out; })[0], terms = {};
+    g.mark([[2, y], [S, y]], 6, "#ffffff"); g.mark([[2, y], [S, y]], 3.2, wireCol((inn && inn.colour) || "red"));
+    var src = inn && inn.to ? String(inn.to).replace(".", " ").replace(/-$/, "\u2212") : "supply +";
+    if (!(inn && inn.at)) g.txt(2, y - 9, "from " + src, 11, "start", 600, LAB);
+    g.raw('<rect x="' + n(S) + '" y="0" width="' + n(w) + '" height="' + n(h) + '" rx="' + n(h / 2) + '" fill="' + c.shade("#dfe8ec", "y") +
+      '" fill-opacity="0.8" stroke="' + INK + '" stroke-width="1.6"/>');
+    g.mark([[S + w * 0.84, 2], [S + w * 0.84, h - 2]], 1.2);
+    var xc = S + w * 0.45, L = M(20), D = M(5), capL = M(5.5);
+    g.rect(xc - L / 2, y - D / 2, L, D, c.shade("#e6f1f5", "y"), 2, 1.2, 0.9);
+    g.rect(xc - L / 2, y - D / 2, capL, D, c.shade("#c2c8cc", "y"), 1.5, 1.2);
+    g.rect(xc + L / 2 - capL, y - D / 2, capL, D, c.shade("#c2c8cc", "y"), 1.5, 1.2);
+    g.mark([[xc - L / 2 + capL, y], [xc + L / 2 - capL, y]], 1, "#7d8790");
+    if (inn) terms[inn.pin] = { x: 2, y: y, dir: "up" };
+    if (out) terms[out.pin] = { x: S + w, y: y, dir: "right" };
+    return { exit: "right", svg: g.s, w: S + w, h: h, terms: terms };
+  }
+
+  function offPot(c, o) {                  // Alpha RV16 from the front: the left lug is pin 3, then the wiper, then pin 1
+    var k = fitK(16, 21) * 0.9, M = function (v) { return mm(v) * k; }, R0 = M(8), cx = R0, cy = M(5) + R0, g = new Pen(c), terms = {}, i, pts = [];
+    var lugs = [cx - M(5), cx, cx + M(5)];
+    g.rect(lugs[0] - M(2.4), cy - R0 - M(1.6), M(14.8), M(3.0), "#c9822f", 2, 1.4);
+    lugs.forEach(function (lx) { g.rect(lx - M(1.1), cy - R0 - M(5), M(2.2), M(3.6), c.shade("#cfd5d8"), 1, 1.2); });
+    g.circle(cx, cy, R0, c.shade("#d5dadd"), 1.6);
+    g.rect(cx - M(7.4), cy - M(0.8), M(1.4), M(1.6), "#b9c0c4", 0.4, 1);
+    g.circle(cx, cy, M(6.0), "#e3e7ea", 1.1);
+    for (i = 0; i < 6; i++) pts.push(n(cx + M(5.4) * Math.cos((30 + 60 * i) * Math.PI / 180)) + "," + n(cy + M(5.4) * Math.sin((30 + 60 * i) * Math.PI / 180)));
+    g.raw('<polygon points="' + pts.join(" ") + '" fill="#d2d7da" stroke="' + INK + '" stroke-width="1.2"/>');
+    g.circle(cx, cy, M(3.5), c.shade("#c3c9cd"), 1.1);
+    g.circle(cx, cy, M(3.0), "none", 0.7);
+    g.circle(cx, cy, M(2.7), c.shade("#e9ecee"), 1.2);
+    var names = o.leads.map(function (l) { return l.pin; });
+    var order = names.indexOf("w") >= 0 ? ["2", "w", "1"] : names.slice().sort().reverse();
+    order.forEach(function (p, j) { if (names.indexOf(p) >= 0 && j < 3) terms[p] = { x: lugs[j], y: cy - R0 - M(4.5), dir: "up" }; });
+    return { svg: g.s, w: 2 * R0, h: cy + R0, terms: terms };
+  }
+
+  function offPush(c, o) {                 // panel push button from the top: white cap makes, red cap breaks
+    var brk = /break/.test(o.kindName), k = fitK(14.1, 14.1), M = function (v) { return mm(v) * k; }, S = M(14.1), g = new Pen(c), terms = {};
+    var spread = M(brk ? 5.75 : 3.0), cx = S / 2, cy = 6 + S / 2;
+    g.rect(0, 6, S, S, BLACK, 2, 1.6);
+    g.rect(cx - M(4.25), cy - M(4.25), M(8.5), M(8.5), brk ? "#d8322b" : "#f4f1ea", 1.5, 1.4);
+    o.leads.slice(0, 2).forEach(function (l, i) { terms[l.pin] = { x: cx + (i ? 1 : -1) * spread, y: 8, dir: "up" }; });
+    return { svg: g.s, w: S, h: S + 6, terms: terms, sym: Object.keys(terms).length === 2 };
+  }
+
+  function offSolenoid(c, o) {             // pull solenoid, plunger to the left, leads out of the back
+    var k = fitK(46, 15), M = function (v) { return mm(v) * k; }, W = M(46), H = M(14.3), cy = H / 2, g = new Pen(c), terms = {}, i;
+    g.rect(0, cy - M(1.6), M(6), M(3.2), "#cfd5d8", 1, 1.1);
+    g.circle(M(2.5), cy, M(0.8), "#ffffff", 0.9);
+    g.rect(M(5), cy - M(2.5), M(4), M(5), c.shade("#cfd5d8", "y"), 1, 1.1);
+    g.rect(M(8.5), cy - M(4.75), M(6.35), M(9.5), c.shade("#c3a35a", "y"), 1, 1.2);
+    for (i = 1; i < 6; i++) g.mark([[M(8.5) + i * M(6.35) / 6, cy - M(4.5)], [M(8.5) + i * M(6.35) / 6, cy + M(4.5)]], 0.8, "#8a6d2a");
+    g.rect(M(10.5), cy - M(7.15), M(2.4), M(14.3), "#d2d7da", 0.5, 1.2);
+    g.rect(M(14.85), cy - M(6.35), M(26.2), M(12.7), c.shade("#c9a45c", "y"), M(1.5), 1.6);
+    o.leads.slice(0, 2).forEach(function (l, j) { terms[l.pin] = { x: M(41.05), y: cy + (j ? 1 : -1) * M(1.2), dir: "right" }; });
+    return { exit: "right", svg: g.s, w: M(41.05), h: H, terms: terms };
+  }
+
   function offGeneric(c, o) {
     var g = new Pen(c), terms = {}, w = Math.max(70, 26 * o.leads.length);
     g.rect(0, 0, w, 40, "#eef1f2", 5);
@@ -705,7 +883,7 @@
     return { svg: g.s, w: w, h: 40, terms: terms };
   }
 
-  var OFF = [[/^bench/, offBench], [/^battery-\d*x?aa|aa/, offAA], [/^battery/, offPP3], [/toggle|switch/, offToggle], [/^lamp/, offLamp],
+  var OFF = [[/^fuse/, offFuse], [/^pot/, offPot], [/^push/, offPush], [/^solenoid/, offSolenoid], [/^bench/, offBench], [/^battery-\d*x?aa|aa/, offAA], [/^battery/, offPP3], [/toggle|switch/, offToggle], [/^lamp/, offLamp],
              [/^motor/, offMotor], [/speaker/, offSpeaker], [/^buzzer/, offBuzzer]];
   function offDrawer(kindName) {
     for (var i = 0; i < OFF.length; i++) if (OFF[i][0].test(kindName)) return OFF[i][1];

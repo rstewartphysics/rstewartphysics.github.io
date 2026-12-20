@@ -280,6 +280,35 @@
                       return acc.concat([{ dr: dr, dc: 0 }, { dr: dr, dc: 1 }, { dr: dr, dc: 2 }]); }, [])),
                     joined: [["a1", "a2"], ["b1", "b2"]],
                     symmetric: false, kind: "fuse", fixedRot: true },
+    /* Planner stage (20 Dec 2026): the hole patterns the Board Planner's parts list still lacked
+       (SPEC-ELEC-APPS 5.2 rows 9, 15, 17).  Geometry is the approved stage 3 drawing (batch1.py,
+       batch2.py).  A body lists every hole the real part sits over. */
+    // Bourns 3306P preset, lying flat: ends 1 and 3 two tracks apart, wiper one hole out between them
+    "pot-tri1": { pins: [{ pin: "1", dr: 0, dc: 0 }, { pin: "w", dr: 1, dc: 1 }, { pin: "2", dr: 2, dc: 0 }],
+                  body: [{ dr: 0, dc: 1 }, { dr: 0, dc: 2 }, { dr: 1, dc: 0 }, { dr: 1, dc: 2 },
+                         { dr: 2, dc: 1 }, { dr: 2, dc: 2 }],
+                  symmetric: false, kind: "preset3" },
+    // Piher PT-10 preset: ends four tracks apart, wiper two holes out; the 10 mm disc covers the rest
+    "pot-tri2": { pins: [{ pin: "1", dr: 0, dc: 0 }, { pin: "w", dr: 2, dc: 2 }, { pin: "2", dr: 4, dc: 0 }],
+                  body: [{ dr: 0, dc: 1 }, { dr: 1, dc: 0 }, { dr: 1, dc: 1 }, { dr: 1, dc: 2 },
+                         { dr: 2, dc: -1 }, { dr: 2, dc: 0 }, { dr: 2, dc: 1 }, { dr: 2, dc: 3 },
+                         { dr: 3, dc: 0 }, { dr: 3, dc: 1 }, { dr: 3, dc: 2 }, { dr: 4, dc: 1 }],
+                  symmetric: false, kind: "preset3" },
+    // bi-colour LED, two legs (red and green back to back): pin 1 is beside the flat
+    "led-bi-2": { pins: [{ pin: "1", dr: 0, dc: 0 }, { pin: "2", dr: 0, dc: 1 }],
+                  body: [], symmetric: false, kind: "ledmulti" },
+    // bi-colour LED, three legs: 1 red +, 2 common -, 3 green +
+    "led-bi-3": { pins: [{ pin: "1", dr: 0, dc: 0 }, { pin: "2", dr: 0, dc: 1 }, { pin: "3", dr: 0, dc: 2 }],
+                  body: [], symmetric: false, kind: "ledmulti" },
+    // round RGB LED, common cathode, legs spread to 0.1 in: 1 red +, 2 common -, 3 blue +, 4 green +
+    "led-rgb-rd": { pins: [{ pin: "1", dr: 0, dc: 0 }, { pin: "2", dr: 0, dc: 1 },
+                           { pin: "3", dr: 0, dc: 2 }, { pin: "4", dr: 0, dc: 3 }],
+                    body: [], symmetric: false, kind: "ledmulti" },
+    // the bigger electrolytic can (220 uF and up): 10 mm across, legs 0.2 in apart
+    "ecap-3":  { pins: [{ pin: "+", dr: 0, dc: 0 }, { pin: "-", dr: 0, dc: 2 }],
+                 body: [{ dr: 0, dc: 1 }, { dr: -1, dc: 0 }, { dr: -1, dc: 1 }, { dr: -1, dc: 2 },
+                        { dr: 1, dc: 0 }, { dr: 1, dc: 1 }, { dr: 1, dc: 2 }],
+                 symmetric: false, polarised: ["+", "-"], kind: "axial", sym: "ecap" },
     "dip-8":   dil(8),
     "dip-14":  dil(14),
     "dip-8-bb":  dilbb(8),

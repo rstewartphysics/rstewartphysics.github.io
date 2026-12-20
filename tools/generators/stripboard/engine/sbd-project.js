@@ -35,6 +35,7 @@
      parts on a board, from `kind` for parts off it. */
   var KIND_BY_FOOTPRINT = [
     [/^res-/, "resistor"], [/^cap-/, "capacitor"], [/^ecap-/, "ecap"], [/^led-rgb/, "led-rgb"],
+    [/^led-bi-3$/, "led-rgb"], [/^led-bi-2$/, "led-bi"],
     [/^led-/, "led"], [/^diode-/, "diode"], [/^ldr-/, "ldr"], [/^ther-/, "thermistor"],
     [/^npn-/, "npn"], [/^pnp-/, "pnp"], [/^mosfet-/, "mosfet"], [/^pot-/, "preset"],
     [/^spdt-/, "switch"], [/^button-/, "button"], [/^buzzer-/, "buzzer"], [/^relay-/, "relay"],
@@ -43,7 +44,7 @@
   var KIND_OFF = [
     [/^bench/, "supply"], [/^battery/, "supply"], [/strip/, "strip"], [/^buzzer/, "buzzer"],
     [/^motor/, "motor"], [/^solenoid/, "solenoid"], [/speaker/, "loudspeaker"], [/^lamp/, "lamp"],
-    [/switch/, "switch"], [/^fuse/, "fuse"]
+    [/switch/, "switch"], [/^fuse/, "fuse"], [/^push/, "button"], [/^pot/, "preset"]
   ];
   function kindOf(table, s) {
     for (var i = 0; i < table.length; i++) if (table[i][0].test(s)) return table[i][1];

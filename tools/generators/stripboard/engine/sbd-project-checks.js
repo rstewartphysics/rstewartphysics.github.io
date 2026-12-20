@@ -266,6 +266,12 @@
       }
     }
 
+    /* The common leg and the colour legs of each multi-colour LED, as its data sheet numbers them. */
+    var MULTI_LED = {
+      "led-rgb-sq": { common: "1", colours: [["4", "red"], ["3", "green"], ["2", "blue"]] },
+      "led-rgb-rd": { common: "2", colours: [["1", "red"], ["3", "blue"], ["4", "green"]] },
+      "led-bi-3":   { common: "2", colours: [["1", "red"], ["3", "green"]] }
+    };
     var diodes = Object.keys(parts).filter(function (id) { return parts[id].kind === "diode"; });
     function loadChecks(id, p, a, k) {
       var across = diodes.filter(function (d) {
@@ -289,9 +295,13 @@
         case "led":
           if (straightToSource(pin("a")) && straightToSource(pin("k"))) add("C4", 1, b, id, fill(WORDS.C4.led, { id: id }));
           break;
-        case "led-rgb":        // pin 1 is the common; every colour leg is checked (C4)
-          [["4", "red"], ["3", "green"], ["2", "blue"]].forEach(function (c) {
-            if (straightToSource(pin(c[0])) && straightToSource(pin("1")))
+        case "led-bi":         // two legs, red and green back to back: one check, as a plain LED
+          if (straightToSource(pin("1")) && straightToSource(pin("2"))) add("C4", 1, b, id, fill(WORDS.C4.led, { id: id }));
+          break;
+        case "led-rgb":        // every colour leg is checked against the common leg (C4)
+          var legs = MULTI_LED[p.footprint] || MULTI_LED["led-rgb-sq"];
+          legs.colours.forEach(function (c) {
+            if (straightToSource(pin(c[0])) && straightToSource(pin(legs.common)))
               add("C4", 1, b, id, fill(WORDS.C4.colour, { id: id, colour: c[1] }));
           });
           break;
