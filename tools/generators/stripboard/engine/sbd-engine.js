@@ -229,10 +229,24 @@
     "button-4": { pins: [{ pin: "1", dr: 0, dc: 0 }, { pin: "2", dr: 0, dc: 2 },
                          { pin: "3", dr: 1, dc: 0 }, { pin: "4", dr: 1, dc: 2 }],
                   body: [], symmetric: false, kind: "button", straddle: true, fixedRot: true },
+    /* The stripboard tactile switch (R-TECH SWTS-01, Rapid 78-0033; SPEC-ELEC-APPS
+       row 23): legs 6.5 x 4.5 mm bent out to 3 x 2 holes.  Legs 1-2 are joined
+       inside, and so are 3-4, so each pair sits on ONE track (0.3 in apart along
+       it) and the two pairs on tracks two apart; pressing joins the two tracks.
+       It only fits one way round, so it never turns.  `button-4` above is the
+       breadboard layout and is left exactly as it was. */
+    "button-s4": { pins: [{ pin: "1", dr: 0, dc: 0 }, { pin: "2", dr: 0, dc: 3 },
+                          { pin: "3", dr: 2, dc: 0 }, { pin: "4", dr: 2, dc: 3 }],
+                   body: [], symmetric: false, kind: "button", fixedRot: true },
     "term-1":  { pins: [{ pin: "1", dr: 0, dc: 0 }], body: [],
                  symmetric: false, kind: "terminal" },
     "term-2":  { pins: [{ pin: "1", dr: 0, dc: 0 }, { pin: "2", dr: 0, dc: 2 }],
                  body: [{ dr: 0, dc: 1 }], symmetric: false, kind: "terminal" },
+    /* 3-way screw terminal, 0.2 in pitch (SPEC rows 41, 42).  Turned like the
+       2-way, so the pins sit on tracks two apart: A, C, E. */
+    "term-3":  { pins: [{ pin: "1", dr: 0, dc: 0 }, { pin: "2", dr: 0, dc: 2 },
+                        { pin: "3", dr: 0, dc: 4 }],
+                 body: [{ dr: 0, dc: 1 }, { dr: 0, dc: 3 }], symmetric: false, kind: "terminal" },
     "dip-8":   dil(8),
     "dip-14":  dil(14),
     "dip-8-bb":  dilbb(8),
@@ -287,6 +301,35 @@
   const DRIVER_PINS = { "555": ["3"], "741": ["6"] };
 
   const gatesOf = part => GATES[part] || null;
+
+  /* What each pin of a chip IS, for messages ("IC1 pin 3 (output)", SPEC §7.1,
+     Q27).  Read off the same data sheet (X860/75/12) as the tables above; the
+     741's pins 1, 5 and 8 are labelled NC as on the TI sheet.  Returns
+     { role, text } or null for a chip or pin not on the sheet.  `socket` on a
+     component (SPEC Q23) is a drawing choice and changes no net. */
+  const NAMED_PINS = {
+    "555": { "1": "ground, 0 V", "2": "trigger", "3": "output", "4": "reset", "5": "control voltage",
+             "6": "threshold", "7": "discharge", "8": "Vcc, +V" },
+    "741": { "1": "NC", "2": "inverting input", "3": "non-inverting input", "4": "V-, 0 V",
+             "5": "NC", "6": "output", "7": "V+, +V", "8": "NC" }
+  };
+  function pinRole(part, pin) {
+    pin = String(pin);
+    if (NAMED_PINS[part]) {
+      const w = NAMED_PINS[part][pin];
+      return w ? { role: w, text: "pin " + pin + " (" + w + ")" } : null;
+    }
+    const gates = GATES[part];
+    if (!gates) return null;
+    let role = null;
+    if (pin === "14") role = "Vcc, +V";
+    else if (pin === "7") role = "ground, 0 V";
+    else for (const g of gates) {
+      if (g.out === pin) role = "output";
+      else if (g.in.indexOf(pin) >= 0) role = "input";
+    }
+    return role ? { role, text: "pin " + pin + " (" + role + ")" } : null;
+  }
 
   /* Four rotations, normalised so the shape always sits at the origin.
      180 and 270 are how a polarised part gets fitted the wrong way round, so
@@ -1463,7 +1506,7 @@
     return top.dsu.find(na) === top.dsu.find(nb);
   }
 
-  root.SBD = { BOARDS, FOOTPRINTS, AXIAL_LENGTHS, lengthsOf, GATES, DRIVER_PINS, gatesOf,
+  root.SBD = { BOARDS, FOOTPRINTS, AXIAL_LENGTHS, lengthsOf, GATES, DRIVER_PINS, gatesOf, pinRole,
                isBread, nodesOf, rowName, holeName, bandName, netName,
                segmentsOf, makeDSU, topology, netsOf, stageOf,
                canonicalise, check, netlistOf, placeCheck, linkCheck, netOf, sameNet,

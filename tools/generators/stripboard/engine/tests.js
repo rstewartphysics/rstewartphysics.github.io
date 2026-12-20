@@ -1892,6 +1892,71 @@ t("15.2 a TO-92 across the tracks puts c, b and e on three nets", () => {
 t("15.2 the PNP can turned on a stripboard is refused, like the NPN", () =>
   FOOTPRINTS["pnp-can"].fixedRot === true || "the PNP can could be rotated");
 
+/* ===== 16. Stage 4a footprints (elec-apps, 20 Dec 2026) ================== */
+
+function netsFor(fp, id, at, rot, board) {
+  const comps = [{ id, footprint: fp }];
+  const a = { cuts: [], links: [], testpoints: [], placements: [{ id, footprint: fp, at, rot }] };
+  const nl = netlistOf(FREE.freeQ(board || "34-0411", comps), a);
+  if (nl.errors.length) return { err: JSON.stringify(nl.errors) };
+  return { nets: FOOTPRINTS[fp].pins.map(p => nl.nets.findIndex(n => n.indexOf(id + "." + p.pin) >= 0)) };
+}
+t("16.1 term-2 turned (the page's default on stripboard) puts its pins on two tracks", () => {
+  const r = netsFor("term-2", "J1", "D10", 90);
+  return r.err || (r.nets[0] !== r.nets[1] ? true : "both pins on one net");
+});
+t("16.2 term-3 turned puts its three pins on three tracks 0.2 in apart", () => {
+  const r = netsFor("term-3", "J1", "D10", 90);
+  if (r.err) return r.err;
+  if (new Set(r.nets).size !== 3) return "pins share a net: " + r.nets;
+  const c = cellsOf(FOOTPRINTS["term-3"], { r: 3, c: 10 }, 90).pins.map(z => z.hole.r);
+  return eq(c.join(","), "3,5,7");
+});
+t("16.3 button-s4 sits as two pairs, each pair on one track, the pairs two tracks apart", () => {
+  const fp = FOOTPRINTS["button-s4"];
+  if (!fp.fixedRot) return "must not turn on a stripboard";
+  const r = netsFor("button-s4", "S1", "C5", 0);
+  if (r.err) return r.err;
+  if (r.nets[0] !== r.nets[1] || r.nets[2] !== r.nets[3]) return "a pair is split: " + r.nets;
+  if (r.nets[0] === r.nets[2]) return "the two pairs share a net: " + r.nets;
+  const c = cellsOf(fp, { r: 2, c: 5 }, 0).pins.map(z => z.hole.r + ":" + z.hole.c).join(" ");
+  return eq(c, "2:5 2:8 4:5 4:8");
+});
+t("16.3b the breadboard button-4 is unchanged", () => {
+  const fp = FOOTPRINTS["button-4"];
+  return eq(JSON.stringify(fp.pins.map(p => [p.dr, p.dc])), "[[0,0],[0,2],[1,0],[1,2]]");
+});
+t("16.4 pin roles read off the data sheet", () => {
+  const want = [["7408", "3", "pin 3 (output)"], ["7408", "1", "pin 1 (input)"], ["7402", "1", "pin 1 (output)"],
+    ["7402", "2", "pin 2 (input)"], ["7404", "14", "pin 14 (Vcc, +V)"], ["7400", "7", "pin 7 (ground, 0 V)"],
+    ["7404", "13", "pin 13 (input)"], ["555", "3", "pin 3 (output)"], ["555", "8", "pin 8 (Vcc, +V)"],
+    ["741", "6", "pin 6 (output)"], ["741", "4", "pin 4 (V-, 0 V)"], ["741", "8", "pin 8 (NC)"]];
+  for (const [part, pin, text] of want) {
+    const r = SBD.pinRole(part, pin);
+    if (!r || r.text !== text) return part + " " + pin + ": " + JSON.stringify(r);
+  }
+  return SBD.pinRole("7400", "99") === null && SBD.pinRole("4017", "1") === null || "unknown pin or chip answered";
+});
+t("16.4b every gate pin of every logic chip has a role, and Vcc/Gnd are 14/7", () => {
+  for (const part of Object.keys(SBD.GATES)) {
+    const fp = FOOTPRINTS["dip-14"];
+    for (const p of fp.pins) if (!SBD.pinRole(part, p.pin)) {
+      // a 7404 has no pins 11-13 gaps; every one of the 14 pins is a gate pin or a supply pin
+      return part + " pin " + p.pin + " has no role";
+    }
+  }
+  return true;
+});
+t("16.5 a socket flag on a chip changes no net", () => {
+  const mk = sock => {
+    const comps = [{ id: "IC1", footprint: "dip-8", part: "555", socket: sock }];
+    const a = { cuts: ["F7","G7","H7","I7"].map(x => x), links: [], testpoints: [],
+                placements: [{ id: "IC1", footprint: "dip-8", at: "F7", rot: 0 }] };
+    return JSON.stringify(netlistOf(FREE.freeQ("34-0411", comps), a).nets);
+  };
+  return eq(mk(true), mk(false));
+});
+
 /* ========================================================================== */
 
 print("");
