@@ -1,9 +1,6 @@
 /* ============================================================
    ah-lab.js — AH lab pages (with /assets/css/ah-lab.css).
-   The page holds one <script type="application/json" id="labData">, or more than one when a lab
-   has two tasks: a second block "labDataB" drives labTableB, labGraphB, labCopyB, labClearB and
-   labStatusB. With more than one block, each takes only the extra fields its "extra" lists, and the
-   first block keeps the tick boxes.
+   The page holds one <script type="application/json" id="labData">:
      { id, fixed: { key, label, values[] }, cols: [{ key, label, group?, sub?, calc? }],
        extra: [{ key, label }], graph: { x, y, plot: [keys], runs: [names], title, xKey? } }
    With graph.xKey, each row's x is read from that column instead of the set value, and the
@@ -15,22 +12,12 @@
 (function () {
   "use strict";
 
-  var blocks = document.querySelectorAll('script[type="application/json"][id^="labData"]');
-  Array.prototype.forEach.call(blocks, function (el, i) { lab(el, i === 0, blocks.length > 1); });
-
-  function lab(dataEl, first, several) {
-  var sfx = dataEl.id.slice("labData".length);
-  function byId(name) { return document.getElementById(name + sfx); }
+  var dataEl = document.getElementById("labData");
+  if (!dataEl) { return; }
   var CFG = JSON.parse(dataEl.textContent);
   var KEY = "ahlab-" + CFG.id + "-v1";
   var page = document.querySelector(".lab-page") || document.body;
-  var status = byId("labStatus");
-  var own = (CFG.extra || []).map(function (x) { return x.key; });
-  function extras() {
-    return Array.prototype.filter.call(page.querySelectorAll("input[data-lab-extra]"), function (inp) {
-      return !several || own.indexOf(inp.getAttribute("data-lab-extra")) > -1;
-    });
-  }
+  var status = document.getElementById("labStatus");
 
   var store = {};
   try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { store = {}; }
@@ -59,7 +46,7 @@
   }
 
   /* ---------- results table ---------- */
-  var table = byId("labTable");
+  var table = document.getElementById("labTable");
   var inputs = {};
   function cellKey(row, col) { return row + "|" + col; }
 
@@ -186,21 +173,21 @@
   }
 
   /* ---------- single extra fields (e.g. l and its uncertainty) ---------- */
-  extras().forEach(function (inp) {
+  page.querySelectorAll("input[data-lab-extra]").forEach(function (inp) {
     var k = "x|" + inp.getAttribute("data-lab-extra");
     inp.value = store.cells[k] || "";
     inp.addEventListener("input", function () { store.cells[k] = inp.value; save(); });
   });
 
   /* ---------- tick boxes ---------- */
-  if (first) page.querySelectorAll("input[type=checkbox][data-tick]").forEach(function (cb) {
+  page.querySelectorAll("input[type=checkbox][data-tick]").forEach(function (cb) {
     var k = cb.getAttribute("data-tick");
     cb.checked = !!store.ticks[k];
     cb.addEventListener("change", function () { store.ticks[k] = cb.checked; save(); });
   });
 
   /* ---------- live graph of the raw readings ---------- */
-  var graph = null, gsvg = byId("labGraph");
+  var graph = null, gsvg = document.getElementById("labGraph");
   function drawGraph() {
     if (!graph || !CFG.graph) { return; }
     var G = CFG.graph, ymax = 0, ymin = 0, count = 0, xmax = 0;
@@ -258,7 +245,7 @@
     });
     return rows.join("\n");
   }
-  var copyBtn = byId("labCopy");
+  var copyBtn = document.getElementById("labCopy");
   if (copyBtn) {
     copyBtn.addEventListener("click", function () {
       var text = tsv();
@@ -282,7 +269,7 @@
       } else { fallback(); }
     });
   }
-  var clearBtn = byId("labClear"), armTimer = null;
+  var clearBtn = document.getElementById("labClear"), armTimer = null;
   if (clearBtn) {
     var idle = clearBtn.textContent;
     clearBtn.addEventListener("click", function () {
@@ -298,7 +285,7 @@
       store.cells = {};
       Object.keys(inputs).forEach(function (k) { inputs[k].value = ""; mark(inputs[k]); });
       CFG.fixed.values.forEach(function (v, r) { recalc(r); });
-      extras().forEach(function (inp) { inp.value = ""; });
+      page.querySelectorAll("input[data-lab-extra]").forEach(function (inp) { inp.value = ""; });
       save();
       drawGraph();
       say("Table cleared.");
@@ -314,6 +301,5 @@
         : [{ maxWidth: 520, w: 310, h: 280, m: { l: 52, r: 10 } }, { w: 640, h: 320 }]
     });
     drawGraph();
-  }
   }
 })();
