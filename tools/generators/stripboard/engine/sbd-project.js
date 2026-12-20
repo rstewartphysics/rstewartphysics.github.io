@@ -1,0 +1,348 @@
+/* sbd-project.js: projects of up to 4 boards (SPEC-ELEC-APPS 3, 7, 9.3).
+
+   Loaded after sbd-engine.js.  It adds SBD.project and changes nothing the
+   one-board apps use: every board's copper still comes from SBD.topology(),
+   so there is one reading of the copper, not two.
+
+   SBD.project.load(file)   -> the project file, normalised (see load()).
+   SBD.project.build(file)  -> the MODEL every project check and drawing reads:
+
+     model.proj      the normalised project
+     model.boards    [{ index (1-based), name, rows, cols, board, attempt, top, errors }]
+     model.parts     { id: { id, board, offBoard, footprint, kind, chip, value, type, at, rot,
+                             socket, colour, pins: [pin ids] } }
+     model.pins      { "R1.1": { id, comp, pin, board, hole: {r,c}|null, ref: "C7"|null,
+                                 offBoard, to: "TB6.2"|null, colour, net: index into nets } }
+     model.nets      [{ i, name, kind, pins, wires, boards }]   kind: "pos" | "neg" | "supply-side"
+                                                                    | "net" | "alone"
+     model.wires     [{ n, from, to, via, colour, signal }]
+     model.supply    { volts, label, part, plus, minus, switches, fuses, pos, neg }
+     model.errors    placement errors, each with .board
+     model.netOf(pinId)            the net object a pin is on (open view: as the net list shows it)
+     model.closedOf(pinId)         an id for the pin's net with every fuse closed and supply switch ON
+     model.isPos(pinId) / isNeg(pinId)   on +V / on 0 V in that closed view (what the checks ask)
+     model.netAt(boardIndex, ref)  the net a hole's copper is on, or null
+
+   Two views of the same joins (SPEC 4.3 rule 9).  The OPEN view is the net
+   list: the battery side of a fuse or supply switch is its own net.  The
+   CLOSED view is what a check means by "+V": fuse in, switch ON. */
+
+(function (root) {
+  "use strict";
+  var SBD = root.SBD;
+
+  /* What a part is, for the checks and the words.  Read from the footprint for
+     parts on a board, from `kind` for parts off it. */
+  var KIND_BY_FOOTPRINT = [
+    [/^res-/, "resistor"], [/^cap-/, "capacitor"], [/^ecap-/, "ecap"], [/^led-rgb/, "led-rgb"],
+    [/^led-/, "led"], [/^diode-/, "diode"], [/^ldr-/, "ldr"], [/^ther-/, "thermistor"],
+    [/^npn-/, "npn"], [/^pnp-/, "pnp"], [/^mosfet-/, "mosfet"], [/^pot-/, "preset"],
+    [/^spdt-/, "switch"], [/^button-/, "button"], [/^buzzer-/, "buzzer"], [/^relay-/, "relay"],
+    [/^fuse-/, "fuse"], [/^term-1$/, "pad"], [/^term-/, "terminal"], [/^dip-/, "chip"]
+  ];
+  var KIND_OFF = [
+    [/^bench/, "supply"], [/^battery/, "supply"], [/strip/, "strip"], [/^buzzer/, "buzzer"],
+    [/^motor/, "motor"], [/^solenoid/, "solenoid"], [/speaker/, "loudspeaker"], [/^lamp/, "lamp"],
+    [/switch/, "switch"], [/^fuse/, "fuse"]
+  ];
+  function kindOf(table, s) {
+    for (var i = 0; i < table.length; i++) if (table[i][0].test(s)) return table[i][1];
+    return s;
+  }
+  /* The chip a DIL holds, as the engine's own tables name it: "7400", "555", "741". */
+  function chipOf(value) {
+    var m = /(74\d\d|555|741)/.exec(String(value || ""));
+    return m ? m[1] : null;
+  }
+  var slug = function (s) { return String(s || "").trim().toLowerCase().replace(/\s+/g, "-"); };
+
+  /* ------------------------------------------------------------------ load
+     One shape out, whatever small differences the file has.  The three stage 4
+     tabs wrote the same things three ways (size as {tracks, holes} or [rows,
+     cols]; a lead's hole as `at` or `hole`; an off-board part's `kind` or
+     `part`; supply as a number or an object), so the reader takes all of them
+     and the rest of the engine sees one. */
+  function load(file) {
+    if (typeof file === "string") file = JSON.parse(file);
+    if (!file || !Array.isArray(file.boards)) throw new Error("not a project file");
+    var sup = file.supply;
+    var supply = (sup && typeof sup === "object")
+      ? { volts: Number(sup.volts), part: sup.part || null, switch: sup.switch || null }
+      : { volts: sup === undefined || sup === null ? null : Number(sup), part: null, switch: null };
+    var boards = file.boards.map(function (b, i) {
+      var size = Array.isArray(b.size) ? { tracks: b.size[0], holes: b.size[1] } : (b.size || {});
+      return {
+        index: i + 1,
+        name: b.name || ("Board " + (i + 1)),
+        rows: size.tracks, cols: size.holes,
+        parts: (b.parts || []).map(function (p) {
+          return { id: p.id, footprint: p.footprint, at: p.at, rot: p.rot || 0,
+                   value: p.value === undefined ? null : p.value, type: p.type || null,
+                   socket: !!p.socket, colour: p.colour || null, stub: p.stub || null,
+                   kind: kindOf(KIND_BY_FOOTPRINT, p.footprint), chip: chipOf(p.value) };
+        }),
+        links: (b.links || []).map(function (l) { return { a: l.a, b: l.b, colour: l.colour || null }; }),
+        cuts: (b.cuts || []).slice(),
+        offBoard: (b.offBoard || []).map(function (o) {
+          var kind = slug(o.kind || o.part);
+          return { id: o.id, kindName: kind, kind: kindOf(KIND_OFF, kind),
+                   value: o.value === undefined ? null : o.value,
+                   leads: (o.leads || []).map(function (l) {
+                     return { pin: String(l.pin), colour: l.colour || null,
+                              at: l.at || l.hole || null, to: l.to || null };
+                   }) };
+        })
+      };
+    });
+    return {
+      app: file.app || "board-planner", v: file.v || 1,
+      title: file.title || "", name: file.name || "",
+      boardType: file.boardType || "stripboard",
+      supply: supply, boards: boards,
+      strips: (file.strips || []).map(function (s) {
+        return { id: s.id, kind: s.kind || "terminal-strip", value: s.value || null, ways: s.ways || 1 };
+      }),
+      wires: (file.wires || []).map(function (w) {
+        return { n: w.n, from: w.from || null, to: w.to || null, via: w.via || null,
+                 colour: w.colour || null, signal: w.signal || null };
+      }),
+      netNames: file.netNames || {}
+    };
+  }
+
+  /* A project board is any size, so each size gets its own entry in the
+     engine's board table the first time it is met. */
+  function boardFor(rows, cols) {
+    var id = "proj-" + rows + "x" + cols;
+    if (!SBD.BOARDS[id]) SBD.BOARDS[id] = { id: id, rows: rows, cols: cols, topo: "strip", label: "project board" };
+    return SBD.BOARDS[id];
+  }
+
+  var volts = function (v) { return "+" + String(Number(v)) + " V"; };
+
+  /* ----------------------------------------------------------------- build */
+  function build(file) {
+    var proj = load(file);
+    var parts = {}, pins = {}, errors = [];
+    var joins = [];        // [a, b] node pairs true in both views
+    var closedJoins = [];  // extra pairs true only with fuses in and supply switches ON
+    var pinNode = function (id) { return "pin:" + id; };
+
+    var boards = proj.boards.map(function (b) {
+      var board = boardFor(b.rows, b.cols);
+      var cuts = b.cuts.slice();
+      // cuts that are part of a footprint (the relay's two) belong to the board's copper
+      b.parts.forEach(function (p) {
+        var fp = SBD.FOOTPRINTS[p.footprint];
+        if (!fp || !fp.cuts) return;
+        SBD.cellsOf({ pins: fp.cuts.map(function (c, i) { return { pin: "x" + i, dr: c.dr, dc: c.dc }; })
+                             .concat(fp.pins.map(function (q) { return { pin: "p" + q.pin, dr: q.dr, dc: q.dc }; })),
+                      body: fp.body }, SBD.parseRef(p.at), p.rot)
+          .pins.forEach(function (c) { if (c.pin.charAt(0) === "x") cuts.push(SBD.ref(c.hole)); });
+      });
+      var attempt = { cuts: cuts, links: b.links, testpoints: [],
+                      placements: b.parts.map(function (p) { return { id: p.id, footprint: p.footprint, at: p.at, rot: p.rot }; }) };
+      var top = SBD.topology(board, attempt);
+      var B = { index: b.index, name: b.name, rows: b.rows, cols: b.cols, board: board,
+                attempt: attempt, top: top, errors: top.errors.slice() };
+      var copper = function (hole) {
+        var node = top.nodeOf.get(SBD.hid(hole));
+        return node === undefined ? null : "cu:" + b.index + ":" + top.dsu.find(node);
+      };
+      B.copper = copper;
+
+      b.parts.forEach(function (p) {
+        parts[p.id] = { id: p.id, board: b.index, offBoard: false, footprint: p.footprint, kind: p.kind,
+                        chip: p.chip, value: p.value, type: p.type, at: p.at, rot: p.rot,
+                        socket: p.socket, colour: p.colour, pins: [] };
+      });
+      top.pins.forEach(function (tp) {
+        pins[tp.id] = { id: tp.id, comp: tp.comp, pin: tp.pin, board: b.index, hole: tp.hole,
+                        ref: SBD.ref(tp.hole), offBoard: false, to: null,
+                        colour: parts[tp.comp].colour, net: null };
+        parts[tp.comp].pins.push(tp.id);
+        var cu = copper(tp.hole);
+        if (cu) joins.push([pinNode(tp.id), cu]);
+      });
+      b.parts.forEach(function (p) {
+        var fp = SBD.FOOTPRINTS[p.footprint];
+        if (!fp) return;
+        (fp.joined || []).forEach(function (j) { joins.push([pinNode(p.id + "." + j[0]), pinNode(p.id + "." + j[1])]); });
+        if (p.kind === "fuse") closedJoins.push([pinNode(p.id + ".a1"), pinNode(p.id + ".b1")]);
+      });
+
+      // off-board parts: each lead is a pin; it ends in a hole on this board or in a strip way
+      var leadAt = new Map();
+      b.offBoard.forEach(function (o) {
+        parts[o.id] = { id: o.id, board: b.index, offBoard: true, footprint: null, kind: o.kind,
+                        kindName: o.kindName, chip: null, value: o.value, type: null, at: null, rot: 0,
+                        socket: false, colour: null, pins: [] };
+        o.leads.forEach(function (l) {
+          var id = o.id + "." + l.pin, hole = l.at ? SBD.parseRef(l.at) : null;
+          pins[id] = { id: id, comp: o.id, pin: l.pin, board: b.index, hole: hole,
+                       ref: hole ? SBD.ref(hole) : null, offBoard: true, to: l.to, colour: l.colour, net: null };
+          parts[o.id].pins.push(id);
+          if (hole) {
+            var k = SBD.hid(hole), where = SBD.holeName(board, hole);
+            if (hole.r < 0 || hole.r >= b.rows || hole.c < 1 || hole.c > b.cols)
+              B.errors.push({ code: "off-board", msg: id + " lead is off the board at " + where, refs: [o.id] });
+            else if (top.cuts.has(k))
+              B.errors.push({ code: "pin-in-cut", msg: id + " lead is in " + where + ", where the copper has been cut away", refs: [l.at] });
+            else if (top.pinAt.has(k) || leadAt.has(k) || top.linkAt.has(k))
+              B.errors.push({ code: "hole-clash", msg: id + " lead and " + (top.pinAt.get(k) || leadAt.get(k) || top.linkAt.get(k)) +
+                              " are both in " + where + " \u2014 two things cannot go in one hole", refs: [l.at] });
+            leadAt.set(k, id);
+            var cu = copper(hole);
+            if (cu) joins.push([pinNode(id), cu]);
+          }
+          if (l.to) joins.push([pinNode(id), pinNode(l.to)]);
+        });
+        // an off-board supply switch counts as ON when the checks look for +V (rule 9)
+        if (o.kind === "switch" && o.leads.length === 2)
+          closedJoins.push([pinNode(o.id + "." + o.leads[0].pin), pinNode(o.id + "." + o.leads[1].pin)]);
+        if (o.kind === "fuse" && o.leads.length === 2)
+          closedJoins.push([pinNode(o.id + "." + o.leads[0].pin), pinNode(o.id + "." + o.leads[1].pin)]);
+      });
+      B.leadAt = leadAt;
+      B.errors.forEach(function (e) { e.board = b.index; errors.push(e); });
+      return B;
+    });
+
+    // board-to-board wires: pin to pin.  The strip way it passes through (`via`) is a label.
+    proj.wires.forEach(function (w) {
+      if (w.from && w.to && pins[w.from] && pins[w.to]) joins.push([pinNode(w.from), pinNode(w.to)]);
+    });
+
+    var open = SBD.makeDSU(), closed = SBD.makeDSU();
+    joins.forEach(function (j) { open.union(j[0], j[1]); closed.union(j[0], j[1]); });
+    closedJoins.forEach(function (j) { closed.union(j[0], j[1]); });
+    var closedOf = function (id) { return closed.find(pinNode(id)); };
+
+    /* ------------------------------------------------------------ supply */
+    var supplyPart = proj.supply.part ? parts[proj.supply.part] : null;
+    if (!supplyPart) Object.keys(parts).some(function (id) {
+      if (parts[id].offBoard && parts[id].kind === "supply") { supplyPart = parts[id]; return true; }
+      return false;
+    });
+    var supply = { volts: proj.supply.volts, label: proj.supply.volts === null ? "+V" : volts(proj.supply.volts),
+                   part: supplyPart ? supplyPart.id : null, plus: null, minus: null, pos: null, neg: null,
+                   switches: Object.keys(parts).filter(function (id) { return parts[id].offBoard && parts[id].kind === "switch"; }),
+                   fuses: Object.keys(parts).filter(function (id) { return parts[id].kind === "fuse"; }) };
+    if (supplyPart) {
+      supplyPart.pins.forEach(function (id) {
+        if (pins[id].pin === "+") supply.plus = id;
+        if (pins[id].pin === "-" || pins[id].pin === "\u2212") supply.minus = id;
+      });
+      if (supply.plus) supply.pos = closedOf(supply.plus);
+      if (supply.minus) supply.neg = closedOf(supply.minus);
+    }
+    var isPos = function (id) { return supply.pos !== null && closedOf(id) === supply.pos; };
+    var isNeg = function (id) { return supply.neg !== null && closedOf(id) === supply.neg; };
+
+    /* -------------------------------------------------------------- nets */
+    var groups = new Map();
+    Object.keys(pins).forEach(function (id) {
+      var r = open.find(pinNode(id));
+      if (!groups.has(r)) groups.set(r, []);
+      groups.get(r).push(id);
+    });
+    var first = function (ids) {           // board order: board, track, hole (SPEC 7.2)
+      var best = null;
+      ids.forEach(function (id) {
+        var p = pins[id], k = [p.board, p.hole ? p.hole.r : -1, p.hole ? p.hole.c : 0];
+        if (!best || k[0] < best[0] || (k[0] === best[0] && (k[1] < best[1] || (k[1] === best[1] && k[2] < best[2])))) best = k;
+      });
+      return best;
+    };
+    var nets = [];
+    groups.forEach(function (ids, r) {
+      ids.sort();
+      var net = { i: -1, root: r, name: null, kind: ids.length > 1 ? "net" : "alone", pins: ids,
+                  wires: proj.wires.filter(function (w) { return ids.indexOf(w.from) >= 0 || ids.indexOf(w.to) >= 0; })
+                                   .map(function (w) { return w.n; }).sort(function (a, b) { return a - b; }),
+                  boards: [], first: first(ids) };
+      ids.forEach(function (id) { if (net.boards.indexOf(pins[id].board) < 0) net.boards.push(pins[id].board); });
+      net.boards.sort();
+      nets.push(net);
+    });
+
+    /* Supply names.  +V is the open net the boards are fed from: the one on the
+       far side of every fuse and supply switch.  The net the battery's own +
+       lead is on, when a fuse or switch stands between, is "Battery side of F1"
+       ("Supply side of F1" for a bench supply). */
+    var posNets = nets.filter(function (n) { return supply.pos !== null && closedOf(n.pins[0]) === supply.pos; });
+    var negNets = nets.filter(function (n) { return supply.neg !== null && closedOf(n.pins[0]) === supply.neg; });
+    var shorted = supply.pos !== null && supply.pos === supply.neg;
+    if (!shorted) {
+      var source = posNets.filter(function (n) { return n.pins.indexOf(supply.plus) >= 0; })[0];
+      var others = posNets.filter(function (n) { return n !== source; });
+      if (!others.length && source) { source.name = supply.label; source.kind = "pos"; }
+      else {
+        others.sort(function (a, b) { return b.pins.length - a.pins.length; });
+        others.forEach(function (n, i) {
+          n.kind = "pos";
+          n.name = i === 0 ? supply.label : supply.label + " (part " + (i + 1) + ")";
+        });
+        if (source) {
+          var gate = null;       // the fuse or switch with a pin on the source net
+          source.pins.forEach(function (id) {
+            var k = parts[pins[id].comp].kind;
+            if (!gate && (k === "fuse" || (k === "switch" && parts[pins[id].comp].offBoard))) gate = pins[id].comp;
+          });
+          var bench = supplyPart && /^bench/.test(supplyPart.kindName || "");
+          source.kind = "supply-side";
+          source.name = (bench ? "Supply side" : "Battery side") + (gate ? " of " + gate : "");
+        }
+      }
+      negNets.forEach(function (n) { n.kind = "neg"; n.name = "0 V"; });
+    } else {
+      posNets.forEach(function (n) { n.kind = "pos"; n.name = supply.label + " and 0 V (joined)"; });
+    }
+
+    var named = nets.filter(function (n) { return n.kind === "net"; });
+    named.sort(function (a, b) { return a.first[0] - b.first[0] || a.first[1] - b.first[1] || a.first[2] - b.first[2]; });
+    named.forEach(function (n, i) { n.name = "Net " + (i + 1); });
+
+    // a pupil's own names: keyed by the default name, or by any pin on the net
+    Object.keys(proj.netNames).forEach(function (key) {
+      nets.forEach(function (n) {
+        if (n.kind === "alone") return;
+        if (n.name === key || n.pins.indexOf(key) >= 0) { n.defaultName = n.name; n.name = proj.netNames[key]; }
+      });
+    });
+
+    var rank = { pos: 0, neg: 1, "supply-side": 2, net: 3, alone: 4 };
+    nets.sort(function (a, b) {
+      return rank[a.kind] - rank[b.kind] || a.first[0] - b.first[0] || a.first[1] - b.first[1] || a.first[2] - b.first[2];
+    });
+    var byRoot = new Map();
+    nets.forEach(function (n, i) {
+      n.i = i; byRoot.set(n.root, n);
+      n.pins.forEach(function (id) { pins[id].net = i; });
+    });
+
+    var netOf = function (id) { return pins[id] ? nets[pins[id].net] : null; };
+    var netAt = function (boardIndex, ref) {
+      var B = boards[boardIndex - 1];
+      if (!B) return null;
+      var cu = B.copper(SBD.parseRef(ref));
+      if (!cu) return null;
+      return byRoot.get(open.find(cu)) || null;      // null: copper with no leg on it
+    };
+
+    return { proj: proj, boards: boards, parts: parts, pins: pins, nets: nets, wires: proj.wires,
+             supply: supply, errors: errors, netOf: netOf, closedOf: closedOf, isPos: isPos, isNeg: isNeg,
+             netAt: netAt,
+             sameNet: function (a, b) { return open.find(pinNode(a)) === open.find(pinNode(b)); },
+             sameClosed: function (a, b) { return closedOf(a) === closedOf(b); } };
+  }
+
+  /* The full net list (SPEC 7.3): supply nets first, then by name. */
+  function netList(model) {
+    return model.nets.filter(function (n) { return n.kind !== "alone"; })
+      .map(function (n) { return { name: n.name, kind: n.kind, pins: n.pins.slice(), wires: n.wires.slice(), boards: n.boards.slice() }; });
+  }
+
+  SBD.project = { load: load, build: build, netList: netList, kindOf: kindOf, chipOf: chipOf,
+                  LEVELS: { 1: "Could damage parts", 2: "Will not work", 3: "Tidy up" } };
+})(typeof globalThis !== "undefined" ? globalThis : this);

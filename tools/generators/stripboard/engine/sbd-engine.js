@@ -237,7 +237,8 @@
        breadboard layout and is left exactly as it was. */
     "button-s4": { pins: [{ pin: "1", dr: 0, dc: 0 }, { pin: "2", dr: 0, dc: 3 },
                           { pin: "3", dr: 2, dc: 0 }, { pin: "4", dr: 2, dc: 3 }],
-                   body: [], symmetric: false, kind: "button", fixedRot: true },
+                   body: [], joined: [["1", "2"], ["3", "4"]],
+                   symmetric: false, kind: "button", fixedRot: true },
     "term-1":  { pins: [{ pin: "1", dr: 0, dc: 0 }], body: [],
                  symmetric: false, kind: "terminal" },
     "term-2":  { pins: [{ pin: "1", dr: 0, dc: 0 }, { pin: "2", dr: 0, dc: 2 }],
@@ -247,6 +248,35 @@
     "term-3":  { pins: [{ pin: "1", dr: 0, dc: 0 }, { pin: "2", dr: 0, dc: 2 },
                         { pin: "3", dr: 0, dc: 4 }],
                  body: [{ dr: 0, dc: 1 }, { dr: 0, dc: 3 }], symmetric: false, kind: "terminal" },
+    /* Engine stage (20 Dec 2026, SPEC-ELEC-APPS 4.3 rule 12): the four footprints the stage 4
+       test projects need.  Geometry is the approved stage 3 drawing (fp.py); the names of the
+       pins are the ones the project files use. */
+    // a 5 mm LED with its legs bent out one more hole (Q17): a, one hole under the body, k
+    "led-3":   { pins: [{ pin: "a", dr: 0, dc: 0 }, { pin: "k", dr: 0, dc: 2 }],
+                 body: [{ dr: 0, dc: 1 }], symmetric: false, polarised: ["a", "k"], kind: "axial", sym: "led" },
+    /* Square RGB LED, four legs on a 0.2 in square.  Pin 1 is the common; 2 blue, 3 green,
+       4 red (the numbers on the approved drawing). */
+    "led-rgb-sq": { pins: [{ pin: "4", dr: 0, dc: 0 }, { pin: "1", dr: 0, dc: 2 },
+                           { pin: "3", dr: 2, dc: 0 }, { pin: "2", dr: 2, dc: 2 }],
+                    body: [{ dr: 1, dc: 0 }, { dr: 1, dc: 1 }, { dr: 1, dc: 2 }],
+                    symmetric: false, kind: "rgb", fixedRot: true },
+    /* Omron G5V-1 relay, drawn upright: 1 (NC), 2 (coil), 5 (common) down the left; 10 (NO),
+       9 (coil), 6 (common) two holes to the right.  Pins 1/10 and 2/9 share a track, so the
+       two holes between them are cut as part of the footprint (`cuts`); a project board adds
+       them to its own cuts.  5 and 6 are joined inside the relay (`joined`). */
+    "relay-g5v1": { pins: [{ pin: "1", dr: 0, dc: 0 }, { pin: "2", dr: 1, dc: 0 }, { pin: "5", dr: 4, dc: 0 },
+                           { pin: "10", dr: 0, dc: 2 }, { pin: "9", dr: 1, dc: 2 }, { pin: "6", dr: 4, dc: 2 }],
+                    cuts: [{ dr: 0, dc: 1 }, { dr: 1, dc: 1 }],
+                    body: [{ dr: 2, dc: 0 }, { dr: 2, dc: 1 }, { dr: 2, dc: 2 }, { dr: 3, dc: 0 },
+                           { dr: 3, dc: 1 }, { dr: 3, dc: 2 }, { dr: 4, dc: 1 }],
+                    joined: [["5", "6"]], symmetric: false, kind: "relay", fixedRot: true },
+    /* 20 mm fuse clips: clip a on the `at` track, clip b six tracks down, each clip two holes
+       along.  A clip is one piece of metal (`joined`); the fuse itself joins a to b, which the
+       project model treats as closed only when the checks look for the supply. */
+    "fuse-clips": { pins: [{ pin: "a1", dr: 0, dc: 0 }, { pin: "a2", dr: 0, dc: 2 },
+                           { pin: "b1", dr: 6, dc: 0 }, { pin: "b2", dr: 6, dc: 2 }],
+                    body: [], joined: [["a1", "a2"], ["b1", "b2"]],
+                    symmetric: false, kind: "fuse", fixedRot: true },
     "dip-8":   dil(8),
     "dip-14":  dil(14),
     "dip-8-bb":  dilbb(8),
