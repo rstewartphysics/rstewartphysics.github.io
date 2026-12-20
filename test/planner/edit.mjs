@@ -3,7 +3,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); const log = [];
 page.on('console', m => { if (m.type() === 'error') log.push(m.text()); }); page.on('pageerror', e => log.push('pageerror: ' + e.message));
-await page.goto(process.argv[2]); await page.waitForSelector('body[data-ready]');
+await page.goto(process.argv[2]); await ready(page);
 const ev = (f, a) => page.evaluate(f, a);
 const xy = r => ev(r => PL.xy(r), r);
 const click = async r => { const q = await xy(r); await page.mouse.move(q.x, q.y); await page.mouse.click(q.x, q.y); };
@@ -69,3 +69,4 @@ await page.click('#undobtn'); is('undo goes back to the board before', await ev(
 is('no console errors', JSON.stringify(log), '[]');
 console.log(bad ? `${bad} of ${n} FAILED` : `ok  ${n} editing checks`);
 await browser.close(); process.exit(bad ? 1 : 0);
+import { ready } from './enter.mjs';

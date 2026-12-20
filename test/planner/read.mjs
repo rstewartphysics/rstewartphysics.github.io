@@ -9,7 +9,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); const log = [];
 page.on('console', m => { if (m.type() === 'error') log.push(m.text()); }); page.on('pageerror', e => log.push('pageerror: ' + e.message));
-await page.goto(process.argv[2]); await page.waitForSelector('body[data-ready]');
+await page.goto(process.argv[2]); await ready(page);
 const ev = (f, a) => page.evaluate(f, a);
 const click = async r => {
   const q = await ev(r => { const s = document.getElementById('pl-sheet'); let q = PL.xy(r); const b = s.getBoundingClientRect();
@@ -230,3 +230,4 @@ if (await ev(() => !!document.getElementById('pl-tab-all'))) { await page.click(
 is('no console errors', log, []);
 console.log(bad ? `${bad} of ${n} FAILED` : `ok  ${n} reading checks`);
 await browser.close(); process.exit(bad ? 1 : 0);
+import { ready } from './enter.mjs';

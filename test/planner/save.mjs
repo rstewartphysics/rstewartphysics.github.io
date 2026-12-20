@@ -14,7 +14,7 @@ async function profile(keys) {
   const open = async () => {
     const page = await ctx.newPage();
     page.on('console', m => { if (m.type() === 'error') log.push(m.text()); }); page.on('pageerror', e => log.push('pageerror: ' + e.message));
-    await page.goto(url); await page.waitForSelector('body[data-ready]'); return page;
+    await page.goto(url); await ready(page); return page;
   };
   if (keys) { const p = await open(); await p.evaluate(k => { localStorage.clear(); for (const [a, b] of Object.entries(k)) localStorage.setItem(a, b); }, keys); await p.close(); }
   return { ctx, open };
@@ -58,7 +58,7 @@ is('a size out of range is refused', await page.evaluate(() => document.getEleme
 await page.fill('#np-t', '12'); await page.fill('#np-h', '30'); await page.keyboard.press('Enter');
 is('my own size, started with Enter', await page.evaluate(() => PL.state.proj.boards[0].size.tracks + 'x' + PL.state.proj.boards[0].size.holes), '12x30');
 is('an empty project with no title is not saved', (await store(page)).projects.length + ' ' + (await store(page)).open, '2 null');
-await page.reload(); await page.waitForSelector('body[data-ready]');
+await page.reload(); await ready(page);
 is('after a reload with nothing open, the page is empty', await page.evaluate(() => PL.state.proj.title + '|' + PL.state.proj.boards[0].parts.length), '|0');
 await page.click('#projbtn');
 is('both projects are listed, none open', await rows(page), /^(Flasher, Untitled project|Untitled project, Flasher)$/);
@@ -264,3 +264,4 @@ await page.close(); await pf.ctx.close();
 is('no console errors', JSON.stringify(log), '[]');
 console.log(bad ? `${bad} of ${n} FAILED` : `ok  ${n} saving checks`);
 await browser.close(); process.exit(bad ? 1 : 0);
+import { ready } from './enter.mjs';

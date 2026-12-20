@@ -12,7 +12,7 @@ for (const name of names) {
   const file = JSON.parse(fs.readFileSync(path.join(here, 'projects', name + '.json'), 'utf8'));
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); const log = [];
   page.on('console', m => { if (m.type() === 'error') log.push(m.text()); }); page.on('pageerror', e => log.push('pageerror: ' + e.message));
-  await page.goto(url); await page.waitForSelector('body[data-ready]');
+  await page.goto(url); await ready(page);
   const ev = (f, a) => page.evaluate(f, a);
   const click = async r => {
     const q = await ev(r => { const s = document.getElementById('pl-sheet'); let q = PL.xy(r); const b = s.getBoundingClientRect();
@@ -112,3 +112,4 @@ for (const name of names) {
   await page.close();
 }
 await browser.close(); process.exit(bad ? 1 : 0);
+import { ready } from './enter.mjs';

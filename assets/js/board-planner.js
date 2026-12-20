@@ -1031,8 +1031,8 @@
   }
 
   /* ------------------------------------------------------------ board settings */
-  var opener = null;
-  function closePop() { $("veil").removeAttribute("data-show"); if (opener) opener.focus(); opener = null; }
+  var opener = null, showHow = null;
+  function closePop() { if ($("pop").dataset.kind === "rules") return; $("veil").removeAttribute("data-show"); if (opener) opener.focus(); opener = null; }
   function boardSettings() {
     var b = pb(), sz = b.size, small = sz.tracks === 9 && sz.holes === 25, large = sz.tracks === 24 && sz.holes === 37;
     opener = $("boardbtn"); $("pop").dataset.kind = "board";
@@ -1202,6 +1202,15 @@
       closePop(); startProject(p);
       if (a === "np-example") { var title = p.title; loadExample(title); }
     }
+    else if (a === "rules-how") showHow(true);
+    else if (a === "rules-go") { if (!$("agree").checked) return; $("pop").dataset.kind = ""; if ($("howto").hasAttribute("data-show")) showHow(false); closePop(); $("pl-sheet").focus(); }
+    else if (a === "pr-print" || a === "pr-pic") {
+      var pn = $("pr-name").value.trim().slice(0, 40);
+      if (pn !== (state.proj.name || "")) { state.proj.name = pn; autosave(); tabs(); }
+      closePop();
+      if (a === "pr-print") { buildPrint(); window.print(); }
+      else { var pf = pictureName(); download(pf, pictureText(), "image/svg+xml"); say("Picture saved: " + pf + ". Look in your downloads.", true); }
+    }
     else if (a === "sf-save") {
       var nm = $("sf-name").value.trim().slice(0, 40);
       if (nm !== (state.proj.name || "")) { state.proj.name = nm; autosave(); tabs(); }
@@ -1212,8 +1221,8 @@
   /* the project file */
   function fileName() { return (state.proj.title || "Untitled project").replace(/[\\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim() + " - Board Planner.json"; }
   function fileText() { var p = clone(state.proj); p.app = "board-planner"; p.v = 1; return JSON.stringify(p, null, 1); }
-  function download(name, text) {
-    var a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  function download(name, text, type) {
+    var a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: type || "application/json" }));
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
   }
   /* A file is a guest: it is read, shaped and built before it is let in.  Returns the project, or the words to show. */
@@ -1315,6 +1324,87 @@
     banner(); if (state.view === "board") openZoom();
   }
 
+
+  /* ---------- printing (spec 8) ----------
+     Every board at true size: one drawing unit is 2.54 / P mm.  A board too wide for the page is turned on its
+     side on the same portrait sheet, because a landscape page is not something every browser will give.
+     Every board page and every saved picture carries the planning-copy mark right across it. */
+  var MM = 2.54 / P, PAGE_W = 186, PAGE_H = 236, MARK = "Planning copy, not for hand-in";
+  function markTexts(x0, y0, w, h, fs) {
+    var d = Math.sqrt(w * w + h * h), cx = x0 + w / 2, cy = y0 + h / 2, dy = fs * 4.2, dx = fs * 17, o = [], i = 0;
+    for (var y = cy - d / 2; y <= cy + d / 2; y += dy, i++) for (var x = cx - d / 2 - (i % 2 ? dx / 2 : 0); x <= cx + d / 2; x += dx)
+      o.push('<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '">' + MARK + "</text>");
+    return '<g class="pl-mark" transform="rotate(-24 ' + cx.toFixed(1) + " " + cy.toFixed(1) + ')" font-family="Trebuchet MS,Helvetica,Arial,sans-serif" font-size="' + fs + '" font-weight="700" fill="#000" fill-opacity=".13">' + o.join("") + "</g>";
+  }
+  function printPop() {
+    var nb = state.model.boards.length, n = SBD.project.check(state.model).messages.length;
+    showPop("print", $("printbtn"), '<h2 id="pop-h">Print planning copy</h2>' +
+      '<label for="pr-name">Your name (prints at the foot of each page)</label><input type="text" id="pr-name" value="' + esc(state.proj.name || "") + '" maxlength="40" autocomplete="off">' +
+      '<span class="lab">What prints</span><ul class="plist"><li>' + (nb === 1 ? "1 board" : nb + " boards") + " at true size, component side (" + (nb === 1 ? "1 page" : nb + " pages") + ")</li>" +
+      "<li>Components list</li><li>Connections and wires</li>" + (allTps(state.proj).length ? "<li>Testing table</li>" : "") +
+      "<li>Checks: " + (n ? n + (n === 1 ? " problem" : " problems") + " found" : "no problems found") + "</li></ul>" +
+      '<p>A4 paper. Every board page says "' + MARK + '".</p>' +
+      '<p class="note">Keep the print scale at 100%, so the boards print at true size.</p>' +
+      '<div class="row end"><button type="button" class="btn" data-b="cancel">Cancel</button><button type="button" class="btn" data-p="pr-pic" title="Save a picture of ' + esc(B().name) + '">Save the picture</button>' +
+      '<button type="button" class="btn primary" data-p="pr-print">' + ic("print") + "Print</button></div>", "#pr-name");
+  }
+  function printFoot() {
+    var p = state.proj, d = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    return [esc(p.title || "Untitled project"), p.name ? esc(p.name) : "", "Printed " + d, "Made with the Board Planner, mrstewartphysics.co.uk"].filter(Boolean).join(" &middot; ");
+  }
+  function printBoard(i, foot) {
+    var m = state.model, b = m.boards[i], r = SBD.projectRender.board(m, i + 1, { scale: 1, shortPads: true });
+    var w = r.w * MM, h = r.h * MM, turn = w > PAGE_W, k = Math.min(1, PAGE_W / (turn ? h : w), PAGE_H / (turn ? w : h));
+    var mm = function (v) { return (v * k).toFixed(2) + "mm"; };
+    var svg = r.svg.replace(/ width="[^"]*" height="[^"]*"/, ' width="' + mm(w) + '" height="' + mm(h) + '"' + (turn ? ' style="transform:translateX(' + mm(h) + ') rotate(90deg)"' : ""));
+    return '<section class="pp pp-board" data-k="' + k.toFixed(4) + '"' + (turn ? " data-turn" : "") + '><p class="pp-head"><b>' + esc(state.proj.title || "Untitled project") + "</b> Board " + (i + 1) + " of " + m.boards.length + ": " + esc(b.name) +
+      ". " + b.rows + " tracks by " + b.cols + " holes. Component side. " + (k < 1 ? "Printed at " + Math.round(k * 100) + "% of true size, to fit the page." : "True size: 2.54 mm from hole to hole.") +
+      (turn ? " Turned on its side to fit the page." : "") + '</p><div class="pp-body"><div class="pp-draw" style="width:' + mm(turn ? h : w) + ";height:" + mm(turn ? w : h) + '">' + svg + "</div>" +
+      '<svg class="pp-wm" aria-hidden="true">' + markTexts(0, 0, 720, 920, 22) + '</svg></div><p class="pp-foot">' + foot + "</p></section>";
+  }
+  function printLists(foot) {
+    var m = state.model, p = state.proj, nb = m.boards.length, rows = "", th = function (a) { return "<thead><tr><th>" + a.join("</th><th>") + "</th></tr></thead>"; };
+    p.boards.forEach(function (b) { b.parts.concat(b.offBoard || []).forEach(function (x) { if (x.footprint === "term-1") return; var d = defFor(x);
+      rows += "<tr><td>" + esc(x.id) + "</td><td>" + esc(d ? d.name : (m.parts[x.id] || {}).kind || "") + "</td><td>" + esc(x.value === null || x.value === undefined ? "" : x.value) + "</td><td>" + esc(b.name) + "</td></tr>"; }); });
+    var h = '<h2>Components</h2>' + (rows ? "<table>" + th(["ID", "Component", "Value", "Board"]) + "<tbody>" + rows + "</tbody></table>" : "<p>No components yet.</p>");
+    var nets = SBD.project.netList(m);
+    h += "<h2>Connections</h2>" + (nets.length ? "<table>" + th(["Connection", "Boards", "What it joins"]) + "<tbody>" + nets.map(function (n) {
+      return "<tr><td>" + esc(n.name) + "</td><td>" + n.boards.join(", ") + "</td><td>" + esc(n.pins.map(pinWords).join(", ")) + (n.wires.length ? ". Wires " + n.wires.join(", ") : "") + "</td></tr>"; }).join("") + "</tbody></table>" : "<p>Nothing is joined yet.</p>");
+    h += "<h2>Wires between boards</h2>" + (p.wires.length ? "<table>" + th(["Wire", "From", "To", "Colour", "Carries"]) + "<tbody>" + p.wires.map(function (w) {
+      return "<tr><td>" + w.n + "</td><td>" + esc(boardNameOf(w.from)) + "</td><td>" + esc(boardNameOf(w.to)) + "</td><td>" + esc(w.colour || "") + "</td><td>" + esc(w.signal || "") + "</td></tr>"; }).join("") + "</tbody></table>" : "<p>No wires between boards.</p>");
+    var tps = allTps(p);
+    if (tps.length) h += "<h2>Testing</h2><table>" + th(["Point", "Where", "Should read"]) + "<tbody>" + tps.map(function (e) { var n = m.netAt(e.bi + 1, e.t.at);
+      return "<tr><td>" + esc(e.t.id) + "</td><td>" + esc(p.boards[e.bi].name) + " " + e.t.at + (n && n.name ? ", " + esc(n.name) : "") + "</td><td>" + esc(e.t.desc || "") + "</td></tr>"; }).join("") + "</tbody></table>";
+    var msgs = SBD.project.check(m).messages.slice().sort(function (a, c) { return a.level - c.level; });
+    h += "<h2>Checks</h2>" + (msgs.length ? "<p>" + msgs.length + (msgs.length === 1 ? " problem" : " problems") + ' found.</p><ul class="pp-probs">' + msgs.map(function (x) {
+      return "<li><b>" + esc(x.label) + ".</b> " + esc(x.text) + " <i>On the " + esc(bword(x.tab)) + ".</i></li>"; }).join("") + "</ul>"
+      : "<p><b>No problems found.</b> The wiring is safe and joined up on " + (nb === 1 ? "this board" : "all " + nb + " boards") + ". This does not mean it is the right circuit. Check it against your circuit diagram.</p>");
+    return '<section class="pp pp-lists"><table class="pp-wrap"><tbody><tr><td><p class="pp-head"><b>' + esc(p.title || "Untitled project") + "</b> Lists and checks.</p>" + h +
+      '</td></tr></tbody><tfoot><tr><td><p class="pp-foot">' + foot + "</p></td></tr></tfoot></table></section>";
+  }
+  function buildPrint() {
+    if (!state.model) return;
+    var foot = printFoot();
+    $("printout").innerHTML = state.model.boards.map(function (b, i) { return printBoard(i, foot); }).join("") + printLists(foot);
+  }
+  function pictureName() { return fileName().replace(/ - Board Planner\.json$/, " - " + B().name.replace(/[\\\/:*?"<>|]+/g, " ") + " - Board Planner.svg"); }
+  function pictureText() {
+    var r = SBD.projectRender.board(state.model, state.board, { scale: 1, shortPads: true }), vb = /viewBox="([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"/.exec(r.svg).slice(1).map(Number);
+    return r.svg.replace(/(<svg[^>]*>)/, function (t) { return t + "<style><![CDATA[" + SBD.render.STYLE + "]]></style>"; }).replace(/<\/svg>\s*$/, markTexts(vb[0], vb[1], vb[2], vb[3], 20) + "</svg>");
+  }
+
+  /* ---------- the rules box, on every open (D23).  No password screen: teacher, 20 Dec 2026 (T16). ---------- */
+  function rulesBox() {
+    showPop("rules", null, '<h2 id="pop-h">Before you start <span class="betatag">Test version</span></h2><ol>' +
+      "<li>This planner helps you plan. It is not your hand-in.</li>" +
+      '<li class="keyrule"><b>Your Qualifications Scotland practical activity:</b> you must draw your final stripboard layout by hand. A print from this planner can\'t be handed in.</li>' +
+      '<li>Every print says "' + MARK + '".</li>' +
+      "<li><b>Check my board</b> finds wiring that could damage parts or will not work. It does not tell you if your circuit is the right one.</li></ol>" +
+      '<p class="note">This is a test version. Use <b>Report a problem</b> to tell me what goes wrong.</p>' +
+      '<label class="agree"><input type="checkbox" id="agree"> I understand these rules.</label>' +
+      '<div class="row"><button type="button" class="linkbtn" data-p="rules-how">How to use the planner</button><button type="button" class="btn primary" id="rules-go" data-p="rules-go" disabled>Start planning</button></div>', "#agree");
+  }
+  function boot() { start(); rulesBox(); }
   function loadExample(title) {
     fetch(EXAMPLE).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (p) { if (typeof title === "string" && title) p.title = title; var u = state.undo.concat([{ proj: JSON.stringify(state.proj), board: state.board }]); state.board = 1; setProject(p); state.undo = u; hint(); })
@@ -1352,6 +1442,9 @@
     $("projbtn").disabled = false; $("savebtn").disabled = false;
     $("projbtn").addEventListener("click", function () { opener = $("projbtn"); mp.rename = null; myProjects(); });
     $("savebtn").addEventListener("click", savePop);
+    $("printbtn").disabled = false; $("printbtn").addEventListener("click", printPop);
+    $("pop").addEventListener("change", function (e) { if (e.target.id === "agree") $("rules-go").disabled = !e.target.checked; });
+    window.addEventListener("beforeprint", buildPrint);
     $("banner").addEventListener("click", bannerClick);
     var fi = document.createElement("input"); fi.type = "file"; fi.id = "pl-file"; fi.accept = ".json,application/json"; fi.hidden = true; fi.setAttribute("aria-label", "Open a planner file");
     fi.addEventListener("change", function () { openFile(fi.files[0]); }); document.body.appendChild(fi);
@@ -1406,15 +1499,16 @@
     sheet.addEventListener("blur", overlay);
 
     var howto = $("howto"), hb = $("howtobtn");
-    function showHow(on) { if (on) howto.setAttribute("data-show", ""); else howto.removeAttribute("data-show"); hb.setAttribute("aria-expanded", on); (on ? howto.querySelector("button") : hb).focus(); }
+    showHow = function (on) { if (on) howto.setAttribute("data-show", ""); else howto.removeAttribute("data-show"); hb.setAttribute("aria-expanded", on);
+      (on ? howto.querySelector("button") : $("veil").hasAttribute("data-show") && $("pop").querySelector("[data-p=rules-how]") || hb).focus(); };
     hb.addEventListener("click", function () { showHow(!howto.hasAttribute("data-show")); });
     howto.querySelector("header button").addEventListener("click", function () { showHow(false); });
 
     document.addEventListener("keydown", function (e) {
       var k = e.key, mod = e.ctrlKey || e.metaKey;
       if (k === "Escape") {
-        if ($("veil").hasAttribute("data-show")) closePop();
-        else if (howto.hasAttribute("data-show")) showHow(false);
+        if (howto.hasAttribute("data-show")) showHow(false);
+        else if ($("veil").hasAttribute("data-show")) closePop();
         else if (state.tool) stopTool();
         else if (state.sel) { state.sel = null; render(true); }
         return;
@@ -1456,6 +1550,6 @@
   /* PL: for the tests, and for trying things in the console. */
   window.PL = { state: state, drawn: drawn, sym: sym, setProject: setProject, openBoard: openBoard, setZoom: setZoom, example: loadExample,
     xy: function (r) { var h = parse(r), svg = $("pl-board").firstElementChild, p = new DOMPoint((h.c - 1) * P, h.r * P).matrixTransform(svg.getScreenCTM()); return { x: p.x, y: p.y }; },
-    pick: function (r) { boardClick(parse(r), null); }, store: function () { return store; }, openFileText: openFileText, fileText: fileText, fileName: fileName, fromOld: fromOld, place: startPlace, defFor: defFor, hits: hits, check: runCheck, flip: flip, tool: setTool, type: function (i) { retype(i); } };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+    pick: function (r) { boardClick(parse(r), null); }, store: function () { return store; }, openFileText: openFileText, buildPrint: buildPrint, pageRoom: function (w, h) { PAGE_W = w; PAGE_H = h; }, pictureText: pictureText, pictureName: pictureName, fileText: fileText, fileName: fileName, fromOld: fromOld, place: startPlace, defFor: defFor, hits: hits, check: runCheck, flip: flip, tool: setTool, type: function (i) { retype(i); } };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
