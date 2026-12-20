@@ -13,31 +13,49 @@
 
   /* ------------------------------------------------------------ Components list
      [symbol key, name, types, other names].  The symbol is the approved circuit symbol
-     (SBD.circuit.symbol); a part with no approved symbol shows its name only (teacher, 20 Dec 2026)
-     and is listed in PL.noSymbol. */
+     (SBD.circuit.symbol).  Parts the engine has no thumbnail for use EXTRA below: the approved
+     shapes where one fits, and two drawn in the same style (teacher, 20 Dec 2026: "If a circuit
+     symbol is appropriate add it in, or draw one").  PL.drawn names the two drawn ones. */
   var GROUPS = [
-    ["Supply", [["pos", "+V supply lead"], ["neg", "0 V supply lead"], [null, "Battery", "3 types"], [null, "Bench supply"], ["fuse", "Fuse", "2 types"]]],
+    ["Supply", [["pos", "+V supply lead"], ["neg", "0 V supply lead"], ["x-battery", "Battery", "3 types"], ["x-supply", "Bench supply"], ["fuse", "Fuse", "2 types"]]],
     ["Input devices", [["ldr", "LDR", "2 types", "light sensor, light-dependent resistor"], ["ther", "Thermistor", "", "temperature sensor, NTC"],
-      ["sw", "Slide switch"], [null, "Push switch, board", "", "button, tactile"], [null, "Toggle switch"],
-      [null, "Push-to-make, panel"], [null, "Push-to-break, panel"]]],
+      ["sw", "Slide switch"], ["x-push", "Push switch, board", "", "button, tactile"], ["x-spst", "Toggle switch"],
+      ["x-push", "Push-to-make, panel"], ["x-ptb", "Push-to-break, panel"]]],
     ["Process", [["tr", "npn transistor", "3 types", "BC108, BC109, BFY51, BC547, transistor"], ["fet", "MOSFET", "4 types", "2N7000, IRF520, IRL540, transistor"],
       ["7400", "7400 NAND", "", "NAND, logic gate"], ["7402", "7402 NOR", "", "NOR, logic gate"], ["7404", "7404 NOT", "", "NOT, inverter, logic gate"],
       ["7408", "7408 AND", "", "AND, logic gate"], ["7432", "7432 OR", "", "OR, logic gate"], ["7486", "7486 XOR", "", "XOR, logic gate"],
       ["555", "555 timer", "", "timer, NE555"], ["741", "741 op-amp", "", "op-amp, comparator"]]],
-    ["Output devices", [["led", "LED", "3 mm, 5 mm"], [null, "Multi-colour LED", "3 types", "RGB"], ["buz", "Buzzer", "2 types"], ["lp", "Lamp", "", "bulb"],
+    ["Output devices", [["led", "LED", "3 mm, 5 mm"], ["led", "Multi-colour LED", "3 types", "RGB"], ["buz", "Buzzer", "2 types"], ["lp", "Lamp", "", "bulb"],
       ["mot", "Motor"], ["sol", "Solenoid"], ["rly", "Relay"], ["spk", "Loudspeaker", "", "speaker"]]],
     ["Resistors, diodes, capacitors", [["res", "Resistor"], ["pot", "Preset", "4 types", "pot, VR, trimmer, variable resistor"],
       ["pot", "Rotary potentiometer", "", "pot, VR, variable resistor, knob"], ["dio", "Diode 1N4001", "", "diode"],
       ["cap", "Capacitor", "", "cap, ceramic"], ["ecap", "Electrolytic capacitor", "", "cap, electrolytic"]]],
-    ["Connectors", [["tb", "Screw terminal", "2-way, 3-way"], [null, "Wire pad"]]]
+    ["Connectors", [["tb", "Screw terminal", "2-way, 3-way"], ["x-pad", "Wire pad"]]]
   ];
   var RECENT = ["Resistor", "LED", "Diode 1N4001", "npn transistor", "Preset", "555 timer"];
   var SYM_SCALE = 0.62;                       // one scale for every symbol, so their sizes compare as they do in a circuit
-  var noSymbol = [];
-  GROUPS.forEach(function (g) { g[1].forEach(function (p) { if (!p[0]) noSymbol.push(p[1]); }); });
+  var C = SBD.circuit, drawn = ["Bench supply", "Push-to-break, panel"];
+  /* one terminal as the papers draw a supply rail: a small circle and its lead */
+  function terminal(y, label) {
+    return '<circle class="sbd-wire" cx="-10" cy="' + y + '" r="3.92"/><polyline class="sbd-wire" points="-6.08,' + y + " 16," + y + '"/>' +
+      (label ? '<text class="sbd-sym" x="-18" y="' + (y + 4.5) + '" font-size="13.6" text-anchor="end">' + label + "</text>" : "");
+  }
+  var PUSH = C.push(0, 0, {});
+  var EXTRA = {
+    "x-battery": { w: 72, h: 34, d: function () { return '<g transform="translate(0 2.9)">' + C.put("battery", { x: 0, y: 0 }).svg + "</g>"; } },
+    "x-push":    { w: 64, h: 30, d: function () { return '<g transform="translate(0 -5.5)">' + PUSH + "</g>"; } },
+    "x-spst":    { w: 64, h: 26, d: function () { return '<g transform="translate(0 4)">' + C.sw(0, 0, {}) + "</g>"; } },
+    "x-pad":     { w: 40, h: 16, d: function () { return '<g transform="translate(-3 0)">' + terminal(0) + "</g>"; } },
+    "x-supply":  { w: 64, h: 40, d: function () { return '<g transform="translate(8 0)">' + terminal(-10, "+") + terminal(10, "\u2212") + "</g>"; } },
+    /* push-to-break: the push switch with its bar resting on the two contacts, on the far side from the button */
+    "x-ptb":     { w: 64, h: 30, d: function () { return '<g transform="translate(0 -5.5)">' +
+        PUSH.replace('d="M10.68 10.01 L-12.08 10.01"', 'd="M10.68 -3.92 L-12.08 -3.92"').replace('d="M-0.69 9.5 L-0.69 14.99"', 'd="M-0.69 -3.92 L-0.69 14.99"') + "</g>"; } }
+  };
 
   function sym(key, scale) {
-    var s = key ? SBD.circuit.symbol({ key: key }) : "";
+    var x = EXTRA[key], s = x
+      ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (-x.w / 2) + " " + (-x.h / 2) + " " + x.w + " " + x.h + '" width="' + x.w + '" height="' + x.h + '" aria-hidden="true" focusable="false">' + x.d() + "</svg>"
+      : key ? C.symbol({ key: key }) : "";
     if (!s) return '<span class="sym none"></span>';
     var k = scale || SYM_SCALE;
     s = s.replace(/ width="([\d.]+)" height="([\d.]+)"/, function (_, w, h) { return ' width="' + (w * k).toFixed(1) + '" height="' + (h * k).toFixed(1) + '"'; })
@@ -181,6 +199,6 @@
         document.body.setAttribute("data-ready", "error"); if (window.console) console.error(e);
       });
   }
-  window.PL = { state: state, noSymbol: noSymbol, setProject: setProject, openBoard: openBoard, setZoom: setZoom };
+  window.PL = { state: state, drawn: drawn, sym: sym, setProject: setProject, openBoard: openBoard, setZoom: setZoom };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
