@@ -453,7 +453,7 @@
     g.raw('<path d="M ' + n(xm - mm(1.0)) + " " + n(top) + " A " + n(mm(1.0)) + " " + n(mm(1.0)) + " 0 0 0 " + n(xm + mm(1.0)) + " " + n(top) +
       ' Z" fill="#5b6166" stroke="' + INK + '" stroke-width="1"/>');
     g.circle(xm - hw + mm(1.3), top + mm(1.7), mm(0.55), "#5b6166", 0.8);
-    var mark = part.chip ? (R.chipPrint ? R.chipPrint(part.chip) : part.chip) : String(part.value || "");
+    var mark = part.chip ? chipMark(part.chip) : String(part.value || "");
     g.raw('<text x="' + n(xm) + '" y="' + n(ym) + '" font-family="' + SANS + '" font-size="7.5" font-weight="700" fill="#aab2b7" text-anchor="middle" ' +
       'dominant-baseline="middle" transform="rotate(90 ' + n(xm) + " " + n(ym) + ')">' + esc(mark) + '</text>');
     var edge = part.socket ? mm(1.27) : 0;
@@ -586,6 +586,15 @@
     if (lines[1]) c.text(k[1], k[2] + 26, lines[1], { size: 11, anchor: k[0], weight: 600, fill: LAB });
   }
 
+  /* What is printed on a chip in a project drawing: the full marking on the real part
+     (teacher, 20 Dec 2026).  The one-board apps keep R.chipPrint until stage 5. */
+  function chipMark(chip) {
+    var m = /^74(\d\d)$/.exec(chip);
+    if (m) return "SN74HC" + m[1] + "N";
+    if (chip === "555") return "NE555P";
+    return R.chipPrint ? R.chipPrint(chip) : chip;
+  }
+
   /* ------------------------------------------------- parts off the board
      Each returns { svg, w, h, terms }: drawn from (0, 0), not to scale, from the face you use.
      terms[pin] = { x, y, dir }: where that lead leaves ("up", or "right" then up). */
@@ -604,13 +613,14 @@
     return { svg: g.s, w: w, h: h, terms: terms };
   }
 
-  function offPP3(c) {
-    var k = 0.22, M = function (v) { return mm(v) * k; }, W = M(48.5), H = M(26.5), SN = M(8), g = new Pen(c);
-    g.rect(0, 0, W, H, c.shade("#3a3f42", "y"), 4, 1.6);
-    g.txt(W * 0.45, H / 2 + 5, "9 V", 13, "middle", 800, "#ffffff");
-    g.rect(W - 2, M(3.5), SN, H - M(7), "#4a5054", 3);
-    g.txt(W + SN - 9, M(8) + 4, "+", 11, "middle", 800, "#ffffff"); g.txt(W + SN - 9, H - M(8) + 4, "\u2212", 11, "middle", 800, "#ffffff");
-    return { exit: "right", svg: g.s, w: W + SN, h: H, terms: { "+": { x: W + SN - 2, y: M(8), dir: "right" }, "-": { x: W + SN - 2, y: H - M(8), dir: "right" } } };
+  function offPP3(c, o, model, flip) {     // on end, snap at the top, so both leads leave upwards and never cross (teacher, 20 Dec 2026)
+    var k = 0.22, M = function (v) { return mm(v) * k; }, W = M(26.5), H = M(48.5), SN = M(8), g = new Pen(c);
+    var xp = flip ? W - M(8) : M(8), xm = flip ? M(8) : W - M(8);
+    g.rect(M(3.5), 0, W - M(7), SN + 2, "#4a5054", 3);
+    g.rect(0, SN, W, H, c.shade("#3a3f42", "y"), 4, 1.6);
+    g.txt(xp, SN - 3, "+", 11, "middle", 800, "#ffffff"); g.txt(xm, SN - 3, "\u2212", 11, "middle", 800, "#ffffff");
+    g.txt(W / 2, SN + H / 2 + 5, "9 V", 13, "middle", 800, "#ffffff");
+    return { svg: g.s, w: W, h: H + SN, sym: true, terms: { "+": { x: M(8), y: 1, dir: "up" }, "-": { x: W - M(8), y: 1, dir: "up" } } };
   }
 
   function offAA(c, o) {
@@ -976,6 +986,190 @@
     return plan;
   }
 
+  /* The parts off one board, beside it instead of under it (teacher, 20 Dec 2026: the engine uses
+     this when it gives fewer crossed leads than the box under the board).  One column: each strip
+     with its own parts below it.  Leads to the board run in channels between the column and the
+     board and meet their tracks end on.  A part's leads to its strip run in channels on the far
+     side.  Called twice, as offZone() is: with no plan it only chooses. */
+  function sideZone(c, model, pb, side, rows, cols, occ, plan) {
+    var offs = pb.offBoard, STEP = 9, sg = side === "left" ? -1 : 1;
+    var xE = side === "left" ? -P * 0.5 - 27 : (cols - 0.5) * P + 13, X = function (u) { return xE + sg * u; };
+    var groups = [], byStrip = {}, items = [], board = [], strip = [], ok = true;
+    offs.forEach(function (o) {
+      if (o.kind !== "strip") return;
+      var gr = { strip: o, art: stripArt(c, waysOf(o, offs), 0.62), parts: [] };
+      groups.push(gr); byStrip[o.id] = gr;
+    });
+    offs.forEach(function (o) {
+      if (o.kind === "strip") return;
+      var gr = null;
+      o.leads.forEach(function (l) { if (!gr && l.to && byStrip[l.to.split(".")[0]]) gr = byStrip[l.to.split(".")[0]]; });
+      var it = { o: o, draw: offDrawer(o.kindName), flip: plan ? !!plan.flips[items.length] : false, leads: [] };
+      it.art = it.draw(c, o, model, it.flip);
+      items.push(it);
+      if (gr) gr.parts.push(it); else groups.push({ strip: null, parts: [it] });
+    });
+    var entry = function (l) {                 // straight along the track from this edge, over nothing
+      var h = SBD.parseRef(l.at), run = runOf(h, side, rows, cols);
+      if (!plan && run.some(function (q) { return occ.has(q); })) ok = false;
+      return { x: c.X(h.c), y: c.Y(h.r), dir: side, hole: h, run: run, cost: run.length };
+    };
+    groups.forEach(function (gr) {
+      if (gr.strip) gr.strip.leads.forEach(function (l) {
+        if (l.at) board.push({ gr: gr, it: null, way: l.pin, lead: l, id: gr.strip.id + "." + l.pin, e: entry(l) });
+      });
+      gr.parts.forEach(function (it) {
+        it.o.leads.forEach(function (l) {
+          var q = null;
+          if (l.at) { q = { gr: gr, it: it, lead: l, id: it.o.id + "." + l.pin, e: entry(l) }; board.push(q); }
+          else if (l.to && gr.strip && l.to.split(".")[0] === gr.strip.id) { q = { gr: gr, it: it, lead: l, way: l.to.split(".")[1] }; strip.push(q); }
+          if (q) { q.lv = it.leads.length; it.leads.push(q); }
+        });
+      });
+    });
+    if (!ok || !board.length) return null;
+
+    var naming = function (it) {
+      var v = it.o.value ? String(it.o.value) : "", two = v.length > 24;
+      return { v: v, two: two, first: it.o.id + (two || !v ? "" : " " + v) };
+    };
+    var n1 = board.length, n2 = strip.length, u1 = (n1 - 1) * STEP + 18, colW = 0;
+    groups.forEach(function (gr) {
+      if (gr.strip) colW = Math.max(colW, gr.art.h);
+      gr.parts.forEach(function (it) { var nm = naming(it); colW = Math.max(colW, it.art.w, tw(nm.first, 13), nm.two ? tw(nm.v, 11) : 0); });
+    });
+    var uc = u1 + colW / 2, u2 = u1 + colW + 16;
+    var rowOf = function (gr) {
+      var ys = board.filter(function (b) { return b.gr === gr; }).map(function (b) { return b.e.y; });
+      return ys.length ? ys.reduce(function (a, b) { return a + b; }, 0) / ys.length : 1e9;
+    };
+    groups.sort(function (a, b) { return rowOf(a) - rowOf(b); });
+    /* a strip can lie either way up: rev puts way 1 at the bottom, next to its parts */
+    var wayY = function (gr, w, end) { var v = gr.art[end][w][0]; return gr.sy + (gr.rev ? gr.art.w - v : v); };
+    var top = -P * 0.5 - 8, cur = top;
+    var place = function (rev, ord) {          // ord: the order of each group's parts down the column
+      cur = top;
+      groups.forEach(function (gr, gi) {
+        if (gr.strip) {                        // a way level with the track it feeds, where there is room
+          var own = board.filter(function (b) { return b.gr === gr && !b.it; })[0];
+          gr.rev = !!rev[gr.strip.id]; gr.sy = 0;
+          gr.sy = Math.max(cur + 22, own ? own.e.y - wayY(gr, own.way, "top") : 0);
+          cur = gr.sy + gr.art.w + 10;
+        }
+        (ord ? ord[gi].map(function (i) { return gr.parts[i]; }) : gr.parts).forEach(function (it) {
+          var nm = naming(it);
+          it.y = cur + 14 + it.leads.length * STEP; it.x = X(uc) - it.art.w / 2;
+          cur = it.y + it.art.h + (nm.two ? 38 : 24) + 6;
+        });
+        cur += 8;
+      });
+    };
+    place(plan ? plan.rev : {}, plan ? plan.ord : null);
+
+    var term = function (it, pin) {
+      var keys = Object.keys(it.art.terms), k = pin;
+      if (it.flip && it.art.sym && keys.length === 2) k = keys[0] === pin ? keys[1] : keys[0];
+      return it.art.terms[k] || { x: it.art.w / 2, y: 0, dir: "up" };
+    };
+    var start = function (it, pin) {
+      var t = term(it, pin), p = [it.x + t.x, it.y + t.y];
+      if (t.dir !== "right") return [p];
+      var above = Object.keys(it.art.terms).filter(function (k) { return it.art.terms[k].dir === "right" && it.art.terms[k].y < t.y; }).length;
+      return [p, [p[0] + 12 + 9 * above, p[1]]];
+    };
+    var build = function (p1, p2, lv) {
+      var routes = [];
+      var rise = function (q, pts) { pts.push([pts[pts.length - 1][0], q.it.y - 10 - lv[items.indexOf(q.it)][q.lv] * STEP]); };
+      board.forEach(function (b, i) {
+        var chx = X(p1[i] * STEP), pts;
+        if (!b.it) pts = [[X(u1 + b.gr.art.top[b.way][1]), wayY(b.gr, b.way, "top")]];
+        else { pts = start(b.it, b.lead.pin); rise(b, pts); }
+        pts.push([chx, pts[pts.length - 1][1]]); pts.push([chx, b.e.y]); pts.push([b.e.x, b.e.y]);
+        routes.push(pts);
+      });
+      strip.forEach(function (q, i) {
+        var pts = start(q.it, q.lead.pin), chx = X(u2 + p2[i] * STEP);
+        /* two wires in one way sit side by side; the one in the outer channel goes in higher up, clear of the other */
+        var same = strip.filter(function (z) { return z.gr === q.gr && z.way === q.way; })
+                        .sort(function (a, z) { return p2[strip.indexOf(z)] - p2[strip.indexOf(a)]; });
+        var wy = wayY(q.gr, q.way, "bot") + (same.indexOf(q) - (same.length - 1) / 2) * 5;
+        rise(q, pts);
+        pts.push([chx, pts[pts.length - 1][1]]); pts.push([chx, wy]); pts.push([X(u1 + q.gr.art.bot[q.way][1]), wy]);
+        routes.push(pts);
+      });
+      return routes.map(function (pts) {
+        return pts.filter(function (p, i) { return i === 0 || Math.abs(p[0] - pts[i - 1][0]) > 0.01 || Math.abs(p[1] - pts[i - 1][1]) > 0.01; });
+      });
+    };
+
+    if (!plan) {
+      var ident = function (k) { var a = []; for (var i = 0; i < k; i++) a.push(i); return a; };
+      var product = function (lists) {
+        return lists.reduce(function (acc, l) { var out = []; acc.forEach(function (a) { l.forEach(function (x) { out.push(a.concat([x])); }); }); return out; }, [[]]);
+      };
+      var perms = function (k) { return k <= 5 ? permutations(k) : [ident(k)]; };
+      var p1All = perms(n1), p2All = perms(n2), lvAll = product(items.map(function (it) { return perms(it.leads.length); }));
+      var flipsAll = product(items.map(function (it) { return it.art.sym ? [false, true] : [false]; }));
+      if (p1All.length * p2All.length * lvAll.length * flipsAll.length > 60000) lvAll = [items.map(function (it) { return ident(it.leads.length); })];
+      if (p1All.length * p2All.length * lvAll.length * flipsAll.length > 60000) p2All = [ident(n2)];
+      var strips = groups.filter(function (gr) { return gr.strip; });
+      var revAll = product(strips.map(function () { return [false, true]; })).map(function (bits) {
+        var rev = {}; strips.forEach(function (gr, i) { rev[gr.strip.id] = bits[i]; }); return rev; });
+      var ordAll = product(groups.map(function (gr) { return perms(gr.parts.length); }));
+      var size = function () { return p1All.length * p2All.length * lvAll.length * flipsAll.length * revAll.length * ordAll.length; };
+      if (size() > 60000) ordAll = [ordAll[0]];
+      if (size() > 60000) revAll = [revAll[0]];
+      var best = null;
+      revAll.forEach(function (rev) { ordAll.forEach(function (ord) {
+        place(rev, ord);
+        flipsAll.forEach(function (flips) {
+          items.forEach(function (it, i) { it.flip = flips[i]; });
+          p1All.forEach(function (p1) { p2All.forEach(function (p2) { lvAll.forEach(function (lv) {
+            if (best && best.x === 0) return;
+            var x = crossings(build(p1, p2, lv));
+            if (!best || x < best.x) best = { side: side, x: x, p1: p1, p2: p2, lv: lv, flips: flips, rev: rev, ord: ord };
+          }); }); });
+        });
+      }); });
+      best.entries = {};
+      board.forEach(function (b) { best.entries[b.id] = b.e; });
+      return best;
+    }
+
+    /* draw: leads, wire ends in their holes, bodies, names */
+    var routes = build(plan.p1, plan.p2, plan.lv), k = 0;
+    board.forEach(function (b) {
+      c.wire(routes[k++], b.lead.colour, 6, ' data-leadwire="' + esc(b.id) + '"');
+      c.blob(b.e.x, b.e.y, b.lead.colour, ' data-lead="' + esc(b.id) + '"');
+    });
+    strip.forEach(function (q) { c.wire(routes[k++], q.lead.colour, 6); });
+    groups.forEach(function (gr) {
+      if (gr.strip) {
+        var xa = Math.min(X(u1), X(u1 + gr.art.h));
+        c.add('<g transform="matrix(0 ' + (gr.rev ? -1 : 1) + " " + sg + " 0 " + n(X(u1)) + " " + n(gr.sy + (gr.rev ? gr.art.w : 0)) + ')">' + gr.art.svg + "</g>", "body");
+        Object.keys(gr.art.top).forEach(function (w) {
+          c.text(xa + gr.art.h / 2, wayY(gr, w, "top") + 3, w, { size: 9, anchor: "middle", weight: 700, fill: LAB, halo: false, free: true });
+        });
+        c.text(xa + gr.art.h / 2, gr.sy - 7, gr.strip.id, { size: 13, anchor: "middle" });
+        c.block(xa, gr.sy, xa + gr.art.h, gr.sy + gr.art.w);
+      }
+      gr.parts.forEach(function (it) {
+        var nm = naming(it);
+        c.add('<g transform="translate(' + n(it.x) + " " + n(it.y) + ')">' + it.art.svg + "</g>", "body");
+        c.block(it.x, it.y, it.x + it.art.w, it.y + it.art.h);
+        c.text(it.x + it.art.w / 2, it.y + it.art.h + 17, nm.first, { size: 13, anchor: "middle" });
+        if (nm.two) c.text(it.x + it.art.w / 2, it.y + it.art.h + 31, nm.v, { size: 11, anchor: "middle", weight: 600, fill: LAB });
+      });
+    });
+    var ua = u1 - 9, ub = Math.max(u2 + Math.max(n2 - 1, 0) * STEP + 10, ua + 190), x1 = Math.min(X(ua), X(ub)), x2 = Math.max(X(ua), X(ub)), y2 = cur + 18;
+    c.add('<rect x="' + n(x1) + '" y="' + n(top) + '" width="' + n(x2 - x1) + '" height="' + n(y2 - top) + '" rx="8" fill="none" stroke="#b9c4bd" ' +
+          'stroke-width="1.4" stroke-dasharray="5 4"/>', "off");
+    c.text(x1 + 10, y2 - 9, '<tspan font-weight="800">Off the board</tspan><tspan font-weight="600" fill="' + LAB + '" dx="8">not to scale</tspan>',
+           { size: 12, raw: true, plain: "Off the board  not to scale", halo: false });
+    c.grow(x1, top, x2, y2);
+    return plan;
+  }
+
   /* ------------------------------------------------------------ one board */
   function board(model, index, opts) {
     opts = opts || {};
@@ -1033,7 +1227,17 @@
         cand[o.id + "." + l.pin] = free.length ? free : [list[0]];
       });
     });
-    var plan = offZone(c, model, zone, cand, (rows - 0.5) * P + 22, null);
+    var plan = offZone(c, model, zone, cand, (rows - 0.5) * P + 22, null), beside = null;
+    /* under the board unless beside it crosses fewer leads; never on a side a pad's lead leaves by */
+    if (plan && plan.x > 0) ["left", "right"].forEach(function (sd) {
+      var sp = sideZone(c, model, pb, sd, rows, cols, occ, null);
+      if (!sp || sp.x >= (beside || plan).x) return;
+      var trial = new Set(occ);
+      Object.keys(sp.entries).forEach(function (id) { sp.entries[id].run.forEach(function (q) { trial.add(q); }); });
+      if (pads.some(function (pd) { return exitFor(pd.hole, ["left", "right", "up", "down"], trial, rows, cols, pd.p.stub || null) === sd; })) return;
+      beside = sp;
+    });
+    if (beside) plan = beside;
     if (plan) Object.keys(plan.entries).forEach(function (id) { plan.entries[id].run.forEach(function (q) { occ.add(q); }); });
 
     /* pads: a flying lead soldered in a hole, its colour run to the board edge, numbered if it is a wire */
@@ -1078,7 +1282,8 @@
       }
     });
 
-    if (plan) offZone(c, model, zone, cand, Math.max(c.bb[3] + 12, (rows - 0.5) * P + 22), plan);
+    if (plan && plan.side) sideZone(c, model, pb, plan.side, rows, cols, occ, plan);
+    else if (plan) offZone(c, model, zone, cand, Math.max(c.bb[3] + 12, (rows - 0.5) * P + 22), plan);
 
     labels.forEach(function (l) { placeLabel(c, l.box, l.lines); });
 
