@@ -453,6 +453,7 @@
   }
 
   P.check = check;
+  P.legWords = legWords;      // the page names a leg the way a message does
   P.CHECK_WORDS = WORDS;
   P.CHECK_LEVELS = LEVEL;
 })(typeof globalThis !== "undefined" ? globalThis : this);

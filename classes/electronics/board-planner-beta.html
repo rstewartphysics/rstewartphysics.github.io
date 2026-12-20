@@ -14,7 +14,7 @@ search: false
 <meta name="theme-color" content="#3a4a5c" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#24303d" media="(prefers-color-scheme: dark)">
 <title>Stripboard Planner (test version)</title>
-<link rel="stylesheet" href="/assets/css/board-planner.css?v=bp-20261220a">
+<link rel="stylesheet" href="/assets/css/board-planner.css?v=bp-20261220c">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -33,7 +33,9 @@ search: false
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-rot" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></symbol>
-  <symbol id="i-del" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v5M12 17.6v.1"/></symbol>
+<symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol>
+<symbol id="i-del" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
   <symbol id="i-parts" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M17.5 14v7M14 17.5h7"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.1M12 12h.1M19 12h.1"/></symbol>
@@ -77,15 +79,15 @@ search: false
     <div class="stagehead" id="stagehead">
       <div style="display:contents" role="toolbar" aria-label="Links and cuts">
         <span class="lclab">Links and cuts</span>
-        <button class="lcb" data-t="link" aria-pressed="false" disabled title="Link wire (key L)"><svg class="fp" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 12h28"/><circle cx="4" cy="12" r="2" fill="currentColor"/><circle cx="32" cy="12" r="2" fill="currentColor"/></svg><span class="lw">Link wire</span></button>
-        <button class="lcb" data-t="cut" aria-pressed="false" disabled title="Cut a track (key C)"><svg class="fp" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 12h28" stroke-dasharray="3 3"/><path d="M14 6l8 12M22 6l-8 12" stroke="var(--acc-red)" stroke-width="2.2"/></svg><span class="lw">Cut a track</span></button>
-        <button class="lcb" data-t="wire" aria-pressed="false" disabled title="Wire to another board (key W)"><svg class="fp" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 12h10c6 0 6-6 12-6h8"/><rect x="2" y="9" width="5" height="6" fill="currentColor"/></svg><span class="lw">Wire to another board</span></button>
+        <button class="lcb" data-t="link" aria-pressed="false" title="Link wire (key L)"><svg class="fp" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 12h28"/><circle cx="4" cy="12" r="2" fill="currentColor"/><circle cx="32" cy="12" r="2" fill="currentColor"/></svg><span class="lw">Link wire</span></button>
+        <button class="lcb" data-t="cut" aria-pressed="false" title="Cut a track (key C)"><svg class="fp" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 12h28" stroke-dasharray="3 3"/><path d="M14 6l8 12M22 6l-8 12" stroke="var(--acc-red)" stroke-width="2.2"/></svg><span class="lw">Cut a track</span></button>
+        <button class="lcb" data-t="wire" aria-pressed="false" title="Wire to another board (key W)"><svg class="fp" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 12h10c6 0 6-6 12-6h8"/><rect x="2" y="9" width="5" height="6" fill="currentColor"/></svg><span class="lw">Wire to another board</span></button>
       </div>
-      <button class="boardbtn" id="boardbtn" aria-haspopup="dialog" title="Board settings: name, size, delete" disabled><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span id="bsz"></span></button>
+      <button class="boardbtn" id="boardbtn" aria-haspopup="dialog" title="Board settings: name, size, clear, delete"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span id="bsz"></span></button>
     </div>
     <div class="hint" id="hint" aria-live="polite"></div>
     <div class="boardwrap">
-      <div id="pl-sheet" tabindex="0" aria-label="The board. Scroll or drag to move around it."><div id="flip"></div><div id="pl-box"><div id="pl-board" role="img"></div></div><div id="under"></div></div>
+      <div id="pl-sheet" tabindex="0" aria-label="The board. Scroll or drag to move around it."><div id="flip"></div><div id="pl-box"><div id="pl-board" role="img"></div><div class="actbar" id="actbar" role="toolbar" aria-label="Change the picked part" hidden></div></div><div id="under"></div></div>
       <div class="zoom" id="zoom" role="group" aria-label="Zoom">
         <button aria-label="Zoom out" data-z="-1"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button>
         <output id="zout" aria-live="polite">100%</output>
@@ -94,8 +96,8 @@ search: false
       </div>
     </div>
     <div class="tools">
-      <button class="btn ico" aria-label="Undo" title="Undo (Ctrl+Z)" disabled><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg></button>
-      <button class="btn ico" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled><svg class="ic" aria-hidden="true"><use href="#i-redo"/></svg></button>
+      <button class="btn ico" id="undobtn" aria-label="Undo" title="Undo (Ctrl+Z)" disabled><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg></button>
+      <button class="btn ico" id="redobtn" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled><svg class="ic" aria-hidden="true"><use href="#i-redo"/></svg></button>
       <button class="btn" id="flipbtn" title="Flip to copper side" aria-label="Flip to copper side" disabled><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg><span>Copper side</span></button>
       <span class="sep"></span>
       <button class="btn" id="savebtn" title="Save a file to keep, or to hand to your teacher" disabled><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>Save file</button>
@@ -108,6 +110,8 @@ search: false
     <div class="ptabs" role="tablist" id="ptabs"></div>
     <div id="info"></div>
   </aside>
+
+  <div class="veil" id="veil"><div class="pop form" id="pop" role="dialog" aria-modal="true" aria-labelledby="pop-h"></div></div>
 
   <div class="howto" id="howto" role="dialog" aria-label="How to use the Stripboard Planner">
     <header><h2>How to use the planner</h2><button class="btn ico" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></header>
@@ -123,7 +127,7 @@ search: false
     <h3>Steps</h3>
     <div class="step"><h4>1. Place a component</h4><p>Pick it in Components, then pick a hole. Or drag it on.</p>
       <div class="clip"><div><svg class="ic"><use href="#i-play"/></svg>Clip: placing a resistor<br>(recorded from the finished planner)</div></div></div>
-    <div class="step"><h4>2. Change it</h4><p>Pick the part. Use the bar beside it to rotate, stretch the legs or delete. Set its type and value on the right.</p>
+    <div class="step"><h4>2. Change it</h4><p>Pick the part. Use the bar beside it to rotate, stretch the legs, move or delete. Set its type and value on the right.</p>
       <div class="clip"><div><svg class="ic"><use href="#i-play"/></svg>Clip: rotating and stretching legs</div></div></div>
     <div class="step"><h4>3. Links and cuts</h4><p><b>Link wire</b>: pick the first hole, then the second. <b>Cut a track</b>: pick the hole where the copper is cut.</p>
       <div class="clip"><div><svg class="ic"><use href="#i-play"/></svg>Clip: a link and a cut</div></div></div>
@@ -141,7 +145,8 @@ search: false
 </main>
 
 <script src="/assets/js/stripboard.js?v=sbd-831b0433"></script>
-<script src="/assets/js/stripboard-project.js?v=bp-20261220b"></script>
-<script src="/assets/js/board-planner.js?v=bp-20261220a"></script>
+<script src="/assets/js/stripboard-project.js?v=bp-20261220c"></script>
+<script src="/assets/js/board-planner-parts.js?v=bp-20261220c"></script>
+<script src="/assets/js/board-planner.js?v=bp-20261220c"></script>
 </body>
 </html>
