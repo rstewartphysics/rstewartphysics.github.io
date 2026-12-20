@@ -1364,6 +1364,14 @@
       c.block(x - k, y - k, x + k, y + k);
     });
 
+    /* Test points (plan T12): a ring on the hole and its number above it. */
+    (pb.testpoints || []).forEach(function (t) {
+      var h = SBD.parseRef(t.at), x = c.X(h.c), y = c.Y(h.r), r = P * 0.36;
+      c.add('<circle data-tp="' + esc(t.id) + '" cx="' + n(x) + '" cy="' + n(y) + '" r="' + n(r) + '" fill="none" stroke="#1d6fa5" stroke-width="2.4"/>' +
+            '<text x="' + n(x) + '" y="' + n(y - P * 0.56) + '" text-anchor="middle" font-family="' + SANS + '" font-size="10.5" font-weight="700" fill="#1d6fa5" stroke="#ffffff" stroke-width="3" paint-order="stroke">' + esc(t.id) + "</text>", "label");
+      c.block(x - r, y - P * 0.95, x + r, y + r);
+    });
+
     var occ = new Set();
     B.attempt.links.forEach(function (l, i) {
       var a = SBD.parseRef(l.a), b = SBD.parseRef(l.b), x1 = c.X(a.c), y1 = c.Y(a.r), x2 = c.X(b.c), y2 = c.Y(b.r), r, q;

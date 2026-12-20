@@ -84,6 +84,7 @@
         }),
         links: (b.links || []).map(function (l) { return { a: l.a, b: l.b, colour: l.colour || null }; }),
         cuts: (b.cuts || []).slice(),
+        testpoints: (b.testpoints || []).map(function (t, k) { return { id: t.id || ("TP" + (k + 1)), at: t.at, desc: t.desc || "" }; }),
         offBoard: (b.offBoard || []).map(function (o) {
           var kind = slug(o.kind || o.part);
           return { id: o.id, kindName: kind, kind: kindOf(KIND_OFF, kind),

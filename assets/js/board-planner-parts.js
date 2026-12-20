@@ -81,6 +81,7 @@
       { name: "2-way", fp: "term-2", rot: 90, value: "2-way" },
       { name: "3-way", fp: "term-3", rot: 90, value: "3-way" }] },
     "Wire pad": { pre: "P", pad: "wire", types: [{ name: "wire pad", fp: "term-1", rot: 0, value: "Wire", colour: "blue" }] },
+    "Test point": { pre: "TP", tp: true, types: [{ name: "test point" }] },
     "Terminal strip": { pre: "TB", strip: true, types: [{ name: "white terminal strip", off: "terminal-strip", value: "2-way",
       leads: [["1", "blue", "way 1"], ["2", "blue", "way 2"]] }] }
   };

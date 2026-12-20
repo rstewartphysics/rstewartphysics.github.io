@@ -88,6 +88,7 @@
         }),
         links: (b.links || []).map(function (l) { return { a: l.a, b: l.b, colour: l.colour || null }; }),
         cuts: (b.cuts || []).slice(),
+        testpoints: (b.testpoints || []).map(function (t, k) { return { id: t.id || ("TP" + (k + 1)), at: t.at, desc: t.desc || "" }; }),
         offBoard: (b.offBoard || []).map(function (o) {
           var kind = slug(o.kind || o.part);
           return { id: o.id, kindName: kind, kind: kindOf(KIND_OFF, kind),
@@ -2176,6 +2177,14 @@
       c.add('<path data-cut="' + ref + '" d="M ' + n(x - k) + " " + n(y - k) + " l " + n(2 * k) + " " + n(2 * k) + " M " + n(x + k) + " " + n(y - k) + " l " + n(-2 * k) + " " + n(2 * k) +
             '" fill="none" stroke="' + CUT + '" stroke-width="2.4" stroke-linecap="round"/>', "label");
       c.block(x - k, y - k, x + k, y + k);
+    });
+
+    /* Test points (plan T12): a ring on the hole and its number above it. */
+    (pb.testpoints || []).forEach(function (t) {
+      var h = SBD.parseRef(t.at), x = c.X(h.c), y = c.Y(h.r), r = P * 0.36;
+      c.add('<circle data-tp="' + esc(t.id) + '" cx="' + n(x) + '" cy="' + n(y) + '" r="' + n(r) + '" fill="none" stroke="#1d6fa5" stroke-width="2.4"/>' +
+            '<text x="' + n(x) + '" y="' + n(y - P * 0.56) + '" text-anchor="middle" font-family="' + SANS + '" font-size="10.5" font-weight="700" fill="#1d6fa5" stroke="#ffffff" stroke-width="3" paint-order="stroke">' + esc(t.id) + "</text>", "label");
+      c.block(x - r, y - P * 0.95, x + r, y + r);
     });
 
     var occ = new Set();

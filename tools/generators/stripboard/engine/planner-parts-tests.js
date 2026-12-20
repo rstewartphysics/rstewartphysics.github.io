@@ -98,6 +98,16 @@
     return c4(ledBoard("led-rgb-rd")).length ? "fired with only the red leg wired, through a resistor" : "";
   });
 
+  t("test points are drawn, and a board without any is unchanged", function () {
+    var f = ledBoard("led-2"), norm = function (x) { return x.replace(/pg\d+/g, "pg"); }, before = norm(R.board(P.build(f), 1, {}).svg);
+    f.boards[0].testpoints = [{ id: "TP1", at: "D2", desc: "about 2 V" }];
+    var m = P.build(f), after = R.board(m, 1, {}).svg;
+    if (!/data-tp="TP1"/.test(after)) return "no ring for TP1";
+    if (m.proj.boards[0].testpoints[0].desc !== "about 2 V") return "the description was lost";
+    f.boards[0].testpoints = [];
+    return norm(R.board(P.build(f), 1, {}).svg) === before ? "" : "an empty list changed the drawing";
+  });
+
   print("planner parts: " + pass + " passed, " + fail + " failed");
   if (fail) quit(1);
 })();
