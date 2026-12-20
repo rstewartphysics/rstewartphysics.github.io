@@ -5,7 +5,7 @@ editing any page. This file holds the **rules and the map**; exact CSS values li
 named below, and long specs live in `tools/build-guides/`. Open them rather than guessing.
 
 Global rules in `~/.claude/CLAUDE.md` apply on top, credits (§6) in particular. Why a rule exists,
-and the full text before the 23 Nov 2026 trim: `docs/archive/CLAUDE-2026-11-23-before-trim.md`.
+and the full text before the 23 Nov 2026 trim: git history (`docs/archive/CLAUDE-2026-11-23-before-trim.md`, removed 20 Dec 2026).
 
 **Canonical reference page** (copy its structure and components, with the *subject's* palette):
 `classes/higher/electricity/current-pd-power-resistance.html`.
@@ -14,7 +14,7 @@ and the full text before the 23 Nov 2026 trim: `docs/archive/CLAUDE-2026-11-23-b
 
 ## Open jobs, and cloud or Mac
 
-- Mac-side jobs left by cloud sessions: **`tools/OPEN-JOBS.md`**. Read it at the start of a Mac session.
+- Mac-side jobs left by cloud sessions: **`tools/open-jobs.md`**. Read it at the start of a Mac session.
 - Where each job runs: `tools/build-guides/site-workflow.md`. Mac-only: generated pages, SQA figures,
   decks and booklets, pupil data. Fetch first, never commit to `main`, never hand-edit a generated page.
 
@@ -26,7 +26,7 @@ components and the subject stylesheets.
 
 **No new Higher, Advanced Higher or (when it comes off hold) N5 Engineering topic pages or practice
 tests.** Practice pages replace them (`tools/generators/practice-pages/`, DECK-RULES-physics 99,
-engineering 106). Editing an existing page: Higher `docs/archive/higher-topic-page-guide.md`, N5 Eng
+engineering 106). Editing an existing page: Higher `docs/higher-topic-page-guide.md`, N5 Eng
 `tools/build-guides/n5-engineering-topic-pages.md`.
 
 ## File layout
@@ -50,7 +50,7 @@ tools/generators/                     — generated pages (practice pages, Lesso
 ### S3 Physics topic pages — filing
 
 A topic too large for one page becomes a **topic hub + lesson sub-pages**, keeping the topic URL as
-the hub: `classes/s3-physics/<topic>.html` (hub), `classes/s3-physics/<topic>/<lesson>.html` (kebab-case
+the hub: `classes/s3-n5-physics/<topic>.html` (hub), `classes/s3-n5-physics/<topic>/<lesson>.html` (kebab-case
 of the part label), plus generated `practice-test-a.html` and `graphing-practice.html`. Each lesson has
 its own badge (`unlock:"page"`) in `progress/s3-physics.js`; the level-hub tile aggregates them
 (`data-prog-badges`). Per-page `localStorage` keys use a unique lesson prefix. Links stay absolute.
@@ -141,10 +141,10 @@ Copy exact token blocks from the source sheet or page.
 | Subject | Accent | `theme-color` (light) | Token source |
 |---------|--------|-----------------------|--------------|
 | Home / Physics | `#0aa8b5` teal | `#eaf7fa` | inline per page |
-| S3 Physics | `#00747c` blue-teal | `#eaf7fa` (dark `#0d1f1a`) | `assets/css/s3-physics.css` |
+| S3 Physics | `#00747c` blue-teal | `#eaf7fa` (dark `#0d1f1a`) | `assets/css/s3-n5-physics.css` |
 | Science (S1/S2) | `#16a34a` green | `#eef7ff` | inline per page |
 | Electronics | `#0a9d7f` green (dark `#00e6b3`) | `#e8fbf5` (dark `#06140f`) | `assets/css/electronics.css` |
-| National 5 | `#d74a84` pink | `#fff0f7` (dark `#1d0b14`) | `assets/css/national-5-physics.css` |
+| National 5 | `#d74a84` pink | `#fff0f7` (dark `#1d0b14`) | none (unused `national-5-physics.css` removed 20 Dec 2026) |
 | Higher | `#0a6fbf` azure | `#eef8ff` (dark `#0a0f1f`) | `assets/css/higher-physics.css` |
 | Advanced Higher | `#b8860b` gold (dark `#e8bf55`) | `#f6efdc`, hub `#fff6d6` (dark `#14100a`) | `assets/css/adv-higher-physics.css` |
 | Engineering Science | `#fd9700` orange | `#fbf6ef` (dark `#15110b`) | `assets/css/engineering-science.css` |
@@ -219,7 +219,7 @@ Exact CSS lives in the reference page or shared sheets; copy from there.
 - **Electronics:** `.class-tile` (+ `.featured`) with `.tile-caption` / `.cap-title` / `.cap-sub`.
 - **Engineering Science:** `.container`, `.intro`, `.card` (+ `.card-featured`), `.cta` (+ `.soon`;
   orange, `min-height:48px`), `.resource-grid`, `.resource-card`, `.resource-list`, `.grid-3`.
-- **Higher topic pages:** `docs/archive/higher-topic-page-guide.md` (`.frac` uses `.fr-n` / `.fr-d`,
+- **Higher topic pages:** `docs/higher-topic-page-guide.md` (`.frac` uses `.fr-n` / `.fr-d`,
   never `num`/`den`).
 - **Hub tiles:** `tools/build-guides/hub-tiles.md` before touching a hub (`hub-tiles.css`, whole tile is
   the link).
@@ -306,8 +306,8 @@ One engine, `assets/js/progress.js` (`window.Progress`); each subject supplies o
 `assets/js/progress/<ns>.js` and writes one key `progress-<ns>-v1`. Pages add only the hooks (the two
 `<script>` tags, `id="progressHub"`, `data-prog-badges`, `data-prog-challenge`, `.prog-cloze` /
 `.prog-fillin`, or `Progress.markSeen` / `Progress.record`). No blocking dialogs. New interactive pages
-ship with tracking: run `/add-progress` and follow `progress-system-guide.md`. Design, guardrails and
-status: `progress-system-rollout-plan.md`.
+ship with tracking: run `/add-progress` and follow `docs/progress-system-guide.md`. Design, guardrails and
+status: `docs/progress-system-rollout-plan.md`.
 
 ---
 

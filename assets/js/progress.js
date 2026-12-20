@@ -12,7 +12,7 @@
 
    Storage: one key per subject, "progress-<ns>-v1" (schema v2),
    private-mode safe (try/catch). Public API on window.Progress —
-   see §API at the foot of this file and progress-system-guide.md.
+   see §API at the foot of this file and docs/progress-system-guide.md.
 
    Layers (all on by default, toggled in cfg.layers):
      badges          cross-page topic + achievement badge wall
@@ -100,8 +100,31 @@
     try {
       var data = JSON.parse(raw);
       if (!data || typeof data !== "object" || !data.badges) { return blank(); }
-      return normalize(data);
+      return applyAliases(normalize(data));
     } catch (e) { return blank(); }
+  }
+  /* a moved page keeps its saved ticks. cfg.pathAliases is a list of
+     [oldPrefix, newPrefix], longest first. Each saved key under an old prefix is
+     copied to the new path if the new one is empty; the old key is left intact
+     (same one-way, lossless rule as tryMigrate). */
+  function aliasKey(k) {
+    var list = cfg.pathAliases;
+    for (var i = 0; i < list.length; i++) {
+      if (k.indexOf(list[i][0]) === 0) { return list[i][1] + k.slice(list[i][0].length); }
+    }
+    return null;
+  }
+  function applyAliases(data) {
+    if (!cfg || !cfg.pathAliases) { return data; }
+    var changed = false;
+    ["challenges", "pageDone"].forEach(function (bag) {
+      Object.keys(data[bag]).forEach(function (k) {
+        var n = aliasKey(k);
+        if (n && !data[bag][n]) { data[bag][n] = data[bag][k]; changed = true; }
+      });
+    });
+    if (changed) { save(data); }
+    return data;
   }
   function save(data) {
     try { window.localStorage.setItem(KEY, JSON.stringify(data)); return true; }

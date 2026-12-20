@@ -154,15 +154,15 @@ GLOSSARY = [
      WAVE.format(a="A square wave", d="M4 32 H16 V8 H32 V32 H48 V8 H64 V32 H68")),
     ("Logic 1 / logic 0", "Logic 1 is high, on, true (near 5 V). Logic 0 is low, off, false (near 0 V).",
      '<span class="gl-big" aria-hidden="true">1 / 0</span>'),
-    ("AND gate", "Output 1 only when all inputs are 1.", ("fig", "l2_gate_and", "AND gate symbol")),
-    ("OR gate", "Output 1 when any input is 1.", ("fig", "l2_gate_or", "OR gate symbol")),
-    ("NOT gate (inverter)", "Output is the opposite of the input.", ("fig", "l2_gate_not", "NOT gate symbol")),
+    ("AND gate", "Output 1 only when all inputs are 1.", ("fig", "l2-gate-and", "AND gate symbol")),
+    ("OR gate", "Output 1 when any input is 1.", ("fig", "l2-gate-or", "OR gate symbol")),
+    ("NOT gate (inverter)", "Output is the opposite of the input.", ("fig", "l2-gate-not", "NOT gate symbol")),
     ("Truth table", "Every set of inputs and its output. Rows = 2ⁿ.",
      '<span class="gl-big" aria-hidden="true">2ⁿ</span>'),
     ("Boolean expression", "A circuit in one line: • for AND, + for OR, a bar for NOT.",
      '<span class="gl-big" aria-hidden="true">A • B</span>'),
     ("Combinational logic", "The output depends only on the inputs now. No memory.",
-     ("fig", "l3_we1", "Two gates feeding a third")),
+     ("fig", "l3-we1", "Two gates feeding a third")),
 ]
 
 

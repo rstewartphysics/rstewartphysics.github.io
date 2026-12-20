@@ -162,7 +162,7 @@ def html():
         </div>
         <div class="dual-fig">
           <figure>{we1w}<figcaption>Pin 4 → 220&nbsp;Ω → LED → 0&nbsp;V. The LED's long leg goes to the resistor.</figcaption></figure>
-          {board("l4_we1", "Breadboard: a yellow lead from Uno pin 4 to a 220 ohm resistor and a red LED; the LED's link and the GND lead go to the minus rail.")}
+          {board("l4-we1", "Breadboard: a yellow lead from Uno pin 4 to a 220 ohm resistor and a red LED; the LED's link and the GND lead go to the minus rail.")}
         </div>
       </div>
 
@@ -176,7 +176,7 @@ def html():
         <div class="dual-fig">
           <figure>{we2f}<figcaption>The same sequence as a flowchart, one column per two stages.</figcaption></figure>
           <figure>{we2w}</figure>
-          {board("l4_we2", "Breadboard: red, amber and green LEDs on Uno pins 4, 5 and 6, each with a 220 ohm resistor.")}
+          {board("l4-we2", "Breadboard: red, amber and green LEDs on Uno pins 4, 5 and 6, each with a 220 ohm resistor.")}
         </div>
       </div>
 
@@ -189,7 +189,7 @@ def html():
         </div>
         <div class="dual-fig">
           <figure>{we3w}<figcaption>The LDR and 10&nbsp;kΩ make a voltage divider into A0.</figcaption></figure>
-          {board("l4_we3", "Breadboard: an LDR from the plus rail to the A0 column, a 10 kilohm resistor to the minus rail, and the LED on pin 4.")}
+          {board("l4-we3", "Breadboard: an LDR from the plus rail to the A0 column, a 10 kilohm resistor to the minus rail, and the LED on pin 4.")}
         </div>
       </div>
 {_match()}
@@ -209,7 +209,7 @@ def html():
           <p class="stem"><b>Debug build 2</b> should sound the buzzer on pin 7 for 2&nbsp;s when the button on pin 2 is pressed. It has 2 faults.</p>
           {code(DB2, "Debug build 2")}
           <details class="reveal"><summary>The faults</summary><div class="reveal-body"><b>=</b> sets a value; to compare, use <b>==</b>: <b>if (digitalRead(2) == HIGH)</b>. And loop() has no closing <b>}}</b> after the if's own <b>}}</b>.</div></details>
-          {board("l4_debug2", "Breadboard: a push button on Uno pin 2 with a 10 kilohm resistor to the minus rail, and a buzzer on pin 7.")}
+          {board("l4-debug2", "Breadboard: a push button on Uno pin 2 with a 10 kilohm resistor to the minus rail, and a buzzer on pin 7.")}
         </div>
       </div>
 

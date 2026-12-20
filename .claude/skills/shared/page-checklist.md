@@ -6,7 +6,7 @@ Used by `/new-page`, `/improve-page`, `/from-pdf`. Read this once per task.
 - **Design system + rules:** `/CLAUDE.md` (repo root).
 - **Reference implementation (copy its structure/conventions, NOT its colours):**
   `classes/higher/electricity/current-pd-power-resistance.html`.
-- **Higher topic pages only:** also read `/docs/archive/higher-topic-page-guide.md`.
+- **Higher topic pages only:** also read `/docs/higher-topic-page-guide.md`.
 - **Any page with progress/badges:** also read `/progress-system-rollout-plan.md` (the site-wide
   progress engine — its model, hooks and **hard guardrails**).
 
@@ -34,7 +34,7 @@ and the two `theme-color` metas to match.
   (`progress-<ns>-v1`); neutral hooks only (`#progressHub`, `data-prog-badges`, `data-prog-challenge`,
   `.prog-cloze`/`.prog-fillin`); engine-injected token-driven CSS; unlocks via `aria-live` toast, reset
   via two-tap confirm — **never** `alert()`/`confirm()`. Exploratory widget state stays in its own
-  per-page prefix, separate from the progress key. (Full rules: `progress-system-rollout-plan.md` §5.)
+  per-page prefix, separate from the progress key. (Full rules: `docs/progress-system-rollout-plan.md` §5.)
 
 ## Past-paper items (topic pages, Mac)
 Every topic page carries `.exam-ref` lines and at most one credited SQA crop per section from the
@@ -46,4 +46,4 @@ from memory.
 - Tags balanced: `<section> <div> <details> <svg> <figure> <script> <style>` open == close.
 - JS `{} () []` balanced; every element ID referenced by JS exists in the HTML.
 - `grep -nE "\{\{|\{%|%\}"` returns only the menu include.
-- For Higher pages also run the checklist in `docs/archive/higher-topic-page-guide.md` §11.
+- For Higher pages also run the checklist in `docs/higher-topic-page-guide.md` §11.

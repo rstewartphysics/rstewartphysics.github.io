@@ -128,7 +128,7 @@ CSS = r"""
                  background: var(--eng-surface); white-space: pre-wrap; font-size: .95rem; }
 """
 
-JS_COLLAPSE = open(os.path.join(HERE, "js_common.js")).read()
+JS_COLLAPSE = open(os.path.join(HERE, "js-common.js")).read()
 
 
 PAST_PAPERS_LINK = ('<a class="reslink" href="/assets/engineering-science/national-5/04b-programmable-control/'

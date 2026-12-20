@@ -12,15 +12,15 @@ ID, NAV = "s2", "Gates"
 SITE = "/assets/engineering-science/national-5/04a-logic-and-digital-control"
 
 GATES = [
-    ("AND", "l2_gate_and", "Z = 1 only when <b>all</b> inputs are 1.", "Like two switches in <b>series</b>.",
-     "the two-hand press: it moves only when both hands are on the buttons.", "l2_series",
+    ("AND", "l2-gate-and", "Z = 1 only when <b>all</b> inputs are 1.", "Like two switches in <b>series</b>.",
+     "the two-hand press: it moves only when both hands are on the buttons.", "l2-series",
      [(0, 0, 0), (0, 1, 0), (1, 0, 0), (1, 1, 1)],
      "Two push switches A and B in series with a lamp and a cell. Both must be pressed to light the lamp."),
-    ("OR", "l2_gate_or", "Z = 1 when <b>any</b> input is 1.", "Like two switches in <b>parallel</b>.",
-     "an alarm that sounds when any door opens.", "l2_parallel",
+    ("OR", "l2-gate-or", "Z = 1 when <b>any</b> input is 1.", "Like two switches in <b>parallel</b>.",
+     "an alarm that sounds when any door opens.", "l2-parallel",
      [(0, 0, 0), (0, 1, 1), (1, 0, 1), (1, 1, 1)],
      "Two push switches A and B in parallel, in series with a lamp and a cell. Either one lights the lamp."),
-    ("NOT", "l2_gate_not", "One input. The output is the <b>opposite</b>.", "Also called an <b>inverter</b>.",
+    ("NOT", "l2-gate-not", "One input. The output is the <b>opposite</b>.", "Also called an <b>inverter</b>.",
      "a fridge light that is on when the door is not closed.", None,
      [(0, 1), (1, 0)], None),
 ]
@@ -99,9 +99,9 @@ def _name_task():
 
 def html():
     blocks = "".join(_gate_block(*g) for g in GATES)
-    shape = fig("l2_and_shape", alt="An AND gate shape on its own, with no input or output lines.", max_w=200)
-    lines = fig("l2_and_lines", alt="An AND gate with its two input lines and its output line drawn.", max_w=300)
-    rig = fig("l2_test_rig", alt="Testing a gate: switch A and switch B from +5 V into an AND gate. Its output Z lights an LED to 0 V.",
+    shape = fig("l2-and-shape", alt="An AND gate shape on its own, with no input or output lines.", max_w=200)
+    lines = fig("l2-and-lines", alt="An AND gate with its two input lines and its output line drawn.", max_w=300)
+    rig = fig("l2-test-rig", alt="Testing a gate: switch A and switch B from +5 V into an AND gate. Its output Z lights an LED to 0 V.",
               max_w=460)
     return f"""
     <!-- ================= SECTION 2 — L2 AND, OR and NOT Gates ================= -->
@@ -155,7 +155,7 @@ def html():
         <p class="stem">1. <b>State</b> the output of an AND gate when A = 1 and B = 0. <span class="marks">1 mark</span></p>
         <details class="reveal"><summary>Answer</summary><div class="reveal-body">0. AND needs both inputs at 1.</div></details>
         <p class="stem">2. <b>Draw</b> the symbol for an OR gate. <span class="marks">1 mark</span></p>
-        <details class="reveal"><summary>Answer</summary><div class="reveal-body">{fig("l2_gate_or", alt="The OR gate symbol with inputs A and B and output Z.", max_w=240)}<p>Draw both input lines and the output line, or the mark is lost.</p></div></details>
+        <details class="reveal"><summary>Answer</summary><div class="reveal-body">{fig("l2-gate-or", alt="The OR gate symbol with inputs A and B and output Z.", max_w=240)}<p>Draw both input lines and the output line, or the mark is lost.</p></div></details>
         <p class="stem">3. <b>Describe</b> what a NOT gate does. <span class="marks">1 mark</span></p>
         <details class="reveal"><summary>Answer</summary><div class="reveal-body">Its output is the opposite of its input (it inverts).</div></details>
       </div>

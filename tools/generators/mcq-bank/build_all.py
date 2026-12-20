@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""bank_src.md (options marked with *) -> question bank .md + quiz .html
+"""bank-src.md (options marked with *) -> question bank .md + quiz .html
 
     python3 tools/generators/mcq-bank/build_all.py
 
@@ -13,7 +13,7 @@ os.chdir(HERE)
 from patch_options import P, STEM
 from misconceptions import M as MISC
 
-SRC = "bank_src.md"
+SRC = "bank-src.md"
 lines = open(SRC).read().split("\n")
 
 # ---- apply patched option sets ----
@@ -132,6 +132,6 @@ print("patched %d option sets; rebuilt %d questions in %d sections" % (patched, 
 
 # ---- site page for mrstewartphysics.co.uk ----
 SITE = os.path.join(HERE, "..", "..", "..", "classes/n5-engineering/unit-1-question-bank.html")
-tpl = open("site_page.html").read()
+tpl = open("site-page.html").read()
 open(SITE, "w").write(tpl.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")))
 print("site page ->", os.path.normpath(SITE))

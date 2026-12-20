@@ -5,7 +5,7 @@ art.py function draws the page figure: same gates, wires, D/E labels and termina
 slides. Ink is currentColor and bubbles are filled with the page surface, so both appearances work.
 
     python3 build_page.py --redraw      # Mac only: draw every figure in FIGS into figures/
-    svg = fig("l3_we2", alt="...")      # the page reads the saved drawing; works in CI
+    svg = fig("l3-we2", alt="...")      # the page reads the saved drawing; works in CI
 """
 import os
 import re
@@ -21,25 +21,25 @@ SS = 4
 # name: (art.py function, its arguments, keywords). "@" in the arguments is the figure's name;
 # with no "@" the name goes first. Same drawings as the deck figures of the same name.
 FIGS = {
-    "l2_gate_and": ("gate", ("AND", "@"), {}),
-    "l2_gate_or": ("gate", ("OR", "@"), {}),
-    "l2_gate_not": ("gate", ("NOT", "@"), {}),
-    "l2_and_shape": ("gate", ("AND", "@"), {"stage": 1, "terminals": False}),
-    "l2_and_lines": ("gate", ("AND", "@"), {"terminals": False}),
-    "l2_series": ("switch_lamp", ("@", "series"), {}),
-    "l2_parallel": ("switch_lamp", ("@", "parallel"), {}),
-    "l2_test_rig": ("test_rig", (), {}),
-    "l3_we1": ("two_not_and", (), {}),
-    "l3_we2": ("three_input", ("NOT", "OR", "AND"), {}),
-    "l3_yt2": ("three_input", ("AND", "NOT", "AND"), {}),
-    "l4_we1": ("three_input", ("AND", "NOT", "OR"), {}),
-    "l4_we2": ("three_input", ("NOT", "AND", "OR"), {}),
-    "l4_yt2": ("three_input", ("OR", "NOT", "AND"), {}),
-    "l5_fan": ("two_with_not", (), {"neg": "B"}),
-    "m_and_or": ("pass_through", ("AND", "AB", "OR"), {}),
-    "m_or_and": ("pass_through", ("AND", "BC", "OR"), {}),
-    "p_or_and": ("pass_through", ("OR", "AB", "AND"), {}),
-    "l5_lift": ("pass_through", ("OR", "BC", "AND"), {}),
+    "l2-gate-and": ("gate", ("AND", "@"), {}),
+    "l2-gate-or": ("gate", ("OR", "@"), {}),
+    "l2-gate-not": ("gate", ("NOT", "@"), {}),
+    "l2-and-shape": ("gate", ("AND", "@"), {"stage": 1, "terminals": False}),
+    "l2-and-lines": ("gate", ("AND", "@"), {"terminals": False}),
+    "l2-series": ("switch_lamp", ("@", "series"), {}),
+    "l2-parallel": ("switch_lamp", ("@", "parallel"), {}),
+    "l2-test-rig": ("test_rig", (), {}),
+    "l3-we1": ("two_not_and", (), {}),
+    "l3-we2": ("three_input", ("NOT", "OR", "AND"), {}),
+    "l3-yt2": ("three_input", ("AND", "NOT", "AND"), {}),
+    "l4-we1": ("three_input", ("AND", "NOT", "OR"), {}),
+    "l4-we2": ("three_input", ("NOT", "AND", "OR"), {}),
+    "l4-yt2": ("three_input", ("OR", "NOT", "AND"), {}),
+    "l5-fan": ("two_with_not", (), {"neg": "B"}),
+    "m-and-or": ("pass_through", ("AND", "AB", "OR"), {}),
+    "m-or-and": ("pass_through", ("AND", "BC", "OR"), {}),
+    "p-or-and": ("pass_through", ("OR", "AB", "AND"), {}),
+    "l5-lift": ("pass_through", ("OR", "BC", "AND"), {}),
 }
 
 
