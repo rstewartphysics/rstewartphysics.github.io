@@ -562,7 +562,8 @@
     h += '<button type="button" class="fix" id="pl-addboard" title="' + (m.boards.length >= MAX_BOARDS ? "4 boards is the most" : "Add a board (up to 4)") + '" aria-label="Add a board"' +
       (m.boards.length >= MAX_BOARDS ? " disabled" : "") + ">" + ic("plus") + '<span class="opt">Add board</span></button>';
     $("tabs").innerHTML = h;
-    $("pname").textContent = (state.proj.title || "Untitled project");
+    $("pname").textContent = (state.proj.title || "Untitled project") + (state.proj.name ? ", " + state.proj.name : "") +
+      (!saved ? ", not saved" : entry(state.pid) ? ", saved" : "") + (state.from === "file" ? " (opened from a file)" : "");
   }
   function openBoard(n) {
     var t = state.tool;
@@ -1034,7 +1035,7 @@
   function closePop() { $("veil").removeAttribute("data-show"); if (opener) opener.focus(); opener = null; }
   function boardSettings() {
     var b = pb(), sz = b.size, small = sz.tracks === 9 && sz.holes === 25, large = sz.tracks === 24 && sz.holes === 37;
-    opener = $("boardbtn");
+    opener = $("boardbtn"); $("pop").dataset.kind = "board";
     $("pop").innerHTML = '<h2 id="pop-h">Board ' + state.board + " settings</h2>" +
       '<label for="bs-name">Name</label><input type="text" id="bs-name" value="' + esc(b.name) + '" maxlength="14" autocomplete="off">' +
       '<span class="lab">Size</span>' +
@@ -1050,6 +1051,7 @@
     $("veil").setAttribute("data-show", ""); $("bs-name").focus();
   }
   function popClick(e) {
+    if ($("pop").dataset.kind !== "board") return savePopClick(e);
     var btn = e.target.closest("[data-b]"), a = btn && btn.dataset.b, bi = state.board - 1, err = $("bs-err"); if (!a) return;
     var fail = function (msg) { err.textContent = msg; err.hidden = false; };
     if (a === "cancel") return closePop();
@@ -1074,13 +1076,252 @@
       commit(r2); closePop(); render(false);
     }
   }
-  function loadExample() {
+
+  /* ------------------------------------------------------------ saving (SPEC-ELEC-APPS 9)
+     One key of its own holds up to 10 projects.  The old planner's keys are read, never written. */
+  var KEY = "el-sbd-proj-v1", OLD_KEY = "el-sbd-v1", MAX_PROJ = 10;
+  var BAD_FILE = "This file could not be read.", NEWER_FILE = "This file was made by a newer planner. Refresh the page and try again.";
+  var FULL = "You have 10 projects. Delete one first.";
+  var store = { v: 1, open: null, oldDone: false, projects: [] }, saved = true, lastJson = "";
+  function readStore() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (raw && raw.v === 1 && Array.isArray(raw.projects))
+        store = { v: 1, open: raw.open || null, oldDone: !!raw.oldDone,
+                  projects: raw.projects.filter(function (e) { return e && typeof e.id === "string" && e.proj && typeof e.proj === "object" && sound(e.proj); }) };
+    } catch (e) {}
+  }
+  function writeStore() { try { localStorage.setItem(KEY, JSON.stringify(store)); saved = true; } catch (e) { saved = false; } return saved; }
+  function entry(id) { return id ? store.projects.filter(function (e) { return e.id === id; })[0] || null : null; }
+  function newId() { var n = 1; while (entry("p" + n)) n++; return "p" + n; }
+  /* after every change (render calls it).  A board with nothing on it and no title is not worth a place in the list. */
+  function autosave() {
+    if (!state.proj) return;
+    var e = entry(state.pid), j = JSON.stringify(state.proj), was = saved;
+    if (e && j === lastJson) { if (store.open !== e.id) { store.open = e.id; writeStore(); } return; }
+    if (!e) {
+      if (isEmpty() && !state.proj.title) { lastJson = j; return; }
+      if (store.projects.length >= MAX_PROJ) { saved = false; return; }
+      e = { id: newId(), changed: "", proj: null }; if (state.from) e.from = state.from;
+      store.projects.push(e); state.pid = e.id;
+    }
+    e.proj = state.proj; e.changed = new Date().toISOString(); store.open = e.id; lastJson = j;
+    if (!writeStore() && was) state.msg = "This browser could not save your project. Use Save file to keep it.";
+  }
+  function openEntry(id) {
+    var e = entry(id); if (!e) return;
+    state.pid = id; state.from = e.from || null; state.board = 1; lastJson = JSON.stringify(e.proj);
+    setProject(clone(e.proj));
+  }
+  function startProject(p, from) { state.pid = null; state.from = from || null; state.board = 1; store.open = null; setProject(p); if (!state.pid) writeStore(); }
+  function when(iso) {
+    var d = new Date(iso), n = new Date(); if (isNaN(d)) return "";
+    return d.toDateString() === n.toDateString() ? "Changed today." :
+      "Changed " + d.getDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()] + (d.getFullYear() !== n.getFullYear() ? " " + d.getFullYear() : "") + ".";
+  }
+
+  /* My projects */
+  var mp = { rename: null, err: "" };
+  function showPop(kind, from, html, focus) {
+    opener = from; $("pop").dataset.kind = kind; $("pop").innerHTML = html; $("veil").setAttribute("data-show", "");
+    var f = focus && $("pop").querySelector(focus); if (f) { f.focus(); if (f.select) f.select(); }
+  }
+  function projectsHtml() {
+    var list = store.projects.slice().sort(function (a, b) { return a.id === state.pid ? -1 : b.id === state.pid ? 1 : a.changed < b.changed ? 1 : -1; });
+    var rows = list.map(function (e) {
+      var now = e.id === state.pid, n = e.proj.boards.length, t = e.proj.title || "Untitled project", id = esc(e.id);
+      if (mp.rename === e.id) return '<div class="proj"><div><label for="mp-title" class="visually-hidden">New title for ' + esc(t) + '</label><input type="text" id="mp-title" value="' + esc(e.proj.title || "") + '" maxlength="40" autocomplete="off"></div>' +
+        '<div class="acts"><button type="button" class="btn primary" data-p="rename-ok" data-id="' + id + '">Save</button><button type="button" class="btn" data-p="rename-no">Cancel</button></div></div>';
+      return '<div class="proj"' + (now ? " data-now" : "") + "><div><b>" + esc(t) + "</b><small>" + n + (n === 1 ? " board. " : " boards. ") +
+        (e.from === "old" ? "From the old planner. " : e.from === "file" ? "From a file. " : "") + when(e.changed) + '</small></div><div class="acts">' +
+        (now ? "" : '<button type="button" class="btn" data-p="open" data-id="' + id + '">Open</button>') +
+        '<button type="button" class="btn ico" data-p="rename" data-id="' + id + '" aria-label="Rename ' + esc(t) + '" title="Rename">' + ic("pen") + "</button>" +
+        '<button type="button" class="btn ico" data-p="copy" data-id="' + id + '" aria-label="Make a copy of ' + esc(t) + '" title="Make a copy">' + ic("copy") + "</button>" +
+        '<button type="button" class="btn ico" data-p="del" data-id="' + id + '" aria-label="Delete ' + esc(t) + '" title="Delete">' + ic("del") + "</button></div></div>";
+    }).join("");
+    return '<h2 id="pop-h">My projects <small class="count">' + store.projects.length + " of " + MAX_PROJ + "</small></h2>" +
+      (rows || '<p>Nothing is saved yet. Your work is saved here as soon as you start.</p>') +
+      '<p class="err" id="mp-err" role="alert"' + (mp.err ? "" : " hidden") + ">" + esc(mp.err) + "</p>" +
+      '<div class="row mp-row"><button type="button" class="btn" data-p="new">' + ic("plus") + 'New project</button><button type="button" class="btn" data-p="file">' + ic("folder") + "Open a file</button>" +
+      '<button type="button" class="btn" data-b="cancel">Close</button></div>' +
+      '<p class="note">You can also drag a planner file onto this page to open it.</p>' +
+      '<p class="note">Projects are saved in this browser only. Use <b>Save file</b> to keep a copy or to hand one to your teacher.</p>';
+  }
+  function myProjects(keepErr) { if (!keepErr) mp.err = ""; showPop("projects", opener || $("projbtn"), projectsHtml(), mp.rename ? "#mp-title" : "[data-p=new]"); if (mp.err) $("mp-err").scrollIntoView({ block: "nearest" }); }
+  function newProjectPop() {
+    showPop("new", opener || $("projbtn"), '<h2 id="pop-h">New project</h2>' +
+      '<label for="np-title">Project title</label><input type="text" id="np-title" placeholder="Light alarm" maxlength="40" autocomplete="off">' +
+      '<span class="lab">Size of your first board</span>' +
+      '<label class="radio"><input type="radio" name="np-size" value="small" checked> Small, 9 tracks by 25 holes</label>' +
+      '<label class="radio"><input type="radio" name="np-size" value="large"> Large, 24 tracks by 37 holes</label>' +
+      '<label class="radio"><input type="radio" name="np-size" value="own"> My own size</label>' +
+      '<div class="pair"><label>Tracks (4 to 40)<input type="number" id="np-t" min="4" max="40" value="9"></label><label>Holes (10 to 64)<input type="number" id="np-h" min="10" max="64" value="25"></label></div>' +
+      '<p class="note">You can change the size later, and add up to 4 boards.</p>' +
+      '<p class="err" id="np-err" role="alert" hidden></p>' +
+      '<div class="row end"><button type="button" class="btn" data-p="np-example">Open the example</button><button type="button" class="btn" data-b="cancel">Cancel</button><button type="button" class="btn primary" data-p="np-start">Start</button></div>', "#np-title");
+  }
+  function savePop() {
+    showPop("save", $("savebtn"), '<h2 id="pop-h">Save file</h2>' +
+      '<label for="sf-name">Your name</label><input type="text" id="sf-name" value="' + esc(state.proj.name || "") + '" maxlength="40" autocomplete="off">' +
+      '<p class="note">Your name goes in the file, so your teacher knows whose it is. It is not sent anywhere.</p>' +
+      '<p class="note">The file is called <b>' + esc(fileName()) + "</b>.</p>" +
+      '<div class="row end"><button type="button" class="btn" data-b="cancel">Cancel</button><button type="button" class="btn primary" data-p="sf-save">' + ic("save") + "Save file</button></div>", "#sf-name");
+  }
+  function savePopClick(e) {
+    var btn = e.target.closest("[data-b],[data-p]"); if (!btn) return;
+    if (btn.dataset.b === "cancel") { mp.rename = null; return closePop(); }
+    var a = btn.dataset.p, id = btn.dataset.id, en = entry(id);
+    var again = function (msg) { mp.err = msg || ""; myProjects(true); };
+    if (a === "open") { closePop(); openEntry(id); }
+    else if (a === "rename") { mp.rename = id; again(); }
+    else if (a === "rename-no") { mp.rename = null; again(); }
+    else if (a === "rename-ok") {
+      var t = $("mp-title").value.trim().slice(0, 40); mp.rename = null;
+      if (id === state.pid) { state.proj.title = t; lastJson = ""; autosave(); tabs(); panel(); }
+      else if (en) { en.proj.title = t; en.changed = new Date().toISOString(); writeStore(); }
+      again();
+    }
+    else if (a === "copy" && en) {
+      if (store.projects.length >= MAX_PROJ) return again(FULL);
+      var c = clone(en.id === state.pid ? state.proj : en.proj); c.title = ("Copy of " + (c.title || "Untitled project")).slice(0, 40);
+      store.projects.push({ id: newId(), changed: new Date().toISOString(), proj: c }); writeStore(); again();
+    }
+    else if (a === "del" && en) {
+      if (btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.classList.remove("ico"); btn.classList.add("danger"); btn.textContent = "Delete? Pick again"; return; }
+      store.projects = store.projects.filter(function (x) { return x.id !== id; });
+      if (id === state.pid) startProject(emptyProject()); else writeStore();
+      tabs(); again();
+    }
+    else if (a === "new") { if (store.projects.length >= MAX_PROJ) return again(FULL); newProjectPop(); }
+    else if (a === "file") { if (store.projects.length >= MAX_PROJ) return again(FULL); $("pl-file").value = ""; $("pl-file").click(); }
+    else if (a === "np-start" || a === "np-example") {
+      var pick = (document.querySelector("[name=np-size]:checked") || {}).value, tr = pick === "small" ? 9 : pick === "large" ? 24 : Math.round(+$("np-t").value), ho = pick === "small" ? 25 : pick === "large" ? 37 : Math.round(+$("np-h").value);
+      if (a === "np-start" && !(tr >= 4 && tr <= 40 && ho >= 10 && ho <= 64)) { $("np-err").textContent = "Tracks go from 4 to 40. Holes go from 10 to 64."; $("np-err").hidden = false; return; }
+      var p = emptyProject(); p.title = $("np-title").value.trim().slice(0, 40);
+      if (a === "np-start") p.boards[0].size = { tracks: tr, holes: ho };
+      closePop(); startProject(p);
+      if (a === "np-example") { var title = p.title; loadExample(title); }
+    }
+    else if (a === "sf-save") {
+      var nm = $("sf-name").value.trim().slice(0, 40);
+      if (nm !== (state.proj.name || "")) { state.proj.name = nm; autosave(); tabs(); }
+      var fn = fileName(); download(fn, fileText()); closePop(); say("File saved: " + fn + ". Look in your downloads.", true);
+    }
+  }
+
+  /* the project file */
+  function fileName() { return (state.proj.title || "Untitled project").replace(/[\\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim() + " - Board Planner.json"; }
+  function fileText() { var p = clone(state.proj); p.app = "board-planner"; p.v = 1; return JSON.stringify(p, null, 1); }
+  function download(name, text) {
+    var a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  /* A file is a guest: it is read, shaped and built before it is let in.  Returns the project, or the words to show. */
+  function readFile(text) {
+    var p, arr = function (o, k) { if (!Array.isArray(o[k])) o[k] = []; }, str = function (v, n) { return typeof v === "string" ? v.trim().slice(0, n) : ""; };
+    try { p = JSON.parse(text); } catch (e) { return BAD_FILE; }
+    if (!p || typeof p !== "object" || p.app !== "board-planner") return BAD_FILE;
+    if (+p.v > 1) return NEWER_FILE;
+    if (!Array.isArray(p.boards)) return BAD_FILE;
+    p.v = 1; p.title = str(p.title, 40); p.name = str(p.name, 40); p.boardType = "stripboard";
+    arr(p, "strips"); arr(p, "wires"); if (!p.netNames || typeof p.netNames !== "object") p.netNames = {};
+    if (p.supply === undefined) p.supply = null;
+    for (var i = 0; i < p.boards.length; i++) {
+      var b = p.boards[i]; if (!b || typeof b !== "object") return BAD_FILE;
+      b.name = str(b.name, 14) || "Board " + (i + 1);
+      ["parts", "links", "cuts", "offBoard", "testpoints"].forEach(function (k) { arr(b, k); });
+    }
+    return sound(p) ? p : BAD_FILE;
+  }
+  /* Can the planner draw and edit this project?  Every hole named must be a hole, every part a part it knows. */
+  function sound(p) {
+    var hole = function (v) { return typeof v === "string" && /^[A-Za-z]\d+$/.test(v.trim()); };
+    try {
+      if (!Array.isArray(p.boards) || !p.boards.length || p.boards.length > MAX_BOARDS) return false;
+      var ok = p.boards.every(function (b) {
+        var sz = b && b.size, t = Array.isArray(sz) ? sz[0] : sz && sz.tracks, h = Array.isArray(sz) ? sz[1] : sz && sz.holes;
+        return t >= 1 && t <= 40 && h >= 1 && h <= 64 && t === Math.round(t) && h === Math.round(h) &&
+          (b.parts || []).every(function (x) { return x && typeof x.id === "string" && x.id && FP[x.footprint] && hole(x.at); }) &&
+          (b.links || []).every(function (l) { return l && hole(l.a) && hole(l.b); }) &&
+          (b.cuts || []).every(hole) &&
+          (b.testpoints || []).every(function (q) { return q && typeof q.id === "string" && hole(q.at); }) &&
+          (b.offBoard || []).every(function (o) { return o && typeof o.id === "string" && o.id && Array.isArray(o.leads); });
+      });
+      if (!ok) return false;
+      SBD.project.build(p);
+      return true;
+    } catch (e) { return false; }
+  }
+  function openFileText(text) {
+    var inPop = $("veil").hasAttribute("data-show") && $("pop").dataset.kind === "projects";
+    var tell = function (msg) { if (inPop) { mp.err = msg; myProjects(true); } else say(msg); return msg; };
+    if (store.projects.length >= MAX_PROJ) return tell(FULL);
+    var p = readFile(text); if (typeof p === "string") return tell(p);
+    var back = { proj: state.proj, pid: state.pid, from: state.from, board: state.board, open: store.open };
+    try { if (inPop) closePop(); startProject(p, "file"); }
+    catch (e) { state.pid = back.pid; state.from = back.from; state.board = back.board; store.open = back.open; setProject(back.proj); return tell(BAD_FILE); }
+    say("Opened " + (p.title || "Untitled project") + " from a file. It is a new project in My projects.", true);
+    return "";
+  }
+  function openFile(f) {
+    if (!f) return;
+    var r = new FileReader(); r.onload = function () { openFileText(String(r.result)); }; r.onerror = function () { openFileText(""); }; r.readAsText(f);
+  }
+
+  /* The old planner's own board (SPEC 9.2).  Read only: its key is never written. */
+  var OLD_ROW = { res: "Resistor", led: "LED", ldr: "LDR", cap: "Capacitor", ecap: "Electrolytic capacitor", tr: "npn transistor", tr92: "npn transistor", fet: "MOSFET", fet92: "MOSFET",
+    ther: "Thermistor", dio: "Diode 1N4001", pot: "Preset", sw: "Slide switch", "7408": "7408 AND", "7432": "7432 OR", "7400": "7400 NAND", "7402": "7402 NOR", "7486": "7486 XOR", "7404": "7404 NOT",
+    "555": "555 timer", "741": "741 op-amp" };
+  function oldBoard() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(OLD_KEY) || "null"), rec = raw && raw.work && raw.work.__free, bd = rec && SBD.BOARDS[rec.board], a = rec && rec.a;
+      if (!a || !bd || bd.topo !== "strip") return null;
+      var n = 0; ["placements", "links", "cuts", "testpoints"].forEach(function (k) { n += Array.isArray(a[k]) ? a[k].length : 0; });
+      return n ? rec : null;
+    } catch (e) { return null; }
+  }
+  function fromOld(rec) {
+    var bd = SBD.BOARDS[rec.board], p = emptyProject(), b = p.boards[0], comps = {}, a = rec.a, list = function (k) { return Array.isArray(a[k]) ? a[k] : []; };
+    var at = function (v) { return typeof v === "string" ? v : ref(v); };
+    p.title = (typeof rec.title === "string" && rec.title.trim().slice(0, 40)) || "My old board";
+    b.size = { tracks: bd.rows, holes: bd.cols };
+    (Array.isArray(rec.comps) ? rec.comps : []).forEach(function (c) { if (c && c.id) comps[c.id] = c; });
+    list("placements").forEach(function (q) {
+      var c = q && comps[q.id]; if (!c || !FP[q.footprint]) return;
+      var x = { id: q.id, footprint: q.footprint, at: at(q.at), rot: q.rot || 0, value: c.part || String(c.name || "").split(" \u2014 ")[1] || "" };
+      if (q.footprint === "term-1") { x.id = nextId(p, "P"); x.value = c.pos ? "+V" : c.neg ? "0 V" : c.id; x.colour = c.pos ? "red" : c.neg ? "black" : (c.colour || "blue"); }
+      else {
+        var def = PARTS[OLD_ROW[c.key]], t = def && def.types.filter(function (y) { return y.fp === q.footprint || (y.lengths && y.lengths.indexOf(q.footprint) >= 0); })[0];
+        if (t) { x.value = t.value; if (t.type) x.type = t.type; if (t.socket) x.socket = true; }
+      }
+      b.parts.push(x);
+    });
+    list("links").forEach(function (l) { if (l && l.a && l.b) b.links.push({ a: at(l.a), b: at(l.b), colour: l.colour || "blue" }); });
+    list("cuts").forEach(function (c) { if (c) b.cuts.push(at(c)); });
+    list("testpoints").forEach(function (t, i) { if (t && t.at) b.testpoints.push({ id: "TP" + (i + 1), at: at(t.at), desc: typeof t.desc === "string" ? t.desc.trim().slice(0, 40) : "" }); });
+    SBD.project.build(p);
+    return p;
+  }
+  function banner() { $("banner").hidden = store.oldDone || !oldBoard(); }
+  function bannerClick(e) {
+    var b = e.target.closest("[data-ob]"); if (!b) return;
+    if (b.dataset.ob === "open") {
+      if (store.projects.length >= MAX_PROJ) { say(FULL + " Then open your old board."); return; }
+      var p; try { p = fromOld(oldBoard()); } catch (err) { p = null; }
+      if (!p) { say("Your old board could not be opened here. It is still safe in the old planner."); return; }
+      store.oldDone = true; startProject(p, "old"); writeStore();
+      say("Your old board is now a project here. The old planner still has its own copy.", true);
+    } else { store.oldDone = true; writeStore(); }
+    banner(); if (state.view === "board") openZoom();
+  }
+
+  function loadExample(title) {
     fetch(EXAMPLE).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (p) { var u = state.undo.concat([{ proj: JSON.stringify(state.proj), board: state.board }]); state.board = 1; setProject(p); state.undo = u; hint(); })
+      .then(function (p) { if (typeof title === "string" && title) p.title = title; var u = state.undo.concat([{ proj: JSON.stringify(state.proj), board: state.board }]); state.board = 1; setProject(p); state.undo = u; hint(); })
       .catch(function (e) { say("The example could not be opened. Refresh the page and try again."); if (window.console) console.error(e); });
   }
 
-  function render(keep) { state.tcache = {}; tabs(); stage(keep); overlay(); panel(); }
+  function render(keep) { autosave(); state.tcache = {}; tabs(); stage(keep); overlay(); panel(); }
 
   /* ------------------------------------------------------------ wiring up */
   function typing(e) { var t = e.target; return t && (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) || t.isContentEditable); }
@@ -1104,6 +1345,19 @@
     });
     $("boardbtn").addEventListener("click", boardSettings);
     $("pop").addEventListener("click", popClick);
+    $("pop").addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" || e.target.tagName !== "INPUT" || e.target.type === "radio") return;
+      var go = $("pop").querySelector(".btn.primary"); if (go) { e.preventDefault(); go.click(); }
+    });
+    $("projbtn").disabled = false; $("savebtn").disabled = false;
+    $("projbtn").addEventListener("click", function () { opener = $("projbtn"); mp.rename = null; myProjects(); });
+    $("savebtn").addEventListener("click", savePop);
+    $("banner").addEventListener("click", bannerClick);
+    var fi = document.createElement("input"); fi.type = "file"; fi.id = "pl-file"; fi.accept = ".json,application/json"; fi.hidden = true; fi.setAttribute("aria-label", "Open a planner file");
+    fi.addEventListener("change", function () { openFile(fi.files[0]); }); document.body.appendChild(fi);
+    var hasFile = function (e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], "Files") >= 0; };
+    document.addEventListener("dragover", function (e) { if (hasFile(e)) e.preventDefault(); });
+    document.addEventListener("drop", function (e) { if (hasFile(e)) { e.preventDefault(); openFile(e.dataTransfer.files[0]); } });
     $("veil").addEventListener("pointerdown", function (e) { if (e.target === $("veil")) closePop(); });
     $("undobtn").addEventListener("click", function () { step(state.undo, state.redo); });
     $("redobtn").addEventListener("click", function () { step(state.redo, state.undo); });
@@ -1193,13 +1447,15 @@
 
   function start() {
     var st = document.createElement("style"); st.textContent = SBD.render.STYLE; document.head.appendChild(st);
-    palette(); wire();
-    setProject(emptyProject());
+    palette(); wire(); readStore();
+    var last = entry(store.open);
+    if (last) { try { openEntry(last.id); } catch (e) { state.pid = null; state.from = null; setProject(emptyProject()); } } else setProject(emptyProject());
+    banner(); if (!$("banner").hidden) openZoom();
     document.body.setAttribute("data-ready", "1");
   }
   /* PL: for the tests, and for trying things in the console. */
   window.PL = { state: state, drawn: drawn, sym: sym, setProject: setProject, openBoard: openBoard, setZoom: setZoom, example: loadExample,
     xy: function (r) { var h = parse(r), svg = $("pl-board").firstElementChild, p = new DOMPoint((h.c - 1) * P, h.r * P).matrixTransform(svg.getScreenCTM()); return { x: p.x, y: p.y }; },
-    pick: function (r) { boardClick(parse(r), null); }, place: startPlace, defFor: defFor, hits: hits, check: runCheck, flip: flip, tool: setTool, type: function (i) { retype(i); } };
+    pick: function (r) { boardClick(parse(r), null); }, store: function () { return store; }, openFileText: openFileText, fileText: fileText, fileName: fileName, fromOld: fromOld, place: startPlace, defFor: defFor, hits: hits, check: runCheck, flip: flip, tool: setTool, type: function (i) { retype(i); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
