@@ -17,6 +17,15 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
 - Site logo (a lightning bolt through a cog) — line drawing by R Stewart, 2026. Drawn from
   geometry, not AI-generated; source `assets/logo/mark.svg`.
 - Yenka Simulation Guide — © R Stewart, 2024.
+- Definitions and laws pages (December 2026) — Higher, Advanced Higher, National 5 Physics and National 5
+  Engineering Science (`classes/higher/definitions.html`, `classes/adv/definitions.html`,
+  `classes/s3-physics/definitions.html`, `classes/n5-engineering/definitions.html`). Asked definitions quote the
+  question and marking-instruction answer word for word, paper and question named on the page (Higher 2013–2026
+  incl. Revised Higher and specimen; AH 2016–2026 + 2026 specimen; N5 Physics 2014–2026; N5 Eng Sci 2014–2026 +
+  2017 specimen). Starred answers: course specification wording where given (H, AH, N5 Physics specs valid
+  2026–27; N5 Eng Sci spec v2.0, 2017), N5 Eng Sci 2018 Q16(d) stem (emerging technology), N4/5 Eng Sci data
+  booklet equations — all © Qualifications Scotland (SQA), reproduced for educational use. Other starred answers,
+  quizzes and design © R Stewart, 2026. Generator kept off the repo (`~/claude-work/sqa-definitions/`). No photos.
 
 ## Used with kind permission
 
