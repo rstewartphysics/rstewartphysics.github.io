@@ -311,6 +311,8 @@
     var dia = big ? 12.0 : 5.1, flat = big ? 10.0 : 4.3, pitch = big ? 7.6 : 3.0;
     legsTo(g, x, [y - mm(pitch) / 2, y + mm(pitch) / 2], ["1", "2"], cp);
     var R0 = mm(dia) / 2, hw = mm(flat) / 2, dy = Math.sqrt(R0 * R0 - hw * hw), i;
+    // the 12 mm LDR sits in a round blue plastic case: a thin blue rim shows round it (teacher, 20 Dec 2026)
+    if (big) g.raw('<circle cx="' + n(x) + '" cy="' + n(y) + '" r="' + n(R0 + mm(0.35)) + '" fill="#dfeaf6" stroke="#2668b8" stroke-width="1.4"/>');
     g.raw('<path d="M ' + n(x - hw) + " " + n(y - dy) + " A " + n(R0) + " " + n(R0) + " 0 0 1 " + n(x + hw) + " " + n(y - dy) + " L " + n(x + hw) + " " + n(y + dy) +
       " A " + n(R0) + " " + n(R0) + " 0 0 1 " + n(x - hw) + " " + n(y + dy) + ' Z" fill="#f3ede4" stroke="' + INK + '" stroke-width="1.6"/>');
     var turns = 5, spanx = hw * 0.74, dx = 2 * spanx / turns, xs = [], hs = [], ends = [];
@@ -328,7 +330,8 @@
     g.raw('<path d="' + d + '" fill="none" stroke="#a8473a" stroke-width="' + n(mm(0.45)) + '" stroke-linecap="round"/>');
     g.circle(x, y - mm(pitch) / 2, mm(0.55), "#c9d0d4", 1); g.circle(x, y + mm(pitch) / 2, mm(0.55), "#c9d0d4", 1);
     g.pin("1"); g.pin("2");
-    return [x - R0, Math.min(cp["1"].y, y - R0), x + R0, Math.max(cp["2"].y, y + R0)];
+    var Rb = big ? R0 + mm(0.35) : R0;
+    return [x - Rb, Math.min(cp["1"].y, y - Rb), x + Rb, Math.max(cp["2"].y, y + Rb)];
   }
 
   function drawTo92(g, part, cp, fp) {
