@@ -12,7 +12,7 @@
 (function () {
   "use strict";
   if (!window.Progress) {
-    if (window.console && console.warn) { console.warn("progress/s3-physics.js: load progress.js first"); }
+    if (window.console && console.warn) { console.warn("progress/s3-n5-physics.js: load progress.js first"); }
     return;
   }
 

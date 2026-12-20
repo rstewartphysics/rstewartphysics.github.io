@@ -52,7 +52,7 @@ tools/generators/                     — generated pages (practice pages, Lesso
 A topic too large for one page becomes a **topic hub + lesson sub-pages**, keeping the topic URL as
 the hub: `classes/s3-n5-physics/<topic>.html` (hub), `classes/s3-n5-physics/<topic>/<lesson>.html` (kebab-case
 of the part label), plus generated `practice-test-a.html` and `graphing-practice.html`. Each lesson has
-its own badge (`unlock:"page"`) in `progress/s3-physics.js`; the level-hub tile aggregates them
+its own badge (`unlock:"page"`) in `progress/s3-n5-physics.js`; the level-hub tile aggregates them
 (`data-prog-badges`). Per-page `localStorage` keys use a unique lesson prefix. Links stay absolute.
 
 ---

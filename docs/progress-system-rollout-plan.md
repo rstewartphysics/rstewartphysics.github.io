@@ -512,7 +512,7 @@ per-page **points / streak / section-challenge meter** + a **corner counter**, *
 
 **Current status (rollout essentially complete — default on):** the shared engine `assets/js/progress.js`
 (`window.Progress`) is live with five subject configs — `progress/electronics.js`,
-`progress/higher-physics.js`, `progress/eng-n5.js`, `progress/eng-s3.js`, `progress/s3-physics.js`.
+`progress/higher-physics.js`, `progress/eng-n5.js`, `progress/eng-s3.js`, `progress/s3-n5-physics.js`.
 **Migrated and live:** **Electronics** (all pages + hub, via the lossless `migrateFrom` shim),
 **Higher Physics** (all 5 electricity pages + hub aggregation on `classes/higher-physics.html`),
 **Engineering Science N5** (all 8 topic pages + hub — topics 3–8 added July 2026 on the

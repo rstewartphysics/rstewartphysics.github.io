@@ -19,7 +19,7 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
 - Yenka Simulation Guide — © R Stewart, 2024.
 - Definitions and laws pages (December 2026) — Higher, Advanced Higher, National 5 Physics and National 5
   Engineering Science (`classes/higher/definitions.html`, `classes/adv/definitions.html`,
-  `classes/s3-physics/definitions.html`, `classes/n5-engineering/definitions.html`). Asked definitions quote the
+  `classes/s3-n5-physics/definitions.html`, `classes/n5-engineering/definitions.html`). Asked definitions quote the
   question and marking-instruction answer word for word, paper and question named on the page (Higher 2013–2026
   incl. Revised Higher and specimen; AH 2016–2026 + 2026 specimen; N5 Physics 2014–2026; N5 Eng Sci 2014–2026 +
   2017 specimen). Starred answers: course specification wording where given (H, AH, N5 Physics specs valid
