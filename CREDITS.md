@@ -168,6 +168,13 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   reproduced for educational use. Practical 5 reproduces no SQA material; it follows the
   assignment's testing-table format only.
 
+  The Electricity 1 lesson pages (`resistance-ohms-law.html`, `combining-resistors.html`, added December 2026)
+  reproduce these National 5 Physics questions and their marking instructions
+  (`assets/s3-n5-physics/electricity-1/sqa-*.png`): 2019 Section 1, Q9; 2019 Section 2, Q6(a)(i); 2024 Section 2, Q8;
+  2025 Section 1, Q14; 2026 Section 2, Q5(a) and (b)(i).
+  © Qualifications Scotland (SQA), reproduced for educational use. The two worked-example circuits in
+  `combining-resistors.html` are drawn by R Stewart, 2026.
+
   It also covers the **practice tests and the graphing practice** at
   `classes/s3-n5-physics/electricity-1/practice-test-*.html` and `graphing-practice.html`.
   Each question is either an adaptation of a National 5 Physics past-paper question — the physics
