@@ -66,5 +66,21 @@
   }
 
 
+  /* Long key area pages: a lesson's questions start closed. A link to the lesson (the list at the top, the hub, a
+     booklet code) opens them. */
+  function openLesson() {
+    var id = decodeURIComponent(location.hash.slice(1)), sec = id && document.getElementById(id);
+    var fold = sec && sec.querySelector(".ll-fold");
+    if (fold && !fold.open) { fold.open = true; sec.scrollIntoView(); }
+  }
+  if (document.querySelector(".ll-fold")) {
+    window.addEventListener("hashchange", openLesson);
+    document.addEventListener("click", function (e) {   // the same link again changes no hash
+      var a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (a && a.getAttribute("href") === location.hash) { setTimeout(openLesson, 0); }
+    });
+    openLesson();
+  }
+
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", summary); } else { summary(); }
 })();

@@ -1,5 +1,8 @@
 # N5 Engineering Science topic pages (existing pages)
 
+**Retired 22 Dec 2026.** There are no N5 Engineering topic pages now: the old addresses redirect to the eight key area question
+pages (`tools/generators/practice-pages/src/n5e-*.json`) or the hub. Kept for reference only.
+
 Moved out of the site `CLAUDE.md` on 23 Nov 2026 (teacher-approved trim); CLAUDE.md keeps the summary and points here.
 
 No new N5 Engineering topic pages once practice pages ship for a topic (DECK-RULES-engineering 106); this guide is for editing the existing ones. Booklet answer keys move to the practice page or the deck before a page is unlinked.

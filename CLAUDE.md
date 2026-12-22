@@ -296,7 +296,7 @@ Global `~/.claude/CLAUDE.md` §6; this is the site mechanism.
   DOM, collapsing at the mobile breakpoint); the figure is the mechanism, as inline SVG with the page's
   CSS variables, working in both appearances; SVG `role="img"` with a `<title>`.
 - Learning standard: every quiz option teaches (wrong picks say why without naming the letter; the key
-  starts "Right."; pattern `classes/n5-engineering/checkpoint-revision.html`); one new idea per section;
+  starts "Right."; pattern `classes/electronics/logic-gates.html`); one new idea per section;
   retrieval and 1–3 self-rating stay on the device; a glossary beside each equation. No page opts in to
   `reading.css` or the reading-options panel.
 

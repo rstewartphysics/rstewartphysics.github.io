@@ -221,10 +221,11 @@ def audit():
         if size > 400_000: add(rel, "P3", "weight", f"page HTML is {size//1024} KB")
         if words < 40 and "index" not in rel: add(rel, "P3", "thin", f"very little visible text ({words} words)")
 
-    # orphans / duplicates
+    # orphans / duplicates (a redirect stub keeps an old address working, so nothing should link to it)
     nav = set()
+    stubs = {r["path"] for r in inv if r["title"].startswith("[REDIRECT] ")}
     for rel in docs:
-        if inbound[rel] == 0 and rel not in ("index.html", "404.html"):
+        if inbound[rel] == 0 and rel not in ("index.html", "404.html") and rel not in stubs:
             add(rel, "P2", "orphan", "no other page links here (may be reachable only via nav include/search/QR)")
     titles = collections.defaultdict(list)
     for r in inv: titles[r["title"]].append(r["path"])
