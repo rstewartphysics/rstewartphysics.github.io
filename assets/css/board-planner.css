@@ -414,3 +414,73 @@ kbd.k{ font:600 .875rem/1 var(--font); border:1px solid var(--rule); border-bott
   .pp-probs{ margin:1mm 0; padding-left:5mm; } .pp-probs li{ margin:1mm 0; break-inside:avoid; }
 }
 .pop .agree{ display:flex; margin:0; }
+
+/* ---- feedback round (teacher, 22 Dec 2026) ---- */
+/* sidebars fold to a strip that is always on screen: an arrow and the panel's name up the side */
+.main{ display:flex; --palw:232px; }
+@media (max-width:1250px){ .main{ --palw:222px; } }
+@media (min-width:1300px){ .main{ --palw:236px; --infow:320px; } }      /* the two strips took 88 px: the panels give most of it back to the board */
+.main > .palette{ flex:none; width:var(--palw); }
+.main > .info{ flex:none; width:var(--infow); }
+.main > .stage{ flex:1 1 0; min-width:0; }
+.fold{ flex:none; width:44px; border:0; border-left:1px solid var(--rule); border-right:1px solid var(--rule); background:var(--card); color:var(--text);
+  cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:.7rem; padding:.8rem 0; font:inherit; font-weight:700; }
+.fold:hover{ background:var(--bg); }
+.fold:focus-visible{ outline-offset:-3px; }
+.fold span{ writing-mode:vertical-rl; }
+.fold .ic{ width:24px; height:24px; stroke-width:2.4; }
+.fold[data-fold=pal][aria-expanded=true] .ic,.fold[data-fold=info][aria-expanded=false] .ic{ transform:rotate(180deg); }
+body[data-pal=off] .main > .palette,body[data-info=off] .main > .info{ display:none; }
+@media (max-width:1099px){
+  .main > .palette,.main > .info{ position:absolute; top:0; bottom:0; z-index:8; box-shadow:0 0 0 1px var(--rule),0 8px 24px rgba(0,0,0,.28); }
+  .main > .palette{ left:44px; } .main > .info{ right:44px; }
+}
+/* choosers: swatches for a colour, labelled buttons for 2 to 4 options, minus and plus for a number */
+.ch{ margin:.7rem 0 .3rem; }
+.ch > b{ display:block; }
+.ch > b span{ font-weight:500; color:var(--muted); margin-left:.4rem; }
+.ch + .help-t,.sw-set + .help-t{ margin-left:0; }
+.sw-set{ display:grid; grid-template-columns:repeat(auto-fill,44px); gap:4px; margin:.25rem 0 .1rem; }
+.sw{ width:44px; height:44px; border-radius:var(--r); border:1px solid var(--rule); background:var(--card); padding:0; display:grid; place-items:center; cursor:pointer; }
+.sw i{ width:28px; height:28px; border-radius:50%; background:var(--c); border:1.5px solid rgba(0,0,0,.5); display:grid; place-items:center; }
+.sw[aria-checked=true]{ border:3px solid var(--text); }
+.sw[aria-checked=true] i::after{ content:""; width:12px; height:7px; border-left:3px solid #fff; border-bottom:3px solid #fff; transform:rotate(-45deg) translate(1px,-1px); }
+.sw.pale[aria-checked=true] i::after{ border-color:#10223a; }
+.seg{ display:flex; flex-wrap:wrap; gap:4px; margin:.25rem 0; }
+.seg button{ flex:1 1 auto; min-height:44px; padding:.25rem .7rem; border:1px solid var(--muted); border-radius:var(--r); background:var(--card); color:var(--text); cursor:pointer;
+  font:inherit; line-height:1.2; display:inline-flex; align-items:center; justify-content:center; gap:.45rem; text-align:center; }
+.seg button small{ display:block; font-size:.875rem; }
+.seg button[aria-checked=true]{ background:var(--btn); color:var(--btn-ink); border-color:var(--btn); font-weight:700; }
+.seg button[aria-checked=true]::before{ content:""; flex:none; width:11px; height:6px; border-left:2.5px solid currentColor; border-bottom:2.5px solid currentColor; transform:rotate(-45deg) translateY(-2px); }
+.seg.col2 button{ flex:1 1 46%; }
+.seg select{ flex:1 1 100%; }
+.stp{ display:inline-flex; align-items:center; border:1px solid var(--muted); border-radius:var(--r); overflow:hidden; background:var(--card); vertical-align:middle; }
+.stp button{ width:44px; height:44px; border:0; background:none; color:var(--text); display:grid; place-items:center; cursor:pointer; }
+.stp button[disabled]{ opacity:.4; cursor:default; }
+.stp output,.stp input{ width:3.4rem; text-align:center; font-weight:700; border:0 !important; border-left:1px solid var(--rule) !important; border-right:1px solid var(--rule) !important;
+  border-radius:0 !important; min-height:44px; line-height:44px; background:var(--card) !important; color:var(--text); padding:0 !important; -moz-appearance:textfield; appearance:textfield; }
+.stp input::-webkit-outer-spin-button,.stp input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+.ownsize{ display:flex; gap:1.2rem; flex-wrap:wrap; background:var(--bg); border:1px solid var(--rule); border-radius:var(--r); padding:.5rem .6rem; margin:.4rem 0; }
+.ownsize b{ display:block; margin-bottom:.2rem; }
+.colbtn{ display:inline-flex; align-items:center; gap:.4rem; min-height:44px; cursor:pointer; }
+.colbtn i{ width:22px; height:22px; border-radius:50%; background:var(--c); border:1.5px solid rgba(0,0,0,.5); flex:none; }
+.seg .colbtn{ flex:0 0 auto; }
+.swpop{ position:fixed; z-index:30; background:var(--card); color:var(--text); border:2px solid var(--muted); border-radius:var(--r); padding:.4rem .5rem .5rem; box-shadow:0 8px 24px rgba(0,0,0,.28); }
+.swpop .ch{ margin:0; } .swpop .sw-set{ grid-template-columns:repeat(6,44px); }
+.lead2{ border-top:1px solid var(--rule-soft); padding:.5rem 0 .3rem; }
+.lead2 .hd{ display:flex; justify-content:space-between; gap:.5rem; } .lead2 .hd span{ color:var(--muted); }
+.lead2 .ch{ margin:.2rem 0; }
+.field.other{ grid-template-columns:auto 6rem; justify-content:start; }
+.hint{ flex-wrap:wrap; row-gap:.3rem; }
+.hint .seg{ margin:0 0 0 .4rem; flex-wrap:wrap; } .hint .seg button{ white-space:nowrap; flex:0 0 auto; }
+.hint .ch{ margin:0; }
+.hint .colbtn{ margin-left:.4rem; }
+.wires li{ grid-template-columns:auto 1fr auto; }
+button.wn{ width:44px; height:44px; border:0; cursor:pointer; font:inherit; font-weight:700; }
+.wires .colbtn{ padding:0 .6rem; }
+#pl-strip{ display:inline-block; vertical-align:top; }
+#pl-strip svg{ display:block; }
+#pl-strip svg[data-board]{ cursor:pointer; }
+#pl-strip .sbd-striptitle{ font-size:var(--tf,20px); }
+#pl-sheet{ touch-action:pan-x pan-y; }
+#pl-board text{ pointer-events:none; }   /* a tap on a label reaches the part, wire ring or track under it */
