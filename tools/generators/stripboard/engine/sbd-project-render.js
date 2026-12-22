@@ -1553,7 +1553,7 @@
      Returns { svg, w, h, order, boards: [{ index, x, y, w, h }] }. */
   function strip(model, opts) {
     opts = opts || {};
-    var N = model.boards.length, GAP = 320, TOP = 64, PADX = 30, i;
+    var N = model.boards.length, GAP = 320, TOP = 96, PADX = 30, i;      // TOP leaves room for a board name the page enlarges when zoomed out
     var bOf = function (pin) { return model.pins[pin] ? model.pins[pin].board : 0; };
     var wires = model.wires.filter(function (w) { return bOf(w.from) && bOf(w.to) && bOf(w.from) !== bOf(w.to); });
     var root = model.supply && model.supply.plus && bOf(model.supply.plus) || 1, depth = {}, queue = [root];
@@ -1635,8 +1635,8 @@
     var H = laneY + (lanes ? lanes * 12 + 14 : 0) + 8, cards = "", inner = "", boards = [];
     order.forEach(function (k) {
       var r = D[k], B = model.boards[k - 1];
-      cards += '<rect x="' + n(r.X - 6) + '" y="' + n(r.Y - 40) + '" width="' + n(r.vb[2] + 12) + '" height="' + n(Y0 + down - r.Y + 46) + '" rx="8" fill="#fbfdfc" stroke="#c9d1db" stroke-width="1.5"/>' +
-        '<text class="sbd-striptitle" x="' + n(r.X + 2) + '" y="' + n(r.Y - 14) + '" font-family="' + SANS + '" font-size="20" font-weight="800" fill="' + INK + '">Board ' + k + ": " + esc(B.name) +
+      cards += '<rect data-board="' + k + '" x="' + n(r.X - 6) + '" y="' + n(r.Y - 72) + '" width="' + n(r.vb[2] + 12) + '" height="' + n(Y0 + down - r.Y + 78) + '" rx="8" fill="#fbfdfc" stroke="#c9d1db" stroke-width="1.5"/>' +
+        '<text class="sbd-striptitle" data-board="' + k + '" x="' + n(r.X + 2) + '" y="' + n(r.Y - 14) + '" font-family="' + SANS + '" font-size="20" font-weight="800" fill="' + INK + '">Board ' + k + ": " + esc(B.name) +
         '<tspan font-weight="500" fill="' + LAB + '" dx="10">' + B.rows + " x " + B.cols + "</tspan></text>";
       inner += r.svg.replace("<svg ", '<svg x="' + n(r.X) + '" y="' + n(r.Y) + '" ').replace(/ width="[^"]*" height="[^"]*"/, ' width="' + n(r.vb[2]) + '" height="' + n(r.vb[3]) + '"');
       boards.push({ index: k, x: r.X, y: r.Y, w: r.vb[2], h: r.vb[3] });

@@ -36,7 +36,8 @@ await ready(page);
 await page.evaluate(() => PL.example()); await page.waitForFunction(() => PL.state.proj.boards.length === 4);
 is('Print is on', await page.locator('#printbtn').isDisabled(), false);
 await page.click('#printbtn');
-is('the print box lists what prints', (await page.locator('.pop[data-kind=print] .plist').innerText()).replace(/\s+/g, ' '), '4 boards at true size, component side (4 pages) Components list Connections and wires Checks: no problems found');
+is('the print box lists what prints', (await page.locator('.pop[data-kind=print] .plist').innerText()).replace(/\s+/g, ' '), /^4 boards to scale, component side \(4 pages\) .*real size, \d+ mm by \d+ mm.* A 50 mm check line prints on each board page\. Components list Connections and wires (Testing table )?Checks: no problems found$/);
+is('the print box opens on To scale, component side, all boards', await page.evaluate(() => ['pr-size', 'pr-side', 'pr-boards'].map(n => document.querySelector('.pop [data-f=' + n + '][aria-checked=true]').dataset.v).join('|')), 'scale|top|all');
 is('it says the mark', await page.locator('.pop[data-kind=print]').innerText(), new RegExp('Every board page says "' + MARK + '"'));
 await page.fill('#pr-name', 'Test Pupil');
 await page.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
@@ -64,7 +65,7 @@ f.boards.forEach((b, i) => {
   near('board ' + (i + 1) + ' prints at 2.54 mm a hole', b.pitch, PX, 0.01);
   is('board ' + (i + 1) + ' carries the mark, many times', b.marks > 10, true);
   is('board ' + (i + 1) + ': the mark covers the drawing', b.wmCovers, true);
-  is('board ' + (i + 1) + ' heading', b.head, new RegExp('^Light alarm \\(example\\) Board ' + (i + 1) + ' of 4: ' + want.names[i] + '\\. \\d+ tracks by \\d+ holes\\. Component side\\. True size: 2\\.54 mm from hole to hole\\.$'));
+  is('board ' + (i + 1) + ' heading', b.head, new RegExp('^Light alarm \\(example\\) Board ' + (i + 1) + ' of 4: ' + want.names[i] + '\\. \\d+ tracks by \\d+ holes\\. Component side\\. To scale: 2\\.54 mm from hole to hole\\.$'));
   is('board ' + (i + 1) + ' foot', b.foot, 'Light alarm (example) · Test Pupil · Printed ' + today + ' · Made with the Board Planner, mrstewartphysics.co.uk');
   is('board ' + (i + 1) + ' is not turned or shrunk', b.turn + '|' + b.k, 'false|1');
   is('board ' + (i + 1) + ' ends its page', b.breaks, 'page');
@@ -132,8 +133,57 @@ is('turned: the drawing stays inside its box', await page.evaluate(() => { const
 const pdfT = path.join(out, 'turned-board.pdf'); await page.pdf({ path: pdfT, preferCSSPageSize: true }); pg = measure(pdfT);
 is('turned PDF: one page for each board, each with the mark', pg.slice(0, 4).every((p, i) => p.marks > 5 && p.text.includes('Board ' + (i + 1) + ' of 4')), true);
 await page.evaluate(() => { PL.pageRoom(100, 150); PL.buildPrint(); }); f = await facts();
-is('with too little room it is made smaller, and says so', (f.boards[0].k < 1) + '|' + /Printed at \d+% of true size, to fit the page\./.test(f.boards[0].head) + '|' + (f.boards[0].w <= 100.01) + '|' + (f.boards[0].h <= 150.01), 'true|true|true|true');
+is('with too little room it is made smaller, and says so', (f.boards[0].k < 1) + '|' + /Printed at \d+% of real size, to fit the page\./.test(f.boards[0].head) + '|' + (f.boards[0].w <= 100.01) + '|' + (f.boards[0].h <= 150.01), 'true|true|true|true');
 await page.evaluate(() => PL.pageRoom(186, 236));
+
+// ---- to scale and enlarged, either side, one board or all (teacher, 22 Dec 2026)
+const rule = file => JSON.parse(execFileSync('python3', ['-c', `
+import fitz, json, sys
+out = []
+for pg in fitz.open(sys.argv[1]):
+    best = 0
+    hit = pg.search_for('Check line: 50 mm')
+    if hit:
+        t = hit[0]
+        for g in pg.get_drawings():
+            for it in g['items']:
+                if it[0] == 'l' and abs(it[1].y - it[2].y) < 0.05 and t.y0 - 6 < it[1].y < t.y1 + 6 and max(it[1].x, it[2].x) < t.x0: best = max(best, abs(it[1].x - it[2].x))
+    out.append(round(best * 25.4 / 72, 2))
+print(json.dumps(out))`, file]).toString());
+await page.emulateMedia({ media: 'screen' });
+await page.click('#printbtn');
+await page.click('.pop [data-f=pr-size][data-v=big]');
+is('picking Enlarged keeps the box open and says so', (await page.locator('#pr-get').innerText()).replace(/\s+/g, ' '), /^What you will get 4 boards enlarged, component side \(4 pages\) .*\d(\.\d)? times real size, \d+ mm by \d+ mm/);
+is('enlarged has no check line note', /check line/i.test(await page.locator('#pr-get').innerText()), false);
+await page.click('.pop [data-f=pr-side][data-v=both]'); await page.click('.pop [data-f=pr-boards][data-v=this]');
+is('both sides of this board is 2 pages', (await page.locator('#pr-get li').first().innerText()), '1 board enlarged, both sides (2 pages)');
+is('the choosers are 44 px tall', await page.evaluate(() => Math.min(...[...document.querySelectorAll('.pop .seg button')].map(b => b.getBoundingClientRect().height)) >= 44), true);
+await page.click('[data-p=pr-print]'); await page.emulateMedia({ media: 'print' }); f = await facts();
+is('enlarged, both sides, this board: two board pages', f.boards.length, 2);
+const sides = await page.evaluate(() => [...document.querySelectorAll('#printout .pp-board')].map(s => s.dataset.side + '|' + s.dataset.size).join(' '));
+is('component side then copper side', sides, 'top|big copper|big');
+console.log('     enlarged: ' + f.boards.map(b => b.k + ' x, ' + b.w.toFixed(0) + ' by ' + b.h.toFixed(0) + ' mm' + (b.turn ? ', turned' : '')).join(' | '));
+is('enlarged fills the page: bigger than real size, inside the page', f.boards.every(b => b.k > 1.2 && b.w <= 186.01 && b.h <= 236.01 && (b.w > 180 || b.h > 230)), true);
+is('enlarged heading says the size', f.boards[0].head, /Component side\. Enlarged: \d(\.\d)? times real size, \d+\.\d mm from hole to hole\./);
+is('copper heading', f.boards[1].head, /Copper side, seen from below\. The faint shapes are the parts on the other side\. Enlarged: /);
+is('enlarged pages keep the mark', f.boards.every(b => b.marks > 5 && b.wmCovers), true);
+const pdfE = path.join(out, 'enlarged-both.pdf'); await page.pdf({ path: pdfE, preferCSSPageSize: true }); pg = measure(pdfE);
+near('enlarged PDF: hole pitch is 2.54 mm times the scale', pg[0].pitch, 2.54 * f.boards[0].k, 0.03);
+is('enlarged PDF: no 50 mm line', rule(pdfE).slice(0, 2).join('|'), '0|0');
+const shadow = await page.evaluate(() => { const s = document.querySelectorAll('#printout .pp-board')[1]; return { n: +s.querySelector('[data-shadows]').dataset.shadows, ids: s.querySelectorAll('[data-shadowid]').length, links: s.querySelectorAll('[data-shadowlink]').length, joints: s.querySelectorAll('[data-joint]').length }; });
+is('the printed copper side has a shadow and an ID for each part', shadow.n > 0 && shadow.ids === shadow.n && shadow.joints > 0, true);
+// to scale, copper side, all boards: real size and the 50 mm line
+await page.emulateMedia({ media: 'screen' }); await page.click('#printbtn');
+is('the box remembers the last choice', await page.evaluate(() => ['pr-size', 'pr-side', 'pr-boards'].map(n => document.querySelector('.pop [data-f=' + n + '][aria-checked=true]').dataset.v).join('|')), 'big|both|this');
+await page.click('.pop [data-f=pr-size][data-v=scale]'); await page.click('.pop [data-f=pr-side][data-v=copper]'); await page.click('.pop [data-f=pr-boards][data-v=all]');
+await page.click('[data-p=pr-print]'); await page.emulateMedia({ media: 'print' }); f = await facts();
+is('to scale, copper, all: four copper pages at scale 1', f.boards.length + '|' + f.boards.every(b => b.k === 1), '4|true');
+const pdfC = path.join(out, 'scale-copper.pdf'); await page.pdf({ path: pdfC, preferCSSPageSize: true }); pg = measure(pdfC);
+pg.slice(0, 4).forEach((p, i) => is('copper PDF page ' + (i + 1) + ': 2.54 mm from hole to hole', p.pitch, 2.54));
+const rl = rule(pdfC);
+rl.slice(0, 4).forEach((v, i) => near('copper PDF page ' + (i + 1) + ': the check line is 50 mm', v, 50, 0.05));
+is('each board is one page, with the line on it', pg.slice(0, 4).every((p, i) => p.marks > 5 && p.text.includes('Board ' + (i + 1) + ' of 4')), true);
+await page.evaluate(() => { PL.printOpt.size = 'scale'; PL.printOpt.side = 'top'; PL.printOpt.boards = 'all'; });
 console.log('     biggest board: ' + (big.turn ? 'turned' : 'upright') + ', ' + big.w.toFixed(0) + ' x ' + big.h.toFixed(0) + ' mm, scale ' + big.k);
 
 // ---- Save the picture

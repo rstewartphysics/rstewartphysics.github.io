@@ -616,30 +616,51 @@
     host.setAttribute("aria-label", "Board " + state.board + ": " + B().name + ", " + B().rows + " tracks by " + B().cols + " holes, component side");
     if (keep) setZoom(state.zoom); else { openZoom(); $("pl-sheet").scrollTo(0, 0); }
   }
-  /* The copper side is the same board turned over left to right: what the pupil sees when soldering.  A view only. */
-  function drawCopper(keep) {
-    var b = B(), rows = b.rows, cols = b.cols, X = function (c) { return (cols - c) * P; }, o = [], joints = {}, cuts = {}, host = $("pl-board");
+  /* The copper side is the same board turned over left to right: what the pupil sees when soldering.  A view only.
+     Each part shows through as a faint mirrored shadow in its real place, with its ID, and each link as a faint
+     line, so a joint can be matched to its part (teacher, 22 Dec 2026).  Copper, cuts and joints are drawn on top. */
+  function copperDraw(bi) {
+    var m = state.model, b = m.boards[bi], pbd = state.proj.boards[bi], rows = b.rows, cols = b.cols, X = function (c) { return (cols - c) * P; }, o = [], top = [], joints = {}, cuts = {};
     b.top.cuts.forEach(function (k) { cuts[k] = 1; });
-    var m = state.model;
-    Object.keys(m.pins).forEach(function (id) { var q = m.pins[id]; if (q.board === state.board && q.hole) joints[hid(q.hole)] = q.hole; });
-    pb().links.forEach(function (l) { [l.a, l.b].forEach(function (r) { var h = parse(r); joints[hid(h)] = h; }); });
-    (pb().offBoard || []).forEach(function (x) { x.leads.forEach(function (l) { if (l.at) { var h = parse(l.at); joints[hid(h)] = h; } }); });
-    (pb().testpoints || []).forEach(function (t) { var h = parse(t.at); joints[hid(h)] = h; });
+    Object.keys(m.pins).forEach(function (id) { var q = m.pins[id]; if (q.board === bi + 1 && q.hole) joints[hid(q.hole)] = q.hole; });
+    pbd.links.forEach(function (l) { [l.a, l.b].forEach(function (r) { var h = parse(r); joints[hid(h)] = h; }); });
+    (pbd.offBoard || []).forEach(function (x) { x.leads.forEach(function (l) { if (l.at) { var h = parse(l.at); joints[hid(h)] = h; } }); });
+    (pbd.testpoints || []).forEach(function (t) { var h = parse(t.at); joints[hid(h)] = h; });
     for (var r = 0; r < rows; r++) {
       var L = SBD.rowLetter(r);
       o.push('<rect x="' + (-P / 2) + '" y="' + (r * P - 9) + '" width="' + (cols * P) + '" height="18" rx="3" fill="#c98f52"/>');
       o.push('<text x="' + (-P - 2) + '" y="' + (r * P + 4) + '" class="cl">' + L + '</text><text x="' + (cols * P - P / 2 + 12) + '" y="' + (r * P + 4) + '" class="cl">' + L + "</text>");
       for (var c = 1; c <= cols; c++) {
-        if (cuts[hid({ r: r, c: c })]) o.push('<rect x="' + (X(c) - 8) + '" y="' + (r * P - 10) + '" width="16" height="20" fill="#fbfdfc"/><path d="M' + (X(c) - 5) + " " + (r * P - 5) + "l10 10M" + (X(c) + 5) + " " + (r * P - 5) + 'l-10 10" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round"/>');
-        else o.push('<circle cx="' + X(c) + '" cy="' + (r * P) + '" r="3" fill="#fbfdfc"/>');
+        if (cuts[hid({ r: r, c: c })]) top.push('<rect x="' + (X(c) - 8) + '" y="' + (r * P - 10) + '" width="16" height="20" fill="#fbfdfc"/><path data-ccut="' + SBD.rowLetter(r) + c + '" d="M' + (X(c) - 5) + " " + (r * P - 5) + "l10 10M" + (X(c) + 5) + " " + (r * P - 5) + 'l-10 10" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round"/>');
+        else top.push('<circle cx="' + X(c) + '" cy="' + (r * P) + '" r="3" fill="#fbfdfc"/>');
       }
     }
     for (c = 1; c <= cols; c++) if (c === 1 || c % 5 === 0 || c === cols) o.push('<text x="' + X(c) + '" y="-19" class="cl">' + c + "</text>");
     Object.keys(joints).forEach(function (k) { var h = joints[k];
-      o.push('<circle cx="' + X(h.c) + '" cy="' + (h.r * P) + '" r="7" fill="#c3c9cd" stroke="#6b7a72" stroke-width="1.2"/><circle cx="' + X(h.c) + '" cy="' + (h.r * P) + '" r="2" fill="#4b565c"/>'); });
-    state.w = cols * P + 2 * P + 24; state.h = rows * P + P + 30;
-    host.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (-P - 24) + " -40 " + state.w + " " + state.h + '"><rect x="' + (-P - 24) + '" y="-40" width="' + state.w + '" height="' + state.h + '" fill="#fbfdfc"/><style>.cl{font:700 11px ui-sans-serif,system-ui,Helvetica,sans-serif;fill:#6b7a72;text-anchor:middle}</style>' + o.join("") + "</svg>";
-    host.setAttribute("aria-label", "Board " + state.board + ": " + b.name + ", copper side, seen from below. " + Object.keys(joints).length + " solder joints, " + Object.keys(cuts).length + " track cuts");
+      top.push('<circle data-joint="' + SBD.rowLetter(h.r) + h.c + '" cx="' + X(h.c) + '" cy="' + (h.r * P) + '" r="7" fill="#c3c9cd" stroke="#6b7a72" stroke-width="1.2"/><circle cx="' + X(h.c) + '" cy="' + (h.r * P) + '" r="2" fill="#4b565c"/>'); });
+    /* the shadows: the component side's own drawings, mirrored and faint */
+    var doc = new DOMParser().parseFromString(SBD.projectRender.board(m, bi + 1, { scale: 1, shortPads: true }).svg, "image/svg+xml"), ser = new XMLSerializer(), sh = "", ids = "";
+    var defs = doc.querySelector("defs"), bodies = [].map.call(doc.querySelectorAll("[data-body]"), function (g) { return ser.serializeToString(g); }).join("");
+    sh += '<g class="pl-shadow" data-shadows="' + pbd.parts.filter(function (x) { return x.footprint !== "term-1"; }).length + '" transform="translate(' + ((cols - 1) * P) + ' 0) scale(-1 1)" opacity="0.34" style="filter:grayscale(1)">' + bodies +
+      pbd.links.map(function (l) { var a = parse(l.a), z = parse(l.b); return '<line data-shadowlink="' + l.a + "-" + l.b + '" x1="' + ((a.c - 1) * P) + '" y1="' + (a.r * P) + '" x2="' + ((z.c - 1) * P) + '" y2="' + (z.r * P) + '" stroke="#10223a" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="7 5"/>'; }).join("") + "</g>";
+    pbd.parts.forEach(function (x) {
+      if (x.footprint === "term-1") return;
+      var cs = cellsFor(x), hs = cs.pins.map(function (q) { return q.hole; }).concat(cs.body), cx = 0, cy = 0, minR = 99;
+      hs.forEach(function (h) { cx += X(h.c); cy += h.r * P; minR = Math.min(minR, h.r); });
+      cx /= hs.length; cy /= hs.length;
+      var tall = hs.some(function (h) { return h.r !== hs[0].r; });
+      ids += '<text data-shadowid="' + esc(x.id) + '" x="' + (tall ? cx + P * 0.75 : cx).toFixed(1) + '" y="' + (tall ? cy + 4 : minR * P - 13).toFixed(1) + '" class="si"' + (tall ? ' text-anchor="start"' : "") + ">" + esc(x.id) + "</text>";
+    });
+    var w = cols * P + 2 * P + 24, h = rows * P + P + 30;
+    return { w: w, h: h, joints: Object.keys(joints).length, cuts: Object.keys(cuts).length,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="' + (-P - 24) + " -40 " + w + " " + h + '" data-copper="' + (bi + 1) + '">' + (defs ? ser.serializeToString(defs) : "") +
+        '<rect x="' + (-P - 24) + '" y="-40" width="' + w + '" height="' + h + '" fill="#fbfdfc"/><style>.cl{font:700 11px ui-sans-serif,system-ui,Helvetica,sans-serif;fill:#6b7a72;text-anchor:middle}' +
+        ".si{font:800 11.5px ui-sans-serif,system-ui,Helvetica,sans-serif;fill:#10223a;text-anchor:middle;paint-order:stroke;stroke:#fbfdfc;stroke-width:3.5px;stroke-linejoin:round}</style>" + o.join("") + sh + top.join("") + ids + "</svg>" };
+  }
+  function drawCopper(keep) {
+    var b = B(), r = copperDraw(state.board - 1), host = $("pl-board");
+    state.w = r.w; state.h = r.h; host.innerHTML = r.svg;
+    host.setAttribute("aria-label", "Board " + state.board + ": " + b.name + ", copper side, seen from below. " + r.joints + " solder joints, " + r.cuts + " track cuts. Each part shows through as a faint shadow with its ID.");
     if (keep) setZoom(state.zoom); else { openZoom(); $("pl-sheet").scrollTo(0, 0); }
   }
   function flip() {
@@ -655,7 +676,7 @@
     state.zoomAll = Math.max(Math.min(0.1, allFit()), Math.min(ZMAX, z));
     var w = (state.aw * state.zoomAll).toFixed(1), h = (state.ah * state.zoomAll).toFixed(1);
     svg.setAttribute("width", w); svg.setAttribute("height", h); svg.style.width = w + "px"; svg.style.height = h + "px";
-    svg.style.setProperty("--tf", Math.min(34, Math.max(20, 15 / state.zoomAll)).toFixed(1) + "px");      // board names stay readable when zoomed out
+    svg.style.setProperty("--tf", Math.min(52, Math.max(20, 15 / state.zoomAll)).toFixed(1) + "px");      // board names stay readable when zoomed out
     $("zout").textContent = Math.round(state.zoomAll * 100) + "%";
   }
   function drawAll(keep) {
@@ -684,7 +705,7 @@
   function hint() {
     var t = state.tool, s, stop = false, extra = "";
     if (state.view === "all") s = "All boards, in signal order. Drag to move along. Pick a board to open it.";
-    else if (state.side === "copper") s = "Copper side, seen from below. Parts cannot be moved on this side.";
+    else if (state.side === "copper") s = "Copper side, seen from below. The faint shapes are the parts. Nothing can be moved on this side.";
     else if (!t && state.sel && state.sel.t === "track") s = "Track picked. The Details on the right show what it joins.";
     else if (!t) s = isEmpty() ? "Pick a part in Components. Then pick a hole on the board." : state.sel ? "Use the bar beside it, or the Details on the right." : "Pick a part on the board to change it.";
     else {
@@ -1488,37 +1509,64 @@
      Every board at true size: one drawing unit is 2.54 / P mm.  A board too wide for the page is turned on its
      side on the same portrait sheet, because a landscape page is not something every browser will give.
      Every board page and every saved picture carries the planning-copy mark right across it. */
-  var MM = 2.54 / P, PAGE_W = 186, PAGE_H = 236, MARK = "Planning copy, not for hand-in";
+  var MM = 2.54 / P, PAGE_W = 186, PAGE_H = 236, RULE_H = 12, BIG_MAX = 5, MARK = "Planning copy, not for hand-in";
   function markTexts(x0, y0, w, h, fs) {
     var d = Math.sqrt(w * w + h * h), cx = x0 + w / 2, cy = y0 + h / 2, dy = fs * 4.2, dx = fs * 17, o = [], i = 0;
     for (var y = cy - d / 2; y <= cy + d / 2; y += dy, i++) for (var x = cx - d / 2 - (i % 2 ? dx / 2 : 0); x <= cx + d / 2; x += dx)
       o.push('<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '">' + MARK + "</text>");
     return '<g class="pl-mark" transform="rotate(-24 ' + cx.toFixed(1) + " " + cy.toFixed(1) + ')" font-family="Trebuchet MS,Helvetica,Arial,sans-serif" font-size="' + fs + '" font-weight="700" fill="#000" fill-opacity=".13">' + o.join("") + "</g>";
   }
-  function printPop() {
-    var nb = state.model.boards.length, n = SBD.project.check(state.model).messages.length;
+  /* The Print box (teacher, 22 Dec 2026): to scale or enlarged, either side or both, this board or all.
+     It says what will come out, and how big. */
+  function printPlan() {
+    var m = state.model, o = printOpt, list = m.boards.length > 1 && o.boards === "this" ? [state.board - 1] : m.boards.map(function (b, i) { return i; });
+    var sides = o.side === "both" ? ["top", "copper"] : [o.side], pages = [];
+    list.forEach(function (i) { sides.forEach(function (sd) { pages.push({ i: i, side: sd }); }); });
+    return { list: list, sides: sides, pages: pages };
+  }
+  function printSize(i, side) {            // how one board page comes out: mm on the paper, its scale and whether it is turned
+    var r = side === "copper" ? copperDraw(i) : SBD.projectRender.board(state.model, i + 1, { scale: 1, shortPads: true });
+    var w = r.w * MM, h = r.h * MM, ph = PAGE_H - (printOpt.size === "scale" ? RULE_H : 0), up = Math.min(PAGE_W / w, ph / h), side2 = Math.min(PAGE_W / h, ph / w), turn, k;
+    if (printOpt.size === "scale") { turn = w > PAGE_W; k = Math.min(1, turn ? side2 : up); }
+    else { turn = side2 > up * 1.02; k = Math.min(BIG_MAX, turn ? side2 : up); }
+    return { r: r, w: w, h: h, turn: turn, k: k };
+  }
+  function printPop(keep) {
+    var m = state.model, nb = m.boards.length, n = SBD.project.check(m).messages.length, o = printOpt, old = $("pr-name"), name = keep && old ? old.value : state.proj.name || "";
+    var plan = printPlan(), sideWords = o.side === "both" ? "both sides" : o.side === "copper" ? "copper side" : "component side";
+    var each = plan.list.map(function (i) { var b = m.boards[i], z = printSize(i, plan.sides[0]);
+      return "<li><b>" + esc(b.name) + ":</b> " + (o.size === "scale"
+        ? (z.k < 1 ? "too big for the page at real size, so it prints at " + Math.round(z.k * 100) + "%" : "real size, " + Math.round(b.cols * 2.54) + " mm by " + Math.round(b.rows * 2.54) + " mm")
+        : (Math.round(z.k * 10) / 10) + " times real size, " + Math.round(b.cols * 2.54 * z.k) + " mm by " + Math.round(b.rows * 2.54 * z.k) + " mm") + (z.turn ? ", turned on its side" : "") + "</li>"; }).join("");
     showPop("print", $("printbtn"), '<h2 id="pop-h">Print planning copy</h2>' +
-      '<label for="pr-name">Your name (prints at the foot of each page)</label><input type="text" id="pr-name" value="' + esc(state.proj.name || "") + '" maxlength="40" autocomplete="off">' +
-      '<span class="lab">What prints</span><ul class="plist"><li>' + (nb === 1 ? "1 board" : nb + " boards") + " at true size, component side (" + (nb === 1 ? "1 page" : nb + " pages") + ")</li>" +
+      seg("pr-size", "Size on the paper", [["scale", "To scale", "real size, to lay the board on"], ["big", "Enlarged", "fills the page, to mark up"]], o.size, null, "col2") +
+      seg("pr-side", "Which side", [["top", "Component side"], ["copper", "Copper side"], ["both", "Both sides"]], o.side) +
+      (nb > 1 ? seg("pr-boards", "Which boards", [["this", "This board", B().name], ["all", "All " + nb + " boards"]], o.boards, null, "col2") : "") +
+      '<div class="getbox" id="pr-get" aria-live="polite"><b>What you will get</b><ul class="plist"><li>' + (plan.list.length === 1 ? "1 board" : plan.list.length + " boards") + (o.size === "scale" ? " to scale" : " enlarged") + ", " + sideWords +
+      " (" + (plan.pages.length === 1 ? "1 page" : plan.pages.length + " pages") + ")</li>" + each +
+      (o.size === "scale" ? "<li>To scale means 2.54 mm from hole to hole. A 50 mm check line prints on each board page.</li>" : "") +
       "<li>Components list</li><li>Connections and wires</li>" + (allTps(state.proj).length ? "<li>Testing table</li>" : "") +
-      "<li>Checks: " + (n ? n + (n === 1 ? " problem" : " problems") + " found" : "no problems found") + "</li></ul>" +
-      '<p>A4 paper. Every board page says "' + MARK + '".</p>' +
-      '<p class="note">Keep the print scale at 100%, so the boards print at true size.</p>' +
+      "<li>Checks: " + (n ? n + (n === 1 ? " problem" : " problems") + " found" : "no problems found") + "</li></ul></div>" +
+      '<label for="pr-name">Your name (prints at the foot of each page)</label><input type="text" id="pr-name" value="' + esc(name) + '" maxlength="40" autocomplete="off">' +
+      '<p class="note">A4 paper. ' + (o.size === "scale" ? "Keep the print scale at 100%, so the boards print at real size. " : "") + 'Every board page says "' + MARK + '".</p>' +
       '<div class="row end"><button type="button" class="btn" data-b="cancel">Cancel</button><button type="button" class="btn" data-p="pr-pic" title="Save a picture of ' + esc(B().name) + '">Save the picture</button>' +
-      '<button type="button" class="btn primary" data-p="pr-print">' + ic("print") + "Print</button></div>", "#pr-name");
+      '<button type="button" class="btn primary" data-p="pr-print">' + ic("print") + "Print</button></div>", keep ? null : "#pr-name");
   }
   function printFoot() {
     var p = state.proj, d = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     return [esc(p.title || "Untitled project"), p.name ? esc(p.name) : "", "Printed " + d, "Made with the Board Planner, mrstewartphysics.co.uk"].filter(Boolean).join(" &middot; ");
   }
-  function printBoard(i, foot) {
-    var m = state.model, b = m.boards[i], r = SBD.projectRender.board(m, i + 1, { scale: 1, shortPads: true });
-    var w = r.w * MM, h = r.h * MM, turn = w > PAGE_W, k = Math.min(1, PAGE_W / (turn ? h : w), PAGE_H / (turn ? w : h));
+  function printBoard(i, foot, side, n, of) {
+    var m = state.model, b = m.boards[i], z = printSize(i, side), k = z.k, w = z.w, h = z.h, turn = z.turn, scale = printOpt.size === "scale";
     var mm = function (v) { return (v * k).toFixed(2) + "mm"; };
-    var svg = r.svg.replace(/ width="[^"]*" height="[^"]*"/, ' width="' + mm(w) + '" height="' + mm(h) + '"' + (turn ? ' style="transform:translateX(' + mm(h) + ') rotate(90deg)"' : ""));
-    return '<section class="pp pp-board" data-k="' + k.toFixed(4) + '"' + (turn ? " data-turn" : "") + '><p class="pp-head"><b>' + esc(state.proj.title || "Untitled project") + "</b> Board " + (i + 1) + " of " + m.boards.length + ": " + esc(b.name) +
-      ". " + b.rows + " tracks by " + b.cols + " holes. Component side. " + (k < 1 ? "Printed at " + Math.round(k * 100) + "% of true size, to fit the page." : "True size: 2.54 mm from hole to hole.") +
-      (turn ? " Turned on its side to fit the page." : "") + '</p><div class="pp-body"><div class="pp-draw" style="width:' + mm(turn ? h : w) + ";height:" + mm(turn ? w : h) + '">' + svg + "</div>" +
+    var svg = z.r.svg.replace(/ width="[^"]*" height="[^"]*"/, ' width="' + mm(w) + '" height="' + mm(h) + '"' + (turn ? ' style="transform:translateX(' + mm(h) + ') rotate(90deg)"' : ""));
+    var sizeWords = scale ? (k < 1 ? "Printed at " + Math.round(k * 100) + "% of real size, to fit the page." : "To scale: 2.54 mm from hole to hole.")
+      : "Enlarged: " + (Math.round(k * 10) / 10) + " times real size, " + (2.54 * k).toFixed(1) + " mm from hole to hole.";
+    var rule = scale && k === 1 ? '<div class="pp-rule"><svg width="54mm" height="6mm" viewBox="0 0 54 6" aria-hidden="true"><path d="M2 3h50M2 .5v5M52 .5v5M27 1.5v3" fill="none" stroke="#000" stroke-width=".3"/></svg>' +
+      "<span>Check line: 50 mm. If it measures something else, print again with the scale at 100%.</span></div>" : "";
+    return '<section class="pp pp-board" data-k="' + k.toFixed(4) + '" data-side="' + side + '" data-size="' + printOpt.size + '"' + (turn ? " data-turn" : "") + '><p class="pp-head"><b>' + esc(state.proj.title || "Untitled project") + "</b> Board " + (i + 1) + " of " + m.boards.length + ": " + esc(b.name) +
+      ". " + b.rows + " tracks by " + b.cols + " holes. " + (side === "copper" ? "Copper side, seen from below. The faint shapes are the parts on the other side. " : "Component side. ") + sizeWords +
+      (turn ? " Turned on its side to fit the page." : "") + '</p><div class="pp-body"><div class="pp-draw" style="width:' + mm(turn ? h : w) + ";height:" + mm(turn ? w : h) + '">' + svg + "</div>" + rule +
       '<svg class="pp-wm" aria-hidden="true">' + markTexts(0, 0, 720, 920, 22) + '</svg></div><p class="pp-foot">' + foot + "</p></section>";
   }
   function printLists(foot) {
@@ -1544,7 +1592,7 @@
   function buildPrint() {
     if (!state.model) return;
     var foot = printFoot();
-    $("printout").innerHTML = state.model.boards.map(function (b, i) { return printBoard(i, foot); }).join("") + printLists(foot);
+    $("printout").innerHTML = printPlan().pages.map(function (pg) { return printBoard(pg.i, foot, pg.side); }).join("") + printLists(foot);
   }
   function pictureName() { return fileName().replace(/ - Board Planner\.json$/, " - " + B().name.replace(/[\\\/:*?"<>|]+/g, " ") + " - Board Planner.svg"); }
   function pictureText() {
@@ -1583,7 +1631,7 @@
       var ts = [].slice.call($("tabs").querySelectorAll("[role=tab]")), i = ts.indexOf(document.activeElement); if (i < 0) return;
       var n = ts[(i + (e.key === "ArrowRight" ? 1 : ts.length - 1)) % ts.length]; e.preventDefault(); e.stopPropagation(); openBoard(n.dataset.board); $(n.id).focus();
     });
-    $("under").addEventListener("click", function (e) { var b = e.target.closest("svg[data-board]"); if (b && !dragged) openBoard(b.getAttribute("data-board")); });
+    $("under").addEventListener("click", function (e) { var b = e.target.closest("[data-board]"); if (b && !dragged) openBoard(b.getAttribute("data-board")); });
     $("zoom").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return;
       if (b.dataset.z === "fit") zoomFit();
       else if (state.view === "all") setAllZoom(state.zoomAll * (b.dataset.z > 0 ? 1.25 : 0.8));
@@ -1627,7 +1675,11 @@
       var r = e.target.closest && e.target.closest("[role=radio]"), g = r && r.closest("[role=radiogroup]"), d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
       if (!g || !d) return;
       var all = [].slice.call(g.querySelectorAll("[role=radio]")), nx = all[(all.indexOf(r) + d + all.length) % all.length];
-      e.preventDefault(); e.stopPropagation(); nx.focus();
+      e.preventDefault(); e.stopPropagation();
+      if (nx.closest(".swpop")) { nx.focus(); return; }                 // a pop-up of swatches closes on a pick: there the arrows only move
+      /* as with radio buttons, moving picks.  The panel is drawn again, so focus goes back to the same option. */
+      var q = '[role=radio][data-f="' + nx.dataset.f + '"][data-v="' + nx.dataset.v + '"]' + (nx.dataset.pin ? '[data-pin="' + nx.dataset.pin + '"]' : ""), host = nx.closest("#info, #hint, #pop");
+      nx.click(); var again = host && host.querySelector(q); (again || nx).focus();
     }, true);
     $("hint").addEventListener("change", function (e) { if (e.target.id === "pl-type") retype(+e.target.value); });
     $("info").addEventListener("change", function (e) { if (e.target.dataset.f) fieldChange(e.target); });
@@ -1744,6 +1796,6 @@
   /* PL: for the tests, and for trying things in the console. */
   window.PL = { state: state, drawn: drawn, sym: sym, setProject: setProject, openBoard: openBoard, setZoom: setZoom, example: loadExample,
     xy: function (r) { var h = parse(r), svg = $("pl-board").firstElementChild, p = new DOMPoint((h.c - 1) * P, h.r * P).matrixTransform(svg.getScreenCTM()); return { x: p.x, y: p.y }; },
-    pick: function (r) { boardClick(parse(r), null); }, store: function () { return store; }, openFileText: openFileText, buildPrint: buildPrint, pageRoom: function (w, h) { PAGE_W = w; PAGE_H = h; }, pictureText: pictureText, pictureName: pictureName, fileText: fileText, fileName: fileName, fromOld: fromOld, place: startPlace, defFor: defFor, hits: hits, check: runCheck, flip: flip, tool: setTool, type: function (i) { retype(i); } };
+    pick: function (r) { boardClick(parse(r), null); }, store: function () { return store; }, openFileText: openFileText, buildPrint: buildPrint, printOpt: printOpt, copperDraw: copperDraw, fold: setFold, shown: function () { return shown; }, pageRoom: function (w, h) { PAGE_W = w; PAGE_H = h; }, pictureText: pictureText, pictureName: pictureName, fileText: fileText, fileName: fileName, fromOld: fromOld, place: startPlace, defFor: defFor, hits: hits, check: runCheck, flip: flip, tool: setTool, type: function (i) { retype(i); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
