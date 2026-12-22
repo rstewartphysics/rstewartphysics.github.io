@@ -873,6 +873,14 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   Technology Solutions Limited). Past-paper questions and figures © Qualifications Scotland (SQA),
   reproduced for educational use: N5 Engineering Science 2021 Q12(c); 2022 Q15(b), Q15(c); 2024 Q3(a); 2025 Q8(a), Q8(d); and
   2026 Q14(b), each named on its deck's Credits slide and on the booklet's last page.
+- **S3 Engineering Science *Lesson slides, Booklet 7 Mechanisms and Structures*** (added 22 December 2026) —
+  `classes/s3-engineering/slides.html`, the Booklet 7 deck PDFs L1 to L11 (L1A to L9A practice and build lessons; no L6),
+  each with and without answers, in `assets/engineering-science/s3/mechanisms/slides/`. Slides and drawings by R Stewart.
+  Kit photos: R Stewart, Berwickshire High School Fischertechnik kit, November 2026. Simulator screenshots: NoGrindSim V2
+  and NoStressSim V3 by Peter Strain (NoStrainSims), free and open to all. Extensions link to (do not copy) Engineering
+  Science Scotland course notes; the answers password is left off the web copies. L1A shows the poster frame of the
+  YouTube video "Types of Motion" (Jim Made a Thing), linked, not copied. Past-paper questions and figures © Qualifications
+  Scotland (SQA), reproduced for educational use: N5 Engineering Science 2014 Q8, Q9; 2015 Q9(a); 2016 Q5; 2018 Q3 (photograph in the paper: Sergiy Zavgorodny/Shutterstock.com), Q6, Q11(a) (photograph in the paper: Byelikova Oksana/Shutterstock.com); 2019 Q2, Q12(c); 2021 Q6(a), Q11(a); 2022 Q3, Q7; 2023 Q6(b); 2024 Q6(a), Q7; 2025 Q5; 2026 Q6, Q8(e), Q14(c); and Specimen (2017) Q14(a) (photographs in the paper: Keith Publicover/shutterstock.com; rawcaptured photography/shutterstock.com), each named on its deck's Credits slide.
 
 - **N5 Engineering Science *Booklet 6, Pneumatics*** (added 12 November 2026) —
   `assets/engineering-science/national-5/06-pneumatics/n5-engineering-booklet-6-pneumatics.pdf`, linked from
