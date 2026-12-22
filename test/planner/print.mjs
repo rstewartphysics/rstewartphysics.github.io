@@ -138,7 +138,8 @@ console.log('     biggest board: ' + (big.turn ? 'turned' : 'upright') + ', ' + 
 
 // ---- Save the picture
 await page.emulateMedia({ media: 'screen' });
-await page.evaluate(() => PL.example()); await page.waitForFunction(() => PL.state.proj.boards.length === 4); await page.evaluate(() => PL.openBoard(2));
+// wait for the example itself: the project open before it can have four boards too
+await page.evaluate(() => PL.example()); await page.waitForFunction(() => /^Light alarm/.test(PL.state.proj.title) && PL.state.proj.boards.length === 4); await page.evaluate(() => PL.openBoard(2));
 await page.click('#printbtn');
 const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-p=pr-pic]')]);
 is('the picture file name', dl.suggestedFilename(), 'Light alarm (example) - Sensor - Board Planner.svg');

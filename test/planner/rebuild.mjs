@@ -103,12 +103,13 @@ for (const name of names) {
     const chk = m => { const c = SBD.project.check(m); return c.messages.map(x => x.rule + ' ' + (x.msg || x.text || '')).sort(); };
     return { want: a.length, got: b.length, missing: a.filter(x => b.indexOf(x) < 0), extra: b.filter(x => a.indexOf(x) < 0), errors: got.errors.map(e => e.msg),
              parts: [Object.keys(want.parts).length, Object.keys(got.parts).length],
+             cols: [JSON.stringify(file.boards.map(b => b.links.map(l => l.a + '-' + l.b + ' ' + (l.colour || 'blue')).sort())), JSON.stringify(PL.state.proj.boards.map(b => b.links.map(l => l.a + '-' + l.b + ' ' + (l.colour || 'blue')).sort()))],
              tps: [JSON.stringify(file.boards.map(b => (b.testpoints || []).map(t => t.id + ' ' + t.at).sort())), JSON.stringify(PL.state.proj.boards.map(b => (b.testpoints || []).map(t => t.id + ' ' + t.at).sort()))], checksWant: chk(want), checksGot: chk(got), undo: PL.state.undo.length };
   }, file);
-  const ok = !res.missing.length && !res.extra.length && !res.errors.length && !log.length && res.parts[0] === res.parts[1] && res.tps[0] === res.tps[1];
+  const ok = !res.missing.length && !res.extra.length && !res.errors.length && !log.length && res.parts[0] === res.parts[1] && res.tps[0] === res.tps[1] && res.cols[0] === res.cols[1];
   if (!ok) bad++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${res.got} nets of ${res.want}, ${res.parts[1]} parts of ${res.parts[0]}, checks ${res.checksGot.length} (file ${res.checksWant.length})`);
-  if (!ok) console.log(JSON.stringify({ missing: res.missing.slice(0, 6), extra: res.extra.slice(0, 6), errors: res.errors, log, tps: res.tps[0] === res.tps[1] ? 'same' : res.tps }, null, 1));
+  if (!ok) console.log(JSON.stringify({ missing: res.missing.slice(0, 6), extra: res.extra.slice(0, 6), errors: res.errors, log, tps: res.tps[0] === res.tps[1] ? 'same' : res.tps, linkColours: res.cols[0] === res.cols[1] ? 'same' : res.cols }, null, 1));
   if (JSON.stringify(res.checksGot) !== JSON.stringify(res.checksWant)) console.log('  checks differ:', JSON.stringify({ file: res.checksWant.filter(x => !res.checksGot.includes(x)).slice(0, 4), built: res.checksGot.filter(x => !res.checksWant.includes(x)).slice(0, 4) }));
   if (process.env.SAVE) fs.writeFileSync(path.join(process.env.SAVE, name + '.built.json'), await ev(() => JSON.stringify(PL.state.proj, null, 1)));
   await page.close();
