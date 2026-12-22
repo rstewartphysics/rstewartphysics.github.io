@@ -413,6 +413,42 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   2015 Section 1 Q17 and Q18;
   2019 Specimen Paper 1 Q20 and Q21,
   © Qualifications Scotland (SQA). Notes, drawings and other questions © R Stewart, 2026.
+- **Higher Physics *Current, potential difference, power and resistance* topic page** (past-paper images added 22 December 2026) —
+  `classes/higher/electricity/current-pd-power-resistance.html`. Question and marking images `assets/higher/sqa-*`:
+  2026 Paper 1 Q22 and Q23;
+  2025 Paper 1 Q20 and Paper 2 Q11(a) and (c);
+  2024 Paper 1 Q18 and Q19 and Paper 2 Q15(a) (photo: Sergey Ryzhov/shutterstock.com);
+  2023 Paper 1 Q20;
+  2022 Paper 1 Q20;
+  2019 Paper 1 Q23;
+  2018 Section 1 Q15 and Section 2 Q12(b);
+  2017 Section 2 Q14(b)(i);
+  2016 Section 1 Q18 and Section 2 Q11;
+  2015 Section 2 Q11(c)(i),
+  © Qualifications Scotland (SQA). Notes, drawings and other questions © R Stewart, 2026.
+- **Higher Physics *Electrical sources and internal resistance* topic page** (past-paper images added 22 December 2026) —
+  `classes/higher/electricity/electrical-sources-internal-resistance.html`. Question and marking images `assets/higher/sqa-*`:
+  2026 Paper 2 Q12;
+  2025 Paper 1 Q21 and Q22;
+  2024 Paper 1 Q20 and Paper 2 Q14;
+  2023 Paper 1 Q21 and Paper 2 Q12(a) and (b);
+  2022 Paper 1 Q21;
+  2019 Paper 2 Q12(a);
+  2019 Specimen Paper 1 Q24;
+  2017 Section 2 Q12;
+  2016 Section 1 Q19 and Section 2 Q12(a),
+  © Qualifications Scotland (SQA). Notes, drawings and other questions © R Stewart, 2026.
+- **Higher Physics *Semiconductors and p–n junctions* topic page** (past-paper images added 22 December 2026) —
+  `classes/higher/electricity/semiconductors-pn-junctions.html`. Question and marking images `assets/higher/sqa-*`:
+  2026 Paper 2 Q7(c);
+  2025 Paper 1 Q23 and Paper 2 Q13;
+  2024 Paper 1 Q23, Q24 and Q25 and Paper 2 Q15(b);
+  2023 Paper 1 Q23 and Paper 2 Q5(b)(ii);
+  2022 Paper 1 Q24;
+  2019 Paper 1 Q24 and Paper 2 Q14;
+  2018 Section 2 Q11(c);
+  2017 Section 1 Q19,
+  © Qualifications Scotland (SQA). Notes, drawings and other questions © R Stewart, 2026.
 - **Higher Physics *Special relativity* topic page** (added 11 November 2026) —
   `classes/higher/dynamic-universe/special-relativity.html`. Text, worked examples, practice questions and
   the train, light, light-clock, graph, spacecraft and muon drawings © R Stewart, 2026. No photos. The past-paper
@@ -1336,7 +1372,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     (`classes/adv/rotational-astrophysics/general-relativity.html`). Notes and diagrams © R Stewart.
     Past-paper questions and marking instructions © Qualifications Scotland (SQA). The General relativity
     slides name Institute of Physics Scotland and Perimeter Institute as authors of material used in class.
-  - Higher Physics Electricity: Monitoring and measuring a.c.
+  - Higher Physics Electricity: Monitoring and measuring AC
     (`classes/higher/electricity/monitoring-measuring-ac.html`), Current, p.d., power and resistance
     (`classes/higher/electricity/current-pd-power-resistance.html`), Electrical sources and internal
     resistance (`classes/higher/electricity/electrical-sources-internal-resistance.html`) and Semiconductors
