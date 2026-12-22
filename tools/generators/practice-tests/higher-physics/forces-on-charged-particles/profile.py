@@ -89,14 +89,6 @@ EXTRA_CSS = """
 .stmts li { margin:.15rem 0; }
 """
 
-CREDIT = ("Sources &amp; credits: questions are adapted from Higher Physics past papers, "
-          "reproduced and adapted for educational use — past papers and marking "
-          "instructions &copy; Qualifications Scotland (SQA). Numbers, particles and "
-          "contexts have been changed, and one question is original to this site. "
-          "Field and accelerator diagrams drawn for this site &copy; R Stewart, 2026. "
-          "R Stewart - November 2026.")
-
-
 def apply(meta):
     """Point the shared builder at Higher, for the test described by `meta`."""
     P.use(css="/assets/css/higher-physics.css?v=hp-20261014b",
@@ -115,7 +107,6 @@ def apply(meta):
           refs=[("Relationships you may need", REL_SHEET),
                 ("Data sheet — the values this test needs", DATA_SHEET)],
           split=(5, 13, 7),
-          credit=CREDIT,
           source_note="Higher Physics past papers",
           page_url="mrstewartphysics.co.uk/classes/higher/practice-tests/%s.html"
                    % meta["slug"],

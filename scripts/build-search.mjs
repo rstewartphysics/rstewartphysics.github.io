@@ -1,5 +1,7 @@
 // Builds the site-search index into _site/pagefind/ after `jekyll build`.
 //
+// It also writes _site/sitemap.xml from the same list of pages.
+//
 // Pages: every page Jekyll built is indexed from its <main>, unless _data/search.yml, its front
 // matter (search: false / sitemap: false), a robots noindex or a redirect leaves it out.
 // PDFs: only PDFs a searchable page links to are indexed, each as its own result, titled from
@@ -200,6 +202,8 @@ async function main() {
       `<span data-pagefind-meta="subject">${course.subject}</span>` +
       `<span data-pagefind-meta="type">${type}</span>` +
       [...course.levels, course.subject].map((v) => `<span data-pagefind-filter="course">${v}</span>`).join("") +
+      // search_top: the one word this page must come first for (site-search.js asks for it by this filter).
+      (p.m.top ? `<span data-pagefind-filter="top">${textEscape(p.m.top)}</span>` : "") +
       `</span>` +
       (doc.querySelector("main h1") ? "" : `<span hidden data-pagefind-weight="7">${textEscape(title)}</span>`) +
       (p.m.keywords ? `<span hidden data-pagefind-weight="5">${textEscape([].concat(p.m.keywords).join(" "))}</span>` : "");
@@ -264,6 +268,12 @@ async function main() {
   const w = await index.writeFiles({ outputPath: path.join(SITE, "pagefind") });
   if (w.errors.length) throw new Error(w.errors.join("\n"));
   await pagefind.close();
+
+  // The sitemap lists the same pages as search, so noindex pages, redirects and drafts stay out of both.
+  const host = (await readFile(path.join(SITE, "CNAME"), "utf8")).trim();
+  const locs = pages.map((p) => `  <url><loc>${textEscape(`https://${host}${encodeURI(p.url)}`)}</loc></url>`).sort();
+  await writeFile(path.join(SITE, "sitemap.xml"),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${locs.join("\n")}\n</urlset>\n`);
 
   // The manifest carries build-only flags; it is not part of the published site.
   await rm(manifestFile, { force: true });

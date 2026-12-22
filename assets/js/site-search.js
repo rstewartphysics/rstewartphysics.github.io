@@ -172,17 +172,22 @@
         return;
       }
       const opts = course ? { filters: { course: course } } : {};
-      return Promise.all(variants(q).map(function (v) { return pagefind.search(v, opts); }))
+      /* Pages marked search_top for exactly this word go first: "slides" is in hundreds of PDFs. */
+      const first = pagefind.search(q, { filters: Object.assign({ top: norm(q) }, opts.filters) });
+      return Promise.all([first].concat(variants(q).map(function (v) { return pagefind.search(v, opts); })))
         .then(function (sets) {
           if (mine !== seq) return;
           const byId = new Map();
+          const top = sets.shift().results.map(function (r) { return r.id; });
           sets.forEach(function (set) {
             (set && set.results || []).forEach(function (r) {
               const had = byId.get(r.id);
               if (!had || r.score > had.score) byId.set(r.id, r);
             });
           });
-          results = Array.from(byId.values()).sort(function (a, b) { return b.score - a.score; });
+          results = Array.from(byId.values()).sort(function (a, b) {
+            return top.includes(b.id) - top.includes(a.id) || b.score - a.score;
+          });
           shown = 0;
           list.innerHTML = "";
           return render(mine, q);

@@ -72,14 +72,6 @@ EXTRA_CSS = """
 .star-table th, .star-table td { border:1px solid var(--border-soft); padding:.3rem .6rem; text-align:left; }
 """
 
-CREDIT = ("Sources &amp; credits: questions are adapted from Advanced Higher Physics past "
-          "papers, reproduced and adapted for educational use — past papers and marking "
-          "instructions &copy; Qualifications Scotland (SQA). Stars, numbers and contexts "
-          "have been changed, and questions marked as original were written for this site. "
-          "H-R diagrams and spectra drawn for this site &copy; R Stewart, 2026. "
-          "R Stewart - November 2026.")
-
-
 def apply(meta, builder):
     """Point the shared builder at Advanced Higher, for the test in `meta`."""
     P.use(css="/assets/css/adv-higher-physics.css?v=ah-20261119a",
@@ -99,7 +91,6 @@ def apply(meta, builder):
                 ("Data sheet — the values this test needs", DATA_SHEET)],
           split=(5, 13, 7),
           decimal=".",
-          credit=CREDIT,
           source_note="Advanced Higher Physics past papers",
           page_url="mrstewartphysics.co.uk/classes/adv/practice-tests/%s.html"
                    % meta["slug"],

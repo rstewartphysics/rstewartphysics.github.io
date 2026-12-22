@@ -6,6 +6,8 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
 
 ## Original material (© R Stewart)
 
+Teachers may copy and adapt this for their own classes, with credit: see `LICENSE` (22 December 2026).
+
 - Notes, booklets, worked examples and page designs — unless credited otherwise on the page.
 - Page banners and section tiles — drawn by R Stewart, 2026: the subject's colour band and its
   mark. The AI-generated banner artwork used until November 2026 is retired.
@@ -1231,6 +1233,38 @@ open-licensed, or reproduced for educational use. The site-facing version of thi
   instructions 2014–2026 and the 2017 Specimen, reproduced for educational use, © Qualifications Scotland (SQA); each
   item is listed in its file's credits line. The Booklet 7a exam-style questions and example answers, and the topic
   marks, by R Stewart, November 2026.
+
+- **Pages whose credits moved here from the page foot** (22 December 2026)
+  - Advanced Higher Physics: Polarisation (`classes/adv/quanta-waves/polarisation.html`), Simple harmonic
+    motion (`classes/adv/quanta-waves/simple-harmonic-motion.html`) and General relativity
+    (`classes/adv/rotational-astrophysics/general-relativity.html`). Notes and diagrams © R Stewart.
+    Past-paper questions and marking instructions © Qualifications Scotland (SQA). The General relativity
+    slides name Institute of Physics Scotland and Perimeter Institute as authors of material used in class.
+  - Higher Physics Electricity: Monitoring and measuring a.c.
+    (`classes/higher/electricity/monitoring-measuring-ac.html`), Current, p.d., power and resistance
+    (`classes/higher/electricity/current-pd-power-resistance.html`), Electrical sources and internal
+    resistance (`classes/higher/electricity/electrical-sources-internal-resistance.html`) and Semiconductors
+    and p-n junctions (`classes/higher/electricity/semiconductors-pn-junctions.html`). Notes, drawings and
+    questions © R Stewart. Past papers and marking instructions named on the pages © Qualifications Scotland
+    (SQA).
+  - S3 and National 5 Physics Electricity 1: Circuits, symbols and meters
+    (`classes/s3-n5-physics/electricity-1/circuits-symbols-meters.html`), Resistance and Ohm's law
+    (`classes/s3-n5-physics/electricity-1/resistance-ohms-law.html`) and Combining resistors
+    (`classes/s3-n5-physics/electricity-1/combining-resistors.html`). The RS Electricity B1 booklet © R
+    Stewart, 2025. Circuit simulation by PhET Interactive Simulations, University of Colorado Boulder (CC BY
+    4.0). Videos © Mr Bell – Practical Electronics and The Other Mr Stewart (YouTube @mrstewartphysics), via
+    YouTube.
+  - Electricity 2 (`classes/s3-n5-physics/electricity-2.html`): the RS Electricity B2 booklet © R Stewart,
+    2025; past-paper-style questions by J Keegan, 2025, with permission. Electricity 3
+    (`classes/s3-n5-physics/electricity-3.html`): Block 3 practice questions by S Woodhouse, 2026, with
+    permission; the completed B3 booklet © R Stewart & S Woodhouse, 2026. Both link the Past Paper Finder by
+    Mr Davie (September 2026 update by Mr White). Past-paper questions © Qualifications Scotland (SQA).
+  - S3 Engineering Science: Pneumatics Lesson 1 (`classes/s3-engineering/pneumatics/practical-1.html`) and
+    Lesson 2 (`classes/s3-engineering/pneumatics/practical-2.html`) practicals. Circuits and kit steps adapted
+    from the Matrix CP2080 Pneumatics Essentials worksheets (© Matrix Technology Solutions Limited). Simulator
+    screenshots: NoPressureSim by Peter Strain (NoStrainSims). Drawings by R Stewart; the park is made up.
+    These pages and the Test 1 practice tests (`classes/s3-engineering/practice-test-a.html`) link to, and do
+    not copy, Engineering Science Scotland, by Sanderson, Kimber and Strain.
 
 ## Corrections
 

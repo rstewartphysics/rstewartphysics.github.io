@@ -224,7 +224,7 @@ def audit():
     # orphans / duplicates
     nav = set()
     for rel in docs:
-        if inbound[rel] == 0 and rel != "index.html":
+        if inbound[rel] == 0 and rel not in ("index.html", "404.html"):
             add(rel, "P2", "orphan", "no other page links here (may be reachable only via nav include/search/QR)")
     titles = collections.defaultdict(list)
     for r in inv: titles[r["title"]].append(r["path"])
