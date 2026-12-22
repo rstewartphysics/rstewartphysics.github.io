@@ -182,6 +182,74 @@ def check_section(d):
 '''
 
 
+def marks_total(items):
+    return sum(i["marks"] for i in items)
+
+
+def plural(n, word):
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
+def lesson_intro(d):
+    """Key area pages (N5 Engineering pare-back, 22 Dec 2026; rule 106): "lessons" in place of "paper2", one
+    section per booklet lesson with its own id, so a later split by lesson is a cut. The intro is the way in."""
+    rows = "".join(
+        f'<li><a href="{x["slides"]["href"]}" target="_blank" rel="noopener" aria-label="{esc(x["slides"]["aria"])}"><b>{x["code"]}</b> <span>{x["title"]}</span></a>'
+        f'<span class="ll-n">slides only (PDF)</span></li>' if not x["paper2"] else   # no exam question on this lesson yet
+        f'<li><a href="#{x["id"]}"><b>{x["code"]}</b> <span>{x["title"]}</span></a>'
+        f'<span class="ll-n">{plural(len(x["paper2"]), "question")}, {plural(marks_total(x["paper2"]), "mark")}</span></li>'
+        for x in d["lessons"])
+    return f'''<section class="panel" id="intro" aria-labelledby="intro-title">
+      <h2 id="intro-title">Find your lesson</h2>
+      <ul class="lesson-list">{rows}</ul>
+    </section>'''
+
+
+def lesson_sections(d):
+    out = []
+    for k, x in enumerate(x for x in d["lessons"] if x["paper2"]):
+        finder = '<a class="backlink" href="#intro"><span aria-hidden="true">↑</span> Find your lesson</a>'
+        pill = (f'<a class="top-pill" href="{x["slides"]["href"]}" target="_blank" rel="noopener" '
+                f'aria-label="{esc(x["slides"]["aria"])}">{x["slides"].get("label", x["code"] + " slides (PDF)")}</a>' if x.get("slides") else "")
+        items = "\n        ".join(p2(i, n) for n, i in enumerate(order(x["paper2"]), 1))
+        hint = ('\n      <p class="hint">Answer on paper first. Then open the marking and mark your own answer.</p>'
+                if k == 0 else "")
+        listing = f'''<div class="pp-list">
+        {items}
+      </div>'''
+        if d.get("lessons_closed"):   # long pages: each lesson opens from its own bar or from its link in the list
+            listing = (f'<details class="fold ll-fold"><summary>{plural(len(x["paper2"]), "question")}, '
+                       f'{plural(marks_total(x["paper2"]), "mark")}</summary><div class="fold-body">{listing}</div></details>')
+        out.append(f'''
+    <section class="panel pp-lesson" id="{x["id"]}" aria-labelledby="{x["id"]}-title">
+      <h2 id="{x["id"]}-title">{x["code"]} {x["title"]}</h2>{hint}
+      <div class="top-pills ll-top">{pill}{finder}</div>
+      {listing}
+      {finder}
+    </section>
+''')
+    return "".join(out)
+
+
+def booklet_answers(d):
+    """The booklet's own questions with their answers, closed, one fold per lesson."""
+    b = d.get("booklet")
+    if not b:
+        return ""
+    folds = "\n        ".join(
+        f'<details class="fold"><summary>{x["code"]} {x["title"]}</summary><div class="fold-body">'
+        + (x["html"] if "html" in x else
+           "<ol>" + "".join(f'<li>{i["q"]}<br><b>Answer:</b> {i["a"]}</li>' for i in x["qa"]) + "</ol>") + "</div></details>"
+        for x in b["lessons"])
+    return f'''
+    <section class="panel" id="booklet-answers" aria-labelledby="ba-title">
+      <h2 id="ba-title">Booklet answers</h2>
+      <p class="hint">{b["hint"]}</p>
+        {folds}
+    </section>
+'''
+
+
 def banner(d, c):
     if not c.get("eng_mark"):
         art = f' art="{c["art"]}"' if c.get("art") else ""
@@ -232,10 +300,12 @@ def answers_href(d):
 
 
 def page(d):
-    warm, mcs, p2s = order(d.get("warmup_mc", [])), order(d.get("mc", [])), order(d["paper2"])
+    by_lesson = d.get("lessons")
+    warm, mcs = order(d.get("warmup_mc", [])), order(d.get("mc", []))
+    p2s = [i for x in by_lesson for i in order(x["paper2"])] if by_lesson else order(d["paper2"])
     warm_p2 = order(d.get("warmup_p2", []))
     s = d["store"]
-    ican = "".join(f"<li>{x}</li>" for x in d["ican"])
+    ican = "".join(f"<li>{x}</li>" for x in d.get("ican", []))
     warm_html = "\n        ".join([mc(q, i) for i, q in enumerate(warm, 1)]
                                   + [p2(q, i) for i, q in enumerate(warm_p2, len(warm) + 1)])
     mc_html = "\n        ".join(mc(q, i) for i, q in enumerate(mcs, 1))
@@ -251,7 +321,7 @@ def page(d):
         '    </section>')
     xb = d.get("xb")
     # PP-2: with "xb", outside links come only from the resource map; keep_going keeps the site's own links
-    kg = [k for k in d["keep_going"] if not (xb and k.get("href", "").startswith("http"))]
+    kg = [k for k in d.get("keep_going", []) if not (xb and k.get("href", "").startswith("http"))]
     more = "".join(
         (f'<li><a class="try-link" href="{k["href"]}"{" target=" + chr(34) + "_blank" + chr(34) + " rel=" + chr(34) + "noopener" + chr(34) if k["href"].endswith(".pdf") else ""}>{esc(k["label"])}</a>'
          if xb and k.get("href") else
@@ -261,6 +331,9 @@ def page(d):
         + f'<span class="more-role">{esc(k["role"])}</span></li>'
         for k in kg)
     xb_html = (f'\n    {{% include external-block.html course="{xb["course"]}" area="{xb["area"]}" end=true %}}\n' if xb else "")
+    if xb and by_lesson:
+        xb_html = (f'\n    {{% include external-block.html course="{xb["course"]}" area="{xb["area"]}" spec="{xb.get("spec", "ALL")}" '
+                   f'mark=true title="{q(xb["title"])}" %}}\n')
     cred = "; ".join(d["credits"])
     n_mc = len(warm) + len(mcs)
     title_plain = strip_tags(d["title"])
@@ -286,6 +359,26 @@ def page(d):
       <div class="pp-list">
         {warm_html}
       </div>''' if warm_html else ""
+    intro_html = lesson_intro(d) if by_lesson else f'''<section class="panel" id="intro" aria-labelledby="intro-title">
+      <h2 id="intro-title">What this page practises</h2>
+      <ul class="ican">{ican}</ul>
+      <div class="top-pills">
+        {deck_pills}{"".join(f'{chr(10)}        <a class="top-pill" href="{x["href"]}"{" target=" + chr(34) + "_blank" + chr(34) + " rel=" + chr(34) + "noopener" + chr(34) if x.get("new_tab", True) else ""} aria-label="{esc(x["aria"])}">{x["label"]}</a>' for x in d.get("links", []))}
+      </div>
+    </section>'''
+    body_html = lesson_sections(d) if by_lesson else f'''    <section class="panel" id="paper2" aria-labelledby="p2-title">
+      <h2 id="p2-title">{c["p2_title"]}</h2>
+      <p class="hint{"" if p2s else " p2-note"}">{p2_hint}</p>{f'{chr(10)}      <p class="p2-tip">{d["p2_tip"]}</p>' if d.get("p2_tip") else ""}
+      <div class="pp-list">
+        {p2_html}
+      </div>
+    </section>
+
+    <section class="panel" id="more" aria-labelledby="more-title">
+      <h2 id="more-title">Keep going</h2>
+      <ul class="more-list">{more}</ul>
+    </section>'''
+    css_v = "pp-20261222" if by_lesson else "pp-20261124s3"
     return f'''---
 layout: none
 title: {json.dumps(title_plain + " — " + c["name"], ensure_ascii=False)}
@@ -308,7 +401,7 @@ search_keywords: {json.dumps(d["search_keywords"], ensure_ascii=False)}
   <script src="/assets/js/practice-page.js" defer></script>
 
   <link rel="stylesheet" href="{c["css"]}">
-  <link rel="stylesheet" href="/assets/css/practice-page.css?v=pp-20261124s3">{f'{chr(10)}  <link rel="stylesheet" href="{c["unit_css"]}">' if c.get("unit_css") else ""}{f'{chr(10)}  <link rel="stylesheet" href="{c.get("themes_css", "/assets/css/s3-themes.css")}">{chr(10)}  <link rel="stylesheet" href="/assets/css/site-ui.css">{chr(10)}  <script src="/assets/js/site-ui.js" defer></script>' if c.get("ui") else ""}
+  <link rel="stylesheet" href="/assets/css/practice-page.css?v={css_v}">{f'{chr(10)}  <link rel="stylesheet" href="{c["unit_css"]}">' if c.get("unit_css") else ""}{f'{chr(10)}  <link rel="stylesheet" href="{c.get("themes_css", "/assets/css/s3-themes.css")}">{chr(10)}  <link rel="stylesheet" href="/assets/css/site-ui.css">{chr(10)}  <script src="/assets/js/site-ui.js" defer></script>' if c.get("ui") else ""}
 
   <title>{title_plain} — {c["name"]}</title>
   {{% include site-head-icons.html %}}
@@ -324,31 +417,14 @@ search_keywords: {json.dumps(d["search_keywords"], ensure_ascii=False)}
       <a class="backlink" href="{c["lessons"]}#{d["lessons_anchor"]}"><span aria-hidden="true">←</span> {c.get("back_label", "Back to Lessons")}</a>
     </div>
 
-    <section class="panel" id="intro" aria-labelledby="intro-title">
-      <h2 id="intro-title">What this page practises</h2>
-      <ul class="ican">{ican}</ul>
-      <div class="top-pills">
-        {deck_pills}{"".join(f'{chr(10)}        <a class="top-pill" href="{x["href"]}"{" target=" + chr(34) + "_blank" + chr(34) + " rel=" + chr(34) + "noopener" + chr(34) if x.get("new_tab", True) else ""} aria-label="{esc(x["aria"])}">{x["label"]}</a>' for x in d.get("links", []))}
-      </div>
-    </section>
+    {intro_html}
 
     <section class="panel" id="warm-up" aria-labelledby="warm-title">
       <h2 id="warm-title">Warm-up</h2>
       {cloze(d["cloze"])}{warm_list}
     </section>
 {check_section(d)}{mc_section}{errors_section}
-    <section class="panel" id="paper2" aria-labelledby="p2-title">
-      <h2 id="p2-title">{c["p2_title"]}</h2>
-      <p class="hint{"" if p2s else " p2-note"}">{p2_hint}</p>{f'{chr(10)}      <p class="p2-tip">{d["p2_tip"]}</p>' if d.get("p2_tip") else ""}
-      <div class="pp-list">
-        {p2_html}
-      </div>
-    </section>
-
-    <section class="panel" id="more" aria-labelledby="more-title">
-      <h2 id="more-title">Keep going</h2>
-      <ul class="more-list">{more}</ul>
-    </section>{xb_html}
+{body_html}{xb_html}{booklet_answers(d)}
 
     <section class="pp-answers" aria-labelledby="ans-title">
       <h2 id="ans-title">Answers</h2>
