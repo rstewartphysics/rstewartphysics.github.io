@@ -876,7 +876,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
 - **S3 Engineering Science *Lesson slides, Booklet 7 Mechanisms and Structures*** (added 22 December 2026) —
   `classes/s3-engineering/slides.html`, the Booklet 7 deck PDFs L1 to L11 (L1A to L9A practice and build lessons; no L6),
   each with and without answers, in `assets/engineering-science/s3/mechanisms/slides/`. Slides and drawings by R Stewart.
-  Kit photos: R Stewart, Berwickshire High School Fischertechnik kit, November 2026. Simulator screenshots: NoGrindSim V2
+  Kit photos: R Stewart, the school's Fischertechnik kit, November 2026. Simulator screenshots: NoGrindSim V2
   and NoStressSim V3 by Peter Strain (NoStrainSims), free and open to all. Extensions link to (do not copy) Engineering
   Science Scotland course notes; the answers password is left off the web copies. L1A shows the poster frame of the
   YouTube video "Types of Motion" (Jim Made a Thing), linked, not copied. Past-paper questions and figures © Qualifications
