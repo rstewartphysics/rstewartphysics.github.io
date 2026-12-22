@@ -125,9 +125,9 @@ def compute(v):
     d["w5_i"] = P.fm_sf(i5, 2)
     d["w5_lost"] = P.fm_sf(i5 * ri5, 2)
     d["w5_tpd"] = P.fm_sf(i5 * rl5, 2)
-    d["w5_noR"] = P.fm_sf(e5 / rl5 * ri5, 2)
+    d["w5_nor"] = P.fm_sf(e5 / rl5 * ri5, 2)
     d["w5_options"], d["w5_key"] = options(
-        [(d["w5_lost"], True), (d["w5_noR"], False), (P.fm_sf(i5, 2), False),
+        [(d["w5_lost"], True), (d["w5_nor"], False), (P.fm_sf(i5, 2), False),
          (d["w5_tpd"], False), (d["w5_emf"], False)], "V")
     q += [(e5, "V"), (ri5, "Ω"), (rl5, "Ω")]
 

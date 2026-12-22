@@ -223,6 +223,9 @@ def sub(text, d):
             raise KeyError("no computed value for {%s}" % k)
         return str(d[k])
     out = re.sub(r"\{([a-z0-9_]+)\}", rep, text or "")
+    left = re.search(r"\{\w+\}", out)          # a key with a capital used to slip through as raw text
+    if left:
+        raise KeyError("placeholder not filled: %s" % left.group(0))
     return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", out)
 
 
@@ -1878,10 +1881,8 @@ def page(meta, qs, d, dia, data):
         icons, hidden_h1 = PROFILE["icons"], ""
         bbcss = '\n  <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261126b">'
     css = CSS
-    return """---
-layout: none
----
-
+    front = '\ndescription: "%s"' % meta["description"] if meta.get("description") else ""
+    return ("---\nlayout: none" + front + "\n---\n") + """
 <!DOCTYPE html>
 <html lang="en">
 <head>

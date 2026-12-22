@@ -6,7 +6,8 @@ never edit the page. The planning notes that sat here are kept on the Mac.
 @meta
 id: eleb
 slug: electricity-b
-title: Electricity · Practice Test B
+title: Higher Physics Electricity · Practice Test B
+description: Higher Physics Electricity: on-screen practice test B, with hints, marking and a printable version.
 short: Practice Test B
 course: Higher Physics
 audience: Higher (Electricity)
