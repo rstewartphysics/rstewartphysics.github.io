@@ -224,5 +224,22 @@
     if (under > 0 && clear === 0) pass++; else { fail++; print("  FAIL  fuse body: under " + under + " errors, clear " + clear); }
   })();
 
+  /* From the teacher's own circuits (22 Dec 2026): a spare gate tied to 0 V through a resistor is quiet,
+     and a buzzer driven from a signal keeps its red lead. */
+  (function () {
+    var f = { app: "board-planner", v: 1, title: "tied", name: "", boardType: "stripboard", supply: 5, strips: [], wires: [], netNames: {},
+      boards: [{ name: "Logic", size: { tracks: 10, holes: 20 }, cuts: ["C8", "D8", "E8", "F8", "G8", "H8", "I8"],
+        links: [{ a: "A12", b: "C12", colour: "red" }, { a: "I5", b: "J5", colour: "black" }],
+        parts: [{ id: "IC1", footprint: "dip-14", at: "C7", value: "7404" }, { id: "R1", footprint: "res-7", at: "C3", rot: 90, value: "10 k\u03a9" }],
+        offBoard: [{ id: "PSU1", kind: "bench-supply", value: "Bench supply 5 V", leads: [{ pin: "+", colour: "red", at: "A1" }, { pin: "-", colour: "black", at: "J1" }] },
+                   { id: "BZ1", kind: "buzzer-leads", value: "buzzer", leads: [{ pin: "+", colour: "red", at: "B2" }, { pin: "-", colour: "black", at: "J3" }] }] }] };
+    var m = P.build(f), codes = P.check(m).messages.map(function (x) { return x.code; });
+    if (!m.errors.length && codes.indexOf("C11") < 0 && codes.indexOf("C20") < 0) pass++;
+    else { fail++; print("  FAIL  tied spare gate / buzzer lead: " + codes.join(" ") + " errors " + m.errors.length); }
+    f.boards[0].parts.push({ id: "P1", footprint: "term-1", at: "C2", value: "A", colour: "green" });   // a signal comes in: the gate is in use, its output open
+    codes = P.check(P.build(f)).messages.map(function (x) { return x.code; });
+    if (codes.indexOf("C11") >= 0) pass++; else { fail++; print("  FAIL  untied gate should give C11: " + codes.join(" ")); }
+  })();
+
   print("  project checks: " + pass + " passed, " + fail + " failed");
 })();

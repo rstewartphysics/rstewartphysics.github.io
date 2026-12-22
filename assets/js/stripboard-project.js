@@ -610,8 +610,17 @@
           if (sw) add("C10", 1, b, id, fill(WORDS.C10.button, { id: id, pin: g.in[i], sw: pins[sw].comp }));
           else add("C10", 1, b, id, fill(WORDS.C10.pulldown, { id: id, pin: g.in[i] }));
         });
-        // a tied spare gate (inputs on 0 V, output open) is quiet (rule 1)
-        if (alone(o) && !ins.some(alone) && !ins.every(model.isNeg))
+        // a tied spare gate (inputs on 0 V, output open) is quiet (rule 1).  Tied through a resistor of
+        // its own counts too: the net holds only this gate's inputs and resistors that go to 0 V.
+        var tied = function (pin) {
+          if (model.isNeg(pin)) return true;
+          var rest = netPins(pin).filter(function (q) { return ins.indexOf(q) < 0; });
+          return rest.length > 0 && rest.every(function (q) {
+            var r = partOf(q);
+            return r.kind === "resistor" && r.pins.some(function (x) { return x !== q && model.isNeg(x); });
+          });
+        };
+        if (alone(o) && !ins.some(alone) && !ins.every(tied))
           add("C11", 1, b, id, fill(WORDS.C11.all, { id: id, pin: g.out }));
       });
       if (loose.length) {
@@ -713,6 +722,7 @@
 
     /* C20: anything soldered to a board is red only on +V and black only on 0 V (rule 8).
        A part's own leads into a terminal strip (`to`) are not looked at. */
+    var OWN_LEADS = { buzzer: 1, motor: 1, solenoid: 1 };   // made with a red and a black lead; driven from a signal, not a rail
     function colourRule(pinId, colour, what, board, part, note) {
       if (!colour || meantSupply(pinId)) return;
       var pos = model.isPos(pinId), neg = model.isNeg(pinId), v = { what: what, colour: colour, V: V }, t = null;
@@ -728,6 +738,7 @@
       });
       b.offBoard.forEach(function (o) {
         o.leads.forEach(function (l) {
+          if (OWN_LEADS[o.kind] && (l.pin === "+" || l.pin === "-")) return;
           if (l.at) colourRule(o.id + "." + l.pin, l.colour, fill(WORDS.C20.lead, { id: o.id, hole: l.at, b: b.index }), b.index, o.id, true);
         });
       });
@@ -849,7 +860,7 @@
       POS = "#c0392b", CUT = "#c0392b", BLACK = "#26292b", METAL = "#c9ced2", BLUE = "#2f6db5",
       PLASTIC = "#3d4144", PRESET = "#3a6fb5";
   var WIRE = { red: "#c0392b", black: "#2b2b2b", yellow: "#d3a017", blue: "#2668b8", green: "#1d8a4e",
-               orange: "#d2691e", white: "#8a8a8a", purple: "#8e44ad", brown: "#7b4a2a", grey: "#607078" };
+               orange: "#d2691e", white: "#8a8a8a", purple: "#8e44ad", brown: "#7b4a2a", grey: "#607078", pink: "#d9659b" };
   var LED_COL = { red: "#d8322b", green: "#2fa84f", yellow: "#f2c230", blue: "#2f6fd6" };
   var BANDS = ["#222222", "#7b4a2a", "#c0392b", "#e0892c", "#e4c342", "#3d9a5c", "#2668b8", "#8352a8", "#8a8a8a", "#f3f5f6"];
   var GOLD = "#c9a227", SILVER = "#b4babd";
@@ -2182,12 +2193,21 @@
       c.block(x - k, y - k, x + k, y + k);
     });
 
-    /* Test points (plan T12): a ring on the hole and its number above it. */
+    /* Test points (plan T12): a ring on the hole and its number above it.  In a column of test points
+       (one on each track, beside the wire pads) the number goes beside the ring, on the side with a free hole. */
+    var tpAt = {}, busy = {};
+    (pb.testpoints || []).forEach(function (t) { var h = SBD.parseRef(t.at); tpAt[key(h)] = 1; });
+    Object.keys(model.pins).forEach(function (id) { var q = model.pins[id]; if (q.board === index && q.hole) busy[key(q.hole)] = 1; });
     (pb.testpoints || []).forEach(function (t) {
-      var h = SBD.parseRef(t.at), x = c.X(h.c), y = c.Y(h.r), r = P * 0.36;
+      var h = SBD.parseRef(t.at), x = c.X(h.c), y = c.Y(h.r), r = P * 0.36, tw2 = tw(t.id, 10.5) + 4;
+      var taken = function (dc) { var q = { r: h.r, c: h.c + dc }; return q.c < 1 || q.c > cols || busy[key(q)] || tpAt[key(q)]; };
+      var numbered = h.r === 0 && (h.c === 1 || h.c === cols || h.c % 5 === 0);      // the hole number is printed above this hole
+      var side = !tpAt[key({ r: h.r - 1, c: h.c })] && !numbered ? 0 : !taken(1) ? 1 : !taken(-1) ? -1 : 0;
+      var tx = side ? x + side * (r + 4) : x, ty = side ? y + 3.8 : y - P * 0.56;
       c.add('<circle data-tp="' + esc(t.id) + '" cx="' + n(x) + '" cy="' + n(y) + '" r="' + n(r) + '" fill="none" stroke="#1d6fa5" stroke-width="2.4"/>' +
-            '<text x="' + n(x) + '" y="' + n(y - P * 0.56) + '" text-anchor="middle" font-family="' + SANS + '" font-size="10.5" font-weight="700" fill="#1d6fa5" stroke="#ffffff" stroke-width="3" paint-order="stroke">' + esc(t.id) + "</text>", "label");
-      c.block(x - r, y - P * 0.95, x + r, y + r);
+            '<text x="' + n(tx) + '" y="' + n(ty) + '" text-anchor="' + (side > 0 ? "start" : side < 0 ? "end" : "middle") + '" font-family="' + SANS + '" font-size="10.5" font-weight="700" fill="#1d6fa5" stroke="#ffffff" stroke-width="3" paint-order="stroke">' + esc(t.id) + "</text>", "label");
+      if (side) c.block(Math.min(x - r, tx - (side < 0 ? tw2 : 0)), y - r, Math.max(x + r, tx + (side > 0 ? tw2 : 0)), y + r);
+      else c.block(x - r, y - P * 0.95, x + r, y + r);
     });
 
     var occ = new Set();

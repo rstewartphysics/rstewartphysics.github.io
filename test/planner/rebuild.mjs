@@ -9,7 +9,7 @@ const url = process.argv[2], names = process.argv.slice(3).length ? process.argv
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 let bad = 0;
 for (const name of names) {
-  const file = JSON.parse(fs.readFileSync(path.join(here, 'projects', name + '.json'), 'utf8'));
+  const file = JSON.parse(fs.readFileSync(path.join(process.env.PROJECTS || path.join(here, 'projects'), name + '.json'), 'utf8'));
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); const log = [];
   page.on('console', m => { if (m.type() === 'error') log.push(m.text()); }); page.on('pageerror', e => log.push('pageerror: ' + e.message));
   await page.goto(url); await ready(page);
@@ -72,6 +72,7 @@ for (const name of names) {
     }
     for (const l of b.links) { await page.keyboard.press('Escape'); await page.keyboard.press('l'); await page.selectOption('#info [data-f=linkcolour]', l.colour || 'blue'); await click(l.a); await click(l.b); }
     await page.keyboard.press('Escape'); await page.keyboard.press('c'); for (const c of b.cuts) await click(c); await page.keyboard.press('Escape');
+    for (const t of (b.testpoints || []).slice().sort((x, y) => x.id.replace(/\D/g, '') - y.id.replace(/\D/g, ''))) { await ev(() => PL.place('Test point')); await click(t.at); } await page.keyboard.press('Escape');
   }
   const boardOf = id => file.boards.findIndex(b => b.parts.some(x => x.id === id));
   for (const w of file.wires) {
@@ -101,12 +102,13 @@ for (const name of names) {
     const want = SBD.project.build(file), got = PL.state.model, a = key(want), b = key(got);
     const chk = m => { const c = SBD.project.check(m); return c.messages.map(x => x.rule + ' ' + (x.msg || x.text || '')).sort(); };
     return { want: a.length, got: b.length, missing: a.filter(x => b.indexOf(x) < 0), extra: b.filter(x => a.indexOf(x) < 0), errors: got.errors.map(e => e.msg),
-             parts: [Object.keys(want.parts).length, Object.keys(got.parts).length], checksWant: chk(want), checksGot: chk(got), undo: PL.state.undo.length };
+             parts: [Object.keys(want.parts).length, Object.keys(got.parts).length],
+             tps: [JSON.stringify(file.boards.map(b => (b.testpoints || []).map(t => t.id + ' ' + t.at).sort())), JSON.stringify(PL.state.proj.boards.map(b => (b.testpoints || []).map(t => t.id + ' ' + t.at).sort()))], checksWant: chk(want), checksGot: chk(got), undo: PL.state.undo.length };
   }, file);
-  const ok = !res.missing.length && !res.extra.length && !res.errors.length && !log.length && res.parts[0] === res.parts[1];
+  const ok = !res.missing.length && !res.extra.length && !res.errors.length && !log.length && res.parts[0] === res.parts[1] && res.tps[0] === res.tps[1];
   if (!ok) bad++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${res.got} nets of ${res.want}, ${res.parts[1]} parts of ${res.parts[0]}, checks ${res.checksGot.length} (file ${res.checksWant.length})`);
-  if (!ok) console.log(JSON.stringify({ missing: res.missing.slice(0, 6), extra: res.extra.slice(0, 6), errors: res.errors, log }, null, 1));
+  if (!ok) console.log(JSON.stringify({ missing: res.missing.slice(0, 6), extra: res.extra.slice(0, 6), errors: res.errors, log, tps: res.tps[0] === res.tps[1] ? 'same' : res.tps }, null, 1));
   if (JSON.stringify(res.checksGot) !== JSON.stringify(res.checksWant)) console.log('  checks differ:', JSON.stringify({ file: res.checksWant.filter(x => !res.checksGot.includes(x)).slice(0, 4), built: res.checksGot.filter(x => !res.checksWant.includes(x)).slice(0, 4) }));
   if (process.env.SAVE) fs.writeFileSync(path.join(process.env.SAVE, name + '.built.json'), await ev(() => JSON.stringify(PL.state.proj, null, 1)));
   await page.close();
