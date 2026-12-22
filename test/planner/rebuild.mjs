@@ -21,8 +21,12 @@ for (const name of names) {
     if (!q.on) throw new Error('hole ' + r + ' is covered by something else on the page');
     await page.mouse.move(q.x, q.y); await page.mouse.click(q.x, q.y); };
   const sel = () => ev(() => PL.state.sel && PL.state.sel.id);
-  const field = async (f, v, extra = '') => { const el = page.locator(`#info [data-f="${f}"]${extra}`);
+  // a choice is a button (swatch or labelled button); a long set is a list; the rest are text boxes
+  const field = async (f, v, extra = '') => { const btn = page.locator(`#info button[data-f="${f}"][data-v="${v}"]${extra}`);
+    if (await btn.count()) return btn.click();
+    const el = page.locator(`#info select[data-f="${f}"]${extra}, #info input[data-f="${f}"]${extra}`);
     if (await el.evaluate(e => e.tagName) === 'SELECT') await el.selectOption(v); else { await el.fill(String(v)); await el.blur(); } };
+  const pickType = async ti => { const b = page.locator(`#hint button[data-f="pl-type"][data-v="${ti}"]`); if (await b.count()) await b.click(); };
   const firstHole = x => ev(x => { const c = SBD.cellsOf(SBD.FOOTPRINTS[x.footprint], SBD.parseRef(x.at), x.rot || 0); return SBD.ref(c.pins[0].hole); }, x);
   const wirePad = {}; file.wires.forEach(w => { wirePad[w.from.split('.')[0]] = 1; wirePad[w.to.split('.')[0]] = 1; });
   const made = [];           // [id now, id wanted]
@@ -39,7 +43,7 @@ for (const name of names) {
       if (wirePad[x.id]) continue;
       const d = await ev(x => { const d = PL.defFor(x); return d && { name: d.name, ti: d.ti, rot: d.type.rot, fp: d.type.fp }; }, x);
       if (!d) throw new Error('no Components row for ' + x.id + ' ' + x.footprint);
-      await ev(n => PL.place(n), d.name); if (await page.locator('#pl-type').count()) await page.selectOption('#pl-type', String(d.ti));
+      await ev(n => PL.place(n), d.name); await pickType(d.ti);
       for (let k = (((x.rot || 0) - d.rot + 360) % 360) / 90; k > 0; k--) await page.keyboard.press('r');
       await click(await firstHole({ footprint: d.fp, at: x.at, rot: x.rot || 0 }));
       await claim(x.id);
@@ -60,7 +64,7 @@ for (const name of names) {
       const spare = async () => ev(() => { const B = PL.state.model.boards[PL.state.board - 1], used = PL.hits(), t = PL.state.tool;
         for (let c = B.cols; c >= 1; c--) for (let r = B.rows - 1; r >= 0; r--) { const h = SBD.hid({ r, c });
           if (!used[h] && !B.top.cuts.has(h) && !(t.leads || []).some(l => l.at === SBD.ref({ r, c }))) return SBD.ref({ r, c }); } });
-      await ev(n => PL.place(n), d.name); if (await page.locator('#pl-type').count()) await page.selectOption('#pl-type', String(d.ti));
+      await ev(n => PL.place(n), d.name); await pickType(d.ti);
       for (const pin of d.pins) await click(at(pin) || await spare());
       await claim(o.id);
       const nowId = made[made.length - 1][0];
@@ -70,7 +74,7 @@ for (const name of names) {
         if (l && l.colour) await field('leadcolour', l.colour, `[data-pin="${pin}"]`); }
       void nowId;
     }
-    for (const l of b.links) { await page.keyboard.press('Escape'); await page.keyboard.press('l'); await page.selectOption('#info [data-f=linkcolour]', l.colour || 'blue'); await click(l.a); await click(l.b); }
+    for (const l of b.links) { await page.keyboard.press('Escape'); await page.keyboard.press('l'); await page.click(`#info button[data-f=linkcolour][data-v="${l.colour || 'blue'}"]`); await click(l.a); await click(l.b); }
     await page.keyboard.press('Escape'); await page.keyboard.press('c'); for (const c of b.cuts) await click(c); await page.keyboard.press('Escape');
     for (const t of (b.testpoints || []).slice().sort((x, y) => x.id.replace(/\D/g, '') - y.id.replace(/\D/g, ''))) { await ev(() => PL.place('Test point')); await click(t.at); } await page.keyboard.press('Escape');
   }

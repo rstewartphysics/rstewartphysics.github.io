@@ -8,7 +8,7 @@
   var ic = function (n) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
 
   var EXAMPLE = "/assets/boards/planner/light-alarm.json";
-  var MAX_BOARDS = 4, ZMIN = 0.4, ZMAX = 2, ZOPEN_MAX = 1.5, UNDO_MAX = 50;
+  var MAX_BOARDS = 4, ZMIN = 0.4, ZMAX = 2, ZOPEN_MAX = 1.5, ZOPEN_MIN = 0.85, UNDO_MAX = 50;
   var PARTS = window.PL_PARTS, P = SBD.projectRender.P || 24;
   var COLOURS = ["red", "black", "blue", "green", "yellow", "orange", "purple", "pink", "brown", "grey", "white"];
   var state = { proj: null, model: null, board: 1, view: "board", zoom: 1, w: 0, h: 0,
@@ -56,13 +56,16 @@
         PUSH.replace('d="M10.68 10.01 L-12.08 10.01"', 'd="M10.68 -3.92 L-12.08 -3.92"').replace('d="M-0.69 9.5 L-0.69 14.99"', 'd="M-0.69 -3.92 L-0.69 14.99"') + "</g>"; } }
   };
 
-  function sym(key, scale) {
+  /* A symbol never draws outside its box: one too tall or too wide at the shared scale is shrunk to fit
+     (the 555 and the transistor sat on their labels; teacher, 22 Dec 2026). */
+  function sym(key, scale, maxH, maxW) {
     var x = EXTRA[key], s = x
       ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (-x.w / 2) + " " + (-x.h / 2) + " " + x.w + " " + x.h + '" width="' + x.w + '" height="' + x.h + '" aria-hidden="true" focusable="false">' + x.d() + "</svg>"
       : key ? C.symbol({ key: key }) : "";
     if (!s) return '<span class="sym none"></span>';
     var k = scale || SYM_SCALE;
-    s = s.replace(/ width="([\d.]+)" height="([\d.]+)"/, function (_, w, h) { return ' width="' + (w * k).toFixed(1) + '" height="' + (h * k).toFixed(1) + '"'; })
+    s = s.replace(/ width="([\d.]+)" height="([\d.]+)"/, function (_, w, h) { k = Math.min(k, (maxH || 40) / h, (maxW || 58) / w);
+           return ' width="' + (w * k).toFixed(1) + '" height="' + (h * k).toFixed(1) + '"'; })
          .replace(/<title>[^<]*<\/title>/, "");
     return '<span class="sym">' + s + "</span>";
   }
@@ -83,7 +86,7 @@
     }
     var open = paletteBody.open || null;
     return '<p class="sub">Recently used</p><div class="recent">' + RECENT.map(function (n) { var p = find(n);
-        return '<button type="button" data-part="' + esc(p[1]) + '" aria-pressed="' + pressed(p[1]) + '">' + sym(p[0], 0.5) + "<span>" + esc(p[1].replace(" 1N4001", "")) + "</span></button>"; }).join("") + "</div>" +
+        return '<button type="button" data-part="' + esc(p[1]) + '" aria-pressed="' + pressed(p[1]) + '">' + sym(p[0], 0.5, 28, 64) + "<span>" + esc(p[1].replace(" 1N4001", "")) + "</span></button>"; }).join("") + "</div>" +
       '<p class="sub">All components</p>' + GROUPS.map(function (g) { var on = g[0] === open;
         return '<div class="grp"' + (on ? " data-open" : "") + '><button type="button" aria-expanded="' + on + '">' + esc(g[0]) + ic("chev") + "</button><ul>" +
           g[1].map(function (p) { return row(p); }).join("") + "</ul></div>"; }).join("");
@@ -274,7 +277,8 @@
   var article = function (name) { return (/^([aeiou]|LED|LDR|npn)/i.test(name) && !/^0 V/.test(name) ? "an " : "a ") + name.replace(/^([A-Z])(?=[a-z])/, function (c) { return c.toLowerCase(); }); };
 
   /* ------------------------------------------------------------ tools */
-  function setTool(t) { if (t) { state.ptab = "details"; if (state.side === "copper") { state.side = "top"; state.tool = t; state.sel = null; stage(true); } }
+  function setTool(t) { if (t && narrow() && (shown.pal || shown.info)) { shown = { pal: false, info: false }; paintFolds(); }      // a tool works on the board: clear the panels off it
+    if (t) { state.ptab = "details"; if (state.side === "copper") { state.side = "top"; state.tool = t; state.sel = null; stage(true); } }
     state.tool = t; state.sel = null; state.ghost = null; state.msg = ""; markPalette(); hint(); overlay(); panel(); }
   function stopTool() { if (state.tool) setTool(null); }
   function startPlace(name) {
@@ -283,6 +287,7 @@
     if (def.tp) { setTool({ t: "tp", name: name }); return; }
     var ti = state.lastType[name] || 0;
     if (def.supply && state.model.supply.part) { setTool(null); say("This project already has a supply (" + state.model.supply.part + "). Delete it first to change it."); return; }
+    if (narrow() && shown.pal) setFold("pal", false, true);
     var tool = { t: "place", name: name, ti: ti };
     state.tool = tool; state.sel = null; state.ghost = null; state.msg = "";
     retype(ti);
@@ -570,9 +575,13 @@
   }
   function openBoard(n) {
     var t = state.tool;
-    if (n === "all") { state.view = "all"; state.tool = null; state.sel = null; state.side = "top"; }
+    if (n === "all") {
+      if (state.view !== "all") { beforeAll = { pal: shown.pal, info: shown.info }; shown = { pal: false, info: false }; paintFolds(); }
+      state.view = "all"; state.tool = null; state.sel = null; state.side = "top";
+    }
     else {
       n = +n;
+      if (state.view === "all" && beforeAll) { shown = narrow() ? { pal: false, info: false } : beforeAll; beforeAll = null; paintFolds(); }
       if (t && t.t === "wire" && t.step >= 2) {
         if (n === t.from.board) { state.tool.step = 2; state.view = "board"; state.board = n; state.msg = "Pick a different board for the other end of the wire."; render(false); return; }
         t.step = 3;
@@ -593,13 +602,14 @@
   function setZoom(z) {
     state.zoom = Math.max(ZMIN, Math.min(ZMAX, z));
     var svg = $("pl-board").firstElementChild; if (!svg) return;
-    svg.setAttribute("width", (state.w * state.zoom).toFixed(1)); svg.setAttribute("height", (state.h * state.zoom).toFixed(1));
+    var zw = (state.w * state.zoom).toFixed(1), zh = (state.h * state.zoom).toFixed(1);
+    svg.setAttribute("width", zw); svg.setAttribute("height", zh); svg.style.width = zw + "px"; svg.style.height = zh + "px";   // the style too: WebKit sizes the box from it
     $("zout").textContent = Math.round(state.zoom * 100) + "%";
     overlay();
   }
-  /* A board opens as big as fits, but never under 100% (labels stay readable) or over 150%.
+  /* A board opens as big as fits, but never under 85% (labels stay readable) or over 150%.
      Fit shows the whole drawing, however small. */
-  function openZoom() { setZoom(Math.max(1, Math.min(ZOPEN_MAX, fitZoom()))); }
+  function openZoom() { setZoom(Math.max(ZOPEN_MIN, Math.min(ZOPEN_MAX, fitZoom()))); }
   function drawBoard(keep) {
     var b = SBD.projectRender.board(state.model, state.board, { scale: 1, shortPads: true }), host = $("pl-board");
     host.innerHTML = b.svg; state.w = b.w; state.h = b.h;
@@ -607,30 +617,51 @@
     host.setAttribute("aria-label", "Board " + state.board + ": " + B().name + ", " + B().rows + " tracks by " + B().cols + " holes, component side");
     if (keep) setZoom(state.zoom); else { openZoom(); $("pl-sheet").scrollTo(0, 0); }
   }
-  /* The copper side is the same board turned over left to right: what the pupil sees when soldering.  A view only. */
-  function drawCopper(keep) {
-    var b = B(), rows = b.rows, cols = b.cols, X = function (c) { return (cols - c) * P; }, o = [], joints = {}, cuts = {}, host = $("pl-board");
+  /* The copper side is the same board turned over left to right: what the pupil sees when soldering.  A view only.
+     Each part shows through as a faint mirrored shadow in its real place, with its ID, and each link as a faint
+     line, so a joint can be matched to its part (teacher, 22 Dec 2026).  Copper, cuts and joints are drawn on top. */
+  function copperDraw(bi) {
+    var m = state.model, b = m.boards[bi], pbd = state.proj.boards[bi], rows = b.rows, cols = b.cols, X = function (c) { return (cols - c) * P; }, o = [], top = [], joints = {}, cuts = {};
     b.top.cuts.forEach(function (k) { cuts[k] = 1; });
-    var m = state.model;
-    Object.keys(m.pins).forEach(function (id) { var q = m.pins[id]; if (q.board === state.board && q.hole) joints[hid(q.hole)] = q.hole; });
-    pb().links.forEach(function (l) { [l.a, l.b].forEach(function (r) { var h = parse(r); joints[hid(h)] = h; }); });
-    (pb().offBoard || []).forEach(function (x) { x.leads.forEach(function (l) { if (l.at) { var h = parse(l.at); joints[hid(h)] = h; } }); });
-    (pb().testpoints || []).forEach(function (t) { var h = parse(t.at); joints[hid(h)] = h; });
+    Object.keys(m.pins).forEach(function (id) { var q = m.pins[id]; if (q.board === bi + 1 && q.hole) joints[hid(q.hole)] = q.hole; });
+    pbd.links.forEach(function (l) { [l.a, l.b].forEach(function (r) { var h = parse(r); joints[hid(h)] = h; }); });
+    (pbd.offBoard || []).forEach(function (x) { x.leads.forEach(function (l) { if (l.at) { var h = parse(l.at); joints[hid(h)] = h; } }); });
+    (pbd.testpoints || []).forEach(function (t) { var h = parse(t.at); joints[hid(h)] = h; });
     for (var r = 0; r < rows; r++) {
       var L = SBD.rowLetter(r);
       o.push('<rect x="' + (-P / 2) + '" y="' + (r * P - 9) + '" width="' + (cols * P) + '" height="18" rx="3" fill="#c98f52"/>');
       o.push('<text x="' + (-P - 2) + '" y="' + (r * P + 4) + '" class="cl">' + L + '</text><text x="' + (cols * P - P / 2 + 12) + '" y="' + (r * P + 4) + '" class="cl">' + L + "</text>");
       for (var c = 1; c <= cols; c++) {
-        if (cuts[hid({ r: r, c: c })]) o.push('<rect x="' + (X(c) - 8) + '" y="' + (r * P - 10) + '" width="16" height="20" fill="#fbfdfc"/><path d="M' + (X(c) - 5) + " " + (r * P - 5) + "l10 10M" + (X(c) + 5) + " " + (r * P - 5) + 'l-10 10" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round"/>');
-        else o.push('<circle cx="' + X(c) + '" cy="' + (r * P) + '" r="3" fill="#fbfdfc"/>');
+        if (cuts[hid({ r: r, c: c })]) top.push('<rect x="' + (X(c) - 8) + '" y="' + (r * P - 10) + '" width="16" height="20" fill="#fbfdfc"/><path data-ccut="' + SBD.rowLetter(r) + c + '" d="M' + (X(c) - 5) + " " + (r * P - 5) + "l10 10M" + (X(c) + 5) + " " + (r * P - 5) + 'l-10 10" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round"/>');
+        else top.push('<circle cx="' + X(c) + '" cy="' + (r * P) + '" r="3" fill="#fbfdfc"/>');
       }
     }
     for (c = 1; c <= cols; c++) if (c === 1 || c % 5 === 0 || c === cols) o.push('<text x="' + X(c) + '" y="-19" class="cl">' + c + "</text>");
     Object.keys(joints).forEach(function (k) { var h = joints[k];
-      o.push('<circle cx="' + X(h.c) + '" cy="' + (h.r * P) + '" r="7" fill="#c3c9cd" stroke="#6b7a72" stroke-width="1.2"/><circle cx="' + X(h.c) + '" cy="' + (h.r * P) + '" r="2" fill="#4b565c"/>'); });
-    state.w = cols * P + 2 * P + 24; state.h = rows * P + P + 30;
-    host.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (-P - 24) + " -40 " + state.w + " " + state.h + '"><rect x="' + (-P - 24) + '" y="-40" width="' + state.w + '" height="' + state.h + '" fill="#fbfdfc"/><style>.cl{font:700 11px ui-sans-serif,system-ui,Helvetica,sans-serif;fill:#6b7a72;text-anchor:middle}</style>' + o.join("") + "</svg>";
-    host.setAttribute("aria-label", "Board " + state.board + ": " + b.name + ", copper side, seen from below. " + Object.keys(joints).length + " solder joints, " + Object.keys(cuts).length + " track cuts");
+      top.push('<circle data-joint="' + SBD.rowLetter(h.r) + h.c + '" cx="' + X(h.c) + '" cy="' + (h.r * P) + '" r="7" fill="#c3c9cd" stroke="#6b7a72" stroke-width="1.2"/><circle cx="' + X(h.c) + '" cy="' + (h.r * P) + '" r="2" fill="#4b565c"/>'); });
+    /* the shadows: the component side's own drawings, mirrored and faint */
+    var doc = new DOMParser().parseFromString(SBD.projectRender.board(m, bi + 1, { scale: 1, shortPads: true }).svg, "image/svg+xml"), ser = new XMLSerializer(), sh = "", ids = "";
+    var defs = doc.querySelector("defs"), bodies = [].map.call(doc.querySelectorAll("[data-body]"), function (g) { return ser.serializeToString(g); }).join("");
+    sh += '<g class="pl-shadow" data-shadows="' + pbd.parts.filter(function (x) { return x.footprint !== "term-1"; }).length + '" transform="translate(' + ((cols - 1) * P) + ' 0) scale(-1 1)" opacity="0.34" style="filter:grayscale(1)">' + bodies +
+      pbd.links.map(function (l) { var a = parse(l.a), z = parse(l.b); return '<line data-shadowlink="' + l.a + "-" + l.b + '" x1="' + ((a.c - 1) * P) + '" y1="' + (a.r * P) + '" x2="' + ((z.c - 1) * P) + '" y2="' + (z.r * P) + '" stroke="#10223a" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="7 5"/>'; }).join("") + "</g>";
+    pbd.parts.forEach(function (x) {
+      if (x.footprint === "term-1") return;
+      var cs = cellsFor(x), hs = cs.pins.map(function (q) { return q.hole; }).concat(cs.body), cx = 0, cy = 0, minR = 99;
+      hs.forEach(function (h) { cx += X(h.c); cy += h.r * P; minR = Math.min(minR, h.r); });
+      cx /= hs.length; cy /= hs.length;
+      var tall = hs.some(function (h) { return h.r !== hs[0].r; });
+      ids += '<text data-shadowid="' + esc(x.id) + '" x="' + (tall ? cx + P * 0.75 : cx).toFixed(1) + '" y="' + (tall ? cy + 4 : minR * P - 13).toFixed(1) + '" class="si"' + (tall ? ' text-anchor="start"' : "") + ">" + esc(x.id) + "</text>";
+    });
+    var w = cols * P + 2 * P + 24, h = rows * P + P + 30;
+    return { w: w, h: h, joints: Object.keys(joints).length, cuts: Object.keys(cuts).length,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="' + (-P - 24) + " -40 " + w + " " + h + '" data-copper="' + (bi + 1) + '">' + (defs ? ser.serializeToString(defs) : "") +
+        '<rect x="' + (-P - 24) + '" y="-40" width="' + w + '" height="' + h + '" fill="#fbfdfc"/><style>.cl{font:700 11px ui-sans-serif,system-ui,Helvetica,sans-serif;fill:#6b7a72;text-anchor:middle}' +
+        ".si{font:800 11.5px ui-sans-serif,system-ui,Helvetica,sans-serif;fill:#10223a;text-anchor:middle;paint-order:stroke;stroke:#fbfdfc;stroke-width:3.5px;stroke-linejoin:round}</style>" + o.join("") + sh + top.join("") + ids + "</svg>" };
+  }
+  function drawCopper(keep) {
+    var b = B(), r = copperDraw(state.board - 1), host = $("pl-board");
+    state.w = r.w; state.h = r.h; host.innerHTML = r.svg;
+    host.setAttribute("aria-label", "Board " + state.board + ": " + b.name + ", copper side, seen from below. " + r.joints + " solder joints, " + r.cuts + " track cuts. Each part shows through as a faint shadow with its ID.");
     if (keep) setZoom(state.zoom); else { openZoom(); $("pl-sheet").scrollTo(0, 0); }
   }
   function flip() {
@@ -638,18 +669,32 @@
     state.side = state.side === "copper" ? "top" : "copper"; state.tool = null; state.sel = null; state.ghost = null; state.msg = "";
     markPalette(); render(false);
   }
-  function drawAll() {
-    var m = state.model, bt = SBD.projectRender.between(m, { scale: 1 }), strip = function (s) { return s.replace(/ width="[^"]*" height="[^"]*"/, ""); };
-    $("under").innerHTML = '<div class="allgrid">' + m.boards.map(function (b, i) {
-      return '<button type="button" class="bcard" data-board="' + (i + 1) + '" aria-label="Open board ' + (i + 1) + ", " + esc(b.name) + '"><h3>Board ' + (i + 1) + ": " + esc(b.name) + " <small>" + b.rows + " x " + b.cols + "</small></h3>" +
-        strip(SBD.projectRender.board(m, i + 1, { scale: 1, shortPads: true }).svg) + "</button>"; }).join("") +
-      (state.proj.wires.length ? '<div class="bcard between"><h3>Between the boards: white terminal strips <small>each way is one numbered wire</small></h3>' + strip(bt.svg) + "</div>" : "") + "</div>";
+  /* All boards (teacher, 22 Dec 2026): one strip that scrolls sideways, drawn by the engine.  It opens as
+     tall as the stage so the boards can be read; Fit shows every board at once. */
+  function allFit() { var sh = $("pl-sheet"); return Math.min((sh.clientWidth - 30) / state.aw, (sh.clientHeight - 84) / state.ah); }
+  function setAllZoom(z) {
+    var svg = $("under").querySelector("svg[data-strip-view]"); if (!svg) return;
+    state.zoomAll = Math.max(Math.min(0.1, allFit()), Math.min(ZMAX, z));
+    var w = (state.aw * state.zoomAll).toFixed(1), h = (state.ah * state.zoomAll).toFixed(1);
+    svg.setAttribute("width", w); svg.setAttribute("height", h); svg.style.width = w + "px"; svg.style.height = h + "px";
+    svg.style.setProperty("--tf", Math.min(52, Math.max(20, 15 / state.zoomAll)).toFixed(1) + "px");      // board names stay readable when zoomed out
+    $("zout").textContent = Math.round(state.zoomAll * 100) + "%";
   }
+  function drawAll(keep) {
+    var m = state.model, r = SBD.projectRender.strip(m, { scale: 1 });
+    state.aw = r.w; state.ah = r.h;
+    $("under").innerHTML = '<div id="pl-strip" role="img" aria-label="All boards, left to right in signal order: ' + esc(r.order.map(function (k) { return m.boards[k - 1].name; }).join(", ")) +
+      '. Use the board tabs to open one.">' + r.svg + "</div>";
+    setAllZoom(keep && state.zoomAll ? state.zoomAll : Math.min(1, ($("pl-sheet").clientHeight - 84) / r.h));
+  }
+  function zoomBy(k) { if (state.view === "all") setAllZoom(state.zoomAll * k); else setZoom(state.zoom * k); }
+  function zoomFit() { if (state.view === "all") setAllZoom(allFit()); else setZoom(fitZoom()); }
   function stage(keep) {
     var all = state.view === "all";
-    $("stagehead").hidden = all; $("zoom").hidden = all; $("pl-box").hidden = all;
+    $("stagehead").hidden = all; $("pl-box").hidden = all;
+    $("zoom").querySelector("[data-z=fit]").title = all ? "Show every board" : "Show the whole board";
     $("under").innerHTML = "";
-    if (all) { drawAll(); $("pl-sheet").scrollTo(0, 0); }
+    if (all) { drawAll(keep); if (!keep) $("pl-sheet").scrollTo(0, 0); }
     else { if (state.side === "copper") drawCopper(keep); else drawBoard(keep); $("bsz").textContent = "Board: " + B().rows + " x " + B().cols; }
     var fb = $("flipbtn"), cop = state.side === "copper" && !all;
     fb.querySelector("span").textContent = cop ? "Component side" : "Copper side"; fb.setAttribute("aria-pressed", cop); fb.disabled = all;
@@ -660,28 +705,33 @@
   /* the line above the board: what to do next, or why something did not work */
   function hint() {
     var t = state.tool, s, stop = false, extra = "";
-    if (state.view === "all") s = "All boards. Pick a board to open it.";
-    else if (state.side === "copper") s = "Copper side, seen from below. Parts cannot be moved on this side.";
-    else if (!t && state.sel && state.sel.t === "track") s = "Track picked. The Details on the right show what it joins.";
+    if (state.view === "all") s = "All boards, in signal order. Drag to move along. Pick a board to open it.";
+    else if (state.side === "copper") s = "Copper side, seen from below. The faint shapes are the parts. Nothing can be moved on this side.";
+    else if (!t && state.sel && state.sel.t === "track") { s = shown.info ? "Track picked. The Details on the right show what it joins." : "Track picked.";
+      if (!shown.info) extra = '<button type="button" class="btn" data-openinfo>Show what it joins</button>'; }
+    else if (!t && !state.sel && !shown.info && state.view === "board" && isEmpty() && state.proj.boards.length === 1) { s = "Pick a component to start."; extra = '<button type="button" class="btn" data-a="example" data-openexample>Open the example</button>'; }
     else if (!t) s = isEmpty() ? "Pick a part in Components. Then pick a hole on the board." : state.sel ? "Use the bar beside it, or the Details on the right." : "Pick a part on the board to change it.";
     else {
       stop = true;
       if (t.t === "place") {
         var def = PARTS[t.name], type = def.types[t.ti];
-        if (def.types.length > 1) extra = '<label class="pick"><span>Type</span><select id="pl-type">' + def.types.map(function (x, i) {
+        if (def.types.length > 4) extra = '<label class="pick"><span>Type</span><select id="pl-type">' + def.types.map(function (x, i) {
           return '<option value="' + i + '"' + (i === t.ti ? " selected" : "") + ">" + esc(x.name) + "</option>"; }).join("") + "</select></label>";
+        else if (def.types.length > 1) extra = seg("pl-type", "", def.types.map(function (x, i) { return [i, x.name]; }), t.ti, null, "", "Type");
         if (type.off && !t.leads[t.i]) s = "Adding " + esc(article(t.name)) + ".";
         else if (type.off) s = "<b>" + esc(t.name) + "</b> goes off the board. Pick a hole for its " + esc(t.leads[t.i].words) + ".";
         else s = "Placing " + esc(article(t.name)) + ". Pick a hole on the board." + (type.fp === "term-1" ? "" : " Key R turns it.");
       }
       else if (t.t === "move") s = "Moving " + esc(t.id) + ". Pick the new hole for its first leg.";
       else if (t.t === "lead") s = "Pick the hole for " + esc(t.id) + "'s lead.";
-      else if (t.t === "link") s = t.a ? "Link wire from " + t.a + ". Pick the second hole." : "Link wire. Pick the first hole.";
+      else if (t.t === "link") { s = t.a ? "Link wire from " + t.a + ". Pick the second hole." : "Link wire. Pick the first hole."; extra = colBtn("linkcolour", state.linkColour, "Colour: " + esc(state.linkColour), null, null, "btn"); }
       else if (t.t === "tp") s = "Test point. Pick an empty hole on the track you want to test.";
       else if (t.t === "cut") s = "Cut a track. Pick the hole where the copper is cut. Pick a cut again to mend it.";
       else if (t.t === "wire") s = t.step === 1 ? "Wire to another board, step 1 of 3. Pick a hole on this board."
-        : t.step === 2 ? "Step 2 of 3. Pick the other board in the tabs at the top." : "Step 3 of 3. Pick the hole on this board. The wire comes from board " + t.from.board + ", hole " + t.from.ref + ".";
+        : t.step === 2 ? "Step 2 of 3. Which board does the wire go to?" : "Step 3 of 3. Pick the hole on this board. The wire comes from board " + t.from.board + ", hole " + t.from.ref + ".";
     }
+    if (t && t.t === "wire" && t.step === 2) extra = '<div class="seg" role="group" aria-label="Boards">' + state.model.boards.map(function (bd, i) {
+      return i + 1 === t.from.board ? "" : '<button type="button" data-board="' + (i + 1) + '"><span>' + esc(bd.name) + "</span></button>"; }).join("") + "</div>";
     $("hint").className = "hint" + (t ? " on" : "") + (state.msg && !state.good ? " warn" : "");
     $("hint").innerHTML = ic(state.msg && !state.good ? "warn" : "tap") + "<span>" + (state.msg ? "<b>" + esc(state.msg) + "</b> " : "") + (state.msg && !t ? "" : s) + "</span>" + extra +
       (stop ? '<button type="button" class="btn stop" id="pl-stop">Stop <kbd class="k">Esc</kbd></button>' : "");
@@ -725,7 +775,10 @@
     if (!show) return;
     var f2 = selPart(), part = state.sel.t === "part" && f2, L = part && (defFor(f2.x) || {}).type && defFor(f2.x).type.lengths, pad = part && f2.x.footprint === "term-1";
     var li = L ? L.indexOf(f2.x.footprint) : -1;
-    var html = (part && !pad ? '<button type="button" data-a="rotate" title="Rotate (key R)">' + ic("rot") + "<span>Rotate</span></button>" : "") +
+    var ledDef = part && !pad && (defFor(f2.x) || {}).def, ledCols = ledDef && ledDef.colours, lk0 = state.sel.t === "link" && pb().links[state.sel.i];
+    var colHtml = lk0 ? colBtn("thislink", lk0.colour || "blue", "Colour") : pad ? colBtn("colour", f2.x.colour || "blue", "Colour")
+      : ledCols ? colBtn("ledcolour", ledCols.filter(function (c) { return String(f2.x.value).indexOf(c) >= 0; })[0] || "red", "Colour", null, LEDHEX) : "";
+    var html = colHtml + (part && !pad ? '<button type="button" data-a="rotate" title="Rotate (key R)">' + ic("rot") + "<span>Rotate</span></button>" : "") +
       (L ? '<span class="legs-s"><button type="button" data-a="legs-" aria-label="Legs closer together"' + (li <= 0 ? " disabled" : "") + ">" + ic("minus") + '</button><span>Legs</span><button type="button" data-a="legs+" aria-label="Legs further apart"' + (li >= L.length - 1 ? " disabled" : "") + ">" + ic("plus") + "</button></span>" : "") +
       (part ? '<button type="button" data-a="move" title="Move: then pick the new hole">' + ic("move") + "<span>Move</span></button>" : "") +
       '<button type="button" data-a="delete" title="Delete (key Delete)">' + ic("del") + "<span>Delete</span></button>";
@@ -792,14 +845,84 @@
   }
   function boardClick(h, target) {
     if (state.side === "copper") return;
-    if (!h) { if (!state.tool && state.sel) { state.sel = null; render(true); } return; }
-    state.cur = h;
-    var hit = hits()[hid(h)];
-    if (state.tool) { toolClick(h, hit); return; }
-    var lk = target && target.closest && target.closest("[data-link]");
+    var near = function (q) { return target && target.closest ? target.closest(q) : null; };
+    if (state.tool) { if (h) { state.cur = h; toolClick(h, hits()[hid(h)]); } return; }
+    var hit = h ? hits()[hid(h)] : null;
+    if (h) state.cur = h;
+    var lk = near("[data-link]");
     if (!hit && lk) pb().links.forEach(function (l, i) { if (l.a + "-" + l.b === lk.getAttribute("data-link")) hit = { t: "link", i: i }; });
+    if (!hit) {                                   // not on a leg hole: the body, the wire or its number still picks it
+      var pw = near("[data-padwire],[data-wirepad]"), bd = near("[data-body]"), of = near("[data-off]"), lw = near("[data-leadwire]");
+      if (pw) hit = { t: "part", id: pw.getAttribute("data-padwire") || pw.getAttribute("data-wirepad") };
+      else if (bd) hit = { t: "part", id: bd.getAttribute("data-body") };
+      else if (of) hit = { t: "off", id: of.getAttribute("data-off") };
+      else if (lw) hit = { t: "off", id: lw.getAttribute("data-leadwire").split(".")[0] };
+    }
+    if (!h && !hit) { if (state.sel) { state.sel = null; render(true); } return; }
     state.sel = !hit ? { t: "track", ref: ref(h) } : hit.t === "part" ? { t: "part", id: hit.id } : hit.t === "off" ? { t: "off", id: hit.id } : hit;
     state.msg = ""; state.ptab = "details"; state.renaming = false; tabs(); hint(); overlay(); panel();
+  }
+
+
+  /* ---- choosers (teacher, 22 Dec 2026).  A colour is a row of swatches.  Two to four options are
+     labelled buttons.  A number has minus and plus.  A list is kept only for long sets. ---- */
+  var SIZES = [["small", "Small", "9 tracks by 25 holes"], ["large", "Large", "24 tracks by 37 holes"], ["own", "My own size", "4 to 40 by 10 to 64"]];
+  var printOpt = { size: "scale", side: "top", boards: "all" };
+  var HEX = { red: "#c0392b", black: "#2b2b2b", blue: "#2668b8", green: "#1d8a4e", yellow: "#d3a017", orange: "#d2691e", purple: "#8e44ad", pink: "#d9659b", brown: "#7b4a2a", grey: "#607078", white: "#ffffff" };
+  var LEDHEX = { red: "#d8322b", green: "#2fa84f", yellow: "#f2c230", blue: "#2f6fd6" };
+  function dataAttrs(o) { return Object.keys(o || {}).map(function (k) { return " data-" + k + '="' + esc(o[k]) + '"'; }).join(""); }
+  function swatches(f, list, now, label, extra, hex) {
+    hex = hex || HEX;
+    return '<div class="ch"><b>' + label + "<span>" + esc(now) + '</span></b><div class="sw-set" role="radiogroup" aria-label="' + label + '">' + list.map(function (c) {
+      return '<button type="button" class="sw' + (c === "white" || c === "yellow" ? " pale" : "") + '" role="radio" aria-checked="' + (c === now) + '" data-f="' + f + '" data-v="' + c + '"' + dataAttrs(extra) +
+        ' aria-label="' + c + '" title="' + c + '" style="--c:' + hex[c] + '"><i></i></button>'; }).join("") + "</div></div>";
+  }
+  function seg(f, label, opts, now, extra, cls, name) {
+    return '<div class="ch">' + (label ? "<b>" + label + "</b>" : "") + '<div class="seg' + (cls ? " " + cls : "") + '" role="radiogroup" aria-label="' + (label || name || "Options") + '">' + opts.map(function (o) {
+      return '<button type="button" role="radio" aria-checked="' + (String(o[0]) === String(now)) + '" data-f="' + f + '" data-v="' + esc(o[0]) + '"' + (name ? ' name="' + name + '" value="' + esc(o[0]) + '"' : "") + dataAttrs(extra) + ">" +
+        "<span>" + esc(o[1]) + (o[2] ? "<small>" + esc(o[2]) + "</small>" : "") + "</span></button>"; }).join("") + "</div></div>";
+  }
+  function colBtn(f, now, word, extra, hex, cls) {
+    return '<button type="button" class="colbtn' + (cls ? " " + cls : "") + '" data-colpop="' + f + '" data-now="' + esc(now) + '"' + dataAttrs(extra) + ' aria-haspopup="dialog" title="Colour: ' + esc(now) + '. Pick to change it" style="--c:' + (hex || HEX)[now] + '"><i></i><span>' + word + "</span></button>";
+  }
+  function stepper(id, label, min, max, val) {
+    return '<span class="stp" role="group" aria-label="' + label + '"><button type="button" data-step="-1" data-for="' + id + '" aria-label="' + label + ': one fewer">' + ic("minus") + '</button><input type="number" id="' + id + '" min="' + min + '" max="' + max + '" value="' + val +
+      '" aria-label="' + label + " (" + min + " to " + max + ')"><button type="button" data-step="1" data-for="' + id + '" aria-label="' + label + ': one more">' + ic("plus") + "</button></span>";
+  }
+  /* the colour box that opens from a Colour button (the bar beside a part, the hint line, the Wires list) */
+  var swpop = null;
+  function closeSw(focus) {
+    if (!swpop) return;
+    var o = swpop.opener, f = swpop.f; swpop.el.remove(); swpop = null;
+    if (focus) { if (!document.contains(o)) o = document.querySelector('[data-colpop="' + f + '"]'); if (o) o.focus(); }
+  }
+  function colourPop(opener) {
+    var same = swpop && swpop.opener === opener; closeSw(); if (same) return;
+    var ds = opener.dataset, extra = {}, el = document.createElement("div");
+    ["pin", "n"].forEach(function (k) { if (ds[k] !== undefined) extra[k] = ds[k]; });
+    el.className = "swpop"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Pick a colour");
+    el.innerHTML = ds.colpop === "ledcolour" ? swatches("ledcolour", PARTS.LED.colours, ds.now, "Colour", extra, LEDHEX) : swatches(ds.colpop, COLOURS, ds.now, "Colour", extra);
+    document.body.appendChild(el);
+    var r = opener.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+    el.style.left = Math.max(6, Math.min(r.left, window.innerWidth - w - 6)) + "px";
+    el.style.top = (r.bottom + 6 + h > window.innerHeight ? Math.max(6, r.top - h - 6) : r.bottom + 6) + "px";
+    swpop = { el: el, opener: opener, f: ds.colpop };
+    (el.querySelector('[aria-checked="true"]') || el.querySelector("button")).focus();
+  }
+  /* one press on a swatch or an option button */
+  function choose(b) {
+    var ds = b.dataset, f = ds.f, v = ds.v, host = b.closest("#info,#hint,#pop"), inPop = swpop && swpop.el.contains(b);
+    if (f === "pl-type") retype(+v);
+    else if (f === "size") {
+      [].forEach.call(b.parentNode.children, function (o) { o.setAttribute("aria-checked", o === b); });
+      var own = $("pop").querySelector(".ownsize"); if (own) own.hidden = v !== "own";
+      return;
+    }
+    else if (f.indexOf("pr-") === 0) { printOpt[f.slice(3)] = v; printPop(true); }
+    else fieldChange({ dataset: ds, value: v, checked: v === "1" });
+    if (inPop) { closeSw(true); return; }
+    var nb = (host || document).querySelector('[data-f="' + f + '"][data-v="' + v + '"]' + (ds.pin !== undefined ? '[data-pin="' + ds.pin + '"]' : ""));
+    if (nb) nb.focus();
   }
 
   /* ------------------------------------------------------------ right panel */
@@ -809,51 +932,67 @@
     var m = state.model, s = state.sel, t = state.tool, h = "";
     if (state.view === "all") return '<section><h2>Whole project</h2><div class="body"><p class="big">' + esc(state.proj.title || "Untitled project") + "</p><p>" + m.boards.length + " boards, " +
       state.proj.wires.length + " wires between them, " + Object.keys(m.parts).length + " parts.</p><p>Pick a board to open it.</p></div></section>";
-    if (t && t.t === "link") return '<section><h2>Link wire</h2><div class="body">' + field("Colour", '<select data-f="linkcolour">' + opt(COLOURS, state.linkColour) + "</select>") +
+    if (t && t.t === "link") return '<section><h2>Link wire</h2><div class="body">' + swatches("linkcolour", COLOURS, state.linkColour, "Colour of the next link") +
       '<p class="help-t">A link on +V turns red. A link on 0 V turns black.</p></div></section>';
     var f = selPart();
     if (s && (s.t === "part" || s.t === "off") && f) {
       var d = defFor(f.x), x = f.x, pad = x.footprint === "term-1", wire = pad && state.proj.wires.filter(function (w) { return w.from === x.id + ".1" || w.to === x.id + ".1"; })[0];
-      h = '<section><h2>' + esc(d ? d.name : "Part") + '</h2><div class="body">' + field("Name", '<input type="text" data-f="id" value="' + esc(x.id) + '" maxlength="8" autocomplete="off">');
-      if (d && d.def.types.length > 1) {
-        var same = d.def.types.map(function (ty, i) { return { ty: ty, i: i }; }).filter(function (e) { return !!e.ty.off === !!f.off && (!f.off || e.ty.leads.length === x.leads.length); });
-        if (same.length > 1) h += field("Type", '<select data-f="type">' + same.map(function (e) { return '<option value="' + e.i + '"' + (e.i === d.ti ? " selected" : "") + ">" + esc(e.ty.name) + "</option>"; }).join("") + "</select>");
-      }
-      if (d && d.def.colours) h += field("Colour", '<select data-f="ledcolour">' + opt(d.def.colours, d.def.colours.filter(function (c) { return String(x.value).indexOf(c) >= 0; })[0] || "red") + "</select>");
-      else if (d && d.def.supply) h += field("Volts", '<input type="text" inputmode="decimal" data-f="volts" value="' + esc(m.supply.volts === null ? "" : m.supply.volts) + '" autocomplete="off">');
-      else if (!(d && d.def.strip)) h += field(pad ? "Label" : "Value", '<input type="text" data-f="value" value="' + esc(x.value === null || x.value === undefined ? "" : x.value) + '" maxlength="24" autocomplete="off">');
-      if (pad) h += field("Colour", '<select data-f="colour">' + opt(COLOURS, x.colour || "blue") + "</select>");
+      h = '<section><h2>' + esc(wire ? "Wire " + wire.n : d ? d.name : "Part") + '</h2><div class="body">';
       if (wire) {
         var other = (wire.from === x.id + ".1" ? wire.to : wire.from).split(".")[0], ob = findPart(state.proj, other);
-        h += '<p class="joined">Wire ' + wire.n + " goes to board " + (ob.bi + 1) + " (" + esc(state.proj.boards[ob.bi].name) + "), hole " + ob.x.at + ".</p>";
+        h += '<p class="big">Wire ' + wire.n + ": " + esc(B().name) + " to " + esc(state.proj.boards[ob.bi].name) + '</p><p class="joined">From hole ' + x.at + " here to hole " + ob.x.at + " on the " + esc(bword(state.proj.boards[ob.bi].name)) +
+          (wire.via ? ", through " + esc(wire.via.replace(".", " way ")) : "") + ".</p>";
       }
+      h += field("Name", '<input type="text" data-f="id" value="' + esc(x.id) + '" maxlength="8" autocomplete="off">');
+      if (d && d.def.types.length > 1) {
+        var same = d.def.types.map(function (ty, i) { return { ty: ty, i: i }; }).filter(function (e) { return !!e.ty.off === !!f.off && (!f.off || e.ty.leads.length === x.leads.length); });
+        if (same.length > 4) h += field("Type", '<select data-f="type">' + same.map(function (e) { return '<option value="' + e.i + '"' + (e.i === d.ti ? " selected" : "") + ">" + esc(e.ty.name) + "</option>"; }).join("") + "</select>");
+        else if (same.length > 1) h += seg("type", "Type", same.map(function (e) { return [e.i, e.ty.name]; }), d.ti, null, same.length > 2 ? "col2" : "");
+      }
+      if (d && d.def.colours) h += swatches("ledcolour", d.def.colours, d.def.colours.filter(function (c) { return String(x.value).indexOf(c) >= 0; })[0] || "red", "Colour", null, LEDHEX);
+      else if (d && d.def.supply && kindOf(x) === "bench-supply") {
+        var vs = [5, 6, 9, 12], vnow = m.supply.volts;
+        h += seg("volts", "Supply voltage", vs.map(function (v) { return [v, v + " V"]; }), vnow) +
+          '<label class="field other"><span>Other voltage</span><input type="text" inputmode="decimal" data-f="volts" value="' + esc(vnow === null || vs.indexOf(vnow) >= 0 ? "" : vnow) + '" autocomplete="off"></label>';
+      }
+      else if (d && d.def.supply) h += field("Volts", '<input type="text" inputmode="decimal" data-f="volts" value="' + esc(m.supply.volts === null ? "" : m.supply.volts) + '" autocomplete="off">');
+      else if (!(d && d.def.strip)) h += field(pad ? "Label" : "Value", '<input type="text" data-f="value" value="' + esc(x.value === null || x.value === undefined ? "" : x.value) + '" maxlength="24" autocomplete="off">');
+      if (pad) h += swatches("colour", COLOURS, x.colour || "blue", "Colour") + (wire ? '<p class="help-t">Both ends of the wire change colour together.</p>' : "");
       if (f.off) {
-        var stripsHere = pb().offBoard.filter(function (o) { return kindOf(o) === "terminal-strip" && o.id !== x.id; }), d2 = d && d.type;
+        var stripsHere = pb().offBoard.filter(function (o) { return kindOf(o) === "terminal-strip" && o.id !== x.id; }), d2 = d && d.type, many = x.leads.length > 2;
         h += '<h3 class="sub3">Leads</h3>';
         x.leads.forEach(function (l, i) {
           var words = d && d.def.strip ? "way " + l.pin : d2 && d2.leads[i] ? d2.leads[i][2] : "lead " + l.pin;
           var where = l.at ? "hole " + l.at : l.to ? "to " + l.to.replace(".", " way ").replace(/ way ([+-])$/, " $1") : "not joined";
-          h += '<div class="leadrow"><b>' + esc(words) + "</b><span>" + esc(where) + '</span><select data-f="leadcolour" data-pin="' + esc(l.pin) + '" aria-label="Colour of ' + esc(words) + '">' + opt(COLOURS, l.colour || "blue") + "</select>";
-          var fixed = kindOf(x) === "fuse-inline" && i === 0;
+          var fixed = kindOf(x) === "fuse-inline" && i === 0, col = l.colour || "blue";
+          h += '<div class="lead2"><div class="hd"><b>' + esc(words) + "</b><span>" + esc(where) + "</span></div>" +
+            (many ? "" : swatches("leadcolour", COLOURS, col, "Colour", { pin: l.pin })) + '<div class="seg goes" role="group" aria-label="Where ' + esc(words) + ' goes">' +
+            (many ? colBtn("leadcolour", col, esc(col), { pin: l.pin }) : "");
           if (!fixed) {
-            h += '<select data-f="leadto" data-pin="' + esc(l.pin) + '" aria-label="Where ' + esc(words) + ' goes"><option value="">' + (l.at || l.to ? "Move to" : "Join to") + '</option><option value="hole">Pick a hole</option>' + (d && d.def.strip && (l.at || l.to) ? '<option value="none">Not joined to the board</option>' : "") +
-              (d && d.def.strip ? "" : stripsHere.map(function (o) { return o.leads.map(function (w) { return '<option value="' + esc(o.id + "." + w.pin) + '">' + esc(o.id + " way " + w.pin) + "</option>"; }).join(""); }).join("")) + "</select>";
+            h += '<button type="button" data-f="leadto" data-v="hole" data-pin="' + esc(l.pin) + '"><span>' + (l.at || l.to ? "Pick a new hole" : "Pick a hole") + "</span></button>" +
+              (d && d.def.strip && (l.at || l.to) ? '<button type="button" data-f="leadto" data-v="none" data-pin="' + esc(l.pin) + '"><span>Not joined</span></button>' : "");
+            if (!(d && d.def.strip) && stripsHere.length) h += '<select data-f="leadto" data-pin="' + esc(l.pin) + '" aria-label="Join ' + esc(words) + ' to a terminal strip way"><option value="">A strip way</option>' +
+              stripsHere.map(function (o) { return o.leads.map(function (w) { return '<option value="' + esc(o.id + "." + w.pin) + '">' + esc(o.id + " way " + w.pin) + "</option>"; }).join(""); }).join("") + "</select>";
           }
-          h += "</div>";
+          h += "</div></div>";
         });
         if (d && d.def.strip) h += '<div class="row"><button type="button" class="btn" data-a="way-"' + (x.leads.length <= 1 ? " disabled" : "") + '>Remove a way</button><button type="button" class="btn" data-a="way+"' + (x.leads.length >= 12 ? " disabled" : "") + ">Add a way</button></div>";
       } else {
-        var legs = m.parts[x.id] ? m.parts[x.id].pins : [];
+        var legs = m.parts[x.id] ? m.parts[x.id].pins : [], L = d && d.type && d.type.lengths, li = L ? L.indexOf(x.footprint) : -1;
+        if (L && li >= 0) h += '<div class="ch"><b>Legs<span>' + (parseInt(x.footprint.split("-").pop(), 10) || "") + ' holes apart</span></b><span class="stp" role="group" aria-label="Legs"><button type="button" data-a="legs-" aria-label="Legs closer together"' + (li <= 0 ? " disabled" : "") + ">" + ic("minus") +
+          '</button><output>' + (parseInt(x.footprint.split("-").pop(), 10) || "") + '</output><button type="button" data-a="legs+" aria-label="Legs further apart"' + (li >= L.length - 1 ? " disabled" : "") + ">" + ic("plus") + "</button></span></div>";
         if (!pad && legs.length <= 4) h += '<dl class="legs">' + legs.map(function (pid) { var q = m.pins[pid], net = m.netOf(pid);
           return "<dt>" + esc(SBD.project.legWords ? SBD.project.legWords(m, pid) : "leg " + q.pin) + "</dt><dd>" + q.ref + (net && net.name ? ", " + esc(net.name) : "") + "</dd>"; }).join("") + "</dl>";
-        if (x.footprint.indexOf("dip-") === 0 && !(d && d.def.types.length > 1)) h += '<label class="radio"><input type="checkbox" data-f="socket"' + (x.socket ? " checked" : "") + "> In a socket</label>";
+        if (x.footprint.indexOf("dip-") === 0 && !(d && d.def.types.length > 1)) h += seg("socket", "Fitted", [["1", "In a socket"], ["0", "Soldered in"]], x.socket ? "1" : "0");
       }
-      h += '<div class="row"><button type="button" class="btn danger" data-a="delete">' + ic("del") + "Delete " + esc(x.id) + "</button></div></div></section>";
+      h += '<div class="row">' + (wire ? '<button type="button" class="btn" data-goto="' + esc((wire.from === x.id + ".1" ? wire.to : wire.from).split(".")[0]) + '">Go to the other end</button>' : "") +
+        (!f.off && !pad ? '<button type="button" class="btn" data-a="rotate">' + ic("rot") + "Rotate</button>" : "") +
+        '<button type="button" class="btn danger" data-a="delete">' + ic("del") + "Delete " + esc(wire ? "wire " + wire.n : x.id) + "</button></div></div></section>";
       return h;
     }
     if (s && s.t === "link" && pb().links[s.i]) { var l2 = pb().links[s.i];
-      return '<section><h2>Link wire</h2><div class="body"><p class="big">' + l2.a + " to " + l2.b + "</p>" + field("Colour", '<select data-f="thislink">' + opt(COLOURS, l2.colour || "blue") + "</select>") +
-        '<div class="row"><button type="button" class="btn danger" data-a="delete">' + ic("del") + "Delete this link</button></div></div></section>"; }
+      return '<section><h2>Link wire</h2><div class="body"><p class="big">' + l2.a + " to " + l2.b + "</p>" + swatches("thislink", COLOURS, l2.colour || "blue", "Colour") +
+        '<p class="help-t">Red is for +V. Black is for 0 V.</p><div class="row"><button type="button" class="btn danger" data-a="delete">' + ic("del") + "Delete this link</button></div></div></section>"; }
     if (s && s.t === "tp" && findTp(state.proj, s.id)) { var tp = findTp(state.proj, s.id).t, tnet = m.netAt(state.board, tp.at);
       return '<section><h2>Test point</h2><div class="body"><p class="big">' + esc(tp.id) + ", hole " + tp.at + "</p>" + (tnet && tnet.name ? "<p>On the connection <b>" + esc(tnet.name) + "</b>.</p>" : "") +
         field("Should read", '<input type="text" data-f="tpdesc" data-tp="' + esc(tp.id) + '" value="' + esc(tp.desc || "") + '" maxlength="40" autocomplete="off">') +
@@ -868,7 +1007,6 @@
     if (isEmpty() && state.proj.boards.length === 1) h += '<div class="emptycard"><p><b>New here?</b> Open the example to see a finished project with four boards.</p><div class="row"><button type="button" class="btn" data-a="example">Open the example</button></div></div>';
     return h + "</div></section>";
   }
-  /* "Power" reads as "the Power board"; a board still called "Board 2" is not "the Board 2 board" */
   function bword(name) { return /board/i.test(name) ? name : name + " board"; }
   function pinWords(id) { var q = state.model.pins[id]; return q.comp + (FP_PAD(q.comp) ? " pad" : q.offBoard ? " lead " + q.pin : " pin " + q.pin); }
   function FP_PAD(id) { var f = findPart(state.proj, id); return !!f && f.x.footprint === "term-1"; }
@@ -909,6 +1047,7 @@
   }
   function runCheck() {
     state.checked = []; state.ptab = "checks"; state.tool = null; markPalette();
+    if (!shown.info) setFold("info", true, true);
     var n = problems().open.length;
     say(n ? "Pick a problem to find it on the board. The list updates as you work." : "Checked. No problems found.", true); panel();
   }
@@ -930,6 +1069,7 @@
     var f = x.part && findPart(state.proj, x.part);
     state.sel = f && f.bi === state.board - 1 ? { t: f.off ? "off" : "part", id: x.part } : null;
     state.ptab = "checks"; tabs(); hint(); overlay(); panel();
+    if (narrow() && shown.info) { say(x.text, false); setFold("info", false, true); }      // on a small screen the list is over the board: show the board, keep the problem in the hint
   }
 
   function listsHtml() {
@@ -947,8 +1087,8 @@
     if (t === "wires") {
       h += '<div class="body">' + (state.proj.wires.length ? '<ul class="wires">' + state.proj.wires.map(function (w) {
         var col = { red: "#c0392b", black: "#2b2b2b", yellow: "#7a5c00", blue: "#2668b8", green: "#17703f", orange: "#b35a00", white: "#5b6770", purple: "#6b3fa0", pink: "#a8336f", brown: "#6b4423", grey: "#5b6770" }[w.colour] || "#46566b";
-        return '<li><span class="wn" style="background:' + col + '">' + w.n + "</span><span>" + esc(boardNameOf(w.from)) + " to " + esc(boardNameOf(w.to)) + ", " + esc(w.colour || "") +
-          '<br><span class="carries">Carries: ' + esc(w.signal || "not said") + "</span></span></li>"; }).join("") + "</ul>" : "<p>No wires between boards yet.</p>") + "</div>";
+        return '<li><button type="button" class="wn" data-goto="' + esc(w.from.split(".")[0]) + '" data-as="part" style="background:' + col + '" aria-label="Find wire ' + w.n + ' on the board" title="Find wire ' + w.n + '">' + w.n + "</button><span>" + esc(boardNameOf(w.from)) + " to " + esc(boardNameOf(w.to)) +
+          '<br><span class="carries">Carries: ' + esc(w.signal || "not said") + "</span></span>" + colBtn("wirecolour", w.colour || "blue", esc(w.colour || "blue"), { n: w.n }, null, "btn") + "</li>"; }).join("") + "</ul>" : "<p>No wires between boards yet.</p>") + "</div>";
     }
     if (t === "test") { var tps = allTps(state.proj);
       h += tps.length ? '<table class="ltable tptable"><thead><tr><th>Point</th><th>Where</th><th>Should read</th></tr></thead><tbody>' + tps.map(function (e) { var n = m.netAt(e.bi + 1, e.t.at);
@@ -969,7 +1109,9 @@
   }
   function fieldChange(el) {
     var k = el.dataset.f, v = el.value, f = selPart(), id = f && f.x.id, d = f && defFor(f.x);
-    if (k === "linkcolour") { state.linkColour = v; return; }
+    if (k === "linkcolour") { state.linkColour = v; hint(); panel(); return; }
+    if (k === "wirecolour") { var wn = +el.dataset.n; apply(function (p) { p.wires.forEach(function (w) { if (w.n !== wn) return; w.colour = v;
+      [w.from, w.to].forEach(function (e) { var o = findPart(p, e.split(".")[0]); if (o) o.x.colour = v; }); }); }); return; }
     if (k === "tpdesc") { var tid = el.dataset.tp; apply(function (p) { findTp(p, tid).t.desc = v.trim(); }); return; }
     if (k === "thislink") { var i = state.sel.i; apply(function (p) { pb(p).links[i].colour = v; }); return; }
     if (!f) return;
@@ -1033,6 +1175,34 @@
       }); }
   }
 
+
+  /* ------------------------------------------------------------ the two side panels fold away
+     (teacher, 22 Dec 2026).  Each leaves a strip with an arrow that is always on screen.  On a
+     narrow screen both start folded and open over the board, one at a time.  The choice made on a
+     wide screen is remembered in this browser. */
+  var dragged = false;
+  var UIKEY = "el-sbd-ui-v1", ui = { pal: true, info: true }, shown = { pal: true, info: true }, wasNarrow = null, beforeAll = null;
+  function narrow() { return window.innerWidth < 1100; }
+  function paintFolds() {
+    ["pal", "info"].forEach(function (k) {
+      var b = document.querySelector('.fold[data-fold="' + k + '"]'), nm = k === "pal" ? "Components" : "Details, Checks and Lists";
+      document.body.setAttribute("data-" + k, shown[k] ? "on" : "off");
+      b.setAttribute("aria-expanded", shown[k]); b.title = (shown[k] ? "Fold " + nm + " away" : "Show " + nm) + " (key " + (k === "pal" ? "[" : "]") + ")"; b.setAttribute("aria-label", b.title);
+    });
+  }
+  function refit() { if (!state.model) return; if (state.view === "board") openZoom(); else setAllZoom(state.zoomAll); }
+  function setFold(k, open, passing) {
+    shown[k] = open;
+    if (open && narrow()) shown[k === "pal" ? "info" : "pal"] = false;
+    if (!passing && !narrow() && state.view !== "all") { ui[k] = open; try { localStorage.setItem(UIKEY, JSON.stringify(ui)); } catch (e) { /* private mode: the choice lasts for this visit */ } }
+    paintFolds(); refit(); if (state.model) hint();
+  }
+  function startFolds() {
+    try { var u = JSON.parse(localStorage.getItem(UIKEY) || "null"); if (u) { ui.pal = u.pal !== false; ui.info = u.info !== false; } } catch (e) { /* keep both open */ }
+    wasNarrow = narrow(); shown = wasNarrow ? { pal: false, info: false } : { pal: ui.pal, info: ui.info }; paintFolds();
+    [].forEach.call(document.querySelectorAll(".fold"), function (b) { b.addEventListener("click", function () { setFold(b.dataset.fold, !shown[b.dataset.fold]); }); });
+  }
+
   /* ------------------------------------------------------------ board settings */
   var opener = null, showHow = null;
   function closePop() { if ($("pop").dataset.kind === "rules") return; $("veil").removeAttribute("data-show"); if (opener) opener.focus(); opener = null; }
@@ -1041,11 +1211,8 @@
     opener = $("boardbtn"); $("pop").dataset.kind = "board";
     $("pop").innerHTML = '<h2 id="pop-h">Board ' + state.board + " settings</h2>" +
       '<label for="bs-name">Name</label><input type="text" id="bs-name" value="' + esc(b.name) + '" maxlength="14" autocomplete="off">' +
-      '<span class="lab">Size</span>' +
-      '<label class="radio"><input type="radio" name="bs-size" value="small"' + (small ? " checked" : "") + "> Small, 9 tracks by 25 holes</label>" +
-      '<label class="radio"><input type="radio" name="bs-size" value="large"' + (large ? " checked" : "") + "> Large, 24 tracks by 37 holes</label>" +
-      '<label class="radio"><input type="radio" name="bs-size" value="own"' + (!small && !large ? " checked" : "") + "> My own size</label>" +
-      '<div class="pair"><label>Tracks (4 to 40)<input type="number" id="bs-t" min="4" max="40" value="' + sz.tracks + '"></label><label>Holes (10 to 64)<input type="number" id="bs-h" min="10" max="64" value="' + sz.holes + '"></label></div>' +
+      seg("size", "Size", SIZES, small ? "small" : large ? "large" : "own", null, "col2", "bs-size") +
+      '<div class="ownsize"' + (small || large ? " hidden" : "") + '><div><b>Tracks</b>' + stepper("bs-t", "Tracks", 4, 40, sz.tracks) + "</div><div><b>Holes</b>" + stepper("bs-h", "Holes", 10, 64, sz.holes) + "</div></div>" +
       '<p class="err" id="bs-err" role="alert" hidden></p>' +
       '<div class="row end"><button type="button" class="btn" data-b="cancel">Cancel</button><button type="button" class="btn primary" data-b="save">Save</button></div>' +
       '<h3 class="sub3">Whole board</h3><div class="row"><button type="button" class="btn" data-b="renumber">Renumber parts</button><button type="button" class="btn" data-b="clear">Clear this board</button>' +
@@ -1071,7 +1238,7 @@
       commit(r); state.sel = null; state.tool = null; state.board = Math.min(state.board, state.proj.boards.length); closePop(); render(false); return;
     }
     if (a === "save") {
-      var pick = (document.querySelector("[name=bs-size]:checked") || {}).value, t = pick === "small" ? 9 : pick === "large" ? 24 : Math.round(+$("bs-t").value), h = pick === "small" ? 25 : pick === "large" ? 37 : Math.round(+$("bs-h").value);
+      var pick = (document.querySelector('[name=bs-size][aria-checked="true"]') || {}).value, t = pick === "small" ? 9 : pick === "large" ? 24 : Math.round(+$("bs-t").value), h = pick === "small" ? 25 : pick === "large" ? 37 : Math.round(+$("bs-h").value);
       var name = $("bs-name").value.trim() || "Board " + state.board;
       if (!(t >= 4 && t <= 40 && h >= 10 && h <= 64)) return fail("Tracks go from 4 to 40. Holes go from 10 to 64.");
       var r2 = tryEdit(function (p) { p.boards[bi].name = name; p.boards[bi].size = { tracks: t, holes: h }; });
@@ -1154,11 +1321,8 @@
   function newProjectPop() {
     showPop("new", opener || $("projbtn"), '<h2 id="pop-h">New project</h2>' +
       '<label for="np-title">Project title</label><input type="text" id="np-title" placeholder="Light alarm" maxlength="40" autocomplete="off">' +
-      '<span class="lab">Size of your first board</span>' +
-      '<label class="radio"><input type="radio" name="np-size" value="small" checked> Small, 9 tracks by 25 holes</label>' +
-      '<label class="radio"><input type="radio" name="np-size" value="large"> Large, 24 tracks by 37 holes</label>' +
-      '<label class="radio"><input type="radio" name="np-size" value="own"> My own size</label>' +
-      '<div class="pair"><label>Tracks (4 to 40)<input type="number" id="np-t" min="4" max="40" value="9"></label><label>Holes (10 to 64)<input type="number" id="np-h" min="10" max="64" value="25"></label></div>' +
+      seg("size", "Size of your first board", SIZES, "small", null, "col2", "np-size") +
+      '<div class="ownsize" hidden><div><b>Tracks</b>' + stepper("np-t", "Tracks", 4, 40, 9) + "</div><div><b>Holes</b>" + stepper("np-h", "Holes", 10, 64, 25) + "</div></div>" +
       '<p class="note">You can change the size later, and add up to 4 boards.</p>' +
       '<p class="err" id="np-err" role="alert" hidden></p>' +
       '<div class="row end"><button type="button" class="btn" data-p="np-example">Open the example</button><button type="button" class="btn" data-b="cancel">Cancel</button><button type="button" class="btn primary" data-p="np-start">Start</button></div>', "#np-title");
@@ -1198,7 +1362,7 @@
     else if (a === "new") { if (store.projects.length >= MAX_PROJ) return again(FULL); newProjectPop(); }
     else if (a === "file") { if (store.projects.length >= MAX_PROJ) return again(FULL); $("pl-file").value = ""; $("pl-file").click(); }
     else if (a === "np-start" || a === "np-example") {
-      var pick = (document.querySelector("[name=np-size]:checked") || {}).value, tr = pick === "small" ? 9 : pick === "large" ? 24 : Math.round(+$("np-t").value), ho = pick === "small" ? 25 : pick === "large" ? 37 : Math.round(+$("np-h").value);
+      var pick = (document.querySelector('[name=np-size][aria-checked="true"]') || {}).value, tr = pick === "small" ? 9 : pick === "large" ? 24 : Math.round(+$("np-t").value), ho = pick === "small" ? 25 : pick === "large" ? 37 : Math.round(+$("np-h").value);
       if (a === "np-start" && !(tr >= 4 && tr <= 40 && ho >= 10 && ho <= 64)) { $("np-err").textContent = "Tracks go from 4 to 40. Holes go from 10 to 64."; $("np-err").hidden = false; return; }
       var p = emptyProject(); p.title = $("np-title").value.trim().slice(0, 40);
       if (a === "np-start") p.boards[0].size = { tracks: tr, holes: ho };
@@ -1349,37 +1513,64 @@
      Every board at true size: one drawing unit is 2.54 / P mm.  A board too wide for the page is turned on its
      side on the same portrait sheet, because a landscape page is not something every browser will give.
      Every board page and every saved picture carries the planning-copy mark right across it. */
-  var MM = 2.54 / P, PAGE_W = 186, PAGE_H = 236, MARK = "Planning copy, not for hand-in";
+  var MM = 2.54 / P, PAGE_W = 186, PAGE_H = 236, RULE_H = 12, BIG_MAX = 5, MARK = "Planning copy, not for hand-in";
   function markTexts(x0, y0, w, h, fs) {
     var d = Math.sqrt(w * w + h * h), cx = x0 + w / 2, cy = y0 + h / 2, dy = fs * 4.2, dx = fs * 17, o = [], i = 0;
     for (var y = cy - d / 2; y <= cy + d / 2; y += dy, i++) for (var x = cx - d / 2 - (i % 2 ? dx / 2 : 0); x <= cx + d / 2; x += dx)
       o.push('<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '">' + MARK + "</text>");
     return '<g class="pl-mark" transform="rotate(-24 ' + cx.toFixed(1) + " " + cy.toFixed(1) + ')" font-family="Trebuchet MS,Helvetica,Arial,sans-serif" font-size="' + fs + '" font-weight="700" fill="#000" fill-opacity=".13">' + o.join("") + "</g>";
   }
-  function printPop() {
-    var nb = state.model.boards.length, n = SBD.project.check(state.model).messages.length;
+  /* The Print box (teacher, 22 Dec 2026): to scale or enlarged, either side or both, this board or all.
+     It says what will come out, and how big. */
+  function printPlan() {
+    var m = state.model, o = printOpt, list = m.boards.length > 1 && o.boards === "this" ? [state.board - 1] : m.boards.map(function (b, i) { return i; });
+    var sides = o.side === "both" ? ["top", "copper"] : [o.side], pages = [];
+    list.forEach(function (i) { sides.forEach(function (sd) { pages.push({ i: i, side: sd }); }); });
+    return { list: list, sides: sides, pages: pages };
+  }
+  function printSize(i, side) {            // how one board page comes out: mm on the paper, its scale and whether it is turned
+    var r = side === "copper" ? copperDraw(i) : SBD.projectRender.board(state.model, i + 1, { scale: 1, shortPads: true });
+    var w = r.w * MM, h = r.h * MM, ph = PAGE_H - (printOpt.size === "scale" ? RULE_H : 0), up = Math.min(PAGE_W / w, ph / h), side2 = Math.min(PAGE_W / h, ph / w), turn, k;
+    if (printOpt.size === "scale") { turn = w > PAGE_W; k = Math.min(1, turn ? side2 : up); }
+    else { turn = side2 > up * 1.02; k = Math.min(BIG_MAX, turn ? side2 : up); }
+    return { r: r, w: w, h: h, turn: turn, k: k };
+  }
+  function printPop(keep) {
+    var m = state.model, nb = m.boards.length, n = SBD.project.check(m).messages.length, o = printOpt, old = $("pr-name"), name = keep && old ? old.value : state.proj.name || "";
+    var plan = printPlan(), sideWords = o.side === "both" ? "both sides" : o.side === "copper" ? "copper side" : "component side";
+    var each = plan.list.map(function (i) { var b = m.boards[i], z = printSize(i, plan.sides[0]);
+      return "<li><b>" + esc(b.name) + ":</b> " + (o.size === "scale"
+        ? (z.k < 1 ? "too big for the page at real size, so it prints at " + Math.round(z.k * 100) + "%" : "real size, " + Math.round(b.cols * 2.54) + " mm by " + Math.round(b.rows * 2.54) + " mm")
+        : (Math.round(z.k * 10) / 10) + " times real size, " + Math.round(b.cols * 2.54 * z.k) + " mm by " + Math.round(b.rows * 2.54 * z.k) + " mm") + (z.turn ? ", turned on its side" : "") + "</li>"; }).join("");
     showPop("print", $("printbtn"), '<h2 id="pop-h">Print planning copy</h2>' +
-      '<label for="pr-name">Your name (prints at the foot of each page)</label><input type="text" id="pr-name" value="' + esc(state.proj.name || "") + '" maxlength="40" autocomplete="off">' +
-      '<span class="lab">What prints</span><ul class="plist"><li>' + (nb === 1 ? "1 board" : nb + " boards") + " at true size, component side (" + (nb === 1 ? "1 page" : nb + " pages") + ")</li>" +
+      seg("pr-size", "Size on the paper", [["scale", "To scale", "real size, to lay the board on"], ["big", "Enlarged", "fills the page, to mark up"]], o.size, null, "col2") +
+      seg("pr-side", "Which side", [["top", "Component side"], ["copper", "Copper side"], ["both", "Both sides"]], o.side) +
+      (nb > 1 ? seg("pr-boards", "Which boards", [["this", "This board", B().name], ["all", "All " + nb + " boards"]], o.boards, null, "col2") : "") +
+      '<div class="getbox" id="pr-get" aria-live="polite"><b>What you will get</b><ul class="plist"><li>' + (plan.list.length === 1 ? "1 board" : plan.list.length + " boards") + (o.size === "scale" ? " to scale" : " enlarged") + ", " + sideWords +
+      " (" + (plan.pages.length === 1 ? "1 page" : plan.pages.length + " pages") + ")</li>" + each +
+      (o.size === "scale" ? "<li>To scale means 2.54 mm from hole to hole. A 50 mm check line prints on each board page.</li>" : "") +
       "<li>Components list</li><li>Connections and wires</li>" + (allTps(state.proj).length ? "<li>Testing table</li>" : "") +
-      "<li>Checks: " + (n ? n + (n === 1 ? " problem" : " problems") + " found" : "no problems found") + "</li></ul>" +
-      '<p>A4 paper. Every board page says "' + MARK + '".</p>' +
-      '<p class="note">Keep the print scale at 100%, so the boards print at true size.</p>' +
+      "<li>Checks: " + (n ? n + (n === 1 ? " problem" : " problems") + " found" : "no problems found") + "</li></ul></div>" +
+      '<label for="pr-name">Your name (prints at the foot of each page)</label><input type="text" id="pr-name" value="' + esc(name) + '" maxlength="40" autocomplete="off">' +
+      '<p class="note">A4 paper. ' + (o.size === "scale" ? "Keep the print scale at 100%, so the boards print at real size. " : "") + 'Every board page says "' + MARK + '".</p>' +
       '<div class="row end"><button type="button" class="btn" data-b="cancel">Cancel</button><button type="button" class="btn" data-p="pr-pic" title="Save a picture of ' + esc(B().name) + '">Save the picture</button>' +
-      '<button type="button" class="btn primary" data-p="pr-print">' + ic("print") + "Print</button></div>", "#pr-name");
+      '<button type="button" class="btn primary" data-p="pr-print">' + ic("print") + "Print</button></div>", keep ? null : "#pr-name");
   }
   function printFoot() {
     var p = state.proj, d = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     return [esc(p.title || "Untitled project"), p.name ? esc(p.name) : "", "Printed " + d, "Made with the Board Planner, mrstewartphysics.co.uk"].filter(Boolean).join(" &middot; ");
   }
-  function printBoard(i, foot) {
-    var m = state.model, b = m.boards[i], r = SBD.projectRender.board(m, i + 1, { scale: 1, shortPads: true });
-    var w = r.w * MM, h = r.h * MM, turn = w > PAGE_W, k = Math.min(1, PAGE_W / (turn ? h : w), PAGE_H / (turn ? w : h));
+  function printBoard(i, foot, side, n, of) {
+    var m = state.model, b = m.boards[i], z = printSize(i, side), k = z.k, w = z.w, h = z.h, turn = z.turn, scale = printOpt.size === "scale";
     var mm = function (v) { return (v * k).toFixed(2) + "mm"; };
-    var svg = r.svg.replace(/ width="[^"]*" height="[^"]*"/, ' width="' + mm(w) + '" height="' + mm(h) + '"' + (turn ? ' style="transform:translateX(' + mm(h) + ') rotate(90deg)"' : ""));
-    return '<section class="pp pp-board" data-k="' + k.toFixed(4) + '"' + (turn ? " data-turn" : "") + '><p class="pp-head"><b>' + esc(state.proj.title || "Untitled project") + "</b> Board " + (i + 1) + " of " + m.boards.length + ": " + esc(b.name) +
-      ". " + b.rows + " tracks by " + b.cols + " holes. Component side. " + (k < 1 ? "Printed at " + Math.round(k * 100) + "% of true size, to fit the page." : "True size: 2.54 mm from hole to hole.") +
-      (turn ? " Turned on its side to fit the page." : "") + '</p><div class="pp-body"><div class="pp-draw" style="width:' + mm(turn ? h : w) + ";height:" + mm(turn ? w : h) + '">' + svg + "</div>" +
+    var svg = z.r.svg.replace(/ width="[^"]*" height="[^"]*"/, ' width="' + mm(w) + '" height="' + mm(h) + '"' + (turn ? ' style="transform:translateX(' + mm(h) + ') rotate(90deg)"' : ""));
+    var sizeWords = scale ? (k < 1 ? "Printed at " + Math.round(k * 100) + "% of real size, to fit the page." : "To scale: 2.54 mm from hole to hole.")
+      : "Enlarged: " + (Math.round(k * 10) / 10) + " times real size, " + (2.54 * k).toFixed(1) + " mm from hole to hole.";
+    var rule = scale && k === 1 ? '<div class="pp-rule"><svg width="54mm" height="6mm" viewBox="0 0 54 6" aria-hidden="true"><path d="M2 3h50M2 .5v5M52 .5v5M27 1.5v3" fill="none" stroke="#000" stroke-width=".3"/></svg>' +
+      "<span>Check line: 50 mm. If it measures something else, print again with the scale at 100%.</span></div>" : "";
+    return '<section class="pp pp-board" data-k="' + k.toFixed(4) + '" data-side="' + side + '" data-size="' + printOpt.size + '"' + (turn ? " data-turn" : "") + '><p class="pp-head"><b>' + esc(state.proj.title || "Untitled project") + "</b> Board " + (i + 1) + " of " + m.boards.length + ": " + esc(b.name) +
+      ". " + b.rows + " tracks by " + b.cols + " holes. " + (side === "copper" ? "Copper side, seen from below. The faint shapes are the parts on the other side. " : "Component side. ") + sizeWords +
+      (turn ? " Turned on its side to fit the page." : "") + '</p><div class="pp-body"><div class="pp-draw" style="width:' + mm(turn ? h : w) + ";height:" + mm(turn ? w : h) + '">' + svg + "</div>" + rule +
       '<svg class="pp-wm" aria-hidden="true">' + markTexts(0, 0, 720, 920, 22) + '</svg></div><p class="pp-foot">' + foot + "</p></section>";
   }
   function printLists(foot) {
@@ -1405,7 +1596,7 @@
   function buildPrint() {
     if (!state.model) return;
     var foot = printFoot();
-    $("printout").innerHTML = state.model.boards.map(function (b, i) { return printBoard(i, foot); }).join("") + printLists(foot);
+    $("printout").innerHTML = printPlan().pages.map(function (pg) { return printBoard(pg.i, foot, pg.side); }).join("") + printLists(foot);
   }
   function pictureName() { return fileName().replace(/ - Board Planner\.json$/, " - " + B().name.replace(/[\\\/:*?"<>|]+/g, " ") + " - Board Planner.svg"); }
   function pictureText() {
@@ -1444,9 +1635,11 @@
       var ts = [].slice.call($("tabs").querySelectorAll("[role=tab]")), i = ts.indexOf(document.activeElement); if (i < 0) return;
       var n = ts[(i + (e.key === "ArrowRight" ? 1 : ts.length - 1)) % ts.length]; e.preventDefault(); e.stopPropagation(); openBoard(n.dataset.board); $(n.id).focus();
     });
-    $("under").addEventListener("click", function (e) { var b = e.target.closest(".bcard[data-board]"); if (b) openBoard(b.dataset.board); });
+    $("under").addEventListener("click", function (e) { var b = e.target.closest("[data-board]"); if (b && !dragged) openBoard(b.getAttribute("data-board")); });
     $("zoom").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return;
-      setZoom(b.dataset.z === "fit" ? fitZoom() : Math.round((state.zoom + 0.1 * b.dataset.z) * 10) / 10); });
+      if (b.dataset.z === "fit") zoomFit();
+      else if (state.view === "all") setAllZoom(state.zoomAll * (b.dataset.z > 0 ? 1.25 : 0.8));
+      else setZoom(Math.round((state.zoom + 0.1 * b.dataset.z) * 10) / 10); });
     $("stagehead").addEventListener("click", function (e) {
       var b = e.target.closest(".lcb"); if (!b) return;
       if (state.tool && state.tool.t === b.dataset.t) { stopTool(); return; }
@@ -1456,7 +1649,7 @@
     $("boardbtn").addEventListener("click", boardSettings);
     $("pop").addEventListener("click", popClick);
     $("pop").addEventListener("keydown", function (e) {
-      if (e.key !== "Enter" || e.target.tagName !== "INPUT" || e.target.type === "radio") return;
+      if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
       var go = $("pop").querySelector(".btn.primary"); if (go) { e.preventDefault(); go.click(); }
     });
     $("projbtn").disabled = false; $("savebtn").disabled = false;
@@ -1474,14 +1667,33 @@
     $("veil").addEventListener("pointerdown", function (e) { if (e.target === $("veil")) closePop(); });
     $("undobtn").addEventListener("click", function () { step(state.undo, state.redo); });
     $("redobtn").addEventListener("click", function () { step(state.redo, state.undo); });
-    $("hint").addEventListener("click", function (e) { if (e.target.closest("#pl-stop")) stopTool(); });
+    $("hint").addEventListener("click", function (e) { var bb = e.target.closest("[data-board]"); if (e.target.closest("#pl-stop")) stopTool(); else if (bb) openBoard(bb.dataset.board); });
+    document.addEventListener("click", function (e) {
+      if (e.target.closest("[data-openinfo]")) { state.ptab = "details"; setFold("info", true, true); panel(); hint(); return; }
+      if (e.target.closest("[data-openexample]")) { loadExample(); return; }
+      var cp = e.target.closest("[data-colpop]"), b = e.target.closest("button[data-f][data-v]"), st = e.target.closest("[data-step]");
+      if (cp) { colourPop(cp); return; }
+      if (b) { choose(b); return; }
+      if (swpop && !swpop.el.contains(e.target)) closeSw();
+      if (st) { var inp = $(st.dataset["for"]), nv = Math.round(+inp.value || 0) + +st.dataset.step; inp.value = Math.max(+inp.min, Math.min(+inp.max, nv)); }
+    });
+    document.addEventListener("keydown", function (e) {            // arrow keys move along a row of options
+      var r = e.target.closest && e.target.closest("[role=radio]"), g = r && r.closest("[role=radiogroup]"), d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!g || !d) return;
+      var all = [].slice.call(g.querySelectorAll("[role=radio]")), nx = all[(all.indexOf(r) + d + all.length) % all.length];
+      e.preventDefault(); e.stopPropagation();
+      if (nx.closest(".swpop")) { nx.focus(); return; }                 // a pop-up of swatches closes on a pick: there the arrows only move
+      /* as with radio buttons, moving picks.  The panel is drawn again, so focus goes back to the same option. */
+      var q = '[role=radio][data-f="' + nx.dataset.f + '"][data-v="' + nx.dataset.v + '"]' + (nx.dataset.pin ? '[data-pin="' + nx.dataset.pin + '"]' : ""), host = nx.closest("#info, #hint, #pop");
+      nx.click(); var again = host && host.querySelector(q); (again || nx).focus();
+    }, true);
     $("hint").addEventListener("change", function (e) { if (e.target.id === "pl-type") retype(+e.target.value); });
     $("info").addEventListener("change", function (e) { if (e.target.dataset.f) fieldChange(e.target); });
     $("info").addEventListener("click", function (e) {
       var a = e.target.closest("[data-a]"), s = e.target.closest("[data-sel]"), pr = e.target.closest("[data-prob]"), lt = e.target.closest("[data-ltab]"), go = e.target.closest("[data-goto]");
       if (pr) showProblem(+pr.dataset.prob);
       else if (lt) { state.ltab = lt.dataset.ltab; panel(); var nb = $("info").querySelector('[data-ltab="' + state.ltab + '"]'); if (nb) nb.focus(); }
-      else if (go) { var gf = findPart(state.proj, go.dataset.goto); if (gf) { openBoard(gf.bi + 1); state.sel = { t: "track", ref: gf.x.at }; tabs(); hint(); overlay(); panel(); } }
+      else if (go) { var gf = findPart(state.proj, go.dataset.goto); if (gf) { openBoard(gf.bi + 1); state.sel = go.dataset.as === "part" || e.target.closest(".row") ? { t: "part", id: gf.x.id } : { t: "track", ref: gf.x.at }; state.ptab = "details"; tabs(); hint(); overlay(); panel(); } }
       else if (a) action(a.dataset.a); else if (s) { state.sel = { t: "off", id: s.dataset.sel }; overlay(); panel(); hint(); }
     });
     $("info").addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "pl-netname") { e.preventDefault(); e.stopPropagation(); saveName(); } });
@@ -1491,8 +1703,22 @@
     $("actbar").addEventListener("click", function (e) { var a = e.target.closest("[data-a]"); if (a) action(a.dataset.a); });
 
     /* the board: a short press picks a hole; a drag moves the picked part, or else moves the view */
-    var sheet = $("pl-sheet"), down = null;
-    sheet.addEventListener("wheel", function (e) { if (!(e.ctrlKey || e.metaKey) || state.view === "all") return; e.preventDefault(); setZoom(state.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });
+    var sheet = $("pl-sheet"), down = null, pinch = null;
+    /* zoom about a point on the screen, so what is under the pointer or the fingers stays there */
+    var zoomAt = function (k, cx, cy) {
+      var r = sheet.getBoundingClientRect(), z0 = state.view === "all" ? state.zoomAll : state.zoom, px = sheet.scrollLeft + cx - r.left, py = sheet.scrollTop + cy - r.top;
+      zoomBy(k);
+      var q = (state.view === "all" ? state.zoomAll : state.zoom) / z0; sheet.scrollLeft = px * q - (cx - r.left); sheet.scrollTop = py * q - (cy - r.top);
+    };
+    sheet.addEventListener("wheel", function (e) { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX, e.clientY); }, { passive: false });
+    var spread = function (e) { var a = e.touches[0], b = e.touches[1]; return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 }; };
+    sheet.addEventListener("touchstart", function (e) { if (e.touches.length === 2) { pinch = spread(e); down = null; } }, { passive: true });
+    sheet.addEventListener("touchmove", function (e) {
+      if (!pinch || e.touches.length !== 2) return;
+      e.preventDefault(); var n = spread(e); if (Math.abs(n.d - pinch.d) < 4) return;
+      zoomAt(n.d / pinch.d, n.x, n.y); pinch = n;
+    }, { passive: false });
+    sheet.addEventListener("touchend", function () { pinch = null; });
     sheet.addEventListener("pointerdown", function (e) {
       if (e.button || e.target.closest("button")) return;
       var onBoard = state.view === "board" && $("pl-board").contains(e.target), h = onBoard ? holeAt(e) : null, hit = h && !state.tool ? hits()[hid(h)] : null;
@@ -1508,7 +1734,7 @@
       sheet.classList.add("drag"); sheet.scrollLeft = down.l - (e.clientX - down.x); sheet.scrollTop = down.t - (e.clientY - down.y);
     });
     window.addEventListener("pointerup", function (e) {
-      var d = down; down = null; sheet.classList.remove("drag");
+      var d = down; down = null; sheet.classList.remove("drag"); dragged = !!(d && d.moved); setTimeout(function () { dragged = false; }, 0);
       if (!d || !d.onBoard) return;
       if (d.moved && d.grab) { var h = holeAt(e); state.ghost = null; if (h) { state.sel = { t: "part", id: d.grab.id }; moveTo(d.grab.id, h, d.grab); } overlay(); return; }
       if (!d.moved) boardClick(holeAt(e), d.target);
@@ -1527,20 +1753,24 @@
     document.addEventListener("keydown", function (e) {
       var k = e.key, mod = e.ctrlKey || e.metaKey;
       if (k === "Escape") {
-        if (howto.hasAttribute("data-show")) showHow(false);
+        if (swpop) closeSw(true);
+        else if (howto.hasAttribute("data-show")) showHow(false);
         else if ($("veil").hasAttribute("data-show")) closePop();
         else if (state.tool) stopTool();
         else if (state.sel) { state.sel = null; render(true); }
         return;
       }
-      if ($("veil").hasAttribute("data-show") || howto.hasAttribute("data-show") || state.view !== "board") return;
+      if ($("veil").hasAttribute("data-show") || howto.hasAttribute("data-show")) return;
+      if (!typing(e) && !mod && !e.altKey && (k === "+" || k === "=" || k === "-" || k === "0")) { e.preventDefault(); if (k === "0") zoomFit(); else zoomBy(k === "-" ? 0.8 : 1.25); return; }
+      if (!typing(e) && !mod && !e.altKey && (k === "[" || k === "]")) { var fk = k === "[" ? "pal" : "info"; setFold(fk, !shown[fk]); return; }
+      if (state.view !== "board") return;
       if (typing(e)) { if (k === "Enter" && e.target.tagName === "INPUT") e.target.blur(); return; }
       if (mod && (k === "z" || k === "Z")) { e.preventDefault(); if (e.shiftKey) step(state.redo, state.undo); else step(state.undo, state.redo); return; }
       if (mod && (k === "y" || k === "Y")) { e.preventDefault(); step(state.redo, state.undo); return; }
       if (mod || e.altKey) return;
       var low = k.toLowerCase(), arrows = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[k];
       if (low === "l" || low === "c" || low === "w") { document.querySelector('.lcb[data-t="' + { l: "link", c: "cut", w: "wire" }[low] + '"]').click(); return; }
-      if (k === "/") { e.preventDefault(); $("pl-search").focus(); return; }
+      if (k === "/") { e.preventDefault(); if (!shown.pal) setFold("pal", true, true); $("pl-search").focus(); return; }
       if (low === "r") {
         if (state.tool && state.tool.t === "place") { state.tool.turn = ((state.tool.turn || 0) + 90) % 360; if (state.ghost) ghostAt(state.cur || null); return; }
         rotate(); return;
@@ -1556,12 +1786,14 @@
       }
       if ((k === "Enter" || k === " ") && onSheet && state.cur) { e.preventDefault(); boardClick(state.cur, null); }
     });
-    var t; window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(function () { if (state.model && state.view === "board") openZoom(); }, 120); });
+    var t; window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(function () {
+      if (narrow() !== wasNarrow) { wasNarrow = narrow(); shown = wasNarrow ? { pal: false, info: false } : { pal: ui.pal, info: ui.info }; paintFolds(); }
+      refit(); }, 120); });
   }
 
   function start() {
     var st = document.createElement("style"); st.textContent = SBD.render.STYLE; document.head.appendChild(st);
-    palette(); wire(); readStore();
+    palette(); startFolds(); wire(); readStore();
     var last = entry(store.open);
     if (last) { try { openEntry(last.id); } catch (e) { state.pid = null; state.from = null; setProject(emptyProject()); } } else setProject(emptyProject());
     banner(); if (!$("banner").hidden) openZoom();
@@ -1570,6 +1802,6 @@
   /* PL: for the tests, and for trying things in the console. */
   window.PL = { state: state, drawn: drawn, sym: sym, setProject: setProject, openBoard: openBoard, setZoom: setZoom, example: loadExample,
     xy: function (r) { var h = parse(r), svg = $("pl-board").firstElementChild, p = new DOMPoint((h.c - 1) * P, h.r * P).matrixTransform(svg.getScreenCTM()); return { x: p.x, y: p.y }; },
-    pick: function (r) { boardClick(parse(r), null); }, store: function () { return store; }, openFileText: openFileText, buildPrint: buildPrint, pageRoom: function (w, h) { PAGE_W = w; PAGE_H = h; }, pictureText: pictureText, pictureName: pictureName, fileText: fileText, fileName: fileName, fromOld: fromOld, place: startPlace, defFor: defFor, hits: hits, check: runCheck, flip: flip, tool: setTool, type: function (i) { retype(i); } };
+    pick: function (r) { boardClick(parse(r), null); }, store: function () { return store; }, openFileText: openFileText, buildPrint: buildPrint, printOpt: printOpt, copperDraw: copperDraw, fold: setFold, shown: function () { return shown; }, pageRoom: function (w, h) { PAGE_W = w; PAGE_H = h; }, pictureText: pictureText, pictureName: pictureName, fileText: fileText, fileName: fileName, fromOld: fromOld, place: startPlace, defFor: defFor, hits: hits, check: runCheck, flip: flip, tool: setTool, type: function (i) { retype(i); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

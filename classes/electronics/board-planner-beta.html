@@ -14,7 +14,7 @@ search: false
 <meta name="theme-color" content="#3a4a5c" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#24303d" media="(prefers-color-scheme: dark)">
 <title>Stripboard Planner (test version)</title>
-<link rel="stylesheet" href="/assets/css/board-planner.css?v=bp-20261222b">
+<link rel="stylesheet" href="/assets/css/board-planner.css?v=bp-20261222c">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -62,18 +62,19 @@ search: false
 </div>
 
 <header class="top">
-  <a class="back" href="/classes/electronics/board-tools.html"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg><span>Board tools</span></a>
+  <a class="back" href="/classes/electronics/board-tools.html" aria-label="Board tools"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg><span>Board tools</span></a>
   <div class="name"><b>Stripboard Planner</b><span id="pname" aria-live="polite"></span></div>
   <div class="tabs" role="tablist" aria-label="Boards" id="tabs"></div>
   <div class="end">
-    <button id="projbtn" aria-haspopup="dialog" disabled><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="txt">My projects</span></button>
-    <button class="howto-btn" id="howtobtn" aria-haspopup="dialog" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span class="txt">How to use</span></button>
+    <button id="projbtn" aria-haspopup="dialog" aria-label="My projects" disabled><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="txt">My projects</span></button>
+    <button class="howto-btn" id="howtobtn" aria-haspopup="dialog" aria-expanded="false" aria-label="How to use"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span class="txt">How to use</span></button>
     <a class="feedback-btn" href="/classes/contact.html?about=Stripboard%20Planner" aria-label="Report a problem or request a feature" title="Report a problem"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg><span class="txt opt">Report a problem</span></a>
   </div>
 </header>
 
 <main class="main" id="mainContent">
   <nav class="panel palette" aria-label="Components" id="palpanel"></nav>
+  <button type="button" class="fold" data-fold="pal" aria-controls="palpanel" aria-expanded="true"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><span>Components</span></button>
 
   <div class="stage" id="stage">
     <div class="banner" id="banner" hidden><p>You have a board saved from the old planner.</p><button type="button" class="btn" data-ob="open">Open my old board</button><button type="button" class="btn" data-ob="new">Start new</button></div>
@@ -107,7 +108,8 @@ search: false
     </div>
   </div>
 
-  <aside class="panel info" aria-label="Details, checks and lists">
+  <button type="button" class="fold" data-fold="info" aria-controls="infopanel" aria-expanded="true"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><span>Details</span></button>
+  <aside class="panel info" id="infopanel" aria-label="Details, checks and lists">
     <div class="ptabs" role="tablist" id="ptabs"></div>
     <div id="info"></div>
   </aside>
@@ -128,20 +130,22 @@ search: false
     <h3>Steps</h3>
     <div class="step"><h4>1. Place a component</h4><p>Pick it in Components, then pick a hole. Or drag it on.</p>
       <div class="clip"><div><svg class="ic"><use href="#i-play"/></svg>Clip: placing a resistor<br>(recorded from the finished planner)</div></div></div>
-    <div class="step"><h4>2. Change it</h4><p>Pick the part. Use the bar beside it to rotate, stretch the legs, move or delete. A chip with no room to turn is turned right round. Set its type and value on the right.</p>
+    <div class="step"><h4>2. Change it</h4><p>Pick the part. Pick a leg hole or the body. Use the bar beside it to rotate, stretch the legs, change colour, move or delete. A chip with no room to turn is turned right round. Set its type and value in Details.</p>
       <div class="clip"><div><svg class="ic"><use href="#i-play"/></svg>Clip: rotating and stretching legs</div></div></div>
-    <div class="step"><h4>3. Links and cuts</h4><p><b>Link wire</b>: pick the first hole, then the second. <b>Cut a track</b>: pick the hole where the copper is cut.</p>
+    <div class="step"><h4>3. Links and cuts</h4><p><b>Link wire</b>: pick the first hole, then the second. <b>Cut a track</b>: pick the hole where the copper is cut. Pick a link to change its colour.</p>
       <div class="clip"><div><svg class="ic"><use href="#i-play"/></svg>Clip: a link and a cut</div></div></div>
-    <div class="step"><h4>4. Wire to another board</h4><p>Pick a hole, pick the other board, then pick the hole there. Wires are numbered 1, 2, 3.</p>
+    <div class="step"><h4>4. Wire to another board</h4><p>Pick a hole, pick the other board, then pick the hole there. Wires are numbered 1, 2, 3. Pick a wire's number to change its colour or go to its other end.</p>
       <div class="clip"><div><svg class="ic"><use href="#i-play"/></svg>Clip: joining two boards</div></div></div>
     <div class="step"><h4>5. See what a track joins</h4><p>Pick an empty hole. Its track lights up, and Details lists what it joins. A dot on a board tab shows the connection goes there too. <b>Rename</b> gives the connection a name, such as Sensor.</p></div>
     <div class="step"><h4>6. Check my board</h4><p>Fix anything that "Could damage parts" first. Pick a problem to find it on the board. The list updates as you work. A fixed problem gets a tick.</p>
       <div class="clip"><div><svg class="ic"><use href="#i-play"/></svg>Clip: finding and fixing a problem</div></div></div>
     <div class="step"><h4>7. Lists and test points</h4><p><b>Lists</b> shows your components, connections, wires and testing table. A <b>test point</b> marks a hole to test with a meter. Add one from Components or the Testing list, then write what it should read.</p></div>
-    <div class="step"><h4>8. Copper side</h4><p><b>Copper side</b> turns the board over. It shows the solder joints and track cuts as you see them when you solder. Hole 1 is on the right. You cannot move parts on this side.</p></div>
-    <div class="step"><h4>9. Print and save</h4><p><b>Print</b> gives a planning copy at true size, with the lists and the checks. Keep the print scale at 100%. <b>Save the picture</b>, in the Print box, saves the open board as a picture. <b>Save file</b> gives a file to keep, or to hand to your teacher. Your work is also saved in this browser as you go. <b>My projects</b> holds up to 10 projects, and opens a file.</p></div>
+    <div class="step"><h4>8. Copper side</h4><p><b>Copper side</b> turns the board over. It shows the solder joints and track cuts as you see them when you solder. Hole 1 is on the right. The faint shapes are the parts on the other side, each with its name. You cannot move parts on this side.</p></div>
+    <div class="step"><h4>9. All boards</h4><p><b>All boards</b> shows every board in one row, in signal order, with the wires between them. Drag to move along. <b>Fit</b> shows them all. Pick a board to open it.</p></div>
+    <div class="step"><h4>10. More room</h4><p>The strips marked <b>Components</b> and <b>Details</b> fold those panels away, so the board gets the space. Pick a strip again to bring its panel back.</p></div>
+    <div class="step"><h4>11. Print and save</h4><p><b>Print</b> gives a planning copy with the lists and the checks. <b>To scale</b> prints at real size, to lay your board on. Keep the print scale at 100% and measure the 50 mm check line. <b>Enlarged</b> fills the page, to write on. Print the component side, the copper side or both. <b>Save the picture</b>, in the Print box, saves the open board as a picture. <b>Save file</b> gives a file to keep, or to hand to your teacher. Your work is also saved in this browser as you go. <b>My projects</b> holds up to 10 projects, and opens a file.</p></div>
     <h3>Keys</h3>
-    <p class="keys"><kbd>L</kbd> link wire, <kbd>C</kbd> cut, <kbd>W</kbd> wire to another board, <kbd>/</kbd> search, <kbd>R</kbd> rotate, <kbd>Delete</kbd> remove, <kbd>Esc</kbd> stop a tool, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo, arrow keys move the part.</p>
+    <p class="keys"><kbd>L</kbd> link wire, <kbd>C</kbd> cut, <kbd>W</kbd> wire to another board, <kbd>/</kbd> search, <kbd>R</kbd> rotate, <kbd>Delete</kbd> remove, <kbd>[</kbd> and <kbd>]</kbd> fold the side panels, <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> zoom in, out and fit, <kbd>Esc</kbd> stop a tool, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo, arrow keys move the part.</p>
     <h3>Stuck?</h3>
     <p>Start a new project and pick <b>Open the example</b>, or ask your teacher.</p>
     <p class="credit-line" data-credit-note><a href="/classes/credits.html">Sources &amp; credits</a> · R Stewart - December 2026</p>
@@ -151,8 +155,8 @@ search: false
 <div id="printout" aria-hidden="true"></div>
 
 <script src="/assets/js/stripboard.js?v=sbd-831b0433"></script>
-<script src="/assets/js/stripboard-project.js?v=bp-20261222b"></script>
-<script src="/assets/js/board-planner-parts.js?v=bp-20261222b"></script>
-<script src="/assets/js/board-planner.js?v=bp-20261222b"></script>
+<script src="/assets/js/stripboard-project.js?v=bp-20261222c"></script>
+<script src="/assets/js/board-planner-parts.js?v=bp-20261222c"></script>
+<script src="/assets/js/board-planner.js?v=bp-20261222c"></script>
 </body>
 </html>

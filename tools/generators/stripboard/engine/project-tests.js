@@ -241,5 +241,23 @@
     if (codes.indexOf("C11") >= 0) pass++; else { fail++; print("  FAIL  untied gate should give C11: " + codes.join(" ")); }
   })();
 
+  /* The All boards strip (teacher, 22 Dec 2026): every board once, left to right from the supply board,
+     every wire drawn, each body and wire number tagged so the page can pick it. */
+  (function () {
+    if (!SBD.projectRender) return;
+    var f = base(), m = P.build(f), r = SBD.projectRender.strip(m, { scale: 1 }), ok = function (c, what) { if (c) pass++; else { fail++; print("  FAIL  strip: " + what); } };
+    ok(r.boards.length === f.boards.length && r.order.length === f.boards.length, "every board once");
+    ok(r.order[0] === 1, "the supply board is first: " + r.order.join(","));
+    ok(r.boards.every(function (b, i) { return !i || b.x >= r.boards[i - 1].x + r.boards[i - 1].w; }), "boards left to right, no overlap");
+    var nums = {}; (r.svg.match(/data-stripwire="\d+"/g) || []).forEach(function (t) { nums[t] = 1; });
+    ok(Object.keys(nums).length === f.wires.length, "every wire drawn: " + Object.keys(nums).length + " of " + f.wires.length);
+    ok((r.svg.match(/<svg [^>]*data-board="/g) || []).length === f.boards.length, "one nested drawing for each board");
+    ok(r.w > 0 && r.h > 0 && /data-strip-view="1"/.test(r.svg), "sized and marked as the strip");
+    var one = SBD.projectRender.board(m, 1, { scale: 1 });
+    ok(/data-body="C1"/.test(one.svg), "a part body carries its ID");
+    ok(/data-wire="1" data-wirepad="P1"/.test(one.svg), "a wire number carries its wire and pad");
+    ok(one.rings && one.rings.P1 && one.vb && one.vb.length === 4, "the board reports its wire rings and view box");
+  })();
+
   print("  project checks: " + pass + " passed, " + fail + " failed");
 })();

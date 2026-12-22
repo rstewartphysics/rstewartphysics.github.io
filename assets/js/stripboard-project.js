@@ -833,8 +833,11 @@
    SBD.projectRender.board(model, index, opts) -> { svg, w, h, name, crossings }
    SBD.projectRender.between(model, opts)      -> { svg, w, h }   the white strips between boards
    SBD.projectRender.project(model, opts)      -> { boards: [...], between }
+   SBD.projectRender.strip(model, opts)        -> { svg, w, h, order, boards }   every board in one strip, in signal order
    opts.scale: px per logical px (the check sheets use 1.5 = 36 px per hole).
    opts.shortPads: a pad shows its name and wire number only (the Board Planner; teacher 20 Dec 2026).
+   opts.padNames false: a wired pad shows its number ring only (the strip writes the signal on the wire).
+   opts.offSide "left" | "right": off-board parts on that side of the board when no pad's lead leaves by it.
 
    The look is the approved stage 3 footprint set (footprints/tools/fp.py and
    batch1-5.py) as used on the approved stage 4 sheets: flat planner style,
@@ -962,8 +965,8 @@
     this.block(x - 6, y - 6, x + 6, y + 6);
   };
 
-  Canvas.prototype.badge = function (x, y, colour, num) {
-    this.add('<circle cx="' + n(x) + '" cy="' + n(y) + '" r="10" fill="#ffffff" stroke="' + wireCol(colour) + '" stroke-width="2.4"/>', "label");
+  Canvas.prototype.badge = function (x, y, colour, num, attr) {
+    this.add('<circle' + (attr || "") + ' cx="' + n(x) + '" cy="' + n(y) + '" r="10" fill="#ffffff" stroke="' + wireCol(colour) + '" stroke-width="2.4"/>', "label");
     this.text(x, y + 4.5, String(num), { size: 12, anchor: "middle", weight: 800, halo: false, free: true });
     this.block(x - 11, y - 11, x + 11, y + 11);
   };
@@ -996,7 +999,7 @@
     var x = b[0] - pad, y = b[1] - pad, w = b[2] - b[0] + 2 * pad, h = b[3] - b[1] + 2 * pad;
     scale = scale || 1;
     var body = LAYERS.map(function (k) { return self.L[k].join(""); }).join("");
-    return { w: w * scale, h: h * scale,
+    return { w: w * scale, h: h * scale, vb: [x, y, w, h],
       svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + n(w * scale) + '" height="' + n(h * scale) + '" viewBox="' +
            n(x) + " " + n(y) + " " + n(w) + " " + n(h) + '" data-p="' + P + '" data-x0="0" data-y0="0"' + (attr || "") +
            '><defs>' + this.defs.join("") + '</defs>' + body + '</svg>' };
@@ -1452,7 +1455,7 @@
     });
     var tf = ' transform="translate(' + n(a.x) + " " + n(a.y) + ") rotate(" + th + ") translate(" + n(-o.x) + " " + n(-o.y) + ')"';
     var g = new Pen(c);
-    var flush = function () { if (g.s) { c.add("<g" + tf + ">" + g.s + "</g>", "body"); g.s = ""; } };
+    var flush = function () { if (g.s) { c.add("<g" + tf + ' data-body="' + esc(part.id) + '">' + g.s + "</g>", "body"); g.s = ""; } };
     var path = function (pts) { return "M " + pts.map(function (p) { var t = T(p[0], p[1]); return n(t[0]) + " " + n(t[1]); }).join(" L "); };
     var id = function (k) { return ' data-leg="' + esc(part.id + "." + k) + '"'; };
     g.leg = function (k, pts, w) {           // a tinned wire leg, last point in its hole
@@ -1965,7 +1968,7 @@
     groups.forEach(function (gr) { gr.stripLeads.forEach(function (s) { c.wire(routes[k++], s.lead.colour, 6); }); });
     groups.forEach(function (gr) {
       if (gr.strip) {
-        c.add('<g transform="translate(' + n(gr.sx) + " " + n(tier1) + ')">' + gr.art.svg + "</g>", "body");
+        c.add('<g data-off="' + esc(gr.strip.id) + '" transform="translate(' + n(gr.sx) + " " + n(tier1) + ')">' + gr.art.svg + "</g>", "body");
         Object.keys(gr.art.top).forEach(function (w) {
           c.text(gr.sx + gr.art.top[w][0], tier1 + gr.art.h / 2 + 3, w, { size: 9, anchor: "middle", weight: 700, fill: LAB, halo: false, free: true });
         });
@@ -1975,7 +1978,7 @@
       }
       gr.parts.forEach(function (it) {
         var v = it.o.value ? String(it.o.value) : "", two = v.length > 24;
-        c.add('<g transform="translate(' + n(it.x) + " " + n(it.y) + ')">' + it.art.svg + "</g>", "body");
+        c.add('<g data-off="' + esc(it.o.id) + '" transform="translate(' + n(it.x) + " " + n(it.y) + ')">' + it.art.svg + "</g>", "body");
         c.block(it.x, it.y, it.x + it.art.w, it.y + it.art.h);
         var b1 = c.text(it.x + it.art.w / 2, it.y + it.art.h + 17, it.o.id + (two || !v ? "" : " " + v), { size: 13, anchor: "middle" });
         var b2 = two ? c.text(it.x + it.art.w / 2, it.y + it.art.h + 31, v, { size: 11, anchor: "middle", weight: 600, fill: LAB }) : b1;
@@ -2154,7 +2157,7 @@
     groups.forEach(function (gr) {
       if (gr.strip) {
         var xa = Math.min(X(u1), X(u1 + gr.art.h));
-        c.add('<g transform="matrix(0 ' + (gr.rev ? -1 : 1) + " " + sg + " 0 " + n(X(u1)) + " " + n(gr.sy + (gr.rev ? gr.art.w : 0)) + ')">' + gr.art.svg + "</g>", "body");
+        c.add('<g data-off="' + esc(gr.strip.id) + '" transform="matrix(0 ' + (gr.rev ? -1 : 1) + " " + sg + " 0 " + n(X(u1)) + " " + n(gr.sy + (gr.rev ? gr.art.w : 0)) + ')">' + gr.art.svg + "</g>", "body");
         Object.keys(gr.art.top).forEach(function (w) {
           c.text(xa + gr.art.h / 2, wayY(gr, w, "top") + 3, w, { size: 9, anchor: "middle", weight: 700, fill: LAB, halo: false, free: true });
         });
@@ -2163,7 +2166,7 @@
       }
       gr.parts.forEach(function (it) {
         var nm = naming(it);
-        c.add('<g transform="translate(' + n(it.x) + " " + n(it.y) + ')">' + it.art.svg + "</g>", "body");
+        c.add('<g data-off="' + esc(it.o.id) + '" transform="translate(' + n(it.x) + " " + n(it.y) + ')">' + it.art.svg + "</g>", "body");
         c.block(it.x, it.y, it.x + it.art.w, it.y + it.art.h);
         c.text(it.x + it.art.w / 2, it.y + it.art.h + 17, nm.first, { size: 13, anchor: "middle" });
         if (nm.two) c.text(it.x + it.art.w / 2, it.y + it.art.h + 31, nm.v, { size: 11, anchor: "middle", weight: 600, fill: LAB });
@@ -2262,11 +2265,19 @@
       if (pads.some(function (pd) { return exitFor(pd.hole, ["left", "right", "up", "down"], trial, rows, cols, pd.p.stub || null) === sd; })) return;
       beside = sp;
     });
+    if (opts.offSide && plan) {
+      var want = sideZone(c, model, pb, opts.offSide, rows, cols, occ, null);
+      if (want) {
+        var tr2 = new Set(occ);
+        Object.keys(want.entries).forEach(function (id) { want.entries[id].run.forEach(function (q) { tr2.add(q); }); });
+        if (!pads.some(function (pd) { return exitFor(pd.hole, ["left", "right", "up", "down"], tr2, rows, cols, pd.p.stub || null) === opts.offSide; })) beside = want;
+      }
+    }
     if (beside) plan = beside;
     if (plan) Object.keys(plan.entries).forEach(function (id) { plan.entries[id].run.forEach(function (q) { occ.add(q); }); });
 
     /* pads: a flying lead soldered in a hole, its colour run to the board edge, numbered if it is a wire */
-    var stubs = [];
+    var stubs = [], rings = {};
     pads.forEach(function (pd) {
       var dir = exitFor(pd.hole, ["left", "right", "up", "down"], occ, rows, cols, pd.p.stub || null);
       var pin = pd.p.id + ".1", wire = model.wires.filter(function (w) { return w.from === pin || w.to === pin; })[0] || null;
@@ -2295,14 +2306,16 @@
         far = (s.wire.via ? s.wire.via.replace(".", " way ") + " " : "") + (op ? "to " + model.boards[op.board - 1].name + " " + op.comp : "");
       }
       if (opts.shortPads) far = "";              // the planner shows the far end in its details panel, not on the board
+      var showName = !(opts.padNames === false && s.wire), ring = s.wire ? ' data-wire="' + s.wire.n + '" data-wirepad="' + esc(s.pd.p.id) + '"' : "";
       if (s.dir === "left" || s.dir === "right") {
         var bx = ex + sign * 11, tx = bx + sign * 15;
-        if (s.wire) c.badge(bx, ey, s.wire.colour || colour, s.wire.n); else tx = ex + sign * 6;
+        if (s.wire) { c.badge(bx, ey, s.wire.colour || colour, s.wire.n, ring); rings[s.pd.p.id] = { x: bx, y: ey, dir: s.dir }; } else tx = ex + sign * 6;
         var nameT = '<tspan font-weight="800">' + esc(s.name) + '</tspan>', farT = far ? '<tspan font-weight="600" fill="' + LAB + '" dx="7">' + esc(far) + '</tspan>' : "";
-        c.text(tx, ey + 4.5, nameT + farT, { size: 11.5, anchor: sign > 0 ? "start" : "end", raw: true, plain: s.name + "  " + far });
+        if (showName) c.text(tx, ey + 4.5, nameT + farT, { size: 11.5, anchor: sign > 0 ? "start" : "end", raw: true, plain: s.name + "  " + far });
       } else {
         var by = ey + sign * 11, ty = s.wire ? by + sign * 14 + (sign > 0 ? 9 : 0) : ey + sign * 5 + (sign > 0 ? 9 : 0);
-        if (s.wire) c.badge(ex, by, s.wire.colour || colour, s.wire.n);
+        if (s.wire) { c.badge(ex, by, s.wire.colour || colour, s.wire.n, ring); rings[s.pd.p.id] = { x: ex, y: by, dir: s.dir }; }
+        if (!showName) return;
         if (s.stairs) c.text(ex - (s.wire ? 15 : 6), by + 4, s.name, { size: 11.5, anchor: "end", weight: 800 });
         else c.text(ex, ty, s.name, { size: 11.5, anchor: "middle", weight: 800 });
       }
@@ -2321,7 +2334,7 @@
     });
 
     var out = c.svg(opts.scale, ' data-board="' + index + '" data-rows="' + rows + '" data-cols="' + cols + '"');
-    out.name = B.name; out.index = index; out.crossings = plan ? plan.x : 0;
+    out.name = B.name; out.index = index; out.crossings = plan ? plan.x : 0; out.rings = rings;
     return out;
   }
 
@@ -2358,6 +2371,108 @@
     return c.svg(opts.scale, ' data-between="1"');
   }
 
+
+  /* ------------------------------------------------------ all the boards as one strip
+     (teacher, 22 Dec 2026).  Boards left to right in signal order, counted from the board with
+     the supply.  Each terminal strip sits in the gap before the further of its two boards, with
+     every wire run from its numbered ring to its way and on to the ring on the other board.
+     Returns { svg, w, h, order, boards: [{ index, x, y, w, h }] }. */
+  function strip(model, opts) {
+    opts = opts || {};
+    var N = model.boards.length, GAP = 320, TOP = 96, PADX = 30, i;      // TOP leaves room for a board name the page enlarges when zoomed out
+    var bOf = function (pin) { return model.pins[pin] ? model.pins[pin].board : 0; };
+    var wires = model.wires.filter(function (w) { return bOf(w.from) && bOf(w.to) && bOf(w.from) !== bOf(w.to); });
+    var root = model.supply && model.supply.plus && bOf(model.supply.plus) || 1, depth = {}, queue = [root];
+    depth[root] = 0;
+    while (queue.length) {
+      var cur = queue.shift();
+      wires.forEach(function (w) {
+        var a = bOf(w.from), b = bOf(w.to), nx = a === cur ? b : b === cur ? a : 0;
+        if (nx && depth[nx] === undefined) { depth[nx] = depth[cur] + 1; queue.push(nx); }
+      });
+    }
+    var order = [];
+    for (i = 1; i <= N; i++) order.push(i);
+    order.sort(function (a, b) { return (depth[a] === undefined ? 99 : depth[a]) - (depth[b] === undefined ? 99 : depth[b]) || a - b; });
+    var col = {}; order.forEach(function (k, j) { col[k] = j; });
+    var D = {}, x = PADX, up = 0, down = 0;
+    order.forEach(function (k, j) {
+      var r = board(model, k, { scale: 1, shortPads: true, padNames: false, offSide: N > 1 && j === 0 ? "left" : N > 1 && j === N - 1 ? "right" : null });
+      D[k] = r; up = Math.max(up, -r.vb[1]); down = Math.max(down, r.vb[1] + r.vb[3]);
+    });
+    var Y0 = TOP + up;                       // track A of every board on one line
+    order.forEach(function (k) { var r = D[k]; r.X = x; r.Y = Y0 + r.vb[1]; x += r.vb[2] + GAP; });
+    var W = x - GAP + PADX, laneY = Y0 + down + 26, lanes = 0;
+    var at = function (k, q) { return { x: D[k].X + q.x - D[k].vb[0], y: Y0 + q.y, dir: q.dir }; };
+    var out = [], top = [];
+    var curve = function (a, b, colour, n) {            // ring or strip end to ring or strip end
+      var v = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }, k = Math.max(40, Math.min(110, Math.abs(b.x - a.x) / 2));
+      var d = "M " + n2(a.x) + " " + n2(a.y) + " C " + n2(a.x + v[a.dir][0] * k) + " " + n2(a.y + v[a.dir][1] * k) + " " + n2(b.x + v[b.dir][0] * k) + " " + n2(b.y + v[b.dir][1] * k) + " " + n2(b.x) + " " + n2(b.y);
+      path(d, colour, n);
+    };
+    var n2 = n;
+    var path = function (d, colour, num) {
+      out.push('<path d="' + d + '" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+               '<path data-stripwire="' + num + '" d="' + d + '" fill="none" stroke="' + wireCol(colour) + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>');
+    };
+    var lane = function (a, xEnd, yEnd, colour, num) {  // round a board that lies between: out, down, along under the boards, up, in
+      var ly = laneY + lanes * 12, x1 = D[a.k].X + D[a.k].vb[2] + 22 + lanes * 12, x2 = xEnd - 34 - lanes * 12, r = 10;
+      lanes++;
+      var pts = [[a.x, a.y], [x1, a.y], [x1, ly], [x2, ly], [x2, yEnd], [xEnd, yEnd]], d = "M " + n(pts[0][0]) + " " + n(pts[0][1]);
+      for (var j = 1; j < pts.length - 1; j++) {
+        var p = pts[j], q0 = pts[j - 1], q1 = pts[j + 1];
+        var e0 = [p[0] + Math.sign(q0[0] - p[0]) * r, p[1] + Math.sign(q0[1] - p[1]) * r], e1 = [p[0] + Math.sign(q1[0] - p[0]) * r, p[1] + Math.sign(q1[1] - p[1]) * r];
+        d += " L " + n(e0[0]) + " " + n(e0[1]) + " Q " + n(p[0]) + " " + n(p[1]) + " " + n(e1[0]) + " " + n(e1[1]);
+      }
+      path(d + " L " + n(xEnd) + " " + n(yEnd), colour, num);
+    };
+    var mean = function (a) { return a.reduce(function (t, v) { return t + v; }, 0) / a.length; };
+    var ends = function (w) {
+      var a = { k: bOf(w.from), id: w.from.split(".")[0] }, b = { k: bOf(w.to), id: w.to.split(".")[0] }, t;
+      if (col[a.k] > col[b.k]) { t = a; a = b; b = t; }
+      var ra = D[a.k].rings[a.id], rb = D[b.k].rings[b.id];
+      if (!ra || !rb) return null;
+      var pa = at(a.k, ra), pb2 = at(b.k, rb); pa.k = a.k; pb2.k = b.k;
+      return { w: w, a: pa, b: pb2 };
+    };
+    var art = new Canvas(), done = {};
+    (model.proj.strips || []).forEach(function (t) {
+      var ws = wires.filter(function (w) { return w.via && w.via.split(".")[0] === t.id; }).map(function (w) { done[w.n] = 1; return ends(w); }).filter(Boolean);
+      if (!ws.length) return;
+      var a0 = ws[0].a.k, b0 = ws[0].b.k, near = col[b0] - col[a0] === 1, sa = stripArt(art, t.ways, 1.0), sx = D[b0].X - GAP / 2 - sa.h / 2;
+      var cy = near ? (mean(ws.map(function (e) { return e.a.y; })) + mean(ws.map(function (e) { return e.b.y; }))) / 2 : mean(ws.map(function (e) { return e.b.y; }));
+      var sy = Math.max(TOP + 18, cy - sa.w / 2);
+      top.push('<g data-strip="' + esc(t.id) + '" transform="matrix(0 1 1 0 ' + n(sx) + " " + n(sy) + ')">' + sa.svg + "</g>" +
+               '<text x="' + n(sx + sa.h / 2) + '" y="' + n(sy - 9) + '" font-family="' + SANS + '" font-size="13" font-weight="800" text-anchor="middle" fill="' + INK + '">' + esc(t.id + (t.value ? " (" + t.value + ")" : "")) + "</text>");
+      ws.forEach(function (e) {
+        var way = e.w.via.split(".")[1], wy = sy + sa.top[way][0], L = { x: sx + sa.top[way][1], y: wy, dir: "left" }, Rr = { x: sx + sa.bot[way][1], y: wy, dir: "right" };
+        if (near) curve(e.a, L, e.w.colour, e.w.n); else lane(e.a, L.x, wy, e.w.colour, e.w.n);
+        curve(Rr, e.b, e.w.colour, e.w.n);
+        top.push('<text x="' + n(sx + sa.h / 2) + '" y="' + n(wy + 3.5) + '" font-family="' + SANS + '" font-size="10" font-weight="800" text-anchor="middle" fill="' + INK + '">' + esc(way) + "</text>");
+        if (e.w.signal) top.push('<text x="' + n(sx - 9) + '" y="' + n(wy - 7) + '" font-family="' + SANS + '" font-size="12" font-weight="800" text-anchor="end" fill="' + INK +
+                                 '" paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">' + esc(e.w.signal) + "</text>");
+      });
+    });
+    wires.forEach(function (w) {                          // a wire with no strip: ring to ring
+      if (done[w.n]) return;
+      var e = ends(w); if (!e) return;
+      if (col[e.b.k] - col[e.a.k] === 1) curve(e.a, e.b, w.colour, w.n); else lane(e.a, e.b.x, e.b.y, w.colour, w.n);
+    });
+    var H = laneY + (lanes ? lanes * 12 + 14 : 0) + 8, cards = "", inner = "", boards = [];
+    order.forEach(function (k) {
+      var r = D[k], B = model.boards[k - 1];
+      cards += '<rect data-board="' + k + '" x="' + n(r.X - 6) + '" y="' + n(r.Y - 72) + '" width="' + n(r.vb[2] + 12) + '" height="' + n(Y0 + down - r.Y + 78) + '" rx="8" fill="#fbfdfc" stroke="#c9d1db" stroke-width="1.5"/>' +
+        '<text class="sbd-striptitle" data-board="' + k + '" x="' + n(r.X + 2) + '" y="' + n(r.Y - 14) + '" font-family="' + SANS + '" font-size="20" font-weight="800" fill="' + INK + '">Board ' + k + ": " + esc(B.name) +
+        '<tspan font-weight="500" fill="' + LAB + '" dx="10">' + B.rows + " x " + B.cols + "</tspan></text>";
+      inner += r.svg.replace("<svg ", '<svg x="' + n(r.X) + '" y="' + n(r.Y) + '" ').replace(/ width="[^"]*" height="[^"]*"/, ' width="' + n(r.vb[2]) + '" height="' + n(r.vb[3]) + '"');
+      boards.push({ index: k, x: r.X, y: r.Y, w: r.vb[2], h: r.vb[3] });
+    });
+    var sc = opts.scale || 1;
+    return { w: W * sc, h: H * sc, order: order, boards: boards,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + n(W * sc) + '" height="' + n(H * sc) + '" viewBox="0 0 ' + n(W) + " " + n(H) + '" data-strip-view="1"><defs>' + art.defs.join("") + "</defs>" +
+           cards + inner + out.join("") + top.join("") + "</svg>" };
+  }
+
   function project(model, opts) {
     return { boards: model.boards.map(function (B) { return board(model, B.index, opts); }), between: between(model, opts) };
   }
@@ -2366,6 +2481,6 @@
   function hasDrawing(footprint) { return footprint === "term-1" || !!drawerFor(footprint); }
   function hasOffDrawing(kindName) { return /strip/.test(kindName) || offDrawer(kindName) !== offGeneric; }
 
-  SBD.projectRender = { board: board, between: between, project: project, hasDrawing: hasDrawing, hasOffDrawing: hasOffDrawing,
+  SBD.projectRender = { board: board, between: between, project: project, strip: strip, hasDrawing: hasDrawing, hasOffDrawing: hasOffDrawing,
                         bandsFor: bandsFor, ohmsOf: ohmsOf, P: P };
 })(typeof globalThis !== "undefined" ? globalThis : this);
