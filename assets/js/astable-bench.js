@@ -314,7 +314,8 @@
       used();
       var raw = $("pf-in").value.replace(",", ".").trim(), x = parseFloat(raw), fb = $("pf-fb"), t = q.t;
       if (raw === "" || !isFinite(x)) { fb.className = "fb-line no"; fb.textContent = "Type a number first, in " + q.unit + "."; return; }
-      var ok = near(x, q.ans), msg;
+      /* also right to 2 significant figures, as in the examples on the page */
+      var ok = near(x, q.ans) || x === Number(q.ans.toPrecision(2)), msg;
       if (ok) { msg = "Right."; }
       else if ([1000, 0.001, 1e6, 1e-6].some(function (k) { return near(x, q.ans * k); })) { msg = "Check your conversions: kΩ to Ω (× 1000) and µF to F (÷ 1 000 000)."; }
       else if (q.kind === "f" && near(x, t.T)) { msg = "That is the period. The frequency is 1 ÷ T."; }

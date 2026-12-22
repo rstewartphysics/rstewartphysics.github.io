@@ -418,6 +418,37 @@
       if (m) { var s = +m[1], t = +m[2]; if (t > 0 && s / t >= 0.7) { complete(chId(quiz)); } }
     });
   }
+  /* A wrong gap gets a cross as well as the colour. data-fb on the gap adds one line saying why. */
+  function markGap(el, ok) {
+    var v = (el.value || "").trim(), n = el.nextElementSibling;
+    var x = n && n.classList.contains("gap-x") ? n : null;
+    el.classList.toggle("is-ok", !!ok);
+    el.classList.toggle("is-no", !!v && !ok);
+    if (v && !ok) {
+      el.setAttribute("aria-invalid", "true");
+      if (!x) {
+        x = document.createElement("span");
+        x.className = "gap-x"; x.setAttribute("aria-hidden", "true"); x.textContent = "✗";
+        el.parentNode.insertBefore(x, el.nextSibling);
+      }
+    } else {
+      el.removeAttribute("aria-invalid");
+      if (x) { x.parentNode.removeChild(x); }
+    }
+  }
+  function gapFeedback(fb, gaps, allRight) {
+    if (!fb) { return; }
+    fb.textContent = allRight ? "✓ All correct!" : "Not quite. Change each gap marked ✗ and check again.";
+    if (allRight) { return; }
+    Array.prototype.forEach.call(gaps, function (g) {
+      var why = g.getAttribute("data-fb");
+      if (!why || !g.classList.contains("is-no")) { return; }
+      var line = document.createElement("span"), b = document.createElement("b");
+      line.className = "fb-why"; b.textContent = g.value.trim();
+      line.appendChild(b); line.appendChild(document.createTextNode(": " + why));
+      fb.appendChild(line);
+    });
+  }
   function bindCloze() {
     Array.prototype.forEach.call(
       document.querySelectorAll(".prog-cloze,.elp-cloze"), function (box) {
@@ -433,19 +464,18 @@
             Array.prototype.forEach.call(sels, function (s) {
               if (!s.value) { answered = false; }
               var ok = s.value && s.value === s.getAttribute("data-answer");
-              s.classList.toggle("is-ok", !!ok);
-              s.classList.toggle("is-no", !!s.value && !ok);
+              markGap(s, ok);
               if (!ok) { allRight = false; }
             });
             if (!answered) { if (fb) { fb.textContent = "Choose an answer for every gap."; } return; }
-            if (fb) { fb.textContent = allRight ? "✓ All correct!" : "Not quite — fix the highlighted gaps and check again."; }
+            gapFeedback(fb, sels, allRight);
             if (allRight) { complete(id); }
             else if (!challengeDone(id)) { miss(); }
           });
         }
         if (rst) {
           rst.addEventListener("click", function () {
-            Array.prototype.forEach.call(sels, function (s) { s.value = ""; s.classList.remove("is-ok", "is-no"); });
+            Array.prototype.forEach.call(sels, function (s) { s.value = ""; markGap(s, false); });
             if (fb) { fb.textContent = ""; }
           });
         }
@@ -467,19 +497,18 @@
               var v = (inp.value || "").trim();
               if (!v) { answered = false; }
               var ok = v && matchAns(v, inp.getAttribute("data-answer"));
-              inp.classList.toggle("is-ok", !!ok);
-              inp.classList.toggle("is-no", !!v && !ok);
+              markGap(inp, ok);
               if (!ok) { allRight = false; }
             });
             if (!answered) { if (fb) { fb.textContent = "Fill in every gap first."; } return; }
-            if (fb) { fb.textContent = allRight ? "✓ All correct!" : "Not quite — check the highlighted gaps."; }
+            gapFeedback(fb, ins, allRight);
             if (allRight) { complete(id); }
             else if (!challengeDone(id)) { miss(); }
           });
         }
         if (rst) {
           rst.addEventListener("click", function () {
-            Array.prototype.forEach.call(ins, function (inp) { inp.value = ""; inp.classList.remove("is-ok", "is-no"); });
+            Array.prototype.forEach.call(ins, function (inp) { inp.value = ""; markGap(inp, false); });
             if (fb) { fb.textContent = ""; }
           });
         }
@@ -530,12 +559,15 @@
 ".prog-pb.is-locked{filter:grayscale(1);opacity:.4}" +
 ".prog-cloze,.elp-cloze{border:1px solid var(--border-accent,rgba(0,230,179,.28));border-left:5px solid var(--accent,#00e6b3);border-radius:12px;background:var(--surface-2,rgba(0,230,179,.08));padding:.75rem .9rem;margin:.9rem 0}" +
 ".prog-cloze .cl-text,.elp-cloze .cl-text{font-weight:800;color:var(--text,#e8fff7);line-height:2.1;margin:0 0 .5rem}" +
-".cl-sel,.gap-in{min-height:40px;border-radius:8px;border:1px solid var(--border,rgba(255,255,255,.18));background:var(--card,#0c241d);color:var(--text,#e8fff7);font-family:inherit;font-weight:800;font-size:.95rem;padding:.2rem .45rem;vertical-align:middle}" +
+".cl-sel,.gap-in{min-height:44px;border-radius:8px;border:1px solid var(--border,rgba(255,255,255,.18));background:var(--card,#0c241d);color:var(--text,#e8fff7);font-family:inherit;font-weight:800;font-size:.95rem;padding:.2rem .45rem;vertical-align:middle}" +
 ".gap-in{width:5.5rem;text-align:center}" +
 ".cl-sel:focus-visible,.gap-in:focus-visible{outline:2px solid var(--accent,#00e6b3);outline-offset:2px}" +
 ".cl-sel.is-ok,.gap-in.is-ok{border-color:#15803d;color:#15803d}" +
 ".cl-sel.is-no,.gap-in.is-no{border-color:var(--warm,#c2410c)}" +
 "@media (prefers-color-scheme:dark){.cl-sel.is-ok,.gap-in.is-ok{border-color:#5dd693;color:#5dd693}}" +
+".gap-x{margin:0 .15em 0 .2em;font-family:var(--font-stack,sans-serif);font-weight:900;color:#b42318}" +
+"@media (prefers-color-scheme:dark){.gap-x{color:#ff8a7a}}" +
+".fb-why{display:block;margin-top:.3rem;font-weight:600;line-height:1.5;color:var(--text,#e8fff7)}" +
 ".fb-line{font-weight:900;margin:.35rem 0 0;min-height:1.2em;color:var(--accent-2,#34e7c4)}" +
 ".prog-subhead{margin:1.1rem 0 .2rem}" +
 ".prog-subhead h3{margin:0;font-size:1.02rem;font-weight:900;color:var(--text,#e8fff7);font-family:var(--font-stack,sans-serif)}" +
