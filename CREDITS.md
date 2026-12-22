@@ -1186,18 +1186,24 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     means from Centre Data. The N5 Physics course specification v5.1, p.8, is quoted. © Qualifications
     Scotland (SQA), reproduced for educational use. Photos in the papers: 2021 Q5 drivingcat/shutterstock.com;
     2022 Q5 ployy/shutterstock.com.
-- **S3 Physics *Electricity 2 L1: Potential Dividers*, *L2: Building and Testing a Potential Divider* and
-  *L3: Simulating a Potential Divider*** (added 13 December 2026) — the lesson slide decks
-  `classes/s3-n5-physics/slides/e2-l1-potential-dividers.pdf`, `e2-l2-building-and-testing-a-potential-divider.pdf`,
-  `e2-l3-simulating-a-potential-divider.pdf` and their `-answers.pdf` twins. Each item is credited on the deck's
-  Credits slide. The drawings are by R Stewart; the class multimeter is the Block 6 Electronics drawing; the
-  breadboards are drawn with this site's Stripboard Builder engine.
-  - Figures and questions: N5 Physics 2022 Paper 2 Q6(b); 2025 Section 1 Q13; 2026 Section 1 Q11; their
-    marking instructions; Scotland item means from Centre Data (2023 S1 Q12, 2025 S1 Q13, 2026 S1 Q11). N5
-    Practical Electronics 2019 Q5(b); 2024 Q5(a) and Q7(c); the specimen question paper Q6(a); their marking
-    instructions; the 2024, 2025 and 2026 course reports. The N5 Physics course specification v5.1, p.9, and
-    the N5 Electronics course specification v3.1, pp.6–7, are quoted. © Qualifications Scotland (SQA),
-    reproduced for educational use.
+- **S3 Physics *Electricity 2*, lessons L1 to L8B** (added 13 December 2026, all twelve decks 22 December
+  2026) — the lesson slide decks `classes/s3-n5-physics/slides/e2-l*.pdf` and their `-answers.pdf` twins. Each
+  item is credited on the deck's Credits slide. The drawings are by R Stewart; the class multimeter is the
+  Block 6 Electronics drawing; the breadboards and stripboards are drawn with this site's Stripboard Builder
+  engine.
+  - Kit photographs (L5, L6, L7) and the soldering kit photograph (L8) — © R Stewart.
+  - Simulator named in L3 — NoShockSim V2 by Peter Strain (NoStrainSims), free and open to all. No screenshots
+    are used on this site.
+  - Figures and questions: N5 Physics 2016 Section 1 Q1; 2017 Section 1 Q4; 2018 Section 1 Q13; 2019 Section 1
+    Q9 and Q11; 2021 Section 2 Q6(a) and Q7(b)(i); 2022 Paper 2 Q6(b) and Section 1 Q14; 2023 Section 1 Q11
+    and Q12; 2024 Section 1 Q11 and Section 2 Q7(c) and Q7(d); 2025 Section 1 Q13 and Section 2 Q7(c)(i); 2026
+    Section 1 Q11 and Section 2 Q5(a), Q6(d) and Q8(c); their marking instructions; the 2023 to 2026 course
+    reports; Scotland item means from Centre Data (2023 S1 Q12, 2025 S1 Q13, 2026 S1 Q11). N5 Practical
+    Electronics 2019 Q5(b); 2024 Q1(a), Q5(a) and Q7(c); 2025 Q9(a) and Q9(b)(i); 2026 Q1(a), Q2, Q5(b)(ii)
+    and Q5(b)(iii); the specimen question paper Q6(a), Q7(a) and Q9(a); their marking instructions; the 2024,
+    2025 and 2026 course reports; the Scotland item mean for 2026 Q5(b)(ii). The N5 Physics course
+    specification v5.1, p.9, and the N5 Electronics course specification v3.1, pp.6-7, are quoted. ©
+    Qualifications Scotland (SQA), reproduced for educational use.
 - **National 5 Engineering Science *Programmable Control* topic page** (added 11 October 2026; page retired 22 December 2026, files kept) —
   `classes/n5-engineering/programmable-control.html`. The text, programs, flowcharts and wiring drawings are
   by R Stewart (the drawings are cut from the Booklet 4b lesson decks; the breadboards are drawn with the
