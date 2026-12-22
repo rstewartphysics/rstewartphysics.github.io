@@ -6,7 +6,8 @@ never edit the page. The planning notes that sat here are kept on the Mac.
 @meta
 id: pw6b
 slug: pw6-forces-on-charged-particles-b
-title: Forces on Charged Particles · Practice Test B
+title: Higher Physics Forces on Charged Particles · Practice Test B
+description: Higher Physics Forces on charged particles: on-screen practice test B, with hints, marking and a printable version.
 short: Practice Test B
 course: Higher Physics
 audience: Higher (Particles and Waves)

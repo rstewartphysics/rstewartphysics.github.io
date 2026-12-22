@@ -22,7 +22,7 @@ LETTERS = "ABCDE"
 COURSE = {
     "name": "Higher Physics", "short": "Higher",
     "progress": "/assets/js/progress/higher-physics.js",
-    "css": "/assets/css/higher-physics.css?v=hp-20261014b",
+    "css": "/assets/css/higher-physics.css?v=hp-20261222",
     "bb": "higher",  # drawn banner subject, _includes/band-banner.html
     "lessons": "/classes/higher/slides.html",
     "p2_title": "Paper 2 questions", "theme_dark": "#0a0f1f",

@@ -6,7 +6,8 @@ never edit the page. The planning notes that sat here are kept on the Mac.
 @meta
 id: elea
 slug: electricity-a
-title: Electricity · Practice Test A
+title: Higher Physics Electricity · Practice Test A
+description: Higher Physics Electricity: on-screen practice test A, with hints, marking and a printable version.
 short: Practice Test A
 course: Higher Physics
 audience: Higher (Electricity)
@@ -101,7 +102,7 @@ stem: A battery of e.m.f. {w5_emf}&nbsp;V and internal resistance {w5_r}&nbsp;Ω
 options_from: w5
 key: computed
 mi: <var>I</var> = <var>E</var> / (<var>R</var> + <var>r</var>) = {w5_emf} / ({w5_load} + {w5_r}) = {w5_i}&nbsp;A.<br>Lost volts = <var>I</var><var>r</var> = {w5_i} × {w5_r} = <strong>{w5_lost}&nbsp;V</strong>.
-wrong: {w5_tpd}&nbsp;V is the terminal potential difference — the p.d. across the {w5_load}&nbsp;Ω resistor — not the lost volts. {w5_noR}&nbsp;V comes from leaving the internal resistance out of the total when finding the current. {w5_i}&nbsp;V is the current in amperes, not a p.d., and {w5_emf}&nbsp;V is the whole e.m.f. — the lost volts are only the part across <var>r</var>.
+wrong: {w5_tpd}&nbsp;V is the terminal potential difference — the p.d. across the {w5_load}&nbsp;Ω resistor — not the lost volts. {w5_nor}&nbsp;V comes from leaving the internal resistance out of the total when finding the current. {w5_i}&nbsp;V is the current in amperes, not a p.d., and {w5_emf}&nbsp;V is the whole e.m.f. — the lost volts are only the part across <var>r</var>.
 @end
 
 @q W6 | warmup | mcq | 1 | auto 1
