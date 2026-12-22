@@ -373,10 +373,10 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   - Voltage dividers (`voltage-dividers.html`): 2018 Q7(b) (the solar divider); 2019 Q7 (the thermistor divider).
   - Transistor switching (`transistor-switching.html`): 2018 Q7(a) (the garden light, photo left out; Q7(a)(iii) quoted); 2026 Q7; the specimen marking instructions, Q7, cited.
   - Magnetism and relays (`magnetism-and-relays.html`): specimen question paper Q7(b).
-  - Signals and capacitors (`signals-and-capacitors.html`): 2024 Q8 (the oscilloscope).
+  - Signals and capacitors (`signals-and-capacitors.html`): 2024 Q8 (the oscilloscope); 2019 Q6(b).
   - Logic gates (`logic-gates.html`): 2024 Q4; 2025 Q4; 2026 Q4(a); the six logic IC pin-outs from the 2026 data sheet.
   - Testing (`testing.html`): 2018 Q5; 2019 Q5; 2025 Q7 (the logic-probe picture).
-  - The comparator (`op-amp-comparator.html`): 2024 Q9; the 741 pin-out from the 2026 data sheet.
+  - The comparator (`op-amp-comparator.html`): 2024 Q9; 2019 Q7(c); the 741 pin-out from the 2026 data sheet.
   - The 555 monostable and The 555 bi-stable: the 555 pin-out from the 2026 data sheet.
   - Symbols and pin-outs (`symbols.html`): the logic IC, 555 and 741 pin-outs from the 2026 data sheet.
   - Resistor colour codes (`resistor-codes.html`): 2026 Q1; 2019 Q1(b)(i); 2018 Q1(b)(i) and (iii); the resistor colour code table from the 2026 data sheet (`sqa-datasheet-2026-colour-code.png`).
