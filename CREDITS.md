@@ -779,6 +779,12 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     Taken from V3.2 of the simulator and numbered for the page.
   - Bus emergency door release — ZidaneHartono, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:BPSWA_Leyland_Panther_PSUR1A-1R_(Howard_Porter)_1BPS988-Emergency_Door_Release.jpg). Resized.
 
+- **S3 Engineering Science *Pneumatics, Lesson 2 practical*** — the page
+  `classes/s3-engineering/pneumatics/practical-2.html`. The gate circuit and the kit steps are adapted from the
+  Matrix CP2080 Pneumatics Essentials worksheets (© Matrix Technology Solutions Limited); no Matrix images are
+  copied. Drawings by R Stewart, the drawing board drawn from photos of the class boards. The park is made up.
+  - Simulator screenshots — NoPressureSim by Peter Strain (NoStrainSims), free and open to all.
+
 - **S3 Engineering Science *Pneumatics hub and Lesson 2, Reading the diagram*** (added 20 October
   2026) — `classes/s3-engineering/pneumatics.html` and `classes/s3-engineering/pneumatics/lesson-2.html`,
   with the Booklet 6A PDF. The gate circuit, bench card 2 and the air frames are drawn by R Stewart,
@@ -1255,7 +1261,9 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     4.0). Videos © Mr Bell – Practical Electronics and The Other Mr Stewart (YouTube @mrstewartphysics), via
     YouTube.
   - Electricity 2 (`classes/s3-n5-physics/electricity-2.html`): the RS Electricity B2 booklet © R Stewart,
-    2025; past-paper-style questions by J Keegan, 2025, with permission. Electricity 3
+    2025; the four switching circuits (`assets/s3-n5-physics/electricity-2/*-switch.svg`) drawn by R Stewart, 2026,
+    with circuit symbols redrawn from Qualifications Scotland (SQA) papers; past-paper-style questions by J Keegan,
+    2025, with permission. Electricity 3
     (`classes/s3-n5-physics/electricity-3.html`): Block 3 practice questions by S Woodhouse, 2026, with
     permission; the completed B3 booklet © R Stewart & S Woodhouse, 2026. Both link the Past Paper Finder by
     Mr Davie (September 2026 update by Mr White). Past-paper questions © Qualifications Scotland (SQA).

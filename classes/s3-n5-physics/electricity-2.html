@@ -156,14 +156,13 @@ title: S3 Physics – Electricity 2 (Electronics & Control)
 }
 .switch-crop{
   width:100%;
-  aspect-ratio: 1 / 1; /* each circuit half is almost square */
+  aspect-ratio: 1 / 1;
   background:#fff;
 }
 .switch-crop img{
   width:100%;
   height:100%;
-  object-fit: cover;
-  object-position: 0% 50%; /* JS updates this to left/right half */
+  object-fit: contain;
   display:block;
 }
 .switch-caption{
@@ -978,8 +977,8 @@ title: S3 Physics – Electricity 2 (Electronics & Control)
           <div class="switch-crop">
             <img
               id="switchDiagramImg"
-              src="/assets/s3-n5-physics/electricity-2/temp-switch.png"
-              alt="Switching circuit diagram (temperature or light) for the selected circuit"
+              src="/assets/s3-n5-physics/electricity-2/high-temperature-switch.svg"
+              alt="High temperature switching circuit: a potential divider with the thermistor above the variable resistor, a voltmeter reading V out across the lower one, and a transistor that switches an LED."
               loading="lazy"
             />
           </div>
@@ -1802,10 +1801,10 @@ const circuitData = {
 };
 
 const switchDiagramMap = {
-  lowTemp:  { src: "/assets/s3-n5-physics/electricity-2/temp-switch.png",  pos: "0% 50%",   title: "Circuit 1 – Low temperature switching",  desc: "Low temperature (cold) → higher thermistor resistance → Vout rises." },
-  highTemp: { src: "/assets/s3-n5-physics/electricity-2/temp-switch.png",  pos: "100% 50%", title: "Circuit 2 – High temperature switching", desc: "High temperature (hot) → lower thermistor resistance → Vout rises." },
-  lowLight: { src: "/assets/s3-n5-physics/electricity-2/light-switch.png", pos: "0% 50%",   title: "Circuit 3 – Low light switching",        desc: "Low light (dark) → higher LDR resistance → Vout rises." },
-  highLight:{ src: "/assets/s3-n5-physics/electricity-2/light-switch.png", pos: "100% 50%", title: "Circuit 4 – High light switching",       desc: "High light (bright) → lower LDR resistance → Vout rises." }
+  lowTemp:  { src: "/assets/s3-n5-physics/electricity-2/low-temperature-switch.svg", alt: "Low temperature switching circuit: a potential divider with the variable resistor above the thermistor, a voltmeter reading V out across the lower one, and a transistor that switches an LED.", title: "Circuit 1 – Low temperature switching",  desc: "Low temperature (cold) → higher thermistor resistance → Vout rises." },
+  highTemp: { src: "/assets/s3-n5-physics/electricity-2/high-temperature-switch.svg", alt: "High temperature switching circuit: a potential divider with the thermistor above the variable resistor, a voltmeter reading V out across the lower one, and a transistor that switches an LED.", title: "Circuit 2 – High temperature switching", desc: "High temperature (hot) → lower thermistor resistance → Vout rises." },
+  lowLight: { src: "/assets/s3-n5-physics/electricity-2/low-light-switch.svg", alt: "Low light switching circuit: a potential divider with the variable resistor above the LDR, a voltmeter reading V out across the lower one, and a transistor that switches an LED.", title: "Circuit 3 – Low light switching",        desc: "Low light (dark) → higher LDR resistance → Vout rises." },
+  highLight:{ src: "/assets/s3-n5-physics/electricity-2/high-light-switch.svg", alt: "High light switching circuit: a potential divider with the LDR above the variable resistor, a voltmeter reading V out across the lower one, and a transistor that switches an LED.", title: "Circuit 4 – High light switching",       desc: "High light (bright) → lower LDR resistance → Vout rises." }
 };
 
 function updateSwitchDiagram(){
@@ -1816,7 +1815,7 @@ function updateSwitchDiagram(){
 
   const m = switchDiagramMap[type] || switchDiagramMap.highTemp;
   img.setAttribute("src", m.src);
-  img.style.objectPosition = m.pos;
+  img.setAttribute("alt", m.alt);
   cap.innerHTML = `<strong>${m.title}</strong> — ${m.desc}`;
 }
 
