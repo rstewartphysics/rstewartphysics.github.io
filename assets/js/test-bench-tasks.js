@@ -100,7 +100,7 @@
           { t: "0 V", fb: "<b>Not quite.</b> Current flows through R1, so there is a voltage across it. R1 takes what is left of the supply." }
         ] },
         compare: { q: v => "<b>Compare:</b> R1 reads <b>" + v.r1 + "</b>. You predicted about 3 V. <b>Is</b> R1's voltage normal?", opts: [
-          { t: v => "Yes: " + v.r1 + " is close to 3 V", key: true, fb: v => "<b>Right.</b> The supply and the LED are real parts, so R1's share moves a little too: about 2.8 to 3.2 V is normal. " + v.led + " + " + v.r1 + " = " + sum(v) + ", the supply." },
+          { t: v => "Yes: " + v.r1 + " is close to 3 V", key: true, fb: v => "<b>Right.</b> The supply and the LED are real parts, so R1's share moves a little too: about 2.8 to 3.3 V is normal. " + v.led + " + " + v.r1 + " = " + sum(v) + ", the supply." },
           { t: () => "No: 5 V − 2 V is exactly 3.00 V", fb: "<b>Not quite.</b> 3 V comes from textbook values. Your supply and your LED are real parts, so R1's share is close to 3 V, not exactly 3.00 V." },
           { t: () => "No: LED1 and R1 should add up to exactly 5.00 V", fb: v => "<b>Not quite.</b> They add up to the real supply, not to 5.00 V: " + v.led + " + " + v.r1 + " = " + sum(v) + ". A real supply is about 4.95 to 5.08 V, and a little less while the board takes current." },
           { t: () => "No: R1 should take the whole 5 V", fb: "<b>Not quite.</b> R1 takes the whole supply only if LED1 is shorted, and then LED1 is off. A lit LED takes about 2 V; R1 takes the rest." }
