@@ -403,6 +403,16 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   Section 2, Q5 (question paper and marking instructions); H₀ from the Higher Physics data sheet. All
   © Qualifications Scotland (SQA), reproduced for educational use.
 
+- **Higher Physics *Monitoring and measuring AC* topic page** (past-paper images added 22 December 2026) —
+  `classes/higher/electricity/monitoring-measuring-ac.html`. Question and marking images `assets/higher/sqa-*`: 2026 Paper 1 Q20 and Paper 2 Q11;
+  2025 Paper 2 Q11(b);
+  2024 Paper 2 Q13(a), (b) and (c);
+  2023 Paper 1 Q19;
+  2021 Paper 2 Q13(b);
+  2019 Paper 1 Q20 (also 2017 Section 1 Q16);
+  2015 Section 1 Q17 and Q18;
+  2019 Specimen Paper 1 Q20 and Q21,
+  © Qualifications Scotland (SQA). Notes, drawings and other questions © R Stewart, 2026.
 - **Higher Physics *Special relativity* topic page** (added 11 November 2026) —
   `classes/higher/dynamic-universe/special-relativity.html`. Text, worked examples, practice questions and
   the train, light, light-clock, graph, spacecraft and muon drawings © R Stewart, 2026. No photos. The past-paper
