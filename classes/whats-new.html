@@ -29,7 +29,14 @@ search_keywords: what is new, what's new, news, updates, latest
     .news h2 + article{border-top:0}
     .news h3{margin:0;font-size:1.25rem;font-weight:900;line-height:1.3}
     .front main.news :is(p,li){max-width:none}
-    .news article p{margin:.3rem 0 0;font-weight:700}
+    .news .lead{display:block;margin:.3rem 0 0;font-weight:700}
+    .news summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer;list-style:none;
+      touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .news summary::-webkit-details-marker{display:none}
+    .news summary:focus-visible{outline:var(--focus-ring);outline-offset:3px}
+    .news summary:hover h3{text-decoration:underline;text-underline-offset:3px}
+    .news .go{flex:none;width:22px;height:22px;transform:rotate(90deg)}
+    .news details[open] .go{transform:rotate(-90deg)}
     .news .what{margin:.6rem 0 0;padding-left:1.3rem}
     .news .what li{margin:.3rem 0}
     .news .eq{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;white-space:nowrap}
@@ -45,13 +52,21 @@ search_keywords: what is new, what's new, news, updates, latest
 
   <main id="mainContent" class="news">
     {%- assign days = site.data.whats-new | group_by: "date" %}
+    {%- assign k = 0 %}
     {%- for d in days %}
     <section aria-labelledby="d-{{ forloop.index }}">
       <h2 id="d-{{ forloop.index }}">{{ d.items[0].date | date: '%-d %B %Y' }}</h2>
       {%- for n in d.items %}
+      {%- comment %} The newest 4 (the home page's) stay open; older entries fold. {% endcomment %}
+      {%- assign k = k | plus: 1 %}
       <article id="{{ n.id }}" aria-labelledby="{{ n.id }}-t">
+        {%- if k > 4 %}
+        <details>
+        <summary><span><h3 id="{{ n.id }}-t">{{ n.course }}</h3><span class="lead">{{ n.text }}</span></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        {%- else %}
         <h3 id="{{ n.id }}-t">{{ n.course }}</h3>
-        <p>{{ n.text }}</p>
+        <p class="lead">{{ n.text }}</p>
+        {%- endif %}
         {%- if n.detail %}
         <ul class="what">
           {%- for t in n.detail %}
@@ -66,6 +81,9 @@ search_keywords: what is new, what's new, news, updates, latest
           <li><a class="btn" href="{{ n.url }}">{{ n.course }}</a></li>
           {%- endfor %}
         </ul>
+        {%- if k > 4 %}
+        </details>
+        {%- endif %}
       </article>
       {%- endfor %}
     </section>
@@ -75,5 +93,16 @@ search_keywords: what is new, what's new, news, updates, latest
   </main>
 
   {% include site-footer.html %}
+
+  <script>
+  /* a link to a folded entry opens it */
+  (function(){
+    function show(){
+      var a=location.hash&&document.getElementById(location.hash.slice(1)),d=a&&a.querySelector('details');
+      if(d&&!d.open){d.open=true;a.scrollIntoView();}
+    }
+    show();addEventListener('hashchange',show);
+  })();
+  </script>
 </body>
 </html>
