@@ -408,9 +408,8 @@
       if (!t.a) { t.a = here; state.msg = ""; hint(); overlay(); return; }
       if (t.a === here) { t.a = null; hint(); overlay(); return; }
       var a = t.a, n;
-      if (apply(function (p) { n = pb(p).links.push({ a: a, b: here, colour: state.linkColour }) - 1; },
-                function (p, m) { var l = pb(p).links[n], net = m.netAt(state.board, l.a), c = shorted(m) ? l.colour : net && net.kind === "pos" ? "red" : net && net.kind === "neg" ? "black" : l.colour;
-                                  if (c === l.colour) return false; l.colour = c; return true; })) { t.a = null; hint(); overlay(); }
+      /* a link keeps the colour the pupil picked (teacher, 22 Dec 2026): the check says if red is off +V or black is off 0 V */
+      if (apply(function (p) { n = pb(p).links.push({ a: a, b: here, colour: state.linkColour }) - 1; })) { t.a = null; hint(); overlay(); }
       return;
     }
     if (t.t === "wire") {
@@ -933,7 +932,7 @@
     if (state.view === "all") return '<section><h2>Whole project</h2><div class="body"><p class="big">' + esc(state.proj.title || "Untitled project") + "</p><p>" + m.boards.length + " boards, " +
       state.proj.wires.length + " wires between them, " + Object.keys(m.parts).length + " parts.</p><p>Pick a board to open it.</p></div></section>";
     if (t && t.t === "link") return '<section><h2>Link wire</h2><div class="body">' + swatches("linkcolour", COLOURS, state.linkColour, "Colour of the next link") +
-      '<p class="help-t">A link on +V turns red. A link on 0 V turns black.</p></div></section>';
+      '<p class="help-t">Red is for +V. Black is for 0 V.</p></div></section>';
     var f = selPart();
     if (s && (s.t === "part" || s.t === "off") && f) {
       var d = defFor(f.x), x = f.x, pad = x.footprint === "term-1", wire = pad && state.proj.wires.filter(function (w) { return w.from === x.id + ".1" || w.to === x.id + ".1"; })[0];

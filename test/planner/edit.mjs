@@ -39,7 +39,7 @@ await ev(() => PL.place('Battery')); await click('A1'); await click('I1');
 is('battery sets the supply', await ev(() => PL.state.model.supply.volts + ' ' + PL.state.model.supply.part), '9 B1');
 await ev(() => PL.place('Bench supply')); is('one supply only', await hint(), /already has a supply/);
 await page.keyboard.press('l'); await click('A20'); await click('B20'); await click('I20'); await click('H20'); await page.keyboard.press('Escape');
-is('links on the supply tracks take red and black', await ev(() => PL.state.proj.boards[0].links.slice(1).map(l => l.colour).join()), 'red,black');
+is('links on the supply tracks keep the colour picked', await ev(() => PL.state.proj.boards[0].links.slice(1).map(l => l.colour).join()), 'blue,blue');
 await page.click('#pl-addboard'); is('add a board', await ev(() => PL.state.proj.boards.length + ' ' + PL.state.board), '2 2');
 await page.click('#pl-tab-1'); await page.keyboard.press('w'); await click('B22'); await page.click('#pl-tab-2'); await click('D4');
 is('wire to another board', await ev(() => JSON.stringify(PL.state.proj.wires) + JSON.stringify(PL.state.proj.strips)),
