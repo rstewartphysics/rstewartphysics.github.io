@@ -311,7 +311,10 @@
     var plus = f.x.leads.filter(function (l) { return l.pin === "+" && l.at; })[0];
     return plus ? { id: id, at: plus.at } : null;
   }
-  function autoColour(m, pinId, dflt) { return m.isPos(pinId) ? "red" : m.isNeg(pinId) ? "black" : dflt; }
+  /* While +V and 0 V are joined (links drawn before the track cuts, say) every rail reads as both.
+     No colour is set by the planner then: the pupil's own choice stands. */
+  function shorted(m) { var s = m.supply, a = s && s.plus && m.pins[s.plus], b = s && s.minus && m.pins[s.minus]; return !!(a && b && a.net === b.net); }
+  function autoColour(m, pinId, dflt) { return shorted(m) ? dflt : m.isPos(pinId) ? "red" : m.isNeg(pinId) ? "black" : dflt; }
 
   function placeAt(h) {
     var t = state.tool, def = PARTS[t.name], type = def.types[t.ti], id, at;
@@ -401,7 +404,7 @@
       if (t.a === here) { t.a = null; hint(); overlay(); return; }
       var a = t.a, n;
       if (apply(function (p) { n = pb(p).links.push({ a: a, b: here, colour: state.linkColour }) - 1; },
-                function (p, m) { var l = pb(p).links[n], net = m.netAt(state.board, l.a), c = net && net.kind === "pos" ? "red" : net && net.kind === "neg" ? "black" : l.colour;
+                function (p, m) { var l = pb(p).links[n], net = m.netAt(state.board, l.a), c = shorted(m) ? l.colour : net && net.kind === "pos" ? "red" : net && net.kind === "neg" ? "black" : l.colour;
                                   if (c === l.colour) return false; l.colour = c; return true; })) { t.a = null; hint(); overlay(); }
       return;
     }
@@ -1294,7 +1297,7 @@
     } catch (e) { return null; }
   }
   function fromOld(rec) {
-    var bd = SBD.BOARDS[rec.board], p = emptyProject(), b = p.boards[0], comps = {}, a = rec.a, list = function (k) { return Array.isArray(a[k]) ? a[k] : []; };
+    var bd = SBD.BOARDS[rec.board], p = emptyProject(), b = p.boards[0], comps = {}, psu = {}, a = rec.a, list = function (k) { return Array.isArray(a[k]) ? a[k] : []; };
     var at = function (v) { return typeof v === "string" ? v : ref(v); };
     p.title = (typeof rec.title === "string" && rec.title.trim().slice(0, 40)) || "My old board";
     b.size = { tracks: bd.rows, holes: bd.cols };
@@ -1302,12 +1305,25 @@
     list("placements").forEach(function (q) {
       var c = q && comps[q.id]; if (!c || !FP[q.footprint]) return;
       var x = { id: q.id, footprint: q.footprint, at: at(q.at), rot: q.rot || 0, value: c.part || String(c.name || "").split(" \u2014 ")[1] || "" };
-      if (q.footprint === "term-1") { x.id = nextId(p, "P"); x.value = c.pos ? "+V" : c.neg ? "0 V" : c.id; x.colour = c.pos ? "red" : c.neg ? "black" : (c.colour || "blue"); }
+      if (q.footprint === "term-1") {
+        // The old planner's supply was its first + and first 0 V terminal.  Here they are the two leads of a bench supply,
+        // so the checks have a supply to follow.  Any more + or 0 V terminals stay as wire pads.
+        var rail = c.pos ? "+" : c.neg ? "-" : null;
+        if (rail && !psu[rail]) { psu[rail] = at(q.at); return; }
+        x.id = nextId(p, "P"); x.value = c.pos ? "+5 V" : c.neg ? "0 V" : c.id; x.colour = c.pos ? "red" : c.neg ? "black" : (c.colour || "blue");
+      }
       else {
         var def = PARTS[OLD_ROW[c.key]], t = def && def.types.filter(function (y) { return y.fp === q.footprint || (y.lengths && y.lengths.indexOf(q.footprint) >= 0); })[0];
         if (t) { x.value = t.value; if (t.type) x.type = t.type; if (t.socket) x.socket = true; }
       }
       b.parts.push(x);
+    });
+    if (psu["+"] && psu["-"]) {
+      p.supply = 5;
+      b.offBoard.push({ id: "PSU1", kind: "bench-supply", value: "Bench supply 5 V",
+                        leads: [{ pin: "+", colour: "red", at: psu["+"] }, { pin: "-", colour: "black", at: psu["-"] }] });
+    } else ["+", "-"].forEach(function (k) {            // only one rail on the board: it stays a pad
+      if (psu[k]) b.parts.push({ id: nextId(p, "P"), footprint: "term-1", at: psu[k], rot: 0, value: k === "+" ? "+5 V" : "0 V", colour: k === "+" ? "red" : "black" });
     });
     list("links").forEach(function (l) { if (l && l.a && l.b) b.links.push({ a: at(l.a), b: at(l.b), colour: l.colour || "blue" }); });
     list("cuts").forEach(function (c) { if (c) b.cuts.push(at(c)); });

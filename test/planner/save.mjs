@@ -206,15 +206,18 @@ for (const name of ['empty', 'small', 'full']) {
   await same('banner showing', page);
   await page.click('#banner [data-ob=open]');
   const sizes = { '34-0410': '9x25', '34-0411': '24x37' };
-  is(name + ': Open copies it into a 1-board project', await page.evaluate(() => { const p = PL.state.proj, b = p.boards[0]; return [p.boards.length, b.size.tracks + 'x' + b.size.holes, b.parts.length, b.links.length, b.cuts.length, b.testpoints.length, p.title].join(' '); }),
+  is(name + ': Open copies it into a 1-board project', await page.evaluate(() => { const p = PL.state.proj, b = p.boards[0]; return [p.boards.length, b.size.tracks + 'x' + b.size.holes, b.parts.length + b.offBoard.reduce((n, o) => n + o.leads.length, 0), b.links.length, b.cuts.length, b.testpoints.length, p.title].join(' '); }),
     [1, sizes[old.board], a.placements.length, a.links.length, a.cuts.length, a.testpoints.length, old.title || 'My old board'].join(' '));
-  is(name + ': every part is in its old holes', await page.evaluate(() => PL.state.proj.boards[0].parts.map(x => x.footprint + ' ' + x.at + ' ' + (x.rot || 0)).join('; ')), a.placements.map(q => q.footprint + ' ' + q.at + ' ' + (q.rot || 0)).join('; '));
+  is(name + ': every part is in its old holes', await page.evaluate(() => { const b = PL.state.proj.boards[0];   // the first + and 0 V terminals are now the supply's two leads
+      return b.parts.map(x => x.footprint + ' ' + x.at + (x.footprint === 'term-1' ? '' : ' ' + (x.rot || 0))).concat(b.offBoard.flatMap(o => o.leads.map(l => 'term-1 ' + l.at))).sort().join('; '); }),
+    a.placements.map(q => q.footprint + ' ' + q.at + (q.footprint === 'term-1' ? '' : ' ' + (q.rot || 0))).sort().join('; '));
   is(name + ': links and cuts are where they were', await page.evaluate(() => { const b = PL.state.proj.boards[0]; return b.links.map(l => l.a + '-' + l.b).join() + ' | ' + b.cuts.join(); }), a.links.map(l => l.a + '-' + l.b).join() + ' | ' + a.cuts.join());
   is(name + ': the engine builds it with nothing wrong', await page.evaluate(() => PL.state.model.errors.map(e => e.msg).join('; ')), '');
   // the old engine and the new one agree on which legs share copper
   const groups = await page.evaluate(({ old }) => {
     const topo = SBD.topology(SBD.BOARDS[old.board], old.a), og = {}, ng = {}, ids = {};
-    PL.state.proj.boards[0].parts.forEach((x, i) => { ids[old.a.placements[i].id] = x.id; });
+    { const b = PL.state.proj.boards[0];      // matched by hole: the first + and 0 V terminals are now the supply's leads
+      old.a.placements.forEach(q => { const x = b.parts.find(x => x.at === q.at && x.footprint === q.footprint), o = b.offBoard.find(o => o.leads.some(l => l.at === q.at)); ids[q.id] = x ? x.id : o && o.id; }); }
     old.a.placements.forEach(q => { SBD.cellsOf(SBD.FOOTPRINTS[q.footprint], SBD.parseRef(q.at), q.rot || 0).pins.forEach(z => { const k = String(topo.dsu.find(topo.nodeOf.get(SBD.hid(z.hole)))); (og[k] = og[k] || []).push(ids[q.id] + '@' + SBD.ref(z.hole)); }); });
     const m = PL.state.model; Object.keys(m.pins).forEach(id => { const q = m.pins[id], k = String(q.net); (ng[k] = ng[k] || []).push(q.comp + '@' + q.ref); });
     const norm = g => Object.values(g).map(v => v.sort().join(' ')).sort().join(' | ');
@@ -232,7 +235,7 @@ for (const name of ['empty', 'small', 'full']) {
   await same('opened and worked on', page);
   await page.close(); page = await pf.open();
   is(name + ': the banner stays hidden next time', await page.locator('#banner').isHidden(), true);
-  is(name + ': the copied project is open, with the new part', await page.evaluate(() => PL.state.proj.boards[0].parts.length), a.placements.length + 1);
+  is(name + ': the copied project is open, with the new part', await page.evaluate(() => { const b = PL.state.proj.boards[0]; return b.parts.length + b.offBoard.reduce((n, o) => n + o.leads.length, 0); }), a.placements.length + 1);
   await same('page opened again', page);
   await page.close(); await pf.ctx.close();
   // Start new
