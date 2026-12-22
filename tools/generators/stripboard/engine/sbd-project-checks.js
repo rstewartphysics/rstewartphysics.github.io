@@ -255,8 +255,17 @@
           if (sw) add("C10", 1, b, id, fill(WORDS.C10.button, { id: id, pin: g.in[i], sw: pins[sw].comp }));
           else add("C10", 1, b, id, fill(WORDS.C10.pulldown, { id: id, pin: g.in[i] }));
         });
-        // a tied spare gate (inputs on 0 V, output open) is quiet (rule 1)
-        if (alone(o) && !ins.some(alone) && !ins.every(model.isNeg))
+        // a tied spare gate (inputs on 0 V, output open) is quiet (rule 1).  Tied through a resistor of
+        // its own counts too: the net holds only this gate's inputs and resistors that go to 0 V.
+        var tied = function (pin) {
+          if (model.isNeg(pin)) return true;
+          var rest = netPins(pin).filter(function (q) { return ins.indexOf(q) < 0; });
+          return rest.length > 0 && rest.every(function (q) {
+            var r = partOf(q);
+            return r.kind === "resistor" && r.pins.some(function (x) { return x !== q && model.isNeg(x); });
+          });
+        };
+        if (alone(o) && !ins.some(alone) && !ins.every(tied))
           add("C11", 1, b, id, fill(WORDS.C11.all, { id: id, pin: g.out }));
       });
       if (loose.length) {
@@ -358,6 +367,7 @@
 
     /* C20: anything soldered to a board is red only on +V and black only on 0 V (rule 8).
        A part's own leads into a terminal strip (`to`) are not looked at. */
+    var OWN_LEADS = { buzzer: 1, motor: 1, solenoid: 1 };   // made with a red and a black lead; driven from a signal, not a rail
     function colourRule(pinId, colour, what, board, part, note) {
       if (!colour || meantSupply(pinId)) return;
       var pos = model.isPos(pinId), neg = model.isNeg(pinId), v = { what: what, colour: colour, V: V }, t = null;
@@ -373,6 +383,7 @@
       });
       b.offBoard.forEach(function (o) {
         o.leads.forEach(function (l) {
+          if (OWN_LEADS[o.kind] && (l.pin === "+" || l.pin === "-")) return;
           if (l.at) colourRule(o.id + "." + l.pin, l.colour, fill(WORDS.C20.lead, { id: o.id, hole: l.at, b: b.index }), b.index, o.id, true);
         });
       });

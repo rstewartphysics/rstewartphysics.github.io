@@ -10,7 +10,7 @@
   var EXAMPLE = "/assets/boards/planner/light-alarm.json";
   var MAX_BOARDS = 4, ZMIN = 0.4, ZMAX = 2, ZOPEN_MAX = 1.5, UNDO_MAX = 50;
   var PARTS = window.PL_PARTS, P = SBD.projectRender.P || 24;
-  var COLOURS = ["red", "black", "blue", "green", "yellow", "orange", "purple", "brown", "grey", "white"];
+  var COLOURS = ["red", "black", "blue", "green", "yellow", "orange", "purple", "pink", "brown", "grey", "white"];
   var state = { proj: null, model: null, board: 1, view: "board", zoom: 1, w: 0, h: 0,
                 tool: null, sel: null, cur: null, ghost: null, undo: [], redo: [], msg: "", lastType: {}, linkColour: "blue" };
 
@@ -943,7 +943,7 @@
         (n.wires.length ? ". Wires " + n.wires.join(", ") : "") + "</span><span>" + esc(n.pins.map(pinWords).join(", ")) + "</span></div>"; }).join("") : '<div class="body"><p>Nothing is joined yet.</p></div>'; }
     if (t === "wires") {
       h += '<div class="body">' + (state.proj.wires.length ? '<ul class="wires">' + state.proj.wires.map(function (w) {
-        var col = { red: "#c0392b", black: "#2b2b2b", yellow: "#7a5c00", blue: "#2668b8", green: "#17703f", orange: "#b35a00", white: "#5b6770", purple: "#6b3fa0", brown: "#6b4423", grey: "#5b6770" }[w.colour] || "#46566b";
+        var col = { red: "#c0392b", black: "#2b2b2b", yellow: "#7a5c00", blue: "#2668b8", green: "#17703f", orange: "#b35a00", white: "#5b6770", purple: "#6b3fa0", pink: "#a8336f", brown: "#6b4423", grey: "#5b6770" }[w.colour] || "#46566b";
         return '<li><span class="wn" style="background:' + col + '">' + w.n + "</span><span>" + esc(boardNameOf(w.from)) + " to " + esc(boardNameOf(w.to)) + ", " + esc(w.colour || "") +
           '<br><span class="carries">Carries: ' + esc(w.signal || "not said") + "</span></span></li>"; }).join("") + "</ul>" : "<p>No wires between boards yet.</p>") + "</div>";
     }
@@ -1229,6 +1229,10 @@
   function readFile(text) {
     var p, arr = function (o, k) { if (!Array.isArray(o[k])) o[k] = []; }, str = function (v, n) { return typeof v === "string" ? v.trim().slice(0, n) : ""; };
     try { p = JSON.parse(text); } catch (e) { return BAD_FILE; }
+    if (p && typeof p === "object" && p.tool === "stripboard-planner" && p.a && SBD.BOARDS[p.board] && SBD.BOARDS[p.board].topo === "strip") {
+      try { p = fromOld(p); } catch (e) { return BAD_FILE; }      // a file saved by the old Stripboard Planner: one board
+      return sound(p) ? p : BAD_FILE;
+    }
     if (!p || typeof p !== "object" || p.app !== "board-planner") return BAD_FILE;
     if (+p.v > 1) return NEWER_FILE;
     if (!Array.isArray(p.boards)) return BAD_FILE;
