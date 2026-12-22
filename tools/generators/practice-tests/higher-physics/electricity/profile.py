@@ -92,15 +92,6 @@ EXTRA_CSS = FOCP.EXTRA_CSS + """
 @media print { .dia svg.ckt { width:min(100%, 300px); } }
 """
 
-CREDIT = ("Sources &amp; credits: questions are adapted from Higher Physics past papers, "
-          "reproduced and adapted for educational use — past papers and marking "
-          "instructions &copy; Qualifications Scotland (SQA). Numbers, circuits and "
-          "contexts have been changed, and some questions are original to this site. "
-          "Circuit diagrams, oscilloscope traces, graphs and band diagrams drawn for this "
-          "site &copy; R Stewart Physics, Electronics and Engineering, 2026. "
-          "R Stewart - November 2026.")
-
-
 def apply(meta):
     FOCP.apply(meta)
     P.use(relationships=RELATIONSHIPS,
@@ -110,7 +101,6 @@ def apply(meta):
           unit_js=UNIT_JS,
           refs=[("Relationships you may need", REL_SHEET)],
           split=(8, 24, 13),
-          credit=CREDIT,
           builder="tools/generators/practice-tests/higher-physics/electricity/build.py",
           back_href="/classes/higher/slides.html#electricity-more",
           extra_css=EXTRA_CSS)

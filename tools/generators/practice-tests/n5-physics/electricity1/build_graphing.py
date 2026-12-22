@@ -383,7 +383,7 @@ layout: none
 
 %(grids)s
 
-<p data-credit-note style="font-size:0.82rem;opacity:0.78;margin-top:1.5rem;">Sources &amp; credits: the graphing method and the data on this page are original to this site, written to match the V–I experiment examined at National 5 — past papers and marking instructions &copy; Qualifications Scotland (SQA). Graph paper and diagrams drawn for this site &copy; R Stewart, 2026.</p>
+<p class="credit-line" data-credit-note><a href="/classes/credits.html">Sources &amp; credits</a> · R Stewart - December 2026</p>
 
 </div>
 </main>

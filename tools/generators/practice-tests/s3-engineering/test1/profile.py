@@ -49,20 +49,13 @@ EXTRA_CSS = """
   :root { --good: #5dd693; --bad: #ff9d8a; --focus-ring: 3px solid rgba(245,201,122,.75); } }
 main.page-wrap { width: 100%; max-width: 1100px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
 .begin, .finish { box-shadow: 0 8px 20px rgba(154,84,16,.30); }
+p.credit-line[data-credit-note] { max-width: none; }  /* lines up with the wide links block above it */
 .dia svg.run { max-width: 460px; }
 .dia svg.etd { max-width: 440px; }
 .mi svg.etd { --dia-ink: var(--text); display: block; width: 100%; max-width: 420px;
   margin: .5rem 0 .7rem; height: auto; }
 @media print { .dia svg.run { max-width: 340px; } .mi:empty { display: none !important; } }
 """
-
-CREDIT = ("Sources &amp; credits: questions written for this site for S3 Engineering Science "
-          "Test 1 revision. The N4/N5 Engineering Science Data Booklet is linked, not "
-          "reproduced &mdash; &copy; Qualifications Scotland (SQA). Diagrams drawn for this "
-          "site. Links to (does not copy) Engineering Science Scotland, by Sanderson, Kimber and "
-          "Strain. &copy; R Stewart Physics, Electronics and Engineering &middot; R Stewart - "
-          "December 2026.")
-
 
 def apply(meta):
     P.use(css="/assets/css/engineering-science.css?v=eng-20261119a",
@@ -87,7 +80,7 @@ def apply(meta):
                       "you finish, the page marks the two calculations and you mark the "
                       "rest against the mark scheme."),
           self_prompt="Compare your answer with the scheme above",
-          credit=CREDIT, source_note="questions written for this site",
+          source_note="questions written for this site",
           page_url="mrstewartphysics.co.uk/classes/s3-engineering/%s.html" % meta["slug"],
           builder="tools/generators/practice-tests/s3-engineering/test1/build.py",
           cover_note=("<strong>Have a pen, your jotter and a calculator beside you.</strong> "

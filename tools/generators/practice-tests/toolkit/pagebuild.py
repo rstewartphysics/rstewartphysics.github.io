@@ -680,7 +680,7 @@ body.pt-marking .prog-counter { display: none !important; }
 .card-attempts p { margin: 0; }
 .card-attempts ul { list-style: none; margin: .25rem 0 .35rem; padding: 0; color: var(--text); }
 
-[data-credit-note] { max-width: 860px; margin: 1.5rem auto 0; }
+p.credit-line[data-credit-note] { max-width: 860px; margin: 1.5rem auto 0; }
 
 @media (max-width: 700px) {
   .q { grid-template-columns: 38px 1fr; }
@@ -1633,7 +1633,7 @@ PROFILE = {
     "bb_mark": None,                      # band-banner mark= (Engineering: "eng"); None = the include's default
     "bb_sub": None,                       # banner subtitle; None = BB_SUB[bb]
     "icons": "",                          # extra icon includes after the site menu (drawn-banner pages)
-    "after_credit": "",                   # markup after the credit line, e.g. an external-block include
+    "after_credit": "",                   # markup before the foot credit line, e.g. an external-block include
     "body_class": None,                   # e.g. "unit-electricity theme-electricity ui" (site standard)
     "head_extra": "",                     # links loaded last in <head>, after the page's own <style>
     "theme_light": "#eaf7fa",
@@ -1649,11 +1649,7 @@ PROFILE = {
     "unit_js": UNIT_JS,
     "refs": None,                         # [(summary, html), …]; None = the N5 pair
     "split": (5, 13, 7),
-    "credit": ("Sources &amp; credits: questions are adapted from National 5 Physics past "
-               "papers, reproduced and adapted for educational use — past papers and marking "
-               "instructions &copy; Qualifications Scotland (SQA). Numbers, contexts and "
-               "circuits have been changed; the resistor colour-code question is original. "
-               "Circuit diagrams and graphs drawn for this site &copy; R Stewart, 2026."),
+    "owner": "R Stewart - December 2026",  # the page foot; the full credits are on classes/credits.html
     "source_note": "National 5 Physics past papers",
     "page_url": "mrstewartphysics.co.uk/classes/s3-n5-physics/electricity-1/practice-test-a.html",
     "builder": "tools/generators/practice-tests/n5-physics/electricity1/build.py",
@@ -1933,7 +1929,8 @@ layout: none
 %(secs)s
 </div>
 
-<p data-credit-note style="font-size:0.82rem;opacity:0.78;margin-top:1.5rem;">%(credit)s</p>%(aftercredit)s
+%(aftercredit)s
+<p class="credit-line" data-credit-note><a href="/classes/credits.html">Sources &amp; credits</a> · %(owner)s</p>
 
 </main>
 
@@ -1955,7 +1952,7 @@ layout: none
        "builder": PROFILE["builder"], "extracss": PROFILE["extra_css"],
        "banner_html": banner_html, "bbcss": bbcss, "icons": icons, "hidden_h1": hidden_h1,
        "backhref": PROFILE["back_href"], "backclass": PROFILE["back_class"],
-       "backlabel": PROFILE["back_label"], "credit": PROFILE["credit"],
+       "backlabel": PROFILE["back_label"], "owner": PROFILE["owner"],
        "aftercredit": PROFILE["after_credit"],
        "papernote": PROFILE["paper_note"],
        "about": meta["title"].replace('"', "'")}
@@ -2059,7 +2056,7 @@ def check(html, meta, qs, d, values):
                 errs.append("%s: revise link %s not found" % (qid, href))
             elif anchor and ('id="%s"' % anchor) not in open(f, encoding="utf-8", errors="ignore").read():
                 errs.append("%s: revise link %s has no #%s" % (qid, path, anchor))
-    if "data-credit-note" not in html or "Qualifications Scotland (SQA)" not in html:
+    if "data-credit-note" not in html or "/classes/credits.html" not in html:
         errs.append("credit line missing")
     if "alert(" in html:
         errs.append("alert() present")
