@@ -35,6 +35,12 @@ COURSE = {
 # "mark": "eng", "themes_css": eng-themes.css, "ui"); "eng_mark" is then dropped.
 
 
+# Site audit 2027 (batch 2, 22 Dec 2026): easy-to-hard order for unrated items, a "do this first" line, the
+# gap-fill instruction, worked example links, map-only outside links, a next-page link and a description.
+# A course joins when its own audit batch builds; until then its pages stay byte-for-byte the same.
+AUDIT_2027 = {"Higher Physics"}
+
+
 def q(s):
     return s.replace('"', "&quot;")
 
@@ -54,8 +60,13 @@ def weighted(item):
     return item
 
 
-def order(items):
+def order(items, by_difficulty=False):
+    """by_difficulty: "order" is a set difficulty (low = easy) from the bank's skill and A-type tags or its
+    estimated facility. It only places an unrated item; no band or number is shown for it."""
     items = [weighted(i) for i in items]
+    if by_difficulty:
+        return sorted(items, key=lambda i: (100 * (1 - i["facility"]) if i.get("facility") is not None
+                                            else i["order"], -i["year"]))
     rated = sorted((i for i in items if i.get("facility") is not None), key=lambda i: -i["facility"])
     rest = sorted((i for i in items if i.get("facility") is None), key=lambda i: -i["year"])
     return rated + rest
@@ -102,7 +113,7 @@ def chip(item):
             f'<span class="band-note">{pct}% of marks scored in Scotland</span>')
 
 
-def cloze(c):
+def cloze(c, hint=""):
     n = [0]
 
     def gap(m):
@@ -115,7 +126,7 @@ def cloze(c):
     paras = [re.sub(r"\[\[([^\]]+)\]\]", gap, para) for para in c["text"].split("\n\n")]
     body = "".join(f'<p class="cl-text">{p}</p>' for p in paras)
     return f'''<div class="prog-cloze" data-prog-challenge="{c["id"]}" aria-label="Fill the gaps">
-        <h3>{c["title"]}</h3>
+        <h3>{c["title"]}</h3>{hint}
         {body}
         <div class="btnrow"><button class="btn primary cl-check" type="button">Check</button><button class="btn cl-reset" type="button">Reset</button></div>
         <p class="fb-line" aria-live="polite"></p>
@@ -299,11 +310,29 @@ def answers_href(d):
     return d["deck"]["href"][:-4] + "-answers.pdf"
 
 
+def label_2021(items):
+    """2021 papers were an assessment resource, not a sat exam (X53)."""
+    return [{**i, "ref": re.sub(r"^2021 (Paper \d)", r"2021 assessment resource, \1", i["ref"])} for i in items]
+
+
+def first_line(d, n_mc, p2s):
+    steps = ["Start with the warm-up."]
+    if d.get("mc"):
+        steps.append("Then do the multiple choice.")
+    if p2s:
+        steps.append("Finish with the Paper 2 questions on paper.")
+    return f'\n      <p class="hint pp-first">{" ".join(steps)}</p>'
+
+
 def page(d):
     by_lesson = d.get("lessons")
-    warm, mcs = order(d.get("warmup_mc", [])), order(d.get("mc", []))
-    p2s = [i for x in by_lesson for i in order(x["paper2"])] if by_lesson else order(d["paper2"])
-    warm_p2 = order(d.get("warmup_p2", []))
+    c = {**COURSE, **d.get("course", {})}
+    on = c["name"] in AUDIT_2027
+    warm, mcs = order(d.get("warmup_mc", []), on), order(d.get("mc", []), on)
+    p2s = [i for x in by_lesson for i in order(x["paper2"], on)] if by_lesson else order(d["paper2"], on)
+    warm_p2 = order(d.get("warmup_p2", []), on)
+    if on:
+        warm, mcs, p2s, warm_p2 = map(label_2021, (warm, mcs, p2s, warm_p2))
     s = d["store"]
     ican = "".join(f"<li>{x}</li>" for x in d.get("ican", []))
     warm_html = "\n        ".join([mc(q, i) for i, q in enumerate(warm, 1)]
@@ -330,10 +359,13 @@ def page(d):
          f'<li><span class="more-label">{esc(k["label"])}</span>')
         + f'<span class="more-role">{esc(k["role"])}</span></li>'
         for k in kg)
-    xb_html = (f'\n    {{% include external-block.html course="{xb["course"]}" area="{xb["area"]}" end=true %}}\n' if xb else "")
+    xb_spec = f' spec="{xb["spec"]}"' if xb and xb.get("spec") else ""
+    xb_html = (f'\n    {{% include external-block.html course="{xb["course"]}" area="{xb["area"]}"{xb_spec} end=true %}}\n' if xb else "")
     if xb and by_lesson:
         xb_html = (f'\n    {{% include external-block.html course="{xb["course"]}" area="{xb["area"]}" spec="{xb.get("spec", "ALL")}" '
                    f'mark=true title="{q(xb["title"])}" %}}\n')
+    if d.get("next"):
+        more = f'<li><a class="try-link" href="{d["next"]["href"]}">Next: {esc(d["next"]["label"])} <span aria-hidden="true">→</span></a></li>' + more
     cred = "; ".join(d["credits"])
     n_mc = len(warm) + len(mcs)
     title_plain = strip_tags(d["title"])
@@ -341,7 +373,13 @@ def page(d):
     deck_pills = (f'<a class="top-pill" href="{d["deck"]["href"]}" target="_blank" rel="noopener" aria-label="{esc(d["deck"]["aria"])}">{d["deck"]["label"]}</a>' if d.get("deck") else "")
     if d.get("deck") and d["deck"].get("answers", True):
         deck_pills += (f'\n        <a class="top-pill" href="{answers_href(d)}" target="_blank" rel="noopener" aria-label="{esc(d["deck"]["aria"].replace(". PDF", ", with answers. PDF"))}">{d["deck"]["label"].replace(" (PDF)", " with answers (PDF)")}</a>')
-    c = {**COURSE, **d.get("course", {})}
+    examples = "".join(
+        f'\n        <a class="top-pill" href="{d["deck"]["href"]}#page={x["slide"]}" target="_blank" rel="noopener" '
+        f'aria-label="Worked example, {esc(x["ref"])}, slide {x["slide"]}. PDF, opens in a new tab">Worked example: slide {x["slide"]}</a>'
+        for x in d.get("examples", []))
+    first = first_line(d, n_mc, p2s) if on else ""
+    cloze_hint = '\n        <p class="hint">Choose a word for each gap. Then press Check.</p>' if on else ""
+    descr = f'\ndescription: {json.dumps(d["description"], ensure_ascii=False)}' if on else ""
     mc_section = f'''
     <section class="panel" id="mc" aria-labelledby="mc-title">
       <h2 id="mc-title">Multiple choice</h2>
@@ -361,9 +399,9 @@ def page(d):
       </div>''' if warm_html else ""
     intro_html = lesson_intro(d) if by_lesson else f'''<section class="panel" id="intro" aria-labelledby="intro-title">
       <h2 id="intro-title">What this page practises</h2>
-      <ul class="ican">{ican}</ul>
+      <ul class="ican">{ican}</ul>{first}
       <div class="top-pills">
-        {deck_pills}{"".join(f'{chr(10)}        <a class="top-pill" href="{x["href"]}"{" target=" + chr(34) + "_blank" + chr(34) + " rel=" + chr(34) + "noopener" + chr(34) if x.get("new_tab", True) else ""} aria-label="{esc(x["aria"])}">{x["label"]}</a>' for x in d.get("links", []))}
+        {deck_pills}{examples}{"".join(f'{chr(10)}        <a class="top-pill" href="{x["href"]}"{" target=" + chr(34) + "_blank" + chr(34) + " rel=" + chr(34) + "noopener" + chr(34) if x.get("new_tab", True) else ""} aria-label="{esc(x["aria"])}">{x["label"]}</a>' for x in d.get("links", []))}
       </div>
     </section>'''
     body_html = lesson_sections(d) if by_lesson else f'''    <section class="panel" id="paper2" aria-labelledby="p2-title">
@@ -378,11 +416,11 @@ def page(d):
       <h2 id="more-title">Keep going</h2>
       <ul class="more-list">{more}</ul>
     </section>'''
-    css_v = "pp-20261222" if by_lesson else "pp-20261124s3"
+    css_v = "pp-20261222" if by_lesson else "pp-20261222h" if on else "pp-20261124s3"
     return f'''---
 layout: none
 title: {json.dumps(title_plain + " — " + c["name"], ensure_ascii=False)}
-search_keywords: {json.dumps(d["search_keywords"], ensure_ascii=False)}
+search_keywords: {json.dumps(d["search_keywords"], ensure_ascii=False)}{descr}
 ---
 <!-- Generated by tools/generators/practice-pages/build.py from src/{d["_id"]}.json. Do not edit. -->
 <!DOCTYPE html>
@@ -421,7 +459,7 @@ search_keywords: {json.dumps(d["search_keywords"], ensure_ascii=False)}
 
     <section class="panel" id="warm-up" aria-labelledby="warm-title">
       <h2 id="warm-title">Warm-up</h2>
-      {cloze(d["cloze"])}{warm_list}
+      {cloze(d["cloze"], cloze_hint)}{warm_list}
     </section>
 {check_section(d)}{mc_section}{errors_section}
 {body_html}{xb_html}{booklet_answers(d)}
