@@ -113,6 +113,21 @@ is('the + button adds one hole', +await page.inputValue('#bs-h'), h0 + 1);
 is('no small buttons (choosers)', await small(page), ''); is('no small text (choosers)', await tiny(page), '');
 await page.keyboard.press('Escape');
 
+// a link keeps the colour picked: it does not turn red on +V or black on 0 V (teacher, 22 Dec 2026)
+const rail = await page.evaluate(() => { const B = PL.state.model.boards[PL.state.board - 1], used = PL.hits(), m = PL.state.model;
+  for (let c = 1; c <= B.cols; c++) { let p = null, f = null; for (let r = 0; r < B.rows; r++) { const h = SBD.hid({ r, c }), ref = SBD.ref({ r, c }); if (used[h] || B.top.cuts.has(h)) continue; const n = m.netAt(PL.state.board, ref); if (n && n.kind === 'pos' && !p) p = ref; else if (!n && !f) f = ref; } if (p && f) return [p, f]; } return null; });
+if (rail) { await page.click('[data-t=link]'); await page.click('#info .sw[data-v=green]'); for (const r of rail) { const q = await page.evaluate(r => PL.xy(r), r); await page.mouse.move(q.x, q.y); await page.mouse.click(q.x, q.y); }
+  is('a green link put on +V stays green', await page.evaluate(() => PL.state.proj.boards[PL.state.board - 1].links.slice(-1)[0].colour), 'green');
+  is('the help line no longer says a link turns red', /turns red/.test(await page.locator('#info').innerText()), false);
+  await page.keyboard.press('Escape'); await page.keyboard.press('Control+z'); } else is('a +V track with a free hole for the link colour check', 'none', 'found');
+// How to use: the four rules, the assessment notes and the two sheets
+await page.click('#howtobtn');
+is('How to use has the four stripboard rules', await page.evaluate(() => { const h = [...document.querySelectorAll('#howto h3')].find(x => x.textContent === 'Four rules that hold on every stripboard'); return h ? h.nextElementSibling.querySelectorAll('li').length : 0; }), 4);
+is('How to use says what the assessment is looking for', await page.evaluate(() => { const h = [...document.querySelectorAll('#howto h3')].find(x => x.textContent === 'What the assessment is looking for'); return h ? h.nextElementSibling.textContent.slice(0, 40) : ''; }), 'This planner does not give you a mark. Y');
+is('the two sheet links', await page.evaluate(() => [...document.querySelectorAll('#howto .sheets a')].map(a => a.getAttribute('href') + ' ' + (a.getBoundingClientRect().height >= 44) + ' ' + a.target).join(' | ')), '/classes/electronics/stripboard-planning-sheet.html true _blank | /assets/electronics/datasheets/n5-practical-electronics-data-sheet-2025.pdf true _blank');
+for (const h of ['/classes/electronics/stripboard-planning-sheet.html', '/assets/electronics/datasheets/n5-practical-electronics-data-sheet-2025.pdf']) is(h + ' is there', (await page.request.get(new URL(h, url).href)).status(), 200);
+await page.keyboard.press('Escape');
+
 // ---------------------------------------------------------------- 5. copper side shows the parts
 const tops = await page.evaluate(() => { const o = {}; PL.state.proj.boards[PL.state.board - 1].parts.forEach(x => { if (x.footprint !== 'term-1') o[x.id] = PL.xy(x.at).x; }); return o; });
 await page.click('#flipbtn');
