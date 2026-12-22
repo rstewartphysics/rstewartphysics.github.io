@@ -306,6 +306,8 @@ def page(meta, d, values):
 
     return """---
 layout: none
+title: "Graphing practice — S3 and National 5 Physics"
+description: "Practise drawing current and voltage graphs for S3 and National 5 Physics, with data tables and model answers."
 ---
 
 <!DOCTYPE html>

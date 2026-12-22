@@ -32,6 +32,8 @@
 {%- endif %}
 
   <style>
+    .lesson-next { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.2rem 0; }
+    main .quiz-opt, main .sim-choices button, main .sim-seg button { min-height: 48px; }
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
     }
@@ -57,6 +59,18 @@
 {%- for s in pg.sections %}{% if s.live %}
     {% include learn-section.html topic="n5-space" page=include.key section=s.id %}
 {%- endif %}{% endfor %}
+
+{%- comment -%} Next lesson (site audit 2027, PU7): the order of pages in n5-space.yml. The last lesson leads to the quiz. {%- endcomment -%}
+{%- assign nx = nil -%}{%- assign seen = false -%}
+{%- for e in t.pages -%}{%- if seen and nx == nil -%}{%- assign nx = e -%}{%- endif -%}{%- if e[0] == include.key -%}{%- assign seen = true -%}{%- endif -%}{%- endfor %}
+    <nav class="lesson-next" aria-label="Next lesson and course hub">
+{%- if nx %}
+      <a class="deck-pill" href="{{ nx[1].practice | replace: "-practice.html", ".html" }}">Next: Lesson {{ nx[1].lesson | remove: "L" }}, {{ nx[1].title }} <span aria-hidden="true">→</span></a>
+{%- else %}
+      <a class="deck-pill" href="/classes/s3-n5-physics/space/light-years-quiz.html">Next: Light years quiz <span aria-hidden="true">→</span></a>
+{%- endif %}
+      <a class="deck-pill" href="/classes/s3-n5-physics.html">S3 and N5 Physics hub</a>
+    </nav>
 
     <aside class="missed" aria-labelledby="{{ include.key }}-more">
       <h3 id="{{ include.key }}-more">More practice: {{ pg.title | downcase }}</h3>
