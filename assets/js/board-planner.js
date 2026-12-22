@@ -277,7 +277,8 @@
   var article = function (name) { return (/^([aeiou]|LED|LDR|npn)/i.test(name) && !/^0 V/.test(name) ? "an " : "a ") + name.replace(/^([A-Z])(?=[a-z])/, function (c) { return c.toLowerCase(); }); };
 
   /* ------------------------------------------------------------ tools */
-  function setTool(t) { if (t) { state.ptab = "details"; if (state.side === "copper") { state.side = "top"; state.tool = t; state.sel = null; stage(true); } }
+  function setTool(t) { if (t && narrow() && (shown.pal || shown.info)) { shown = { pal: false, info: false }; paintFolds(); }      // a tool works on the board: clear the panels off it
+    if (t) { state.ptab = "details"; if (state.side === "copper") { state.side = "top"; state.tool = t; state.sel = null; stage(true); } }
     state.tool = t; state.sel = null; state.ghost = null; state.msg = ""; markPalette(); hint(); overlay(); panel(); }
   function stopTool() { if (state.tool) setTool(null); }
   function startPlace(name) {
@@ -706,7 +707,9 @@
     var t = state.tool, s, stop = false, extra = "";
     if (state.view === "all") s = "All boards, in signal order. Drag to move along. Pick a board to open it.";
     else if (state.side === "copper") s = "Copper side, seen from below. The faint shapes are the parts. Nothing can be moved on this side.";
-    else if (!t && state.sel && state.sel.t === "track") s = "Track picked. The Details on the right show what it joins.";
+    else if (!t && state.sel && state.sel.t === "track") { s = shown.info ? "Track picked. The Details on the right show what it joins." : "Track picked.";
+      if (!shown.info) extra = '<button type="button" class="btn" data-openinfo>Show what it joins</button>'; }
+    else if (!t && !state.sel && !shown.info && state.view === "board" && isEmpty() && state.proj.boards.length === 1) { s = "Pick a component to start."; extra = '<button type="button" class="btn" data-a="example" data-openexample>Open the example</button>'; }
     else if (!t) s = isEmpty() ? "Pick a part in Components. Then pick a hole on the board." : state.sel ? "Use the bar beside it, or the Details on the right." : "Pick a part on the board to change it.";
     else {
       stop = true;
@@ -1066,6 +1069,7 @@
     var f = x.part && findPart(state.proj, x.part);
     state.sel = f && f.bi === state.board - 1 ? { t: f.off ? "off" : "part", id: x.part } : null;
     state.ptab = "checks"; tabs(); hint(); overlay(); panel();
+    if (narrow() && shown.info) { say(x.text, false); setFold("info", false, true); }      // on a small screen the list is over the board: show the board, keep the problem in the hint
   }
 
   function listsHtml() {
@@ -1191,7 +1195,7 @@
     shown[k] = open;
     if (open && narrow()) shown[k === "pal" ? "info" : "pal"] = false;
     if (!passing && !narrow() && state.view !== "all") { ui[k] = open; try { localStorage.setItem(UIKEY, JSON.stringify(ui)); } catch (e) { /* private mode: the choice lasts for this visit */ } }
-    paintFolds(); refit();
+    paintFolds(); refit(); if (state.model) hint();
   }
   function startFolds() {
     try { var u = JSON.parse(localStorage.getItem(UIKEY) || "null"); if (u) { ui.pal = u.pal !== false; ui.info = u.info !== false; } } catch (e) { /* keep both open */ }
@@ -1665,6 +1669,8 @@
     $("redobtn").addEventListener("click", function () { step(state.redo, state.undo); });
     $("hint").addEventListener("click", function (e) { var bb = e.target.closest("[data-board]"); if (e.target.closest("#pl-stop")) stopTool(); else if (bb) openBoard(bb.dataset.board); });
     document.addEventListener("click", function (e) {
+      if (e.target.closest("[data-openinfo]")) { state.ptab = "details"; setFold("info", true, true); panel(); hint(); return; }
+      if (e.target.closest("[data-openexample]")) { loadExample(); return; }
       var cp = e.target.closest("[data-colpop]"), b = e.target.closest("button[data-f][data-v]"), st = e.target.closest("[data-step]");
       if (cp) { colourPop(cp); return; }
       if (b) { choose(b); return; }
