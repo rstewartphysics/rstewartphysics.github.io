@@ -68,7 +68,8 @@ def weighted(item):
     if len(parts) < len(item.get("parts", [])) and item.get("order") is not None:
         return item          # a part with no Scotland mean: the question is placed by its "order"
     if parts:
-        item["facility"] = sum(p["facility"] * p["marks"] for p in parts) / sum(p["marks"] for p in parts)
+        # rounded: Python 3.12 changed how sum() adds floats, and a last-digit difference would swap ties
+        item["facility"] = round(sum(p["facility"] * p["marks"] for p in parts) / sum(p["marks"] for p in parts), 6)
     return item
 
 
@@ -77,7 +78,7 @@ def order(items, by_difficulty=False):
     estimated facility. It only places an unrated item; no band or number is shown for it."""
     items = [weighted(i) for i in items]
     if by_difficulty:
-        return sorted(items, key=lambda i: (100 * (1 - i["facility"]) if i.get("facility") is not None
+        return sorted(items, key=lambda i: (round(100 * (1 - i["facility"]), 4) if i.get("facility") is not None
                                             else i.get("order", 50), -i["year"]))
     rated = sorted((i for i in items if i.get("facility") is not None), key=lambda i: -i["facility"])
     rest = sorted((i for i in items if i.get("facility") is None), key=lambda i: -i["year"])
