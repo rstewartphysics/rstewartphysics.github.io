@@ -83,6 +83,21 @@
     { id: "hp-int2p", name: "Gratings: practice done", emoji: "🔴", section: "Particles & Waves", unlock: "page",
       href: "/classes/higher/particles-waves/gratings-practice.html",
       cond: "Finish the gap-fill and get every multiple choice right on Gratings practice" },
+    { id: "hp-ac1p", name: "Monitoring and measuring a.c.: practice done", section: "Electricity", unlock: "page",
+      href: "/classes/higher/electricity/monitoring-measuring-ac-practice.html",
+      cond: "Finish the gap-fill and get every multiple choice right on Monitoring and measuring a.c. practice" },
+    { id: "hp-cpr1p", name: "Current, p.d., power and resistance: practice done", section: "Electricity", unlock: "page",
+      href: "/classes/higher/electricity/current-pd-power-resistance-practice.html",
+      cond: "Finish the gap-fill and get every multiple choice right on Current, p.d., power and resistance practice" },
+    { id: "hp-emf1p", name: "Electrical sources and internal resistance: practice done", section: "Electricity", unlock: "page",
+      href: "/classes/higher/electricity/electrical-sources-internal-resistance-practice.html",
+      cond: "Finish the gap-fill and get every multiple choice right on Electrical sources and internal resistance practice" },
+    { id: "hp-cap1p", name: "Capacitors: practice done", section: "Electricity", unlock: "page",
+      href: "/classes/higher/electricity/capacitors-practice.html",
+      cond: "Finish the gap-fill and get every multiple choice right on Capacitors practice" },
+    { id: "hp-semi1p", name: "Conductors, semiconductors and p-n junctions: practice done", section: "Electricity", unlock: "page",
+      href: "/classes/higher/electricity/semiconductors-pn-junctions-practice.html",
+      cond: "Finish the gap-fill and get every multiple choice right on Conductors, semiconductors and p-n junctions practice" },
     { id: "hp-elec-test-a", name: "Electricity Practice Test A: 80% or more", emoji: "🧪", section: "Electricity",
       href: "/classes/higher/practice-tests/electricity-a.html",
       cond: "Score 80% or more on Electricity Practice Test A" },
@@ -91,9 +106,9 @@
       cond: "Score 80% or more on Electricity Practice Test B" }
   ];
 
-  /* topic pages only: the practice-test badges sit in the Electricity section
+  /* topic pages only: the practice-page (…1p) and practice-test badges sit in the Electricity section
      but do not change what Electricity Expert and Curious Mind ask for */
-  var ELEC_IDS = TOPIC.filter(function (t) { return t.section === "Electricity" && t.unlock === "page"; })
+  var ELEC_IDS = TOPIC.filter(function (t) { return t.section === "Electricity" && t.unlock === "page" && !/\dp$/.test(t.id); })
     .map(function (t) { return t.id; });
   function allUnlocked(b, ids) {
     return ids.every(function (id) { return b[id] && b[id].unlocked; });
