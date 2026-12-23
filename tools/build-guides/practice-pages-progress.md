@@ -26,5 +26,16 @@ States: not started / building / in review / on the branch / left out (and why).
 
 ## Restart notes
 
+- Page plans (which items go on which page) are done for all five courses and pushed to the private repo:
+  `analysis/plans/practice-pages/plan-<course>.json`, with `HANDBOOK.md` (how to write a spec), `CROPS.md` and
+  the crop tool `analysis/practice_crops.py`. Do not re-plan. Totals: Higher 20 + 13 skills, AH 18 + 14,
+  N5 Physics 33 + 11, Electronics 13 + 5, N5 Engineering 0 gap pages + 16 skills.
+- Unit 1 is being built in the main checkout by agents (generator, question tool, gate and shots scripts). If the
+  container was lost before unit 1 reached the branch, unit 1 starts again from the brief and the handbook.
+- Local preview here: `LANG=C.UTF-8 LC_ALL=C.UTF-8 bundle exec jekyll build` (after `bundle install`, `npm ci`,
+  `pip install pymupdf`).
+- Built site was 834 MB before this job (Pages limit 1000 MB): watch `du -sm _site` after every unit. Skills
+  pages reuse a key-area page's crop with a "Do part ..." line wherever the question is already cropped.
+
 - Private repo tooling (crop script and the like) is on `claude/cool-gates-mcd5sk` of `Qualifications-and-code`.
 - Hourly check-in task: "Practice pages job check-in" (delete when §9 is done).
