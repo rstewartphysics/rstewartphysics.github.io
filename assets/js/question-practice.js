@@ -156,8 +156,8 @@
     var fresh = paperRun(p);
     if (c.stage === "mark") { fresh.stage = "mark"; fresh.qs = writtenOf(fresh.all); }
     if (typeof c.i !== "number" || c.i % 1 !== 0 || c.i < 0 || c.i >= fresh.qs.length) { return null; }
-    fresh.i = c.i; fresh.ans = c.ans;
-    fresh.clock = { left: Math.min(c.clock.left, p.minutes * 60), on: false, off: !!c.clock.off, hide: !!c.clock.hide, told: !!c.clock.told };
+    fresh.i = c.i; fresh.ans = c.ans; fresh.id = typeof c.id === "number" ? c.id : fresh.id;
+    fresh.clock = { left: Math.min(c.clock.left, p.minutes * 60), on: false, off: !!c.clock.off, hide: !!c.clock.hide, told: false };
     return fresh;
   }
   function partsOf(it) { return it.parts && it.parts.length ? it.parts : [{ label: "whole question", marks: it.marks }]; }
@@ -310,6 +310,21 @@
     facts();
     saveRun();
   }
+  /* a written question left with some parts marked: the parts not tapped count as 0, so the marks given are never lost.
+     In a paper that goes for the whole question; elsewhere a separate item nobody touched stays "not tried". */
+  function started(a) { return !!a && !a.done && Array.isArray(a.parts) && a.parts.some(function (v) { return v !== null; }); }
+  function settle(ids) {
+    if (!run || run.review || run.over || (run.mode === "paper" && run.stage === "sit")) { return; }
+    var tapped = ids.some(function (id) { var a = run.ans[id]; return started(a) || (a && a.done && byId[id].type !== "mc"); });
+    ids.forEach(function (id) {
+      var it = byId[id], a = run.ans[id];
+      if (it.type === "mc" || !a || a.done || !Array.isArray(a.parts) || !(started(a) || (run.mode === "paper" && tapped))) { return; }
+      a.parts = a.parts.map(function (v) { return v || 0; });
+      a.got = a.parts.reduce(function (s, v) { return s + v; }, 0); a.max = it.marks; a.done = true;
+      commit(it, a);
+    });
+  }
+  function settleHere() { if (run) { settle(run.qs ? qById[run.qs[run.i]].ids : [run.ids[run.i]]); } }
   /* a paper is kept in its own place, so it can wait while sets are done; a list from Find a question is not kept
      (its marks are, question by question) */
   function saveRun() {
@@ -319,7 +334,7 @@
     saveRec();
   }
   function endRun() {
-    if (run.mode === "paper") { rec.exam = null; } else if (run.mode !== "list") { rec.cur = null; }
+    if (run.mode === "paper") { rec.exam = null; rec.sat = run.id; } else if (run.mode !== "list") { rec.cur = null; }
     saveRec();
   }
 
@@ -357,9 +372,11 @@
     paint();
   }
 
+  var findWait = null;                /* the pause after a key in the word search */
   function clear() {
     reportAbout("");
-    document.body.classList.remove("qp-running");
+    document.body.classList.remove("qp-running", "qp-printing");
+    window.clearTimeout(findWait);
     sheetsOpen = false;
     while (app.firstChild) { app.removeChild(app.firstChild); }
   }
@@ -556,6 +573,7 @@
     its.forEach(function (x) { if (!run.ans[x.id]) { run.ans[x.id] = {}; } });
     var review = !!run.review, paper = run.mode === "paper", listed = run.mode === "list";
     var sitting = paper && run.stage === "sit" && !review;
+    if (paper) { setHash(""); }        /* a reload comes back to the start screen, where "Carry on" is, not to the list */
     var isSet = run.mode !== "random";
     var hits = listed ? topicParts(sc.q) : null;
 
@@ -626,7 +644,7 @@
 
     var foot = el("div", { "class": "qp-foot" + (sitting ? " qp-sitfoot" : "") });
     var nextBtn;
-    function go(by) { return function () { run.i += by; saveRun(); question(); }; }
+    function go(by) { return function () { if (by > 0 || listed) { settleHere(); } run.i += by; saveRun(); question(); }; }
     function isDone() { return its.every(function (x) { return run.ans[x.id].done; }); }
     function paintNext() {
       if (review || !nextBtn) { return; }
@@ -651,6 +669,7 @@
       foot.appendChild(btn("Finish and mark", askFinish, "qp-small" + (isLast() ? " primary" : ""), { id: "qpEnd" }));
     } else {
       nextBtn = btn("", function () {
+        settleHere();
         if (isSet && isLast()) { return finish(); }
         if (!isSet && isLast()) {
           var n = nextRandom(pool(run.filt));
@@ -677,12 +696,15 @@
     ]);
     var sheets = hasSheets ? sheetsPanel() : null;
     app.appendChild(el("div", { "class": "qp-stage", "data-qp-item": its.map(function (x) { return x.id; }).join(" "), "data-qp-type": it.type }, [frame, side, sheets]));
+    /* one column: the clock is under the question, so the time also sits in the corner of the screen */
+    if (sitting && !run.clock.off) { app.appendChild(el("p", { "class": "qp-pill", id: "qpPill", "aria-hidden": "true" })); paintClock(); }
     warnOff();
     window.scrollTo(0, 0);
     fitStage();
     scrollCue(frame);
     reportAbout(sc.ref);
     focusHead();
+    if (sitting && !run.clock.off && run.clock.left <= 0) { timeUp(); }      /* the page was closed at "Time is up" */
   }
 
   function mcUI(it, a, box, status, review) {
@@ -776,7 +798,18 @@
     function paintStatus() {
       if (!A[0].shown) { status.textContent = review ? (run.mode === "paper" ? "Not marked." : "Not answered.") : ""; return; }
       status.textContent = A.every(full) ? (review ? "Your marks: " : "Saved: ") + A.reduce(function (s, a) { return s + total(a); }, 0) + " of " + marksOf(its) + "."
-        : "Tap the marks you earned for each part.";
+        : left();
+    }
+    /* once a mark is given, say which parts still have none */
+    function left() {
+      var names = [];
+      if (!A.some(function (a) { return a.parts.some(function (v) { return v !== null; }); })) { return "Tap the marks you earned for each part."; }
+      its.forEach(function (it, n) {
+        if (!started(A[n]) && !(run.mode === "paper" && !A[n].done)) { return; }
+        A[n].parts.forEach(function (v, k) { if (v === null) { names.push((sc.labels[it.id] || [])[k] || partsOf(it)[k].label); } });
+      });
+      if (!names.length) { return "Tap the marks you earned for each part."; }
+      return "No mark yet for " + (names.length > 3 ? names.length + " parts" : names.join(", ")) + ". " + (names.length > 1 ? "They count" : "It counts") + " as 0 when you move on.";
     }
     var row = 0;
     its.forEach(function (it, n) {
@@ -868,6 +901,7 @@
 
   /* ----- end of a run ----- */
   function finish() {
+    if (run.qs) { run.qs.forEach(function (id) { settle(qById[id].ids); }); } else { run.ids.forEach(function (id) { settle([id]); }); }
     var answered = doneCount(), exam = run.mode === "paper";
     if (!answered && !exam) { endRun(); return home(); }
     var p = P();
@@ -973,13 +1007,19 @@
     return t.replace(/['’]/g, "").replace(/[^a-z0-9\u03b1-\u03c9]+/g, " ").trim();
   }
   function wordsOf(t) {
-    return plain(t).split(" ").filter(Boolean).map(function (w) { return w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w; });
+    return plain(t).split(" ").filter(Boolean);
+  }
+  /* "batteries" also finds "battery" and "waves" finds "wave", as whole words, so that "lens" does not find "length" */
+  function hasWord(text, w) {
+    if (text.indexOf(" " + w) >= 0) { return true; }
+    if (w.length < 4 || !/[^s]s$/.test(w)) { return false; }
+    return [w.slice(0, -1), w.replace(/es$/, ""), w.replace(/ies$/, "y")].some(function (x) { return x !== w && text.indexOf(" " + x + " ") >= 0; });
   }
   function textOf(q) {
     if (!q.text) {
       q.text = " " + plain([q.ref].concat(allItems(q).map(function (it) {
         return [kaName(it.ka), (unitById[it.unit] || {}).name || "", it.q.alt || ""].join(" ");
-      })).join(" "));
+      })).join(" ")) + " ";
     }
     return q.text;
   }
@@ -1013,7 +1053,7 @@
         if (f.show === "lost" && !(s && s.got < s.max)) { return false; }
         if (f.show === "ask" && !allItems(q).some(function (it) { return rec.ask.indexOf(it.id) >= 0; })) { return false; }
       }
-      return words.every(function (w) { return textOf(q).indexOf(" " + w) >= 0; });
+      return words.every(function (w) { return hasWord(textOf(q), w); });
     });
   }
   function marksIn(qs) { return qs.reduce(function (s, q) { return s + marksOf(itemsOf(q)); }, 0); }
@@ -1096,6 +1136,9 @@
     app.appendChild(wrap);
     function change(k, id) {
       return function (v) {
+        var words = document.getElementById("qpWords");
+        window.clearTimeout(findWait);
+        if (words) { find.q = words.value.trim(); }
         find[k] = v;
         if (k === "unit") { find.ka = ""; }
         drawSide(); drawList(); focusSel(id);
@@ -1114,16 +1157,15 @@
       var ys = years.map(function (y) { return { id: String(y), name: String(y) }; });
       var pair = function (a, b) { return el("div", { "class": "qp-two" }, [a, b]); };
       var search = el("input", { type: "search", id: "qpWords", "class": "qp-select", value: find.q, maxlength: "80", autocomplete: "off", enterkeyhint: "search" });
-      var wait = null;
       search.addEventListener("input", function () {
-        window.clearTimeout(wait);
-        wait = window.setTimeout(function () { find.q = search.value.trim(); drawList(); }, 200);
+        window.clearTimeout(findWait);
+        findWait = window.setTimeout(function () { find.q = search.value.trim(); drawList(); }, 200);
       });
       search.addEventListener("keydown", function (e) { if (e.key === "Enter") { search.blur(); } });
       side.appendChild(el("div", { "class": "qp-findtop" }, [
         btn("Back", home, "qp-quiet", { "aria-label": "Back to the start" }),
         heading("Find a question"),
-        btn("Clear", function () { find = copy(NOFIND); drawSide(); drawList(); focusHead(); }, "qp-quiet", { id: "qpClear", "aria-label": "Clear the filters" }),
+        btn("Clear", function () { window.clearTimeout(findWait); find = copy(NOFIND); drawSide(); drawList(); focusHead(); }, "qp-quiet", { id: "qpClear", "aria-label": "Clear the filters" }),
         btn(findOpen ? "Hide the filters" : "Filters", function () { findOpen = !findOpen; drawSide(); focusSel("qpFiltBtn"); }, "qp-small qp-filtbtn",
           { id: "qpFiltBtn", "aria-expanded": findOpen ? "true" : "false", "aria-controls": "qpFiltBody" })
       ]));
@@ -1148,6 +1190,8 @@
     function drawList() {
       setHash(hashOf(find));
       var qs = found(find), none = !qs.length, p = paperById[find.paper];
+      var tally = none ? "No questions match. Change or clear a filter." : plural(qs.length, "question") + ", " + plural(marksIn(qs), "mark");
+      if (list.firstChild) { say(tally); }
       var fb = document.getElementById("qpFiltBtn"), sum = summary(find);
       document.getElementById("qpClear").hidden = !sum;
       if (fb && !findOpen) { fb.textContent = sum ? "Filters: " + sum : "Filters"; }
@@ -1160,7 +1204,7 @@
         ] : [el("p", { text: p.name + " is not complete here" + (p.marks ? " (" + p.held + " of " + p.marks + " marks)" : "") + ", so there is no timer." })]));
       }
       list.appendChild(el("div", { "class": "qp-listhead" }, [
-        el("p", { "class": "qp-match", id: "qpFound", role: "status", text: none ? "No questions match. Change or clear a filter." : plural(qs.length, "question") + ", " + plural(marksIn(qs), "mark") }),
+        el("p", { "class": "qp-match", id: "qpFound", text: tally }),
         none ? null : btn("Start at the top", function () { openList(qs, 0); }, "qp-small" + (p && p.full ? "" : " primary"), { id: "qpTop" }),
         btn("Share", shareView, "qp-small", { id: "qpShare" }),
         none ? null : btn("Print", function () { printView(qs); }, "qp-small", { id: "qpPrintBtn" })
@@ -1191,6 +1235,7 @@
   }
   /* back to the list, at the question just left (it may have dropped out: "not tried yet" is one of the filters) */
   function backToList() {
+    settleHere();
     var id = run.qs[run.i], rest = run.qs.slice(run.i);
     finder();
     var rows = [].slice.call(app.querySelectorAll(".qp-row"));
@@ -1208,6 +1253,7 @@
     var box = el("div", { "class": "qp-popbox", role: "dialog", "aria-modal": "true", "aria-labelledby": "qpPopHead" }, [h].concat(body));
     var pop = el("div", { "class": "qp-pop" }, [box]);
     function close(quiet) {
+      document.body.classList.remove("qp-printing");
       if (pop.parentNode) { pop.parentNode.removeChild(pop); }
       if (quiet !== true && back && document.body.contains(back)) { back.focus(); }
     }
@@ -1220,6 +1266,7 @@
       if (e.shiftKey && (now === first || now === h)) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && now === last) { e.preventDefault(); first.focus(); }
     });
+    pop.escape = o.hold ? null : close;
     if (!o.hold) { pop.addEventListener("click", function (e) { if (e.target === pop) { close(); } }); }
     [].forEach.call(app.querySelectorAll(".qp-pop"), function (n) { n.parentNode.removeChild(n); });
     app.appendChild(pop);
@@ -1304,10 +1351,12 @@
     }
     var hasSheets = (D.sheets || []).some(function (s) { return s.img || s.pieces; });
     var status = el("p", { "class": "qp-status", "aria-live": "polite" });
+    var busy = false;                 /* not "disabled": a disabled button drops the focus, and Escape with it */
     var go = btn("Print", function () {
-      go.disabled = true;
+      if (busy) { return; }
+      busy = true;
       status.textContent = "Getting the pages ready.";
-      printNow(chosen(), want, function (bad) { go.disabled = false; status.textContent = bad ? plural(bad, "picture") + " did not load. Check your connection and print again." : ""; });
+      printNow(chosen(), want, function (bad) { busy = false; status.textContent = bad ? plural(bad, "picture") + " did not load. Check your connection and print again." : ""; });
     }, "primary", { id: "qpPrintGo" });
     var close = popup("Print", [
       count,
@@ -1396,9 +1445,9 @@
     function send() {
       if (sent) { return; }
       sent = true;
+      if (!document.getElementById("qpPrintGo")) { return; }        /* the Print window was closed while the pictures loaded */
       document.body.classList.add("qp-printing");
-      window.print();
-      document.body.classList.remove("qp-printing");
+      window.print();      /* on an iPad this returns before the pages are drawn: the class stays until the window closes */
       done(bad);
     }
     function one() { left--; if (left <= 0) { send(); } }
@@ -1425,7 +1474,7 @@
     var qs = D.questions.filter(function (q) { return q.p === p.id; }), ids = [];
     qs.forEach(function (q) { ids = ids.concat(q.ids); });
     qs = qs.map(function (q) { return q.id; });
-    return { mode: "paper", paper: p.id, stage: "sit", all: qs, qs: qs, ids: ids, i: 0, ans: {}, clock: { left: p.minutes * 60, on: false, off: false, hide: false, told: false } };
+    return { mode: "paper", id: Date.now(), paper: p.id, stage: "sit", all: qs, qs: qs, ids: ids, i: 0, ans: {}, clock: { left: p.minutes * 60, on: false, off: false, hide: false, told: false } };
   }
   function askSit(p) {
     var x = rec.exam;
@@ -1473,6 +1522,8 @@
   function paintClock() {
     var t = document.getElementById("qpClock");
     if (t && run && run.clock) { t.textContent = clockText(run.clock.left); }
+    var pill = document.getElementById("qpPill");
+    if (pill) { pill.textContent = t ? t.textContent : ""; pill.hidden = !t || t.hidden; }
   }
   function timeUp() {
     run.clock.told = true; run.clock.on = false;
@@ -1499,7 +1550,7 @@
     var face = el("p", { "class": "qp-clock", id: "qpClock", role: "timer", "aria-live": "off", hidden: c.hide, text: clockText(c.left) });
     var hide = btn(c.hide ? "Show the clock" : "Hide the clock", function () {
       run.clock.hide = !run.clock.hide; saveRun();
-      face.hidden = run.clock.hide;
+      face.hidden = run.clock.hide; paintClock();
       hide.textContent = run.clock.hide ? "Show the clock" : "Hide the clock";
     }, "qp-small", { id: "qpHide" });
     return el("div", { "class": "qp-clockbox" }, [face, note, el("div", { "class": "qp-two" }, [pause, hide])]);
@@ -1699,7 +1750,14 @@
   /* ---------- keys: A to E on the answer buttons, Escape closes the sheet, Tab stays in a full-screen sheet ---------- */
   document.addEventListener("keydown", function (e) {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) { return; }
-    if (document.querySelector(".qp-pop")) { return; }        /* a window over the page has its own keys */
+    var pop = document.querySelector(".qp-pop");
+    if (pop) {                        /* a window over the page has its own keys; printing can take the focus out of it */
+      if (!pop.contains(e.target)) {
+        if (e.key === "Escape" && pop.escape) { pop.escape(); }
+        else if (e.key === "Tab") { e.preventDefault(); document.getElementById("qpPopHead").focus(); }
+      }
+      return;
+    }
     if (e.key === "Escape" && sheetsOpen) { toggleSheets(false); return; }
     if (e.key === "Tab" && sheetsOpen && !wide()) {
       var panel = document.getElementById("qpSheets");
@@ -1724,10 +1782,15 @@
   /* the tool open in two tabs: take in what the other tab saved, or the next answer here would overwrite it */
   window.addEventListener("storage", function (e) {
     if (e.key !== KEY || !e.newValue || !rec || !D) { return; }
-    var mine = rec.cur, exam = run && run.mode === "paper" && !run.review && !run.over, other;
+    var exam = run && run.mode === "paper" && !run.review && !run.over, other;
     try { other = tidy(JSON.parse(e.newValue)); } catch (err) { return; }
     rec = other;
-    rec.cur = run && run.ids && !run.qs && !run.review && !run.over ? run : mine;
+    rec.cur = run && run.ids && !run.qs && !run.review && !run.over ? run : tidyRun(rec.cur);
+    /* this paper was finished, or its marking begun, in the other tab: let it go here, or it would come back unfinished */
+    var x = tidyExam(rec.exam);
+    if (exam && (rec.sat === run.id || (x && x.id === run.id && x.stage === "mark" && run.stage === "sit"))) {
+      rec.exam = x; home(); say("This paper is open in another tab."); return;
+    }
     rec.exam = exam ? run : tidyExam(rec.exam);
     if (document.hidden && document.getElementById("qpGoRandom")) { home(); }
   });
