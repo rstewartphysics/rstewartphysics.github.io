@@ -450,7 +450,7 @@ def page(d):
         {p2_html}
       </div>
     </section>{more_section}'''
-    css_v = "pp-20261222" if by_lesson else "pp-20261222h" if on else "pp-20261124s3"
+    css_v = "pp-20261223"
     return f'''---
 layout: none
 title: {json.dumps(title_plain + " — " + c["name"], ensure_ascii=False)}

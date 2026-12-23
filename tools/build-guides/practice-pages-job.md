@@ -356,13 +356,13 @@ The run must be able to stop at any moment and pick up without redoing or losing
 
 ## 9. Done when
 
-- [ ] Tooling on the branch; workflow docs say cloud may crop
-- [ ] Higher: 16 deck-part pages, 4 no-deck pages, skills pages, question tool
-- [ ] Advanced Higher: 9 deck-part pages, no-deck pages, skills pages, question tool
-- [ ] S3 / N5 Physics: Electricity lesson pages, every other key area, skills pages, question tool
-- [ ] N5 Practical Electronics: key-area pages, skills pages, question tool
-- [ ] N5 Engineering Science: gaps filled, skills pages, question tool
-- [ ] Every new page has a badge; each course has its trophies; the tool earns points as §5a
-- [ ] Credits page, `CREDITS.md` and provenance checklist cover every new crop and ExamBank Scot
-- [ ] `tools/open-jobs.md` holds the leftovers and the teacher's reading list
-- [ ] One pull request, checks green, marked ready for review, **not merged**
+- [x] Tooling on the branch; workflow docs say cloud may crop
+- [x] Higher: 16 deck-part pages, 4 no-deck pages, skills pages, question tool
+- [x] Advanced Higher: 9 deck-part pages, no-deck pages, skills pages, question tool
+- [x] S3 / N5 Physics: Electricity lesson pages, every other key area, skills pages, question tool
+- [x] N5 Practical Electronics: key-area pages, skills pages, question tool
+- [x] N5 Engineering Science: gaps filled, skills pages, question tool
+- [x] Every new page has a badge; each course has its trophies; the tool earns points as §5a
+- [x] Credits page, `CREDITS.md` and provenance checklist (Mac: open-jobs 8) cover every new crop and ExamBank Scot
+- [x] `tools/open-jobs.md` holds the leftovers and the teacher's reading list
+- [x] One pull request, checks green, marked ready for review, **not merged**

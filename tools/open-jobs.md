@@ -148,3 +148,35 @@ these. **Delete this file, and its pointer in `CLAUDE.md`, once every box is tic
    content gaps such as LED series resistors and E12), the learning path (which simulator and
    practice tool belongs in each section), a simulator plan and the order of work. Block 6
    (job 6) comes first. Needs a teacher decision on the hub's course order.
+
+8. **Practice pages job: leftovers** (cloud session, 23 Dec 2026; pull request #372).
+   - [ ] **Mac: `copyright-provenance-checklist.csv`** is not in the repo. Add one row for each new crop folder:
+     `assets/higher/`, `assets/adv/` and `assets/s3-n5-physics/` (the new `sqa-*` crops),
+     `assets/electronics/practice/`, `assets/engineering-science/national-5/skills/practice/`, and the data sheet crops shown in the question tools
+     (`assets/**/sqa-20*`). The papers for each page are in `CREDITS.md`.
+   - [ ] **Site size.** The built site is about 945 MB; the Pages limit is 1000 MB. PDFs are 729 MB of it (answer decks
+     212 MB). Decide what happens to the PDFs before any more pictures are added (teacher is dealing with this).
+   - [ ] **Pictures with no acknowledgement in the paper.** N5 2024 Section 2 Q15 (Voyager), 2025 Section 2 Q11 (wave park);
+     Electronics specimen Q2 and 2018 Q7. N5 2019 Paper 2 Q9 shows the RNLI logo. Keep or take off.
+   - [ ] **Question tool.** Nine written questions are marked as a whole because their specs hold no parts: `s3-sqp-q2a`,
+     `-q2b`, `-q2dii` and six Engineering assignment tasks (`sqa-asg-*`).
+   - [ ] **Not used.** 11 older stress and strain items in Engineering (option: add to Materials, section M2), and the
+     light-year and star-data items in N5 Space. Both lists are in the page plans (private repo).
+   - [ ] **Thin pages**, few current questions: Frames and the speed of light (4), Gravitation part 3 (5), AH Electromagnetic
+     radiation (3), S3 Electricity E1 L1 (5), Electronics comparator (2) and costing (3), Engineering select and justify (7).
+   - [ ] **Bank labels to check** (private repo): AH 2021 Q7(b)(ii) and 2022 Q14(d)(ii) are tagged "show that" and are not;
+     AH 2022 Q16(c)(ii) is one and is not tagged; AH specimen Q7(b)(ii) is tagged "justify" and is a sketch.
+     Higher 2024 Paper 1 Q20 has a fault in its box.
+   - [ ] **A real iPad in Safari**: one page of each course and each question tool.
+
+   **Teacher's reading list** (the wording that is mine, not SQA's). The full list for units 2 to 4 is in the private
+   repo, `analysis/plans/practice-pages/READING-LIST.md`. First:
+   - Higher multiple choice feedback that guesses the slip behind a wrong number: internal resistance (2025 Q22, 0.77 Ω),
+     a.c. (2023 Q19, 1.4 W), energy (2024 Q5), length contraction (2017 Q4, 124 m).
+   - Charged particles: feedback says "the hand rule" and uses conventional current, as the deck does.
+   - Time dilation, Wave-particle duality and Nuclear reactions: the gap-fill sentences.
+   - Electronics notes beside marking instructions with a misprint: 2026 Q3(a)(iii), 2026 Q8, 2026 Q10, 2025 Q11, 2021 Q11.
+   - AH notes beside marking instructions with a misprint: specimen Q2(b)(ii) and Q6(b)(i), 2021 Q1(b), 2026 Q14(a)(ii),
+     2025 Q16.
+   - N5 2024 Section 2 Q15: the passage calls the decay of plutonium-238 "a nuclear fission reaction".
+   - Engineering skills pages: the "errors" and gap-fill lines, written from the marking instructions and course reports.
