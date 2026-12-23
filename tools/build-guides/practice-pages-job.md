@@ -2,7 +2,8 @@
 
 Agreed with the teacher on 23 Dec 2026 (cloud interview). **Plan only: nothing below is built yet.**
 Start it in a new cloud session that has this repo and the private `Qualifications-and-code` repo,
-with the line: **"Run the practice pages job."** The session then works unattended to the end.
+with the line: **"Run the practice pages job."** The session then works unattended to the end and
+leaves everything in one unmerged pull request for the teacher.
 Delete this file when §9 is all ticked.
 
 Every decision marked **(RS)** is the teacher's and is not reopened. Anything marked *(default)* was
@@ -204,7 +205,13 @@ result.
 Engineering gaps. Within a course: key-area pages, then skills pages. The question tool component
 is built once with Higher, then switched on for each course as its pages land.
 
-**One pull request per unit, auto-merged (RS).** About 16 PRs:
+**Nothing goes live until the teacher has seen it (RS, 23 Dec 2026; replaces "one PR per unit,
+auto-merged").** Everything is built on one branch, `claude/practice-pages-all`, and held in **one
+pull request into `main`, opened as a draft at the first push and never merged by the job.** The
+teacher merges it.
+
+The work still lands in unit-sized commits on that branch, in this order, so the PR can be read a
+unit at a time:
 
 1. Tooling: workflow docs, generator additions, the question-tool component and its check (no pages)
 2. Higher Electricity (5) · 3. Higher ODU (10) · 4. Higher PW6 and the four no-deck key areas
@@ -214,9 +221,9 @@ is built once with Higher, then switched on for each course as its pages land.
 13. N5 Properties of matter and remaining Space · 14. N5 skills + tool on
 15. N5 Electronics pages, skills and tool · 16. N5 Engineering gaps, skills and tool
 
-**Merge gate (RS): checks plus independent review.** A unit's PR merges itself only when:
+**Unit gate (RS): checks plus independent review.** A unit is committed to the branch only when:
 
-- the Pages workflow passes (generators `--check`, sims, search, the new tool check);
+- the Pages workflow passes on the PR (generators `--check`, sims, search, the new tool check);
 - every multiple choice key equals the bank's `MC_key`, and every written part's marks equal the bank's;
 - every crop has been looked at and every page screenshotted (§3 step 8);
 - a **separate reviewer agent**, given the pages and the marking-instruction crops but not the
@@ -225,49 +232,65 @@ is built once with Higher, then switched on for each course as its pages land.
   Anything it disputes is fixed and re-reviewed; an item still disputed is dropped from the page
   and listed in the PR.
 
-Each PR body lists: pages added, items per page, thin pages, dropped items, label disagreements,
-and "for the teacher to read" (physics and wording, since pages go live unread).
+**Keeping one long-lived branch sound**
+
+- Merge `origin/main` into the branch before each unit (never rebase or force-push it), re-run
+  `regen_all.py --check`, and fix any clash in the shared files before building on.
+- Stylesheet `?v=` bumps are made once, in the last commit of the job.
+- Only `main` deploys, so nothing on the branch reaches pupils. New pages are linked from hubs and
+  Lessons pages on the branch only.
+
+**What the teacher gets to look at.** The PR body is kept up to date after every unit and holds:
+
+- a table of every new page by course and unit, with items per page, thin pages marked;
+- dropped items, label disagreements and anything a reviewer agent flagged, per unit;
+- a reading list for physics and wording;
+- how to see it: on the Mac, `git fetch && git checkout claude/practice-pages-all`, then the
+  CLAUDE.md build and preview lines. Screenshots of every page (1180 × 760, light) are attached to
+  the PR as a build artifact *(default)*, so the pages can also be skimmed without a build.
 
 **Private repo:** any tooling the job adds there (for example a script that fills N5 topics from
-the labels) goes on its own branch and PR into `main`, per that repo's CLAUDE.md. No crops, no
-pupil data.
+the labels) goes on its own branch and PR into `main`, per that repo's CLAUDE.md. That repo is
+private and publishes nothing. No crops, no pupil data.
 
 ---
 
 ## 7. How the run is staffed (RS: parallel agents per unit)
 
-A coordinating session owns the branch plan, the shared files and the merges. Each unit goes to one
+A coordinating session owns the one branch, the shared files and the pull request. Each unit goes to one
 builder agent and, when built, one reviewer agent; two or three units at a time.
 
 - **Shared files are edited by the coordinator only, one unit at a time:** `build.py`, the Lessons
   sources, `progress/<ns>.js`, `classes/credits.html`, `CREDITS.md`, the provenance CSV, hubs,
   `build-search.mjs`, stylesheets (`?v=` bumped only in a unit's last commit). Builders hand back
   the rows to add; they write only their own specs and crops.
-- Each unit branches from fresh `origin/main` after the previous unit has merged
-  (`claude/practice-<unit>`). Never commit to `main` directly.
+- Builders work in their own worktrees; the coordinator brings each finished, reviewed unit onto
+  `claude/practice-pages-all` in the §6 order. Never commit to `main`, and never merge the PR.
 - A builder's brief is this file plus its unit's row in §6, the model spec to copy and the
   private repo's bank guide.
 
 ### When something goes wrong
 
-- A unit whose PR cannot be made to pass is left open, not merged, with what failed; the run
-  carries on with the next unit.
+- A unit that cannot be made to pass its gate is left off the branch, with what failed written in
+  the PR body; the run carries on with the next unit.
 - A crop that cannot be made clean: drop the item, note it.
-- Never skip or weaken a check to get a merge. Never hand-edit a generated page.
-- At the end, write what is left to `tools/open-jobs.md` under a new numbered job: unmerged units,
-  dropped items, thin pages, and the teacher's reading list.
+- Never skip or weaken a check to get a unit in. Never hand-edit a generated page.
+- At the end, mark the PR ready for review and write what is left to `tools/open-jobs.md` (on the
+  branch) under a new numbered job: units left out, dropped items, thin pages, and the teacher's
+  reading list.
 
 ---
 
 ## 8. Things only the teacher can do afterwards
 
+- **Merge the pull request.** Until then nothing is live.
 - Read the physics and wording of feedback, gap-fills and error lists (listed per PR).
 - Try the question tool on a real iPad in Safari.
 - Decide whether thin pages stay, and whether any no-deck page should wait for its deck.
 
 ## 9. Done when
 
-- [ ] Tooling PR merged; workflow docs say cloud may crop
+- [ ] Tooling on the branch; workflow docs say cloud may crop
 - [ ] Higher: 16 deck-part pages, 4 no-deck pages, skills pages, question tool
 - [ ] Advanced Higher: 9 deck-part pages, no-deck pages, skills pages, question tool
 - [ ] S3 / N5 Physics: Electricity lesson pages, every other key area, skills pages, question tool
@@ -275,3 +298,4 @@ builder agent and, when built, one reviewer agent; two or three units at a time.
 - [ ] N5 Engineering Science: gaps filled, skills pages, question tool
 - [ ] Credits page, `CREDITS.md` and provenance checklist cover every new crop and ExamBank Scot
 - [ ] `tools/open-jobs.md` holds the leftovers and the teacher's reading list
+- [ ] One pull request, checks green, marked ready for review, **not merged**
