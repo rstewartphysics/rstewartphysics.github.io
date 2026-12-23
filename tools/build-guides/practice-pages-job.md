@@ -318,6 +318,23 @@ builder agent and, when built, one reviewer agent; two or three units at a time.
 - A builder's brief is this file plus its unit's row in §6, the model spec to copy and the
   private repo's bank guide.
 
+### Stopping and resuming (usage limits, restarts)
+
+The run must be able to stop at any moment and pick up without redoing or losing work.
+
+- **Everything worth keeping is pushed.** Commit and push each unit as it passes its gate; the
+  container is temporary.
+- **A progress log on the branch**, `tools/build-guides/practice-pages-progress.md`: one line per
+  unit (not started / building / in review / on the branch / left out, and why) and, for a unit in
+  hand, the pages done so far. Update it at every change of state. Delete it with this file.
+- **A wake-up task.** At the start, create an hourly scheduled task into this same session with the
+  message "Practice pages job check-in: if the job is not finished and nothing is running, read
+  the progress log and the pull request, then carry on from the first unit not on the branch."
+  A check-in that finds work running does nothing. Delete the task when §9 is done.
+- **On waking:** fetch the branch, read the progress log, check which agents or workflow run are
+  still alive, resume the workflow run where one exists, and rebuild only what was never pushed.
+  Never start a unit again that is already on the branch.
+
 ### When something goes wrong
 
 - A unit that cannot be made to pass its gate is left off the branch, with what failed written in
