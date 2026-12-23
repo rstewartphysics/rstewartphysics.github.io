@@ -95,7 +95,31 @@
       cond: "Finish the gap-fill on Stellar physics 1: properties of stars practice" },
     { id: "ah-sp2p", name: "Stellar physics 2: stellar evolution and the H-R diagram: practice done", section: "Rotational Motion & Astrophysics", unlock: "page",
       href: "/classes/adv/rotational-astrophysics/stellar-physics-practice-2.html",
-      cond: "Finish the gap-fill on Stellar physics 2: stellar evolution and the H-R diagram practice" }
+      cond: "Finish the gap-fill on Stellar physics 2: stellar evolution and the H-R diagram practice" },
+    { id: "ah-shm1p", name: "SHM 1: the equations of SHM: practice done", section: "Quanta & Waves", unlock: "page",
+      href: "/classes/adv/quanta-waves/simple-harmonic-motion-practice-1.html",
+      cond: "Finish the gap-fill on SHM 1: the equations of SHM practice" },
+    { id: "ah-shm2p", name: "SHM 2: energy and damping: practice done", section: "Quanta & Waves", unlock: "page",
+      href: "/classes/adv/quanta-waves/simple-harmonic-motion-practice-2.html",
+      cond: "Finish the gap-fill on SHM 2: energy and damping practice" },
+    { id: "ah-int1p", name: "Interference 1: division of wavefront: practice done", section: "Quanta & Waves", unlock: "page",
+      href: "/classes/adv/quanta-waves/interference-practice-1.html",
+      cond: "Finish the gap-fill on Interference 1: division of wavefront practice" },
+    { id: "ah-int2p", name: "Interference 2: division of amplitude: practice done", section: "Quanta & Waves", unlock: "page",
+      href: "/classes/adv/quanta-waves/interference-practice-2.html",
+      cond: "Finish the gap-fill on Interference 2: division of amplitude practice" },
+    { id: "ah-polp", name: "Polarisation: practice done", section: "Quanta & Waves", unlock: "page",
+      href: "/classes/adv/quanta-waves/polarisation-practice.html",
+      cond: "Finish the gap-fill on Polarisation practice" },
+    { id: "ah-ef1p", name: "Electric fields 1: point charges: practice done", section: "Electromagnetism", unlock: "page",
+      href: "/classes/adv/electromagnetism/electric-fields-practice-1.html",
+      cond: "Finish the gap-fill on Electric fields 1: point charges practice" },
+    { id: "ah-ef2p", name: "Electric fields 2: uniform fields: practice done", section: "Electromagnetism", unlock: "page",
+      href: "/classes/adv/electromagnetism/electric-fields-practice-2.html",
+      cond: "Finish the gap-fill on Electric fields 2: uniform fields practice" },
+    { id: "ah-emrp", name: "Electromagnetic radiation: practice done", section: "Electromagnetism", unlock: "page",
+      href: "/classes/adv/electromagnetism/electromagnetic-radiation-practice.html",
+      cond: "Finish the gap-fill on Electromagnetic radiation practice" }
   ];
 
   var SHM_IDS = ["ah-shm-test-a", "ah-shm-test-b"];
