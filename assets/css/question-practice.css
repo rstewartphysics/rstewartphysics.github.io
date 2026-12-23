@@ -48,7 +48,7 @@ body .qp-main .qp .qp-h3 { margin: 1rem 0 .4rem; font-size: 1rem; font-weight: 9
 
 .qp-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 48px; padding: .5rem 1rem; border: 1.5px solid var(--qp-line); border-radius: var(--qp-r); background: var(--card); color: var(--text); font: inherit; font-weight: 900; font-size: 1rem; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .qp-btn:hover { border-color: var(--text); }
-.qp-btn:focus-visible, .qp-opt:focus-visible, .qp-mk:focus-visible, .qp-segbtn:focus-visible, .qp-tile:focus-visible, .qp-select:focus-visible, .qp-check input:focus-visible, .qp-frame:focus-visible, .qp-sheetbody:focus-visible { outline: var(--qp-ring); outline-offset: 2px; }
+.qp-btn:focus-visible, .qp-big:focus-visible, .qp-row:focus-visible, .qp-cell:focus-visible, .qp-choose summary:focus-visible, .qp-chooselist:focus-visible, .qp-opt:focus-visible, .qp-mk:focus-visible, .qp-segbtn:focus-visible, .qp-tile:focus-visible, .qp-select:focus-visible, .qp-check input:focus-visible, .qp-frame:focus-visible, .qp-sheetbody:focus-visible { outline: var(--qp-ring); outline-offset: 2px; }
 .qp-btn.primary { background: var(--qp-pbg); border-color: var(--qp-pbg); color: var(--qp-pfg); }
 .qp-btn.qp-small { padding: .4rem .8rem; font-size: .95rem; }
 .qp-btn.qp-quiet { border-color: transparent; background: none; color: var(--accent-2); padding-inline: .3rem; }
@@ -56,8 +56,15 @@ body .qp-main .qp .qp-h3 { margin: 1rem 0 .4rem; font-size: 1rem; font-weight: 9
 .qp-btn[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1.5px var(--text); }
 .qp-links { display: flex; flex-wrap: wrap; gap: .5rem; margin: .2rem 0 .6rem; }
 
-/* ---------- start screen ---------- */
-.qp-home { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+/* ---------- start screen: two ways in, and the record ---------- */
+.qp-start { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.qp-big { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; min-height: 140px; padding: 1.3rem 1.2rem; border: 1.5px solid var(--qp-line); border-left: 10px solid var(--qp-pbg); border-radius: var(--qp-r); background: var(--card); color: var(--text); font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.qp-big:hover { border-color: var(--text); border-left-color: var(--qp-pbg); }
+.qp-bigname { font-size: 1.45rem; font-weight: 900; line-height: 1.25; }
+.qp-bigsub { font-weight: 700; color: var(--muted); }
+.qp-mine { margin-top: 14px; }
+.qp-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.qp-two > :only-child { grid-column: 1 / -1; }
 .qp-card { border: 1px solid var(--qp-line); border-radius: var(--qp-r); background: var(--card); padding: .9rem 1rem 1rem; }
 .qp-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem .8rem; }
 .qp-field.qp-wide { grid-column: 1 / -1; }
@@ -76,9 +83,59 @@ body .qp-main .qp .qp-h3 { margin: 1rem 0 .4rem; font-size: 1rem; font-weight: 9
 .qp-go { display: grid; gap: .5rem; justify-items: start; }
 .qp-go .qp-lab { margin: .4rem 0 0; }
 .qp-sizes { display: flex; flex-wrap: wrap; gap: .5rem; }
-.qp-resume { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--qp-line); }
-.qp-card .qp-links { flex-direction: column; align-items: stretch; margin-bottom: 0; }
-.qp-card .qp-links .qp-btn { justify-content: flex-start; text-align: left; }
+.qp-card .qp-links { margin-bottom: 0; }
+
+/* ---------- find a question: filters | list, each scrolling on its own ---------- */
+.qp-find { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 12px; min-height: 360px; }
+.qp-filters, .qp-list { min-width: 0; height: 100%; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--qp-line); border-radius: var(--qp-r); background: var(--card); padding: .6rem .8rem; }
+/* the badge counter is fixed in the bottom right corner */
+.qp-filters, .qp-list { height: calc(100% - 58px); }
+.qp-findtop { display: flex; align-items: center; gap: .5rem; margin: 0 0 .3rem; }
+#qpClear { margin-left: auto; }
+body .qp-main .qp .qp-findtop .qp-h { margin: 0; padding: 0; border: 0; }
+.qp-filtbtn { display: none; }
+.qp-filtbody { display: grid; gap: .4rem; }
+.qp-filtbody .qp-select { min-height: 44px; padding-block: .15rem; text-overflow: ellipsis; }
+.qp-filtbody label { margin: 0 0 .1rem; }
+.qp-filtbody .qp-check { min-height: 44px; justify-self: start; }
+.qp-sit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; margin: 0 0 .5rem; padding: .45rem .7rem; border-left: 6px solid var(--qp-pbg); border-radius: 4px; background: var(--surface-2); }
+.qp-sit p { margin: 0; font-weight: 800; }
+.qp-listhead { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.qp-listhead .qp-match { margin: 0 auto 0 0; }
+.qp-key { list-style: none; display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin: .4rem 0 .3rem; padding: 0; font-size: .88rem; font-weight: 800; color: var(--muted); }
+.qp-key li::before { content: ""; display: inline-block; width: 11px; height: 14px; margin-right: .35rem; vertical-align: -2px; border: 1.5px solid var(--qp-band, var(--qp-line)); border-radius: 3px; background: var(--qp-band, none); }
+.qp-rows { list-style: none; margin: 0; padding: 0; }
+.qp-row { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) 72px 118px; gap: .1rem .7rem; align-items: center; width: 100%; min-height: 48px; padding: .3rem .4rem .3rem 1.4rem; border: 0; border-top: 1px solid var(--qp-line); background: none; color: var(--text); font: inherit; font-weight: 700; line-height: 1.3; text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.qp-row::before { content: ""; position: absolute; left: .3rem; top: 8px; bottom: 8px; width: 12px; border: 1.5px solid var(--qp-band, var(--qp-line)); border-radius: 3px; background: var(--qp-band, none); }
+.qp-row:hover { background: var(--surface-2); }
+.qp-row:focus-visible { outline-offset: -3px; }
+.qp-rowref { font-weight: 900; }
+.qp-rowka, .qp-rowmk, .qp-rowgot { font-size: .93rem; color: var(--muted); }
+.qp-rowmk { text-align: right; }
+
+/* ---------- a window over the page: share, print, paper ---------- */
+.qp-pop { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(0, 0, 0, .55); }
+.qp-popbox { width: min(560px, 100%); max-height: 100%; overflow: auto; overscroll-behavior: contain; padding: 1.1rem 1.3rem; border: 1px solid var(--qp-line); border-radius: 14px; background: var(--card); color: var(--text); }
+.qp-popbox .qp-links { margin: .8rem 0 .3rem; }
+.qp-qr svg { display: block; width: min(230px, 100%); height: auto; margin: .3rem auto .6rem; }
+.qp-popbox.is-large { width: min(760px, 100%); }
+.qp-popbox.is-large .qp-qr svg { width: min(100%, 62vh); }
+.qp-choose summary { min-height: 44px; display: flex; align-items: center; font-weight: 900; cursor: pointer; }
+.qp-choose summary::before { content: "▸"; margin-right: .5rem; }
+.qp-choose[open] summary::before { content: "▾"; }
+.qp-chooselist { max-height: 34vh; overflow: auto; border: 1px solid var(--qp-line); border-radius: 6px; padding: 0 .6rem; }
+.qp-popbox .qp-check { min-height: 44px; }
+.qp-popbox .qp-check input { flex: none; }
+
+/* ---------- sitting a paper ---------- */
+.qp-clockbox { margin: .3rem 0 .8rem; padding: 0 0 .7rem; border-bottom: 1px solid var(--qp-line); }
+.qp-clockbox .qp-ka { margin-bottom: .4rem; }
+.qp-clock { margin: 0; font-size: 2rem; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.qp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.qp-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 52px; padding: .2rem; border: 1.5px solid var(--qp-line); border-radius: var(--qp-r); background: var(--card); color: var(--text); font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.qp-cell strong { font-size: 1.02rem; font-weight: 900; }
+.qp-cell.is-here { border-color: var(--text); box-shadow: inset 0 0 0 1.5px var(--text); }
+.qp-opt.is-picked { background: var(--qp-pbg); border-color: var(--qp-pbg); color: var(--qp-pfg); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- the question: frame | controls ---------- */
 .qp-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 12px; min-height: 360px; }
@@ -96,6 +153,10 @@ body .qp-main .qp .qp-h3 { margin: 1rem 0 .4rem; font-size: 1rem; font-weight: 9
 .qp-sideways { position: sticky; left: 0; width: max-content; max-width: 100%; margin: 0 0 .4rem; font-size: .92rem; font-weight: 800; color: var(--muted); }
 .qp-pan > .qp-piece:first-child { border-radius: 6px 6px 0 0; }
 .qp-pan > .qp-piece:last-child { border-radius: 0 0 6px 6px; }
+/* the whole question is on show: the part on the chosen topic has a bar down its side */
+.qp-topicpart { margin: 0 0 .5rem; padding: .35rem .7rem; border-left: 6px solid var(--qp-pbg); border-radius: 4px; background: var(--surface-2); font-weight: 800; }
+.qp-item + .qp-item { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--qp-line); }
+.qp-item.is-hit { border-left: 6px solid var(--qp-pbg); padding-left: 6px; }
 .qp-lead, .qp-minote { margin: .2rem .2rem .6rem; font-weight: 800; max-width: 70ch; }
 .qp-mi { margin-top: 14px; padding-top: 10px; border-top: 3px solid var(--qp-line); }
 body .qp-main .qp .qp-mihead { margin: 0 .2rem .5rem; font-size: 1.05rem; font-weight: 900; color: var(--text); }
@@ -107,11 +168,14 @@ body .qp-main .qp .qp-mihead { margin: 0 .2rem .5rem; font-size: 1.05rem; font-w
 .qp-foot { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: .45rem; padding: .6rem .8rem; border-top: 1px solid var(--qp-line); background: var(--surface-2); }
 .qp-foot .qp-btn:first-child { flex: 1 1 100%; }
 .qp-foot .qp-small { flex: 1 1 0; }
+.qp-sitfoot .qp-small { flex-basis: 40%; }
+.qp-sitfoot #qpEnd { flex-basis: 100%; }
 .qp-where { margin: 0; font-weight: 800; font-size: .9rem; color: var(--muted); }
 body .qp-main .qp .qp-ref { margin: .1rem 0 .2rem; padding: 0; border: 0; font-size: 1.08rem; font-weight: 900; line-height: 1.3; color: var(--text); }
 .qp-marks { font-weight: 800; color: var(--muted); white-space: nowrap; }
 .qp-ka { margin: 0 0 .7rem; font-size: .9rem; font-weight: 700; color: var(--muted); }
 .qp-ka a { display: inline-flex; align-items: center; min-height: 44px; margin: -.7rem 0; color: var(--accent-2); font-weight: 800; }
+.qp-kas a { margin: -.7rem .7rem -.7rem 0; }
 .qp-tools { display: flex; flex-wrap: wrap; gap: .45rem; margin: .8rem 0 0; }
 .qp-tools .qp-btn { flex: 1 1 auto; }
 
@@ -133,7 +197,7 @@ body .qp-main .qp .qp-ref { margin: .1rem 0 .2rem; padding: 0; border: 0; font-s
 .qp-answer .qp-btn.primary { width: 100%; }
 /* a part's label and its marks share a row where they fit, so six parts stay in the panel at 1180 x 760 */
 .qp-part { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .15rem .5rem; margin: 0 0 .3rem; }
-.qp-partlab { margin: 0; font-weight: 800; font-size: .95rem; }
+.qp-partlab { flex: 1 1 84px; margin: 0; line-height: 1.25; font-weight: 800; font-size: .95rem; }
 .qp-mks { display: flex; flex-wrap: wrap; gap: .3rem; }
 .qp-mk { min-width: 48px; min-height: 48px; padding: 0 .4rem; border: 1.5px solid var(--qp-line); border-radius: var(--qp-r); background: var(--card); color: var(--text); font: inherit; font-weight: 900; font-size: 1.05rem; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .qp-mk:hover { border-color: var(--text); }
@@ -210,7 +274,15 @@ body .qp-main .qp .qp-subhead .qp-h { margin: 0; border: 0; padding: 0; }
 
 /* ---------- one column: below 961 px the frame beside a 330 px column is narrower than a crop's readable width ---------- */
 @media (max-width: 960px) {
-  .qp-home, .qp-rescols { grid-template-columns: minmax(0, 1fr); }
+  .qp-rescols { grid-template-columns: minmax(0, 1fr); }
+  .qp-find { display: block; min-height: 0; height: auto !important; }
+  .qp-filters, .qp-list { height: auto; overflow: visible; }
+  .qp-filters { margin-bottom: 10px; }
+  .qp-findtop { flex-wrap: wrap; margin: 0; }
+  .qp-filtbtn { display: inline-flex; flex: 1 1 12rem; min-width: 0; }
+  .qp-filtbody { display: none; }
+  .qp-filters.is-open .qp-filtbody { display: grid; margin-top: .5rem; }
+  .qp-row { scroll-margin-bottom: 72px; }
   .qp-stage, .qp-stage.has-sheets { display: block; min-height: 0; }
   /* a swipe up or down on the question moves the page: "contain" would hold it in this box, which has nothing to scroll that way */
   .qp-frame { height: auto; max-height: none; overflow-x: auto; overflow-y: visible; overscroll-behavior-y: auto; }
@@ -230,6 +302,12 @@ body .qp-main .qp .qp-subhead .qp-h { margin: 0; border: 0; padding: 0; }
 @media (max-width: 700px) {
   main.qp-main { padding: 0 10px calc(3rem + env(safe-area-inset-bottom)); }
   .qp-fields { grid-template-columns: minmax(0, 1fr); }
+  .qp-start { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .qp-big { min-height: 104px; padding: .9rem 1rem; }
+  .qp-row { grid-template-columns: minmax(0, 1fr) auto; min-height: 58px; }
+  .qp-rowref, .qp-rowmk { grid-row: 1; }
+  .qp-rowka { grid-row: 2; grid-column: 1; }
+  .qp-rowgot { grid-row: 2; grid-column: 2; text-align: right; }
   .qp-card, .qp-sub { padding: .8rem .8rem .9rem; }
   body .qp-main .qp-title { flex-basis: 100%; order: -1; }
   body.qp-running .qp-main .qp-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -238,8 +316,29 @@ body .qp-main .qp .qp-subhead .qp-h { margin: 0; border: 0; padding: 0; }
 @media (prefers-reduced-motion: reduce) {
   .qp *, .qp *::before, .qp *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+/* ---------- print: only the pages made by the Print window (#qpPrint); hidden on screen ---------- */
+.qp-print { display: none; }
 @media print {
   .qp-top .qp-back, .feedback-btn, .qp-foot, .qp-tools, .qp-sheets { display: none !important; }
   .qp-stage { display: block; height: auto !important; }
   .qp-frame, .qp-sidebody { overflow: visible; height: auto; }
+  @page { size: A4; margin: 14mm 15mm; }
+  html:has(body.qp-printing), body.qp-printing { background: #fff !important; color: #000 !important; }
+  body.qp-printing { display: block; min-height: 0; overflow: visible; }
+  body.qp-printing > * { display: none !important; }
+  body.qp-printing > .qp-print { display: block !important; color: #000; font-size: 10.5pt; line-height: 1.4; }
+  .qpp-sec + .qpp-sec { break-before: page; }
+  .qp-print h1 { margin: 0 0 8pt; font-size: 15pt; font-weight: 900; line-height: 1.25; color: #000; }
+  .qp-print h2 { margin: 12pt 0 4pt; font-size: 11pt; font-weight: 900; color: #000; break-after: avoid; }
+  .qp-print p { margin: 0 0 6pt; }
+  .qpp-pic { margin: 0 0 8pt; }
+  .qpp-pic img { display: block; height: auto; max-width: 100%; max-height: 245mm; margin-inline: auto; break-inside: avoid; object-fit: contain; }
+  .qpp-sheet img { display: block; width: auto; max-width: 100%; max-height: 240mm; margin: 0 auto 8pt; break-inside: avoid; }
+  .qpp-log { padding-right: 1.5pt; }
+  .qpp-log table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  .qpp-log th, .qpp-log td { border: .7pt solid #555; padding: 3pt 4pt; text-align: center; vertical-align: middle; }
+  .qpp-log tbody th { text-align: left; }
+  .qpp-log tr { break-inside: avoid; }
+  .qpp-box { display: inline-block; margin: 1.5pt; padding: 1.5pt 4pt; border: .7pt solid #555; border-radius: 2pt; white-space: nowrap; }
+  .qpp-foot { margin-top: 10pt; font-size: 8.5pt; }
 }

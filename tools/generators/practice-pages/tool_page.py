@@ -29,8 +29,8 @@ COURSE = {
     "lessons": "/classes/higher/slides.html",
     "theme_dark": "#0a0f1f",
 }
-CSS_V = "qp-20261223b"
-JS_V = "qp-20261223b"
+CSS_V = "qp-20261223d"
+JS_V = "qp-20261223d"
 
 
 def esc(s):
@@ -59,8 +59,8 @@ def tool_page(cfg, summary=None):
                        '\n  <link rel="stylesheet" href="/assets/css/site-ui.css">'
                        '\n  <script src="/assets/js/site-ui.js" defer></script>')
     body_class = " ".join(x for x in (c.get("body_class", ""), "qp-page") if x)
-    descr = f"{name} question practice: past-paper questions one at a time or in sets, marked on screen, with a record of your strengths."
-    keywords = "question practice, random question, past paper questions, quiz, revision, exam practice, marking instructions, past papers"
+    descr = f"{name} question practice: past-paper questions at random or found by topic, year, paper or word, marked on screen, with a record of your strengths."
+    keywords = "question practice, random question, past paper questions, find a question, past paper finder, timed paper, quiz, revision, exam practice, marking instructions, past papers"
     theme_light = cfg.get("theme_color") or "#fbf8f2"   # not inside the f-string: Python 3.9 has no "#" there
     owner = cfg.get("owner") or "R Stewart - December 2026"
     main_class = c.get("main_class", "page-wrap")
