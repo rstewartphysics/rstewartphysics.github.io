@@ -1,0 +1,277 @@
+# Job brief: all remaining practice pages, skills pages and the question tool
+
+Agreed with the teacher on 23 Dec 2026 (cloud interview). **Plan only: nothing below is built yet.**
+Start it in a new cloud session that has this repo and the private `Qualifications-and-code` repo,
+with the line: **"Run the practice pages job."** The session then works unattended to the end.
+Delete this file when §9 is all ticked.
+
+Every decision marked **(RS)** is the teacher's and is not reopened. Anything marked *(default)* was
+chosen by the planning session and may be changed by the teacher before the run.
+
+---
+
+## 1. What gets built
+
+| Piece | What | Rough size |
+|---|---|---|
+| A. Key-area practice pages | One page per deck part or key area, every course below | 90 to 110 pages |
+| B. Skills section | Skills practice pages per course | about 6 pages a course |
+| C. Question tool | One app-style page per course: random question, sets, record | 5 pages, one shared component |
+
+**Only official questions (RS).** Every question on a new page is a real SQA past or specimen paper
+item from the question bank, `Current = yes`. No original questions are written. Nothing from the
+Secure site is ever used.
+
+### Courses and scope (RS: "every key area of every course")
+
+| Course | Build | Notes |
+|---|---|---|
+| Higher Physics | 16 deck parts with no page: E1 to E5, ODU1, 2a, 2b, 3, ODU4 ×3, ODU5 ×3, PW6. Then the 4 key areas with no deck: Standard Model, nuclear reactions, wave-particle duality, spectra | 10 pages exist |
+| Advanced Higher Physics | 9 deck parts: gravitation, general relativity, stellar physics, SHM, interference ×2, polarisation, electric fields ×2. Then no-deck key areas: kinematic relationships, angular motion, rotational dynamics, electromagnetic radiation, uncertainties (the last goes to the skills section) | 11 pages exist |
+| S3 / N5 Physics | One set of pages (RS). Where S3 lessons exist the page follows the lesson (Space is done; Electricity 1 to 3 lessons next); every other N5 key area gets a page. Filed under `classes/s3-n5-physics/<unit>/`. Topics come from the ExamBank Scot labels (26 key areas), since the bank's own N5 topic column is mostly empty | 10 pages exist |
+| N5 Practical Electronics | One page per key area, under `classes/electronics/` | bank is small (179 parts); pages will be short |
+| N5 Engineering Science | Gaps only: any spec key area or deck part with no page among the 18 that exist. Off hold for practice pages only (RS) | audit first; may be few |
+
+Not in this job: S3 Engineering, Higher and AH Engineering Science, a paper builder, a browse and
+search page, share-by-link (RS: none of the larger pieces).
+
+### Rules for cutting pages
+
+- **Size (RS):** the existing pattern, about 10 multiple choice and 4 to 5 written questions a page,
+  newest and best-rated first. A big key area is split into parts by sub-topic, following the
+  deck's parts where it has them (as refraction became three pages).
+- **Thin key areas (RS): build it short.** Publish with whatever real items exist, even three.
+  A key area with no current item at all gets no page and is listed in the PR.
+- **No item on two key-area pages.** A skills page may repeat an item from a key-area page (RS).
+- **No outside question links (RS):** new pages carry no "keep going" links to Isaac Science or other
+  sites. They keep the "I can" list, the gap-fill ("Say it the exam way"), common errors and the
+  slides link.
+- **Existing pages stay as they are (RS).** Their ORIGINAL items are left alone and kept out of the
+  question tool and skills pages.
+- A page with no deck has no slides link. Its "I can" statements come from the course
+  specification's wording for that key area; its common errors from the course reports and marking
+  instructions.
+
+---
+
+## 2. Where the questions come from
+
+All in the private repo, `analysis/` (read `analysis/data/QUESTION-BANK.md` first):
+
+- `data/question-bank-<course>.csv`: one row per marked part, with marks, key, topic, skill,
+  A-type marks, facility, credit wording and the page boxes.
+- `bank_query.py` to search, `question_crop.py` to cut the question and its marking instructions.
+- `data/exambank-labels.csv`: the ExamBank Scot labels already joined to the bank
+  (`exambank_labels.py` re-makes it from a clone of `github.com/Papweer/exambank-scot`).
+
+### ExamBank Scot (RS: labels for picking and ordering)
+
+Its public repo holds question labels (CC BY 4.0) and code (AGPL); it holds no question content.
+Use the **labels only**, never its code:
+
+- `EB_topic`: the key area for N5 Physics; a cross-check on the bank's topic elsewhere. Where the
+  two disagree, read the question and decide; log each in the PR.
+- `EB_kind`, `EB_relationships`: split a big key area into sub-topic parts; pick skills-page items.
+- `EB_routine`, `EB_challenging`: place unrated items easy to hard (the generator's `order` field)
+  and feed the A-type filter beside the bank's `A_type_marks`.
+- `EB_skills` (`SKILLS.uncertainty`, `SKILLS.experimental`): skills-page selection.
+
+Credit "ExamBank Scot" (question labels, CC BY 4.0) once on the credits page, in `CREDITS.md` and
+in the provenance checklist.
+
+### Crops in the cloud (RS: yes)
+
+The cloud session cuts the crops itself and commits the PNGs to this repo under
+`assets/<course>/`, as the existing pages do. **Never committed here:** bank CSVs, label CSVs, box
+coordinates, selection files or question text pulled from the papers (alt text describing a crop
+is the existing, allowed exception). First commit of the job updates
+`tools/build-guides/site-workflow.md` and `tools/generators/README.md` to say practice-page crops
+may now be made in a cloud session that has the private repo.
+
+Crop standard, from the existing specs: 1500 px wide PNG, `w`, `h`, `minw`, tall crops cut into
+`pieces` at paragraph gaps, the marking instructions as a separate crop, a full alt text.
+
+---
+
+## 3. Piece A: key-area practice pages
+
+Generator: `tools/generators/practice-pages/build.py`, one `src/<id>.json` per page. Copy the
+newest spec of the same course as the model (`h-pw3-1.json` for Higher; `ah-p-qt-1.json` AH;
+`s3-space-l*.json` S3/N5; `n5e-b5-d*.json` N5 Engineering). Never edit a generated page.
+
+For each page:
+
+1. Pick the items (§2), write the selection to the session scratchpad only.
+2. Cut question and marking-instruction crops; look at every crop (nothing clipped, no neighbour
+   question showing, readable at iPad width).
+3. Write the spec: `ican`, `cloze`, `mc` (key, feedback for **every** option: wrong picks say why
+   without naming a letter, the key starts "Right."), `paper2` with parts, `errors`, `credits`,
+   `xb`, `next`, `description`, `search_keywords`, `store` prefix unique to the page. Facility
+   chips only where the bank has a real Scotland mean (teacher, 23 Nov 2026); estimated facilities
+   only set `order`.
+4. Add the course to `AUDIT_2027` behaviour if not already in it, so new pages get easy-to-hard
+   order and the "do this first" line. If that would change an existing page's bytes, leave that
+   course out and say so in the PR.
+5. Run the generator; run `python3 tools/generators/regen_all.py --check` on a clean tree.
+6. Wire it in: the Lessons source (`tools/generators/lessons/src/higher.json` / `ah.json`,
+   `practice` on the part, then re-run that generator); the unit or level hub for S3/N5,
+   Electronics and Engineering (`tools/build-guides/hub-tiles.md`); a badge in
+   `assets/js/progress/<ns>.js` (`docs/progress-system-guide.md`); the `COURSES` line in
+   `scripts/build-search.mjs` for any new folder.
+7. Credits, in the same commit: rows in `classes/credits.html`, `CREDITS.md` and
+   `copyright-provenance-checklist.csv`, using the bank's `Credit` wording. Page foot keeps the one
+   credit line.
+8. Screenshot at 1180 × 760 and 390 wide, light and dark. No sideways scroll, crops centred.
+
+New course chrome the generator does not have yet (N5 Physics key-area pages outside a unit hub,
+Electronics) is added as a `course` block in the spec, following how AH, S3 Space and Engineering
+were added, with the subject's banner and stylesheet from CLAUDE.md.
+
+---
+
+## 4. Piece B: skills section (RS)
+
+Per course, linked from the course hub and its Lessons page as a "Skills" group. Same generator,
+same page pattern, items chosen by skill rather than key area. Reuse of key-area items is allowed.
+
+| Page | Items from |
+|---|---|
+| Uncertainties | bank topic `UNC`, working skill `UNC`, `SKILLS.uncertainty` |
+| Experiments, data and graphs | bank topic `RP`, skills `DATA`, `GRAPH`, `SKILLS.experimental`, kind `graph` |
+| Open-ended questions | the 3-mark open-ended items, with the marking instructions' 1, 2 and 3 mark guidance |
+| "Show that" questions | working skill `SHOW` |
+| "Explain" questions | working skill `EXPL` |
+| "Must justify" questions | working skill `JUST` |
+
+Engineering Science and Electronics get the nearest equivalents their papers have (for example
+describe / explain, calculations with a data booklet, fault finding and testing); a skill with no
+items in a course has no page. Where a skill has many items, split by unit.
+
+---
+
+## 5. Piece C: the question tool (RS)
+
+One page per course (`<course>/question-practice.html`, name *(default)*), linked from the course
+hub. Inspired by the Delta Physics multiple choice app and ExamBank Scot's Practice page; no code
+copied from either. Built as one shared component (`assets/js/question-practice.js` + a stylesheet)
+and a generated data file per course.
+
+**Pool (RS):** every official item on that course's practice and skills pages. No extra crops.
+ORIGINAL items are excluded. The data file is written by the practice-page generator from the same
+specs (reference, image paths and sizes, alt, marks, key, feedback, parts, key area, skill tags,
+A-type flag, the page it belongs to). It holds no box coordinates and no bank columns beyond those.
+
+**Features agreed:**
+
+- **Random question:** one question at a time from the filters, no repeat until the pool is used.
+- **Filters:** unit, key area, skill, multiple choice or written, **A-type only**.
+- **Sets with results, sized by marks, not questions (RS):** about 10, 20 or 40 marks *(default
+  sizes)*; the tool fills to the nearest whole question. At the end: marks overall and by key area,
+  every question reviewable.
+- **Review my mistakes:** a playlist of questions answered wrong or with marks dropped; shown only
+  when there are some.
+- **Practise similar:** after a set, one button starts a set on the key areas where marks were
+  lost, from questions not yet tried.
+- **Marking:** multiple choice marked on screen with the option's feedback. Written questions
+  reveal the marking-instructions crop and the pupil taps the marks earned **part by part**.
+- **Relationships and data sheet** in a panel beside the question (the course's SQA sheets, already
+  on the site where a course has them; credited).
+- **Ask-my-teacher list:** bookmark a question; the list shows paper and question references and
+  can be attempted as its own set.
+- **Key-area strengths map:** the course's key areas as a grid coloured by the pupil's own
+  percentage in grade bands, each tile starting a set on that key area. Colour is never the only
+  signal: each tile shows its percentage.
+- **Backup and restore:** save the record to a file and load it on another device.
+
+**Not included (RS):** timed exam mode, streak challenge with lifelines, sketchpad.
+
+**Site rules that apply:** one-screen rule at 1180 × 760 (question in its own scrolling frame, the
+controls always in view; tall crops pan inside the frame); `{% include feedback-button.html %}`;
+Pointer Events, tap and keyboard; results through `aria-live="polite"`, no `alert()`; no emojis;
+both appearances; reduced-motion block; record kept on the device through `window.Progress`
+(`Progress.record`, a badge per course) plus the tool's own key for the detailed record; the
+drawn banner with `tool=1`. Each question links back to its practice page.
+
+Add a Playwright check (`scripts/`, run in the PR build beside `npm run sims`) that loads each
+course's tool, starts a set, answers a multiple choice item and a written item, and reads the
+result.
+
+---
+
+## 6. Order and delivery
+
+**Order (RS): Higher, then Advanced Higher, then N5 / S3 Physics**, then N5 Electronics, then N5
+Engineering gaps. Within a course: key-area pages, then skills pages. The question tool component
+is built once with Higher, then switched on for each course as its pages land.
+
+**One pull request per unit, auto-merged (RS).** About 16 PRs:
+
+1. Tooling: workflow docs, generator additions, the question-tool component and its check (no pages)
+2. Higher Electricity (5) · 3. Higher ODU (10) · 4. Higher PW6 and the four no-deck key areas
+5. Higher skills + Higher question tool on
+6. AH unit 1 · 7. AH unit 2 · 8. AH unit 3 · 9. AH skills + tool on
+10. N5 Electricity (S3 lessons) · 11. N5 Dynamics · 12. N5 Waves and Radiation
+13. N5 Properties of matter and remaining Space · 14. N5 skills + tool on
+15. N5 Electronics pages, skills and tool · 16. N5 Engineering gaps, skills and tool
+
+**Merge gate (RS): checks plus independent review.** A unit's PR merges itself only when:
+
+- the Pages workflow passes (generators `--check`, sims, search, the new tool check);
+- every multiple choice key equals the bank's `MC_key`, and every written part's marks equal the bank's;
+- every crop has been looked at and every page screenshotted (§3 step 8);
+- a **separate reviewer agent**, given the pages and the marking-instruction crops but not the
+  builder's reasoning, has re-worked every question, read every line of feedback, the gap-fill and
+  the errors list, and checked each against the marking instructions and the course specification.
+  Anything it disputes is fixed and re-reviewed; an item still disputed is dropped from the page
+  and listed in the PR.
+
+Each PR body lists: pages added, items per page, thin pages, dropped items, label disagreements,
+and "for the teacher to read" (physics and wording, since pages go live unread).
+
+**Private repo:** any tooling the job adds there (for example a script that fills N5 topics from
+the labels) goes on its own branch and PR into `main`, per that repo's CLAUDE.md. No crops, no
+pupil data.
+
+---
+
+## 7. How the run is staffed (RS: parallel agents per unit)
+
+A coordinating session owns the branch plan, the shared files and the merges. Each unit goes to one
+builder agent and, when built, one reviewer agent; two or three units at a time.
+
+- **Shared files are edited by the coordinator only, one unit at a time:** `build.py`, the Lessons
+  sources, `progress/<ns>.js`, `classes/credits.html`, `CREDITS.md`, the provenance CSV, hubs,
+  `build-search.mjs`, stylesheets (`?v=` bumped only in a unit's last commit). Builders hand back
+  the rows to add; they write only their own specs and crops.
+- Each unit branches from fresh `origin/main` after the previous unit has merged
+  (`claude/practice-<unit>`). Never commit to `main` directly.
+- A builder's brief is this file plus its unit's row in §6, the model spec to copy and the
+  private repo's bank guide.
+
+### When something goes wrong
+
+- A unit whose PR cannot be made to pass is left open, not merged, with what failed; the run
+  carries on with the next unit.
+- A crop that cannot be made clean: drop the item, note it.
+- Never skip or weaken a check to get a merge. Never hand-edit a generated page.
+- At the end, write what is left to `tools/open-jobs.md` under a new numbered job: unmerged units,
+  dropped items, thin pages, and the teacher's reading list.
+
+---
+
+## 8. Things only the teacher can do afterwards
+
+- Read the physics and wording of feedback, gap-fills and error lists (listed per PR).
+- Try the question tool on a real iPad in Safari.
+- Decide whether thin pages stay, and whether any no-deck page should wait for its deck.
+
+## 9. Done when
+
+- [ ] Tooling PR merged; workflow docs say cloud may crop
+- [ ] Higher: 16 deck-part pages, 4 no-deck pages, skills pages, question tool
+- [ ] Advanced Higher: 9 deck-part pages, no-deck pages, skills pages, question tool
+- [ ] S3 / N5 Physics: Electricity lesson pages, every other key area, skills pages, question tool
+- [ ] N5 Practical Electronics: key-area pages, skills pages, question tool
+- [ ] N5 Engineering Science: gaps filled, skills pages, question tool
+- [ ] Credits page, `CREDITS.md` and provenance checklist cover every new crop and ExamBank Scot
+- [ ] `tools/open-jobs.md` holds the leftovers and the teacher's reading list
