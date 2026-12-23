@@ -152,5 +152,6 @@ these. **Delete this file, and its pointer in `CLAUDE.md`, once every box is tic
    **`docs/board-planner-test-report-2026-12.md`**: 100 findings (2 blocks, 31 wrong, 39 confusing,
    28 polish), each with steps, cause and file. Nothing on the site was changed. Start with "Must fix
    before the new planner replaces the old". Engine fixes go in `tools/generators/stripboard/engine/`,
-   then rebuild the bundle. The report also needs teacher decisions (name, diagonal links, PNP
-   transistors) and has a checklist for a real iPad.
+   then rebuild the bundle. Decided by RS, 23 Dec: the name
+   stays "Stripboard Planner" (change "Board Planner" on prints, pictures and saved files to match),
+   refuse diagonal links, and no PNP transistors. The report ends with a checklist for a real iPad.

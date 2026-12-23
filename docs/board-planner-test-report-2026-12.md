@@ -22,12 +22,12 @@ The planner is a clear step up from the old one, but it is not ready to replace 
 4. **Taps land on the wrong thing.** The bar beside a picked part covers up to 75 holes, and its Delete button is among them. The board also moves when a message appears, so a second click can cut the wrong track. (W4, W5)
 5. **A zoomed browser is told "Not made for phones".** Pupils who need larger text cannot use the planner. (B2)
 
-### Decisions for you
+### Decisions made (RS, 23 December 2026)
 
-- **Name:** I recommend **BoardPlan**, with **HolePlan** as runner-up. See [Name](#name).
-- **Links:** should diagonal links be allowed? The old planner refuses them (C1). I would go back to straight links only, so that both tools teach one rule.
-- **PNP transistors:** add them only if pupils still use them (C10).
-- **Rules box:** it returns on every open. That was your decision, so it is not counted as a fault.
+- **Name:** no change. It stays **Stripboard Planner**. Prints, pictures and saved files say "Board Planner", so change those to match.
+- **Links:** diagonal links are not allowed. Refuse them with a message, as the old planner does (C1).
+- **PNP transistors:** not needed. Leave them out (C10).
+- **Rules box:** it returns on every open. That was already decided, so it is not counted as a fault.
 
 ## Findings
 
@@ -1430,7 +1430,6 @@ The extra taps come from opening component groups and from choosing a link colou
 - The leg tip beside each part
 - The date in the file name
 - The notes about spare links, parallel parts and signal colours
-- PNP transistors, if the course uses them
 - The guide with real pictures
 
 ### Better in the new planner
@@ -1457,7 +1456,9 @@ The extra taps come from opening component groups and from choosing a link colou
 
 ## Name
 
-I recommend **BoardPlan**. It says what the app does, pupils can say it, and it fits under a home screen icon. It will still be true if breadboards are added. The runner-up is **HolePlan**.
+**Decided: the name stays Stripboard Planner.** The suggestions below are kept for the record only.
+
+I recommended **BoardPlan**. It says what the app does, pupils can say it, and it fits under a home screen icon. It will still be true if breadboards are added. The runner-up is **HolePlan**.
 
 These come from web searches, not a trade mark search. Check the UK Intellectual Property Office site before you adopt one.
 
@@ -1472,7 +1473,7 @@ These come from web searches, not a trade mark search. Check the UK Intellectual
 | TrackPlan | Tracks are the big idea on stripboard. | Yes. Trackplan is building maintenance software. No electronics product found. [1](https://sourceforge.net/software/product/Trackplan) | Avoid. Breadboards have no tracks |
 | Boardsmith | Sounds like making something. | Yes. Boardsmith is an open-source circuit design tool, and Glorious sells a Boardsmith keyboard. [1](https://github.com/ForestHubAI/boardsmith) [2](https://www.gloriousgaming.com/products/gmmk-3-configurator) | Avoid |
 
-Whatever is chosen, use one name. The page says "Stripboard Planner", but its prints, pictures and saved files say "Board Planner".
+Use one name everywhere. The page says "Stripboard Planner", but its prints, pictures and saved files say "Board Planner".
 
 ## What passed
 
