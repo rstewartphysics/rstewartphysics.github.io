@@ -1,8 +1,9 @@
 ## Cloud or Mac — where each job runs (agreed 17 Oct 2026)
 
-A cloud session (Claude Code on the web) sees only this repo. The Mac terminal also reaches the
-page generators, the deck kit, the SQA source papers and figures, the learning-standard audit
-scripts and the teacher's OneDrive. Pick the place before starting.
+A cloud session (Claude Code on the web) sees only this repo, unless it is started with the private
+`Qualifications-and-code` repo as well. The Mac terminal also reaches the page generators, the deck
+kit, the SQA source papers and figures, the learning-standard audit scripts and the teacher's
+OneDrive. Pick the place before starting.
 
 | Job | Where | Why |
 |---|---|---|
@@ -10,7 +11,8 @@ scripts and the teacher's OneDrive. Pick the place before starting.
 | Audits and plans written as repo docs (`tools/audits/`, `tools/build-guides/`) | Cloud | Reading and writing only; no Mac files needed |
 | Edits to hand-built pages (no generator) | Either | Same result; use whichever session is open |
 | **Generated pages** (practice tests, graphing, question bank, Programmable Control, pneumatic components, the four stripboard/breadboard pages) | **Mac** | The generators are in `tools/generators/` (README there), but some steps read Mac-only inputs; pneumatic components' generator is still on the Mac. A hand edit to the page is overwritten at the next run |
-| Anything needing SQA figures, past papers or MIs | Mac | The source papers and figure library are not in the repo |
+| **Practice pages, skills pages and the question tool** (`tools/generators/practice-pages/`), crops included | Mac, **or a cloud session that has the private `Qualifications-and-code` repo** (teacher, 23 Dec 2026) | That repo holds the question bank and the SQA papers; its `analysis/practice_crops.py` cuts the question and marking-instruction crops. Only the PNGs come here, under `assets/<course>/`. Never committed here: bank or label CSVs, box coordinates, selection files, question text (alt text for a crop is the allowed exception). Nothing from that repo's `secure/` folder is used. The provenance checklist is Mac-only: list new crops in `tools/open-jobs.md` |
+| Anything else needing SQA figures, past papers or MIs | Mac | The source papers and figure library are not in the repo |
 | Decks, booklets, tests, posters, then publishing their PDFs | Mac | The deck kit, OneDrive and LibreOffice are on the Mac |
 | New topic pages and rebuilds (dual coding, dyslexia audit) | Mac | Needs the image library and the audit scripts |
 | Yenka checks | Mac | Yenka runs on the Mac only |
