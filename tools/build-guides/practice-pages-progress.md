@@ -7,10 +7,10 @@ States: not started / building / in review / on the branch / left out (and why).
 
 | # | Unit | State | Notes |
 |---|---|---|---|
-| 1 | Tooling: workflow docs, generator additions, question tool component and its check | building | |
-| 2 | Higher Electricity (5) | not started | |
-| 3 | Higher ODU (10) | not started | |
-| 4 | Higher PW6 and the four no-deck key areas | not started | |
+| 1 | Tooling: workflow docs, generator additions, question tool component and its check | on the branch | Built, integrated, reviewed by three independent reviewers (23 findings, fixed). Question tool is off for every course until its unit. |
+| 2 | Higher Electricity (5) | building | pages h-e1-1 to h-e5-1 |
+| 3 | Higher ODU (10) | building | pages h-odu1-1 … h-odu5-3 |
+| 4 | Higher PW6 and the four no-deck key areas | building | h-pw6-1, h-pw-standard-1, h-pw-nuclear-1, h-pw-duality-1, h-pw-spectra-1 |
 | 5 | Higher skills + question tool on | not started | |
 | 6 | AH unit 1 | not started | |
 | 7 | AH unit 2 | not started | |
@@ -30,8 +30,11 @@ States: not started / building / in review / on the branch / left out (and why).
   `analysis/plans/practice-pages/plan-<course>.json`, with `HANDBOOK.md` (how to write a spec), `CROPS.md` and
   the crop tool `analysis/practice_crops.py`. Do not re-plan. Totals: Higher 20 + 13 skills, AH 18 + 14,
   N5 Physics 33 + 11, Electronics 13 + 5, N5 Engineering 0 gap pages + 16 skills.
-- Unit 1 is being built in the main checkout by agents (generator, question tool, gate and shots scripts). If the
-  container was lost before unit 1 reached the branch, unit 1 starts again from the brief and the handbook.
+- Pages are built by the workflow script kept in the private repo, `analysis/plans/practice-pages/workflows/unit-pages.js`
+  (one builder and one independent reviewer a page, in the main checkout; each page's sidecar is in
+  `analysis/plans/practice-pages/built/`). Unpushed page work is lost with the container: rebuild only pages with no
+  spec on the branch. After the pages of a unit pass, the coordinator wires the shared files (Lessons source, progress
+  config, credits, hub), runs the gate and pushes.
 - Local preview here: `LANG=C.UTF-8 LC_ALL=C.UTF-8 bundle exec jekyll build` (after `bundle install`, `npm ci`,
   `pip install pymupdf`).
 - Built site was 834 MB before this job (Pages limit 1000 MB): watch `du -sm _site` after every unit. Skills

@@ -1,12 +1,16 @@
 """Practice pages: one per deck part (DECK-RULES rule 99 draft; ODU6-PRACTICE-PLAN.md).
 
-    python3 tools/generators/practice-pages/build.py            every src/*.json
-    python3 tools/generators/practice-pages/build.py h-odu6-1   one page
+    python3 tools/generators/practice-pages/build.py            every src/*.json, then the question tool
+    python3 tools/generators/practice-pages/build.py h-odu6-1   one page (no question tool files)
+    python3 tools/generators/practice-pages/build.py --tool     only the question tool files
 
 Each src/<id>.json lists the real SQA items for the part: crops already in /assets, keys,
 feedback for every option, Scotland facility where one exists. Never edit the page.
-Standard library only (CI re-runs it).
+Question tool (23 Dec 2026): tool/<course>.json; with "on": true the full run also writes
+assets/data/question-practice/<course>.json and the tool page (tool_page.py). README has the fields.
+Standard library only (CI re-runs it, on Python 3.9).
 """
+import hashlib
 import html
 import json
 import re
@@ -41,6 +45,12 @@ COURSE = {
 AUDIT_2027 = {"Higher Physics"}
 
 
+def audit(d, c):
+    """A new page of any course opts in with "audit": true (23 Dec 2026), so the course's older pages stay as
+    they are."""
+    return c["name"] in AUDIT_2027 or bool(d.get("audit"))
+
+
 def q(s):
     return s.replace('"', "&quot;")
 
@@ -55,6 +65,8 @@ def band(fac):
 def weighted(item):
     """A multi-part question is placed by its mark-weighted facility (Phase 0 §0)."""
     parts = [p for p in item.get("parts", []) if p.get("facility") is not None]
+    if len(parts) < len(item.get("parts", [])) and item.get("order") is not None:
+        return item          # a part with no Scotland mean: the question is placed by its "order"
     if parts:
         item["facility"] = sum(p["facility"] * p["marks"] for p in parts) / sum(p["marks"] for p in parts)
     return item
@@ -66,7 +78,7 @@ def order(items, by_difficulty=False):
     items = [weighted(i) for i in items]
     if by_difficulty:
         return sorted(items, key=lambda i: (100 * (1 - i["facility"]) if i.get("facility") is not None
-                                            else i["order"], -i["year"]))
+                                            else i.get("order", 50), -i["year"]))
     rated = sorted((i for i in items if i.get("facility") is not None), key=lambda i: -i["facility"])
     rest = sorted((i for i in items if i.get("facility") is None), key=lambda i: -i["year"])
     return rated + rest
@@ -100,10 +112,13 @@ def img(d, cls="pp-img"):
 
 def chip(item):
     if item.get("parts"):
+        rated = [p for p in item["parts"] if p.get("facility") is not None]
+        if not rated:
+            return ""
         chips = "".join(
             f'<span class="band-part">{p["label"]}</span><span class="band band-{band(p["facility"]).lower()}">'
-            f'{band(p["facility"])}</span>' for p in item["parts"])
-        pcts = ", ".join(f'{round(p["facility"] * 100)}%' for p in item["parts"])
+            f'{band(p["facility"])}</span>' for p in rated)
+        pcts = ", ".join(f'{round(p["facility"] * 100)}%' for p in rated)     # in the order of the chips
         return chips + f'<span class="band-note">{pcts} of marks scored in Scotland</span>'
     b = band(item.get("facility"))
     if not b:
@@ -145,7 +160,7 @@ def mc(q, n):
     fbs = "".join(f'<template data-l="{L}">{f}</template>' for L, f in zip(LETTERS, q["fb"]))
     return f'''<article class="q pp-mc" id="{q["id"]}" data-key="{q["key"]}">
           <p class="qno">{n}. {q["ref"]} <span class="marks">({q["marks"]} mark)</span></p>
-          {img(q)}
+          {f'<p class="lead-note">{q["lead"]}</p>' if q.get("lead") else ""}{img(q)}
           <div class="opts pp-opts" role="group" aria-label="Question {n}: choose A to E">{opts}</div>
           <p class="q-fb" aria-live="polite" hidden></p>
           {fbs}
@@ -315,19 +330,21 @@ def label_2021(items):
     return [{**i, "ref": re.sub(r"^2021 (Paper \d)", r"2021 assessment resource, \1", i["ref"])} for i in items]
 
 
-def first_line(d, n_mc, p2s):
+def first_line(d, n_mc, p2s, p2_title):
     steps = ["Start with the warm-up."]
     if d.get("mc"):
         steps.append("Then do the multiple choice.")
     if p2s:
-        steps.append("Finish with the Paper 2 questions on paper.")
+        what = p2_title if p2_title.startswith("Paper") else p2_title[0].lower() + p2_title[1:]
+        steps.append(f"Finish with the {what} on paper.")
     return f'\n      <p class="hint pp-first">{" ".join(steps)}</p>'
 
 
 def page(d):
     by_lesson = d.get("lessons")
     c = {**COURSE, **d.get("course", {})}
-    on = c["name"] in AUDIT_2027
+    on = audit(d, c)
+    p2_title = d.get("p2_title", c["p2_title"])
     warm, mcs = order(d.get("warmup_mc", []), on), order(d.get("mc", []), on)
     p2s = [i for x in by_lesson for i in order(x["paper2"], on)] if by_lesson else order(d["paper2"], on)
     warm_p2 = order(d.get("warmup_p2", []), on)
@@ -377,7 +394,7 @@ def page(d):
         f'\n        <a class="top-pill" href="{d["deck"]["href"]}#page={x["slide"]}" target="_blank" rel="noopener" '
         f'aria-label="Worked example, {esc(x["ref"])}, slide {x["slide"]}. PDF, opens in a new tab">Worked example: slide {x["slide"]}</a>'
         for x in d.get("examples", []))
-    first = first_line(d, n_mc, p2s) if on else ""
+    first = first_line(d, n_mc, p2s, p2_title) if on else ""
     cloze_hint = '\n        <p class="hint">Choose a word for each gap. Then press Check.</p>' if on else ""
     descr = f'\ndescription: {json.dumps(d["description"], ensure_ascii=False)}' if on else ""
     mc_section = f'''
@@ -397,25 +414,41 @@ def page(d):
       <div class="pp-list">
         {warm_html}
       </div>''' if warm_html else ""
+    link_pills = "".join(f'{chr(10)}        <a class="top-pill" href="{x["href"]}"{" target=" + chr(34) + "_blank" + chr(34) + " rel=" + chr(34) + "noopener" + chr(34) if x.get("new_tab", True) else ""} aria-label="{esc(x["aria"])}">{x["label"]}</a>' for x in d.get("links", []))
+    # a page with no deck and no links (a no-deck key area, a skills page) has no pill row
+    top_pills = f'''
+      <div class="top-pills">
+        {deck_pills}{examples}{link_pills}
+      </div>''' if deck_pills or examples or link_pills else ""
     intro_html = lesson_intro(d) if by_lesson else f'''<section class="panel" id="intro" aria-labelledby="intro-title">
       <h2 id="intro-title">What this page practises</h2>
-      <ul class="ican">{ican}</ul>{first}
-      <div class="top-pills">
-        {deck_pills}{examples}{"".join(f'{chr(10)}        <a class="top-pill" href="{x["href"]}"{" target=" + chr(34) + "_blank" + chr(34) + " rel=" + chr(34) + "noopener" + chr(34) if x.get("new_tab", True) else ""} aria-label="{esc(x["aria"])}">{x["label"]}</a>' for x in d.get("links", []))}
-      </div>
+      <ul class="ican">{ican}</ul>{first}{top_pills}
     </section>'''
-    body_html = lesson_sections(d) if by_lesson else f'''    <section class="panel" id="paper2" aria-labelledby="p2-title">
-      <h2 id="p2-title">{c["p2_title"]}</h2>
-      <p class="hint{"" if p2s else " p2-note"}">{p2_hint}</p>{f'{chr(10)}      <p class="p2-tip">{d["p2_tip"]}</p>' if d.get("p2_tip") else ""}
-      <div class="pp-list">
-        {p2_html}
-      </div>
+    # "guidance" (skills pages): one panel above the written questions, e.g. how a 3 mark open-ended answer is
+    # marked. An HTML string, or {"title": ..., "html": ...}.
+    g = d.get("guidance")
+    if isinstance(g, str):
+        g = {"html": g}
+    guidance = f'''    <section class="panel" id="guidance" aria-labelledby="guide-title">
+      <h2 id="guide-title">{g.get("title", "How these questions are marked")}</h2>
+      <div class="pp-guidance">{g["html"]}</div>
     </section>
+
+''' if g else ""
+    # Keep going: no panel when there is nothing to link to (new pages carry no outside links)
+    more_section = f'''
 
     <section class="panel" id="more" aria-labelledby="more-title">
       <h2 id="more-title">Keep going</h2>
       <ul class="more-list">{more}</ul>
-    </section>'''
+    </section>''' if more else ""
+    body_html = lesson_sections(d) if by_lesson else f'''    <section class="panel" id="paper2" aria-labelledby="p2-title">
+      <h2 id="p2-title">{p2_title}</h2>
+      <p class="hint{"" if p2s else " p2-note"}">{p2_hint}</p>{f'{chr(10)}      <p class="p2-tip">{d["p2_tip"]}</p>' if d.get("p2_tip") else ""}
+      <div class="pp-list">
+        {p2_html}
+      </div>
+    </section>{more_section}'''
     css_v = "pp-20261222" if by_lesson else "pp-20261222h" if on else "pp-20261124s3"
     return f'''---
 layout: none
@@ -462,7 +495,7 @@ search_keywords: {json.dumps(d["search_keywords"], ensure_ascii=False)}{descr}
       {cloze(d["cloze"], cloze_hint)}{warm_list}
     </section>
 {check_section(d)}{mc_section}{errors_section}
-{body_html}{xb_html}{booklet_answers(d)}
+{guidance}{body_html}{xb_html}{booklet_answers(d)}
 
     <section class="pp-answers" aria-labelledby="ans-title">
       <h2 id="ans-title">Answers</h2>
@@ -478,14 +511,288 @@ search_keywords: {json.dumps(d["search_keywords"], ensure_ascii=False)}{descr}
 '''
 
 
+# ---- Question tool (job brief 5; 23 Dec 2026) ----
+# tool/<course key>.json: the course's name, units, skills and data sheets, plus the key area of each page
+# that existed before the tool ("pages") and the per-part marks of their items ("items"), since those specs
+# are never edited. A new spec names its course and key area (or skill) itself, in "tool".
+# With "on": true the full run writes assets/data/question-practice/<course key>.json and the tool page.
+# The data file holds what the page already shows and nothing else: no boxes, no bank columns.
+TOOL_DIR = HERE / "tool"
+DATA_DIR = "assets/data/question-practice"
+ITEM_LISTS = ("warmup_mc", "mc", "warmup_p2", "paper2")
+
+
+def load_spec(i):
+    d = json.loads((HERE / "src" / f"{i}.json").read_text(encoding="utf-8"))
+    d["_id"] = i
+    return d
+
+
+def load_tools():
+    return {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(TOOL_DIR.glob("*.json"))}
+
+
+def spec_items(d):
+    """(kind, item) for every question on the page, in the spec's own order."""
+    out = [("mc" if k.endswith("mc") else "written", i) for k in ITEM_LISTS for i in d.get(k) or []]
+    out += [("written", i) for x in d.get("lessons") or [] for i in x.get("paper2") or []]
+    return out
+
+
+def original(i):
+    """The teacher's own questions (rule 99a) never go into the question tool."""
+    ref = i.get("ref", "")
+    return ((i.get("text") and not (i.get("img") or i.get("pieces"))) or not i.get("year")
+            or "ORIGINAL" in ref or "not from an exam paper" in ref)
+
+
+def first_img(x):
+    return x.get("img") or (x.get("pieces") or [{}])[0].get("img")
+
+
+def check_spec(d, tools):
+    """Mistakes that would spoil a page or the question tool. Returns messages; the run stops on any."""
+    sid, errs = d["_id"], []
+    c = {**COURSE, **d.get("course", {})}
+    new = bool(d.get("audit"))
+    tool = d.get("tool")
+    if new and not tool:
+        errs.append('"audit": true but no "tool" block (course and key area, or course and skill)')
+    if tool:
+        cfg = tools.get(tool.get("course"))
+        if cfg is None:
+            errs.append(f'tool.course "{tool.get("course")}" has no tools/generators/practice-pages/tool/<course>.json')
+        elif not (tool.get("skill") or (tool.get("ka") and tool.get("unit"))):
+            errs.append('"tool" needs "unit" and "ka" (key-area page) or "skill" (skills page)')
+        elif tool.get("skill") and tool["skill"] not in [x["id"] for x in cfg.get("skills", [])]:
+            errs.append(f'tool.skill "{tool["skill"]}" is not in tool/{tool["course"]}.json "skills"')
+        elif tool.get("unit") and tool["unit"] not in [x["id"] for x in cfg.get("units", [])]:
+            errs.append(f'tool.unit "{tool["unit"]}" is not in tool/{tool["course"]}.json "units"')
+    seen = set()
+    for kind, i in spec_items(d):
+        iid = i.get("id", "?")
+        if iid in seen:
+            errs.append(f"{iid}: the id is used twice on the page")
+        seen.add(iid)
+        if kind == "mc":
+            fb, key = i.get("fb") or [], i.get("key")
+            if len(fb) != 5:
+                errs.append(f'{iid}: {len(fb)} "fb" lines; the page draws A to E, so it needs 5')
+            if key not in tuple(LETTERS):
+                errs.append(f'{iid}: key "{key}" is not one of A to E')
+            elif len(fb) == 5 and not strip_tags(fb[LETTERS.index(key)]).lstrip().startswith("Right."):
+                errs.append(f'{iid}: the feedback for the key ({key}) must start "Right."')
+        parts = i.get("parts")
+        if parts and new:
+            total = sum(x.get("marks", 0) for x in parts)
+            if total != i.get("marks"):
+                errs.append(f'{iid}: the parts add up to {total} marks but "marks" is {i.get("marks")}')
+        if new and kind == "written" and not original(i) and not parts:
+            errs.append(f'{iid}: a written item on a new page needs "parts" (label, marks, facility or null)')
+    return [f"src/{sid}.json: {e}" for e in errs]
+
+
+def check_all(specs, tools):
+    errs = [e for d in specs for e in check_spec(d, tools)]
+    for field, what in (("store", "store prefix"), ("out", "out path")):
+        used = {}
+        for d in specs:
+            used.setdefault(d.get(field), []).append(d["_id"])
+        for k, cfg in tools.items():
+            if field == "out" and cfg.get("out"):
+                used.setdefault(cfg["out"], []).append(f"tool/{k}")
+        errs += [f'{what} "{v}" is used by {" and ".join(ids)}' for v, ids in sorted(used.items(), key=str) if len(ids) > 1]
+    # One id, one question. Pages older than the tool may show the same question from two cuts of the paper
+    # (same ref and marks: the first copy is used) or two halves of it under one id (tool/<course>.json
+    # "rename" gives the second its own id in the pool). A new page gets neither allowance.
+    imgs = {}
+    for d in specs:
+        for kind, i in spec_items(d):
+            if not original(i):
+                iid = pool_id(tools, d["_id"], i["id"])
+                imgs.setdefault(iid, {}).setdefault(first_img(i), []).append((d, i))
+    for iid, by in sorted(imgs.items()):
+        uses = [u for us in by.values() for u in us]
+        same = len({(i.get("ref"), i.get("marks")) for d, i in uses}) == 1
+        if len(by) > 1 and (any(d.get("audit") for d, i in uses) or not same):
+            where = "; ".join(f'{path} ({", ".join(d["_id"] for d, i in us)})' for path, us in sorted(by.items(), key=str))
+            errs.append(f"item id {iid} is used with different crops: {where}. Same crop, or a different id")
+    for k, cfg in tools.items():
+        ids = {d["_id"] for d in specs}
+        errs += [f'tool/{k}.json "pages": no spec called {x}' for x in sorted(cfg.get("pages", {})) if x not in ids]
+    return errs
+
+
+def pool_id(tools, sid, iid):
+    for cfg in tools.values():
+        if iid in cfg.get("rename", {}).get(sid, {}):
+            return cfg["rename"][sid][iid]
+    return iid
+
+
+def pic(x):
+    out = {k: x[k] for k in ("img", "w", "h", "minw", "alt") if k in x}
+    if x.get("pieces"):
+        out["pieces"] = [{k: p[k] for k in ("img", "w", "h")} for p in x["pieces"]]
+    return out
+
+
+def tool_data(key, cfg, specs):
+    """The course's pool: every official item on its practice and skills pages, once each. The key-area
+    page's copy wins (it gives the page and the key area); a skills page adds its skill."""
+    units = [u["id"] for u in cfg.get("units", [])]
+    skill_ids = [x["id"] for x in cfg.get("skills", [])]
+    code_skill = {code: x["id"] for x in cfg.get("skills", []) for code in x.get("codes", [])}
+    pages = []                                # (is a skills page, spec id, spec, tag)
+    for d in specs:
+        t = d.get("tool") if d.get("tool", {}).get("course") == key else cfg.get("pages", {}).get(d["_id"])
+        if t:
+            pages.append((1 if t.get("skill") else 0, d["_id"], d, t))
+    pages.sort(key=lambda x: (x[0], x[1]))
+    kas, items, errs, unsplit = {}, {}, [], []
+    for is_skill, sid, d, t in pages:
+        url = "/" + d["out"]
+        on = audit(d, {**COURSE, **d.get("course", {})})
+        if not is_skill and t["ka"] not in kas:
+            if t.get("unit") not in units:
+                errs.append(f'src/{sid}.json: unit "{t.get("unit")}" is not in tool/{key}.json "units"')
+            kas[t["ka"]] = {"id": t["ka"], "unit": t.get("unit", ""), "name": t.get("ka_name", t["ka"]), "page": url}
+        for kind, i in spec_items(d):
+            if original(i):
+                continue
+            pid = cfg.get("rename", {}).get(sid, {}).get(i["id"], i["id"])
+            extra = cfg.get("items", {}).get(pid, {})
+            # bank skill codes become the course's skill ids; a code no skill takes is left out of the data file
+            tags = [code_skill.get(x, x) for x in extra.get("skills", i.get("skills", []))]
+            tags = [x for x in tags if x in skill_ids]
+            if is_skill:
+                tags.append(t["skill"])
+            if pid in items:
+                e = items[pid]
+                e["skills"] += [x for x in tags if x not in e["skills"]]
+                e["a"] = e["a"] or bool(extra.get("a", i.get("a", False)))
+                continue
+            if on:
+                i = label_2021([i])[0]
+            parts = extra.get("parts") or i.get("parts")
+            if extra.get("parts") and sum(x["marks"] for x in parts) != i["marks"]:
+                errs.append(f'{pid}: the parts in tool/{key}.json add up to {sum(x["marks"] for x in parts)} marks, the item has {i["marks"]}')
+            if not parts or sum(x.get("marks", 0) for x in parts) != i["marks"]:
+                parts = [{"label": "whole question", "marks": i["marks"]}]   # an older item with no full list of parts
+                if kind == "written" and i["marks"] > 1:
+                    unsplit.append(pid)
+            e = {"id": pid, "type": kind, "ref": i["ref"], "year": i["year"], "marks": i["marks"],
+                 "unit": i.get("unit", "") if is_skill else t.get("unit", ""),
+                 "ka": i.get("ka", "") if is_skill else t["ka"],
+                 "skills": tags, "a": bool(extra.get("a", i.get("a", False))),
+                 "page": f'{url}#{i["id"]}', "q": pic(i)}
+            if i.get("lead"):
+                e["lead"] = i["lead"]
+            if kind == "mc":
+                e["key"], e["fb"] = i["key"], list(i["fb"])
+            if i.get("mi"):
+                e["mi"] = pic(i["mi"])
+            if i.get("mi_note"):
+                e["mi_note"] = i["mi_note"]
+            e["parts"] = [{"label": x["label"], "marks": x["marks"]} for x in parts]
+            items[pid] = e
+    # key areas in course order: "ka_order" where the config gives one, then unit by unit as first met
+    given = cfg.get("ka_order", [])
+    met = list(kas)
+    rank = lambda k: (given.index(k) if k in given else len(given),
+                      units.index(kas[k]["unit"]) if kas[k]["unit"] in units else len(units), met.index(k))
+    ka_list = [kas[k] for k in sorted(kas, key=rank)]
+    place = {k["id"]: n for n, k in enumerate(ka_list)}
+    for e in items.values():
+        if e["ka"] and e["ka"] not in place:
+            errs.append(f'{e["id"]}: key area "{e["ka"]}" has no key-area page in {key}')
+        e["skills"] = sorted(set(e["skills"]), key=lambda x: (skill_ids.index(x) if x in skill_ids else len(skill_ids), x))
+    pool = sorted(items.values(), key=lambda e: (place.get(e["ka"], len(place)), e["type"], e["id"]))
+    data = {"course": key, "name": cfg["name"], "ns": cfg["ns"], "badge": cfg["badge"],
+            "units": [{"id": u["id"], "name": u["name"]} for u in cfg.get("units", [])],
+            "key_areas": ka_list,
+            "skills": [{"id": x["id"], "name": x["name"]} for x in cfg.get("skills", [])],
+            "sheets": cfg.get("sheets", []), "items": pool}
+    if unsplit:                               # not in the data file: for the person switching the course on
+        print(f'tool/{key}.json: {len(unsplit)} written question(s) of more than 1 mark have no parts in their spec or in '
+              f'"items", so the tool marks each as a whole question: {", ".join(unsplit)}', file=sys.stderr)
+    return data, errs
+
+
+def dump(data):
+    """Stable JSON, one unit, key area, skill, sheet or question to a line, so a change reads as a short diff."""
+    one = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+    rows = []
+    for k, v in data.items():
+        if isinstance(v, list):
+            inner = ",\n".join("  " + one(x) for x in v)
+            rows.append(f' {one(k)}: [\n{inner}\n ]' if v else f' {one(k)}: []')
+        else:
+            rows.append(f' {one(k)}: {one(v)}')
+    return "{\n" + ",\n".join(rows) + "\n}\n"
+
+
+def write_tools(specs, tools):
+    """Data file and tool page for every course that is switched on."""
+    live = {k: cfg for k, cfg in tools.items() if cfg.get("on")}
+    if not live:
+        return
+    built, errs = {}, []
+    for k, cfg in live.items():
+        built[k], e = tool_data(k, cfg, specs)
+        errs += e
+        if not built[k]["items"]:
+            errs.append(f"tool/{k}.json is on but the course has no official item on any page")
+    stop(errs)
+    sys.dont_write_bytecode = True         # no __pycache__ beside the generator: regen_all --check wants a clean tree
+    sys.path.insert(0, str(HERE))
+    from tool_page import tool_page        # the question-tool page; only needed once a course is on
+    for k, cfg in live.items():
+        data = built[k]
+        text = dump(data)
+        f = REPO / DATA_DIR / f"{k}.json"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text, encoding="utf-8")
+        print(f.relative_to(REPO))
+        its = data["items"]
+        summary = {"course": k, "data": f"/{DATA_DIR}/{k}.json",
+                   "v": hashlib.sha1(text.encode("utf-8")).hexdigest()[:10],
+                   "items": len(its), "mc": sum(1 for x in its if x["type"] == "mc"),
+                   "written": sum(1 for x in its if x["type"] == "written"),
+                   "marks": sum(x["marks"] for x in its), "a_items": sum(1 for x in its if x["a"]),
+                   "units": len(data["units"]), "key_areas": len(data["key_areas"]), "skills": len(data["skills"])}
+        out = REPO / cfg["out"]
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(tool_page({**cfg, "key": k}, summary), encoding="utf-8")
+        print(out.relative_to(REPO))
+
+
+def stop(errs):
+    if errs:
+        print("practice-pages/build.py: nothing more written, fix these first:", file=sys.stderr)
+        for e in errs:
+            print("  " + e, file=sys.stderr)
+        sys.exit(1)
+
+
 def main():
-    ids = sys.argv[1:] or sorted(p.stem for p in (HERE / "src").glob("*.json"))
-    for i in ids:
-        d = json.loads((HERE / "src" / f"{i}.json").read_text(encoding="utf-8"))
-        d["_id"] = i
+    args = [a for a in sys.argv[1:] if a != "--tool"]
+    tool_only = "--tool" in sys.argv[1:]
+    every = sorted(p.stem for p in (HERE / "src").glob("*.json"))
+    tools = load_tools()
+    if args:                               # named pages only: their own checks, no question tool files
+        specs = [load_spec(i) for i in args]
+        stop([e for d in specs for e in check_spec(d, tools)])
+    else:
+        specs = [load_spec(i) for i in every]
+        stop(check_all(specs, tools))
+    for d in [] if tool_only else specs:
         out = REPO / d["out"]
+        out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(page(d), encoding="utf-8")
         print(out.relative_to(REPO))
+    if not args:
+        write_tools(specs, tools)
 
 
 if __name__ == "__main__":

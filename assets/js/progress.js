@@ -78,7 +78,7 @@
   /* ---------- storage (private-mode safe, v2 + migration) ---------- */
   function blank() {
     return { v: SCHEMA, badges: {}, challenges: {}, pageDone: {},
-      points: 0, streak: 0, bestStreak: 0 };
+      points: 0, streak: 0, bestStreak: 0, counters: {} };
   }
   function normalize(d) {
     if (!d.challenges) { d.challenges = {}; }
@@ -86,6 +86,7 @@
     if (typeof d.points !== "number") { d.points = 0; }
     if (typeof d.streak !== "number") { d.streak = 0; }
     if (typeof d.bestStreak !== "number") { d.bestStreak = 0; }
+    if (!d.counters || typeof d.counters !== "object") { d.counters = {}; }   /* saves from before counters */
     d.v = SCHEMA;
     return d;
   }
@@ -286,6 +287,34 @@
     save(data);
     refreshAll();
   }
+  /* ---------- public API: counters ----------
+     A named whole-number tally kept in the subject's own key, for a fact the badge and challenge
+     records cannot hold (the question tool: marks' worth of questions attempted, a list cleared).
+     count(name)            adds 1
+     count(name, n)         adds n
+     count(name, n, {to:1}) raises the tally to n; it never lowers it (a high-water mark or a flag)
+     Achievement tests read them as data.counters[name]. Counters earn no points and move no streak.
+     Returns the tally (0 when the engine is not set up or the name is empty). */
+  function count(name, n, opts) {
+    if (!KEY || !name) { return 0; }
+    name = String(name);
+    n = Math.floor(Number(n === undefined ? 1 : n) || 0);
+    var data = load();
+    var had = Number(data.counters[name]) || 0;
+    var now = opts && opts.to ? Math.max(had, n) : had + Math.max(0, n);
+    if (now === had) { return had; }
+    data.counters[name] = now;
+    var newAch = recomputeAchievements(data);
+    save(data);
+    refreshAll();
+    newAch.forEach(function (a) { toast(a); });
+    return now;
+  }
+  function counter(name) {
+    if (!KEY) { return 0; }
+    return Number(load().counters[String(name)]) || 0;
+  }
+
   function rank() {
     var pts = load().points || 0;
     var name = "", at = 0, next = null;
@@ -1049,6 +1078,18 @@
       dialogEl.appendChild(off);
     }
 
+    /* trophies (ach entries marked trophy: true, from Progress.practiceTrophies) are a row at the top */
+    var trophies = data.achievements.filter(function (x) { return x.def.trophy; });
+    var others = data.achievements.filter(function (x) { return !x.def.trophy; });
+    if (trophies.length) {
+      dialogEl.appendChild(sectionTitle("Trophies",
+        "For finishing practice pages and for what you do in question practice."));
+      var trGrid = document.createElement("div");
+      trGrid.className = "prog-grid";
+      trophies.forEach(function (x) { trGrid.appendChild(badgeCard(x.def, x.state, true)); });
+      dialogEl.appendChild(trGrid);
+    }
+
     dialogEl.appendChild(sectionTitle("Topic badges",
       "Master each interactive to earn its badge — tap one to go to its page."));
     var tGrid = document.createElement("div");
@@ -1056,12 +1097,12 @@
     data.topic.forEach(function (b) { tGrid.appendChild(badgeCard(b.def, b.state, false)); });
     dialogEl.appendChild(tGrid);
 
-    if (data.achievements.length) {
+    if (others.length) {
       dialogEl.appendChild(sectionTitle("Achievement badges",
         "Extra rewards that unlock automatically as you go."));
       var aGrid = document.createElement("div");
       aGrid.className = "prog-grid";
-      data.achievements.forEach(function (b) { aGrid.appendChild(badgeCard(b.def, b.state, true)); });
+      others.forEach(function (b) { aGrid.appendChild(badgeCard(b.def, b.state, true)); });
       dialogEl.appendChild(aGrid);
     }
 
@@ -1142,6 +1183,8 @@
     complete: complete,
     addPoints: addPoints,
     miss: miss,
+    count: count,
+    counter: counter,
     rank: rank,
     get: get,
     all: all,
@@ -1167,4 +1210,126 @@
   window.Progress = Progress;
   /* transitional alias so mid-migration electronics calls keep working */
   if (!window.ElProgress) { window.ElProgress = Progress; }
+})();
+
+/* ============================================================
+   Practice trophies: the "ach" entries a course's config adds for its practice pages, skills
+   pages and question tool (tools/build-guides/practice-pages-job.md, section 5a). It lives in
+   the engine file so every page that loads a course config has it, with no extra script tag.
+
+   In the config, before Progress.init (guarded: a device may still hold an older copy of this file
+   in its cache, and the config must not throw there):
+     var TROPHIES = !window.Progress.practiceTrophies ? [] : window.Progress.practiceTrophies({
+       course: "Higher Physics",
+       units: [ { id: "elec", name: "Electricity", badges: ["hp-e1p", "hp-e2p"] }, ... ],  // practice-page badge ids
+       skills: [ { id: "unc", name: "Uncertainties", badge: "hp-sk-unc" }, ... ],          // skills-page badge ids
+       tool: "hp-qtool",                 // the question tool's scored badge id
+       milestones: [50, 200, 500, 1000], // marks' worth attempted in the tool
+       poolMarks: 640,                   // optional: milestones above this are left out
+       hasAType: true,                   // false where the course has no A-type data
+       hasMc: true                       // false where the course has no multiple choice (no band-climb trophy)
+     });
+     ... ach: ACH.concat(TROPHIES)
+
+   Every test is pure, over (badges, data): it reads earned badges and the counters the question
+   tool keeps through Progress.count (data.counters). Nothing here stores a trophy as truth.
+   Counters the tool writes (prefix "qp-" unless opts.counters is given):
+     qp-marks             marks' worth of official questions attempted (each question once)
+     qp-mistakes-cleared  1 once every mistake has been put right (multiple choice) or tried and marked again (written)
+     qp-ka-all            1 once every key area in the tool has been practised
+     qp-band-climb        1 once a key area's multiple choice has gone from the lowest band to the top band
+   None of them depends on the size of a mark a pupil gives their own written answer.
+     qp-atype-set         1 once a set of A-type questions has been completed
+   ============================================================ */
+(function () {
+  "use strict";
+
+  function unlocked(b, ids) {
+    return ids.length > 0 && ids.every(function (id) { return b[id] && b[id].unlocked; });
+  }
+  function slug(s) {
+    return String(s).toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  function badgeIds(list) {
+    return (list || []).map(function (x) { return typeof x === "string" ? x : x.badge; }).filter(Boolean);
+  }
+
+  window.Progress.practiceTrophies = function (opts) {
+    opts = opts || {};
+    var pre = opts.prefix || "tr";           /* trophy ids: tr-unit-<unit>, tr-marks-50, ... */
+    var cn = opts.counters || "qp";          /* counter names the tool writes */
+    var course = opts.course ? opts.course + ": " : "";
+    var out = [];
+    function counter(data, name) {
+      return (data && data.counters && Number(data.counters[cn + "-" + name])) || 0;
+    }
+    function add(id, name, cond, test) {
+      out.push({ id: pre + "-" + id, name: name, cond: cond, test: test, trophy: true });
+    }
+
+    /* Completion: every practice badge in a unit; every unit in the course */
+    var units = (opts.units || []).filter(function (u) { return u.badges && u.badges.length; });
+    var every = [];
+    units.forEach(function (u) {
+      var ids = u.badges.slice();
+      every = every.concat(ids);
+      add("unit-" + (u.id || slug(u.name)), u.name + ": every practice page done",
+        "Earn every practice badge in " + u.name,
+        function (b) { return unlocked(b, ids); });
+    });
+    if (units.length > 1) {
+      add("units-all", course + "every unit's practice pages done",
+        "Earn every practice badge in every unit",
+        function (b) { return unlocked(b, every); });
+    }
+
+    /* Marks milestones: marks' worth of official questions attempted in the question tool */
+    (opts.milestones || []).filter(function (m) {
+      return !(opts.poolMarks > 0) || m <= opts.poolMarks;
+    }).forEach(function (m) {
+      var words = m.toLocaleString ? m.toLocaleString("en-GB") : String(m);
+      add("marks-" + m, words + " marks of questions tried",
+        "Try " + words + " marks' worth of questions in question practice",
+        function (b, data) { return counter(data, "marks") >= m; });
+    });
+
+    /* Skills: each skills page finished; the whole skills section */
+    var skills = (opts.skills || []).map(function (s) {
+      return typeof s === "string" ? { badge: s, name: s } : s;
+    }).filter(function (s) { return s.badge; });
+    if (opts.skillEach !== false) {
+      skills.forEach(function (s) {
+        add("skill-" + (s.id || slug(s.name)), s.name + ": skills page finished",
+          "Earn the " + s.name + " skills badge",
+          function (b) { return unlocked(b, [s.badge]); });
+      });
+    }
+    if (skills.length > 1) {
+      var skillIds = badgeIds(skills);
+      add("skills-all", course + "every skills page finished",
+        "Earn every skills badge",
+        function (b) { return unlocked(b, skillIds); });
+    }
+
+    /* Tool habits */
+    if (opts.tool !== false) {
+      add("mistakes", "Mistakes list cleared",
+        "Go back over every question on your review-my-mistakes list in question practice",
+        function (b, data) { return counter(data, "mistakes-cleared") >= 1; });
+      add("ka-all", "Every key area practised",
+        "Try a question from every key area in question practice",
+        function (b, data) { return counter(data, "ka-all") >= 1; });
+      if (opts.hasMc !== false) {
+        add("band-climb", "Lowest band to top band",
+          "Take a key area's multiple choice from under 50% to 70% or more in question practice",
+          function (b, data) { return counter(data, "band-climb") >= 1; });
+      }
+      if (opts.hasAType) {
+        add("atype-set", "A-type set finished",
+          "Finish a set of A-type questions in question practice",
+          function (b, data) { return counter(data, "atype-set") >= 1; });
+      }
+    }
+    return out;
+  };
 })();

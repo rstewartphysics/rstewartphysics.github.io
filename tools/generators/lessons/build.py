@@ -66,9 +66,14 @@ def extra_row(e):
             </li>'''
 
 
+def as_list(pr):
+    return pr if isinstance(pr, list) else [pr] if pr else []
+
+
 def badges(t):
     ids = [x["badge"] for p in t.get("parts", []) if p.get("practice")
            for x in (p["practice"] if isinstance(p["practice"], list) else [p["practice"]])]
+    ids += [x["badge"] for x in as_list(t.get("practice")) if x.get("badge")]   # a topic with no deck
     ids += [x["badge"] for x in [t.get("topic_page"), t.get("sim"), *t.get("tests", [])] if x and x.get("badge")]
     return " ".join(ids)
 
@@ -81,7 +86,7 @@ def topic_card(c, t):
             <span class="lesson-title"><span class="deck-name">{t["name"]}</span><span class="deck-meta">Coming soon</span></span>
           </div>
         </div>'''
-    parts = t["parts"]
+    parts = t.get("parts", [])
     multi = len(parts) > 1
     rows = [part_row(c, t, p, n, multi) for n, p in enumerate(parts, 1)]
     rows += [extra_row(e) for e in t.get("extras", [])]
@@ -210,13 +215,13 @@ def short_test(label):
     return label.replace("Practice test", "Test")
 
 
-def ui_topic(c, t):
+def ui_topic(c, t, practice_only=False):
     """Teacher, 19 Dec 2026: one line per key area. Several decks or practice pages become numbered pills in their own
     cell; labs, topic pages, tests and sims sit in a More cell on the same line. The old part-row ids (#m-p1, #l-2,
     #pw6-more ...) stay as empty anchors in the row, so every practice page's back link still lands here."""
     tid, name = t["id"], t["name"]
     say = t.get("say") or plain(name)
-    parts = t["parts"]
+    parts = t.get("parts", [])
     rid = tid if c.get("topic_ids") else f"{tid}-slides"
     multi = len(parts) > 1
     slides, answers, practice, anchors = [], [], [], []
@@ -238,17 +243,28 @@ def ui_topic(c, t):
             practice.append((x["href"], label, f"{whox} — practice page", False, "rc-link is-practice"))
             if many:
                 anchors.append(f"{tid}-p{k}")
+    # A key area or skill with no deck (practice pages job, 23 Dec 2026): "parts": [] and the practice page, or
+    # a list of pages, on the topic itself. Same row, same anchors (#<id>-p<k> for a list).
+    tp = t.get("practice")
+    for k, x in enumerate(as_list(tp), 1):
+        many = isinstance(tp, list)
+        label = x["label"].replace("Practice ", "") if many else "Practice"
+        whox = f'{say}, {x["say"].rstrip(",")}' if many else say
+        practice.append((x["href"], label, f"{whox} — practice page", False, "rc-link is-practice"))
+        if many:
+            anchors.append(f"{tid}-p{k}")
     more = [(lab["href"], "Lab", f'Lab sheet: {plain(lab["label"])}', False, "rc-link is-more") for lab in t.get("labs", [])]
     if t.get("sim"):
         s = t["sim"]
         more.append((s["href"], "Simulation", f'{say} — {plain(s["label"]).lower()}', False, "rc-link is-more"))
     more += [(x["href"], x.get("short", "Printouts"), f'{say} — {x["say"]}, PDF. {NEW_TAB}', True, "rc-link is-more")
              for x in t.get("extras", [])]
-    if not any(p.get("practice") for p in parts):        # D5: until the topic has practice pages
-        if t.get("topic_page"):
-            more.append((t["topic_page"]["href"], "Topic page", f"{say} — topic page", False, "rc-link is-more"))
-        more += [(x["href"], short_test(x["label"]), f'{say} — {x["label"].lower()}', False, "rc-link is-more")
-                 for x in t.get("tests", [])]
+    # The topic page and practice tests stay in the row when practice pages arrive (23 Dec 2026): they have no
+    # other way in, and a page nothing links to fails the site audit. To retire one, take it out of the source.
+    if t.get("topic_page"):
+        more.append((t["topic_page"]["href"], "Topic page", f"{say} — topic page", False, "rc-link is-more"))
+    more += [(x["href"], short_test(x["label"]), f'{say} — {x["label"].lower()}', False, "rc-link is-more")
+             for x in t.get("tests", [])]
     if more:
         anchors.append(f"{tid}-more")
     b = badges(t)
@@ -256,6 +272,8 @@ def ui_topic(c, t):
     anc = "".join(f'<span class="rc-anchor" id="{a}"></span>' for a in anchors if a != rid)
     cells = [ui_pills(slides, "Slides", "slides"), ui_pills(answers, "Answers", "answers"),
              ui_pills(practice, "Practice", "practice"), ui_pills(more, "More", "more")]
+    if practice_only:                      # a Skills group: no decks, so no empty Slides and Answers columns
+        cells = [ui_pills(practice, "Practice", "practice")]
     cs = "".join("\n          " + x for x in cells)
     return [f'''<article class="ruled-row is-key" id="{rid}" aria-labelledby="{tid}-name">
           <h3 class="rc-name" id="{tid}-name"{battr}><span>{name}</span>{anc}</h3>{cs}
@@ -267,17 +285,22 @@ def ui_unit(c, u):
     soon = [t["name"] for t in u["topics"] if t.get("soon")]
     table = ""
     if live:
-        rows = [r for t in live for r in ui_topic(c, t)]
+        only = bool(u.get("practice_only"))
+        rows = [r for t in live for r in ui_topic(c, t, only)]
         if u.get("unit_links"):               # Higher H1: one links row for the whole unit, under its topics
             who = u.get("say") or plain(u["title"])
             rows.append(ui_more(u["id"], [(x["href"], x["label"], f'{who} — {x["label"].lower()}', x.get("badge", ""),
                                            "Whole unit" if i == 0 else "") for i, x in enumerate(u["unit_links"])],
                                 " is-unit"))
         rows = "\n        ".join(rows)
+        head = ('<div class="ruled-row ruled-head" aria-hidden="true"><span>Topic</span><span class="rc-c">Slides</span>'
+                '<span class="rc-c">Answers</span><span class="rc-c">Practice</span><span class="rc-c">More</span></div>')
+        if only:
+            head = f'<div class="ruled-row ruled-head" aria-hidden="true"><span>{u.get("head", "Skill")}</span><span class="rc-c">Practice</span></div>'
         table = f'''
 
       <div class="ruled is-decks {c.get("table_class", "is-lessons-ah")}">
-        <div class="ruled-row ruled-head" aria-hidden="true"><span>Topic</span><span class="rc-c">Slides</span><span class="rc-c">Answers</span><span class="rc-c">Practice</span><span class="rc-c">More</span></div>
+        {head}
         {rows}
       </div>'''
     later = ""
