@@ -40,11 +40,13 @@
     { at: 50, id: "low", label: "50 to 59%" },
     { at: 0, id: "under", label: "under 50%" }
   ];
-  var BAND_MIN_MARKS = 4;             /* a key area is "in the lowest band" only on this many marks tried */
+  var BAND_MIN_MARKS = 4;             /* a key area shows a band, or is "in the lowest band", only on this many marks tried */
   var APP_ID = "mrstewartphysics question practice";
 
   var live = document.getElementById("qpLive");
   var D = null, byId = {}, kaById = {}, unitById = {};
+  var reportHref = "";
+  var OFF_TEXT = "Saving is off in this browser, so your record will not be kept.";
   var rec = null, saveOff = false;
   var filt = { unit: "", ka: "", skill: "", type: "", a: false };
   var run = null;
@@ -141,13 +143,19 @@
   }
   function saveRec() {
     try { window.localStorage.setItem(KEY, JSON.stringify(rec)); }
-    catch (e) { saveOff = true; }
+    catch (e) { saveOff = true; warnOff(); }
+  }
+  /* saving can fail part-way (the device is full): say so on the question, not only on the start screen */
+  function warnOff() {
+    var box = document.getElementById("qpStatus");
+    if (!saveOff || !box || app.querySelector(".qp-warn")) { return; }
+    box.parentNode.insertBefore(el("p", { "class": "qp-warn", role: "status", text: OFF_TEXT }), box);
   }
 
   /* ---------- the pool ---------- */
   function tried(id) { return !!(rec.q[id] && rec.q[id].n); }
-  /* a question whose key area has no page is filed under "Other questions" */
-  var OTHER = "_other";
+  /* a question whose key area has no page is filed under OTHER_NAME */
+  var OTHER = "_other", OTHER_NAME = "Uncertainties and experiments";
   function kaOf(it) { return kaById[it.ka] ? it.ka : OTHER; }
   function matches(it, f) {
     if (f.unit && it.unit !== f.unit) { return false; }
@@ -159,7 +167,7 @@
   }
   function pool(f) { return D.items.filter(function (it) { return matches(it, f || filt); }); }
   function marksOf(items) { return items.reduce(function (s, it) { return s + it.marks; }, 0); }
-  function kaName(id) { return kaById[id] ? kaById[id].name : "Other questions"; }
+  function kaName(id) { return kaById[id] ? kaById[id].name : OTHER_NAME; }
   function mistakes() {
     return D.items.filter(function (it) { var r = rec.q[it.id]; return r && r.n && r.got < r.max; });
   }
@@ -181,7 +189,7 @@
   /* key areas that hold questions, in the data file's order, with any untagged questions last */
   function kaList() {
     var out = (D.key_areas || []).filter(function (k) { return kaStats(k.id).total > 0; });
-    if (D.items.some(function (it) { return !kaById[it.ka]; })) { out.push({ id: OTHER, unit: "", name: "Other questions" }); }
+    if (D.items.some(function (it) { return !kaById[it.ka]; })) { out.push({ id: OTHER, unit: "", name: OTHER_NAME }); }
     return out;
   }
 
@@ -282,7 +290,41 @@
   }
 
   /* ---------- views ---------- */
+  /* a report sent from a question says which question it is about */
+  function reportAbout(ref) {
+    var a = document.querySelector(".feedback-btn");
+    if (!a) { return; }
+    if (!reportHref) { reportHref = a.getAttribute("href"); }
+    a.setAttribute("href", reportHref + (ref ? encodeURIComponent(": " + ref) : ""));
+  }
+  /* a long question looks complete when it ends at the edge of its box: say there is more, and go to it.
+     On a phone the box is wider than the screen instead, so the cue is about swiping sideways. */
+  function scrollCue(frame) {
+    var more = btn("More below ↓", function () {
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      frame.scrollBy({ top: frame.clientHeight * 0.8, behavior: reduce ? "auto" : "smooth" });
+    }, "qp-small", { id: "qpMore", tabindex: "-1", "aria-hidden": "true" });
+    var hold = el("div", { "class": "qp-more", hidden: true }, [more]);
+    var side = el("p", { "class": "qp-sideways", id: "qpSideways", hidden: true, text: "Swipe sideways to see the full width →" });
+    frame.appendChild(hold);
+    frame.insertBefore(side, frame.firstChild);
+    function paint() {
+      hold.hidden = !wide() || frame.scrollHeight - frame.clientHeight - frame.scrollTop < 24;
+      if (frame.scrollLeft > 30) { frame.setAttribute("data-swiped", "1"); }
+      var w = !wide() && frame.scrollWidth - frame.clientWidth > 24 && !frame.hasAttribute("data-swiped");
+      if (side.hidden === w) { side.hidden = !w; }
+    }
+    frame.addEventListener("scroll", paint, { passive: true });
+    if (window.ResizeObserver) {
+      var ro = new window.ResizeObserver(paint);
+      ro.observe(frame);
+      [].forEach.call(frame.children, function (c) { if (c !== hold && c !== side) { ro.observe(c); } });
+    }
+    paint();
+  }
+
   function clear() {
+    reportAbout("");
     document.body.classList.remove("qp-running");
     sheetsOpen = false;
     while (app.firstChild) { app.removeChild(app.firstChild); }
@@ -386,7 +428,7 @@
       el("p", { "class": "qp-stat", id: "qpStat", text: triedN
         ? "Tried " + triedN + " of " + plural(all.length, "question") + ". Latest marks: " + got + " of " + max + " (" + pct(got, max) + "%)."
         : "Nothing tried yet. " + plural(all.length, "question") + " to go." }),
-      saveOff ? el("p", { "class": "qp-warn", text: "Saving is off in this browser, so your record will not be kept." }) : null,
+      saveOff ? el("p", { "class": "qp-warn", text: OFF_TEXT }) : null,
       el("div", { "class": "qp-links" }, [
         ms.length ? btn("Review my mistakes (" + ms.length + ")", startMistakes, "", { id: "qpMistakes" }) : null,
         btn("Strengths map", strengths, "", { id: "qpMap" }),
@@ -537,8 +579,11 @@
     ]);
     var sheets = hasSheets ? sheetsPanel() : null;
     app.appendChild(el("div", { "class": "qp-stage", "data-qp-item": it.id, "data-qp-type": it.type }, [frame, side, sheets]));
+    warnOff();
     window.scrollTo(0, 0);
     fitStage();
+    scrollCue(frame);
+    reportAbout(it.ref);
     focusHead();
   }
 
@@ -802,16 +847,17 @@
     var body = [
       el("ul", { "class": "qp-legend", "aria-label": "Bands" }, BANDS.map(function (b) {
         return el("li", { "class": "qp-band-" + b.id, text: b.label });
-      }).concat([el("li", { "class": "qp-band-none", text: "not tried" })]))
+      }).concat([el("li", { "class": "qp-band-none", text: "fewer than " + BAND_MIN_MARKS + " marks tried" })]))
     ];
     groups.forEach(function (g) {
       if (groups.length > 1) { body.push(el("h3", { "class": "qp-h3", text: g.unit.name })); }
       body.push(el("div", { "class": "qp-map" }, g.kas.map(function (k) {
         var s = kaStats(k.id);
-        var b = s.tried ? bandOf(s.pct) : null;
+        /* one right answer is not a strength: the score shows, but no band colour until enough marks are tried */
+        var b = s.max >= BAND_MIN_MARKS ? bandOf(s.pct) : null;
         var items = D.items.filter(function (it) { return kaOf(it) === k.id; });
         return el("button", { type: "button", "class": "qp-tile qp-band-" + (b ? b.id : "none"), "data-ka": k.id,
-          "aria-label": k.name + ": " + (s.tried ? s.pct + "%, " + s.got + " of " + s.max + " marks, band " + b.label : "not tried yet") + ". Start a set on this key area.",
+          "aria-label": k.name + ": " + (s.tried ? s.pct + "%, " + s.got + " of " + s.max + " marks" + (b ? ", band " + b.label : ", too few marks tried for a band") : "not tried yet") + ". Start a set on this key area.",
           on: { click: function () { startSet(items, 10, "ka", k.name); } } }, [
           el("span", { "class": "qp-tilename", text: k.name }),
           el("span", { "class": "qp-tilepct", text: s.tried ? s.pct + "%" : "Not tried" }),
@@ -935,6 +981,15 @@
       var b = app.querySelector('.qp-opt[data-l="' + L + '"]');
       if (b) { e.preventDefault(); b.focus(); b.click(); }
     }
+  });
+  /* the tool open in two tabs: take in what the other tab saved, or the next answer here would overwrite it */
+  window.addEventListener("storage", function (e) {
+    if (e.key !== KEY || !e.newValue || !rec || !D) { return; }
+    var mine = rec.cur, other;
+    try { other = tidy(JSON.parse(e.newValue)); } catch (err) { return; }
+    rec = other;
+    rec.cur = run && !run.review && !run.over ? run : mine;
+    if (document.hidden && document.getElementById("qpRandom")) { home(); }
   });
   window.addEventListener("resize", fitStage);
   window.addEventListener("orientationchange", fitStage);

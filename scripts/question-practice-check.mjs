@@ -23,7 +23,7 @@
 //   - the backup file holds the tool's record and the course's progress key
 //   - the strengths map, the ask-my-teacher list and the sheets panel (where the course has sheets) open
 // and, dark and at a phone's width (390), that the page loads, a question shows and nothing
-// scrolls sideways. With no course switched on it says so and passes.
+// scrolls sideways, and on the phone that a swipe on the question scrolls the page. With no course switched on it says so and passes.
 //
 // QP_CHROMIUM=/path/to/chrome uses that browser (a machine whose Playwright browser is another build).
 
@@ -366,6 +366,39 @@ for (const course of courses) {
       await v.page.click('[data-size="10"]');
       if (await v.page.isVisible("#qpShow")) await v.page.click("#qpShow");
       await wide("question");
+      if (view.name === "phone") {
+        /* a finger on the question itself must move the page */
+        await v.page.evaluate(() => window.scrollTo(0, 0));
+        const b = await (await v.page.$("#qpFrame")).boundingBox();
+        const x = 150, y0 = Math.min(b.y + b.height - 20, 780), touch = await v.ctx.newCDPSession(v.page);
+        await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: y0 }] });
+        for (let s = 1; s <= 10; s++) {
+          await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y0 - s * 25 }] });
+          await v.page.waitForTimeout(16);
+        }
+        await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await v.page.waitForTimeout(300);
+        if (!(await v.page.evaluate(() => window.scrollY > 0))) bad("[phone] a swipe on the question does not scroll the page");
+      }
+      /* a question that goes on past its box says so: below it on a wide screen, sideways on a phone */
+      await v.page.waitForTimeout(150);
+      const cue = await v.page.evaluate(() => {
+        const f = document.querySelector("#qpFrame"), wide = innerWidth > 960;
+        return { over: wide ? f.scrollHeight - f.clientHeight - f.scrollTop > 24 : f.scrollWidth - f.clientWidth > 24 && f.scrollLeft < 30,
+          shown: !document.querySelector(wide ? ".qp-more" : ".qp-sideways").hidden };
+      });
+      if (cue.over !== cue.shown) bad(`[${view.name}] the "more of this question" cue is ${cue.shown ? "shown with nothing more to see" : "missing"}`);
+      if (view.dark) {
+        /* a second tab saves an answer: this tab's next save must keep it */
+        const two = await v.ctx.newPage(), id = data.items[0].id, key = `qp-${course}-v1`;
+        await two.goto(v.page.url());
+        await two.evaluate(([k, i]) => { const r = JSON.parse(localStorage.getItem(k)); r.q[i] = { n: 7, got: 0, max: 1, at: "2026-01-01" }; localStorage.setItem(k, JSON.stringify(r)); }, [key, id]);
+        await two.close();
+        await v.page.waitForTimeout(150);
+        await v.page.click("#qpAskBtn");
+        const kept = await v.page.evaluate(([k, i]) => ((JSON.parse(localStorage.getItem(k)).q || {})[i] || {}).n, [key, id]);
+        if (kept !== 7) bad("an answer saved in a second tab is overwritten by the first");
+      }
       await v.page.click((await v.page.$("#qpEnd")) ? "#qpEnd" : "#qpNext");
       if (await v.page.$("#qpMap")) await v.page.click("#qpMap");
       await wide("strengths map");

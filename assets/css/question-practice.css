@@ -89,6 +89,11 @@ body .qp-main .qp .qp-h3 { margin: 1rem 0 .4rem; font-size: 1rem; font-weight: 9
 .qp-frame .qp-pan { overflow-x: visible; max-width: none; }
 .qp-img { width: min(max(100%, var(--minw, 550px)), calc(var(--minw, 550px) * 1.43)); max-width: 860px; height: auto; display: block; margin-inline: auto; background: #fff; border-radius: 6px; }
 .qp-piece { border-radius: 0; }
+/* the cue that a question goes on below its box (wide screens) or past the side of it (one column) */
+.qp-more { position: sticky; bottom: 4px; left: 0; height: 0; display: flex; justify-content: center; align-items: flex-end; overflow: visible; pointer-events: none; }
+.qp-more .qp-btn { pointer-events: auto; min-height: 44px; padding-inline: 1.1rem; border-radius: 999px; background: var(--text); color: var(--card); border-color: var(--card); box-shadow: 0 2px 10px rgba(0,0,0,.3); }
+.qp-more[hidden], .qp-sideways[hidden] { display: none; }
+.qp-sideways { position: sticky; left: 0; width: max-content; max-width: 100%; margin: 0 0 .4rem; font-size: .92rem; font-weight: 800; color: var(--muted); }
 .qp-pan > .qp-piece:first-child { border-radius: 6px 6px 0 0; }
 .qp-pan > .qp-piece:last-child { border-radius: 0 0 6px 6px; }
 .qp-lead, .qp-minote { margin: .2rem .2rem .6rem; font-weight: 800; max-width: 70ch; }
@@ -207,10 +212,16 @@ body .qp-main .qp .qp-subhead .qp-h { margin: 0; border: 0; padding: 0; }
 @media (max-width: 960px) {
   .qp-home, .qp-rescols { grid-template-columns: minmax(0, 1fr); }
   .qp-stage, .qp-stage.has-sheets { display: block; min-height: 0; }
-  .qp-frame { height: auto; max-height: none; overflow-x: auto; overflow-y: visible; }
+  /* a swipe up or down on the question moves the page: "contain" would hold it in this box, which has nothing to scroll that way */
+  .qp-frame { height: auto; max-height: none; overflow-x: auto; overflow-y: visible; overscroll-behavior-y: auto; }
   .qp-side { height: auto; margin-top: 10px; overflow: visible; }
   .qp-sidebody { overflow: visible; }
   .qp-stage.has-sheets .qp-side { display: flex; }
+  /* the question starts near the top of the screen: no banner while it is up; the logo and menu sit beside the back link */
+  body.qp-running .band-banner { display: none; }
+  body.qp-running main.qp-main { margin-top: .3rem; }
+  body.qp-running .qp-top { margin: 0 64px .3rem 56px; min-height: 48px; }
+  body.qp-running .qp-main .qp-title { font-size: 1.06rem; }
   /* the badge counter is fixed in the bottom corner: a control brought into view stops above it */
   .qp-opt, .qp-mk, .qp-foot .qp-btn, .qp-tools .qp-btn { scroll-margin-bottom: 72px; }
   /* a full screen over the page, the menu button and the badge counter; Close and Escape leave it */
@@ -221,6 +232,7 @@ body .qp-main .qp .qp-subhead .qp-h { margin: 0; border: 0; padding: 0; }
   .qp-fields { grid-template-columns: minmax(0, 1fr); }
   .qp-card, .qp-sub { padding: .8rem .8rem .9rem; }
   body .qp-main .qp-title { flex-basis: 100%; order: -1; }
+  body.qp-running .qp-main .qp-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
