@@ -199,6 +199,55 @@ result.
 
 ---
 
+## 5a. Progress, badges and trophies (RS, 23 Dec 2026)
+
+Pupils earn progress while they work, through the one engine (`assets/js/progress.js`) and each
+course's config (`assets/js/progress/<ns>.js`). No second system and no fork of the engine: read
+`docs/progress-system-guide.md` and run `/add-progress` for any course not yet on it (N5
+Electronics pages, N5 Physics key-area pages). If the tool needs something the engine cannot do
+from a config (for example a counter of marks attempted), add it to the engine once, as a
+subject-neutral feature, in the tooling step.
+
+**Badges**
+
+- Every key-area practice page and every skills page has its own badge, `unlock:"page"`, as the
+  existing practice pages do ("Finish the gap-fill and get every multiple choice right").
+- The question tool has one scored badge per course, through `Progress.markSeen` / `Progress.record`.
+- Hub tiles and Lessons rows show the earned chips (`data-prog-badges`).
+
+**Points and streak in the question tool (RS: count attempts, not marks)**
+
+- Multiple choice earns by being right; a wrong pick breaks the streak.
+- A written question earns for being attempted and self-marked, whatever marks the pupil gives.
+  Self-given marks never earn points, badges or trophies, so there is no reason to over-mark.
+- The strengths map and results still use the real self-given marks.
+- A question earns points once; repeats update the record but add nothing.
+
+**Trophies (RS: all four groups).** Built as the config's `ach` entries, each derived from the
+record by a pure test, never stored as truth:
+
+| Group | Trophies |
+|---|---|
+| Completion | every practice badge in a unit; every unit in the course |
+| Marks milestones | 50, 200, 500 and 1,000 marks' worth of official questions attempted in the tool |
+| Skills | each skills page finished; the whole skills section |
+| Tool habits | review-my-mistakes list cleared; every key area practised at least once; a key area moved from the lowest band to the top band on the strengths map; a set of A-type questions completed |
+
+A milestone a course's pool cannot reach (N5 Electronics is small) is left out of that course.
+
+**How it shows (RS: as the site does now).** The engine's existing toast and corner counter, the
+badge panel on each course hub, and trophies as a row at the top of that panel. No new visuals, no
+blocking dialogs, drawn sprite marks and no emojis on anything new. Earning is announced through
+the engine's `aria-live` region.
+
+**Backup and restore** (§5) carries the course's `progress-<ns>-v1` key as well as the tool's own
+record, so badges and trophies move with the pupil.
+
+The tool's Playwright check also proves: a right multiple choice answer adds points, a self-marked
+written answer adds the attempt and not the marks, and one trophy test fires.
+
+---
+
 ## 6. Order and delivery
 
 **Order (RS): Higher, then Advanced Higher, then N5 / S3 Physics**, then N5 Electronics, then N5
@@ -296,6 +345,7 @@ builder agent and, when built, one reviewer agent; two or three units at a time.
 - [ ] S3 / N5 Physics: Electricity lesson pages, every other key area, skills pages, question tool
 - [ ] N5 Practical Electronics: key-area pages, skills pages, question tool
 - [ ] N5 Engineering Science: gaps filled, skills pages, question tool
+- [ ] Every new page has a badge; each course has its trophies; the tool earns points as §5a
 - [ ] Credits page, `CREDITS.md` and provenance checklist cover every new crop and ExamBank Scot
 - [ ] `tools/open-jobs.md` holds the leftovers and the teacher's reading list
 - [ ] One pull request, checks green, marked ready for review, **not merged**
