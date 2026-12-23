@@ -1,0 +1,521 @@
+{
+ "method": "Both live pages (old planner v3.5, not v3.4 as the plan says), headless Chromium, 23 Dec 2026, PC 1366x768 and iPad 1180x820 (emulated). Each circuit and each fault run twice in fresh pages. The fault boards were saved in the old file format and opened in both planners, so both checked the same holes. Tap counts are real clicks or taps, with one tap for every button and hole; the new count includes the 2 taps for the rules box. Scrolling is not counted. People were not timed: a script's time says nothing about a pupil's.",
+ "findings": [
+  {
+   "id": "compare-01",
+   "title": "An LED with no resistor passes the check when it is fed through a push switch or slide switch",
+   "severity": "wrong",
+   "area": "Check my board",
+   "who": "pupil",
+   "devices": "PC 1366x768, Chromium. Logic, not device dependent.",
+   "steps": [
+    "Place a Bench supply with leads at A1 and I1.",
+    "Place Push switch, board at A5 and LED at C12.",
+    "Link D14 to I14.",
+    "Pick Check my board."
+   ],
+   "actual": "The only message is a tidy-up about the link colour. With a black link it says \"No problems found. The wiring is safe and joined up on this board.\" Pressing the switch would put the full 5 V across the LED. A slide switch gives the same result. A toggle switch off the board, or an LED straight across the supply, is reported correctly.",
+   "expected": "\"LED1 has no resistor in series\", as for a toggle switch.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:194-204. straightToSource follows links but does not look through a closed board switch.",
+   "screenshots": [
+    "img/compare/compare-01-led-no-resistor-passes.jpg"
+   ],
+   "suggestion": "Treat a push switch or slide switch as closed when looking for a series resistor. This is the first circuit most pupils build.",
+   "verdict": "confirmed, repeated twice in fresh pages"
+  },
+  {
+   "id": "compare-02",
+   "title": "Link wires can be diagonal, lie on top of each other or run under a part, with no message",
+   "severity": "confusing",
+   "area": "Link wire",
+   "who": "both",
+   "devices": "PC 1366x768, Chromium. Logic, not device dependent.",
+   "steps": [
+    "Pick Link wire.",
+    "Link A4 to D9, then A15 to E15 and C15 to G15.",
+    "Place a resistor at B12 and link A12 to G12.",
+    "Pick Check my board."
+   ],
+   "actual": "All are accepted and the check does not mention them. The old planner refuses each one and says why, for example \"A link wire runs straight\" and \"Two wires cannot share the same holes\". Its guide teaches the rule.",
+   "expected": "One rule in both planners. If diagonal links are now allowed, say so. Links that share holes or pass under a part should at least be a tidy-up.",
+   "cause": "The project checks have no link placement rule (C17-C19 not built: sbd-project-checks.js:14-15).",
+   "screenshots": [
+    "img/compare/compare-02-diagonal-and-overlapping-links.jpg"
+   ],
+   "suggestion": "",
+   "verdict": "confirmed, repeated twice in fresh pages"
+  },
+  {
+   "id": "compare-03",
+   "title": "Link wires have no numbers, and neither Lists nor the print gives a list of link wires or track cuts",
+   "severity": "wrong",
+   "area": "Lists and print",
+   "who": "pupil",
+   "devices": "PC 1366x768, Chromium. Logic, not device dependent.",
+   "steps": [
+    "Build a board with links and cuts.",
+    "Look at the board and at Lists.",
+    "Open Print, then look at the Lists and checks page."
+   ],
+   "actual": "Links are drawn with no number. The print has Components, Connections, Wires between boards, Testing and Checks. It does not list the links or the cuts anywhere. The old planner numbers each link on the board and prints both lists.",
+   "expected": "Numbered links, and a printed list of links and cuts. How to use says the marks need \"Link wires colour-coded and numbered to match your wiring schedule\".",
+   "cause": "assets/js/board-planner.js, buildPrint: no section for links or cuts.",
+   "screenshots": [],
+   "suggestion": "Carry over the old print lists. Pupils need them to write the wiring schedule.",
+   "verdict": "confirmed, repeated twice in fresh pages"
+  },
+  {
+   "id": "compare-04",
+   "title": "Opening an old board changes every LED to red and cuts long titles and test point notes",
+   "severity": "confusing",
+   "area": "Old board import",
+   "who": "both",
+   "devices": "PC 1366x768, Chromium. Logic, not device dependent.",
+   "steps": [
+    "In the old planner place a green LED and give the board a title of 58 characters.",
+    "Save to a file, then open the file in the new planner."
+   ],
+   "actual": "The LED comes in as \"red 5 mm\". Colours of other parts are dropped too. The title is cut to 40 characters (the old limit is 60) and each test point note to 40, both with no message.",
+   "expected": "Keep the LED colour. Say when text has been shortened.",
+   "cause": "assets/js/board-planner.js, fromOld: the colour is copied for wire pads only, and the title and notes are sliced to 40.",
+   "screenshots": [
+    "img/compare/compare-04-imported-green-led-is-red.jpg"
+   ],
+   "suggestion": "",
+   "verdict": "confirmed, repeated twice in fresh pages"
+  },
+  {
+   "id": "compare-05",
+   "title": "Motors, relays, solenoids and buzzers from an old board arrive as plain screw terminals, so their checks are off",
+   "severity": "wrong",
+   "area": "Old board import",
+   "who": "both",
+   "devices": "PC 1366x768, Chromium. Logic, not device dependent.",
+   "steps": [
+    "In the old planner save a board with a motor, a transistor and no diode.",
+    "Open it in the new planner and pick Check my board."
+   ],
+   "actual": "The motor is listed as \"Screw terminal\". Nothing says that it needs a diode. The same circuit built with the new planner's own Motor gives \"M1 has no diode across it... it can damage the transistor\". Relay, solenoid, buzzer, lamp, loudspeaker and fuse also become screw terminals.",
+   "expected": "Either convert them to the new off-board parts or tell the pupil which parts to replace.",
+   "cause": "assets/js/board-planner.js, fromOld: only a type with the same hole pattern is matched, and the new motor has no on-board type.",
+   "screenshots": [],
+   "suggestion": "",
+   "verdict": "confirmed, repeated twice in fresh pages"
+  },
+  {
+   "id": "compare-06",
+   "title": "There are no PNP transistors in the new planner",
+   "severity": "confusing",
+   "area": "Components",
+   "who": "both",
+   "devices": "PC 1366x768, Chromium. Logic, not device dependent.",
+   "steps": [
+    "Search Components for \"pnp\".",
+    "Open an old board that has a 2N2905A or BC557B."
+   ],
+   "actual": "There is nothing to place. A PNP transistor from an old board does open, but its component name is just \"pnp\".",
+   "expected": "PNP transistors (can and plastic), as in the old planner, if the course still uses them.",
+   "cause": "assets/js/board-planner-parts.js:42-46",
+   "screenshots": [],
+   "suggestion": "Your decision: keep them only if pupils use them.",
+   "verdict": "confirmed, repeated twice in fresh pages",
+   "duplicate_of": "usability-15"
+  },
+  {
+   "id": "compare-07",
+   "title": "Three useful warnings from the old planner are missing: a second link that is not needed, parts in parallel, and one colour used for different signals",
+   "severity": "polish",
+   "area": "Check my board",
+   "who": "both",
+   "devices": "PC 1366x768, Chromium. Logic, not device dependent.",
+   "steps": [
+    "Build the same boards in both planners: two links between the same two tracks; two resistors with both ends on the same tracks; two input wires both blue."
+   ],
+   "actual": "The old planner reports each one. The new planner says nothing. It also misses two test points on the same connection.",
+   "expected": "Carry these over as tidy-ups.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js: no such rules. The old wording is in stripboard-planner.html:3790-3852.",
+   "screenshots": [],
+   "suggestion": "",
+   "verdict": "confirmed, repeated twice in fresh pages"
+  }
+ ],
+ "features": [
+  {
+   "area": "Boards in one project",
+   "old": "One board, 9 x 25 or 24 x 37",
+   "new": "Up to four boards joined by wires, any size",
+   "better": "new"
+  },
+  {
+   "area": "Saved work",
+   "old": "One board in the browser, plus files",
+   "new": "Up to 10 projects, plus files. Two open tabs can wipe work (files-01)",
+   "better": "new, once fixed"
+  },
+  {
+   "area": "Parts",
+   "old": "32 entries in one scrolling list, each with a leg tip and the next ID. Has PNP transistors and input and output terminals",
+   "new": "33 rows in six groups with search. Adds batteries, bench supply, panel switches, on-board push switch, relay with contacts, multi-colour LEDs, screw terminals, terminal strips",
+   "better": "new for range, old for leg tips"
+  },
+  {
+   "area": "Values",
+   "old": "None. A blank column on the print to fill in by hand",
+   "new": "Typed values, shown on the board and the print",
+   "better": "new"
+  },
+  {
+   "area": "Part colours",
+   "old": "Ten body colours for most parts",
+   "new": "LED colours only",
+   "better": "even"
+  },
+  {
+   "area": "Supply",
+   "old": "+5 V and 0 V terminals, always 5 V",
+   "new": "A battery or bench supply of a chosen voltage",
+   "better": "new"
+  },
+  {
+   "area": "Links",
+   "old": "Straight only, numbered, eight or more colours, picked with one tap",
+   "new": "Any angle, not numbered, colour takes two taps",
+   "better": "old"
+  },
+  {
+   "area": "Copper side view",
+   "old": "No",
+   "new": "Yes",
+   "better": "new"
+  },
+  {
+   "area": "Zoom and folding panels",
+   "old": "No",
+   "new": "Yes",
+   "better": "new"
+  },
+  {
+   "area": "Moving a part",
+   "old": "Tap it, then tap the new hole",
+   "new": "Drag, arrow keys or Move",
+   "better": "new"
+  },
+  {
+   "area": "Renumbering",
+   "old": "Type a number; swaps with the part that has it",
+   "new": "Type any name; refused if already used",
+   "better": "old for swapping"
+  },
+  {
+   "area": "What is joined to what",
+   "old": "Always on screen under the board",
+   "new": "Pick a track, or Lists then Connections",
+   "better": "even"
+  },
+  {
+   "area": "Testing table",
+   "old": "Describe each point. Print has blank columns for simulated and constructed results, and four spare rows",
+   "new": "One \"Should read\" note for each point. No result columns",
+   "better": "old for the print"
+  },
+  {
+   "area": "Print",
+   "old": "One sheet: board, name and class lines, parts with position, cuts, numbered links, connections, test table",
+   "new": "To scale or enlarged, either side, \"Planning copy\" mark on every board. No list of links or cuts",
+   "better": "new for the board, old for the lists"
+  },
+  {
+   "area": "File name",
+   "old": "Title and date",
+   "new": "Title only, \"Untitled project\" if none",
+   "better": "old"
+  },
+  {
+   "area": "Assignment warning",
+   "old": "Always on the page",
+   "new": "Box to tick on every open, and a mark on every print",
+   "better": "new"
+  },
+  {
+   "area": "Help",
+   "old": "Separate page with pictures, 9 parts",
+   "new": "Panel inside the planner, with five empty clip boxes",
+   "better": "old until the clips exist"
+  },
+  {
+   "area": "Words on screen at the start",
+   "old": "About 700 on the page",
+   "new": "About 125, plus the rules box",
+   "better": "new"
+  },
+  {
+   "area": "One-screen fit",
+   "old": "No. Page is about 2,120 px tall with a 24 x 37 board. Check my layout is about 1,260 px down and its answer is below it",
+   "new": "Yes at 1366 x 768 and 1180 x 820",
+   "better": "new"
+  },
+  {
+   "area": "Hole spacing, 24 x 37 board",
+   "old": "18.5 px",
+   "new": "20.4 px, but the board has to be scrolled",
+   "better": "even"
+  },
+  {
+   "area": "Keyboard",
+   "old": "Arrow keys move a cursor on the board, Enter places",
+   "new": "The same, with more shortcut keys. Focus faults in the accessibility section",
+   "better": "even"
+  },
+  {
+   "area": "Phones",
+   "old": "Opens and works, with a note",
+   "new": "Blocked with a notice. Zoomed computers are blocked too (a11y-02)",
+   "better": "old"
+  },
+  {
+   "area": "Badges and site menu",
+   "old": "Yes",
+   "new": "No",
+   "better": "your decision"
+  }
+ ],
+ "fault_by_fault": [
+  {
+   "fault": "Good LED, 555 and AND gate boards",
+   "old": "Passes. Notes about unused legs and outputs",
+   "new": "555 and AND pass. The slide switch's spare leg is called \"Will not work\" (a false alarm)"
+  },
+  {
+   "fault": "No cuts under a 7408",
+   "old": "Reported, and says to fix this first",
+   "new": "Not reported"
+  },
+  {
+   "fault": "No cuts under a 555",
+   "old": "Reported, with the short",
+   "new": "Reports a short but blames the correct link C8-I8"
+  },
+  {
+   "fault": "One cut missing under a 7408",
+   "old": "Reported, with pin and track",
+   "new": "\"No problems found\""
+  },
+  {
+   "fault": "Both legs of a resistor on one track",
+   "old": "Reported",
+   "new": "Not reported. Only blames other legs"
+  },
+  {
+   "fault": "LED the wrong way round",
+   "old": "Not reported",
+   "new": "Not reported"
+  },
+  {
+   "fault": "Electrolytic capacitor the wrong way round",
+   "old": "Not reported",
+   "new": "Reported"
+  },
+  {
+   "fault": "Chip the wrong way round",
+   "old": "Not named. Four confusing messages about inputs and power",
+   "new": "Reported clearly"
+  },
+  {
+   "fault": "+5 V joined to 0 V by a link",
+   "old": "Reported. Gives the tracks",
+   "new": "Reported. Names the link"
+  },
+  {
+   "fault": "No 0 V on the board",
+   "old": "Reported",
+   "new": "Not named. Only loose legs"
+  },
+  {
+   "fault": "Chip has no +5 V or no 0 V",
+   "old": "A note, under \"That board could be built\"",
+   "new": "Reported as \"Will not work\""
+  },
+  {
+   "fault": "Missing pull-down resistor",
+   "old": "Reported",
+   "new": "Reported"
+  },
+  {
+   "fault": "Spare gate input joined to nothing",
+   "old": "Reported",
+   "new": "Reported"
+  },
+  {
+   "fault": "LED with no resistor",
+   "old": "Not reported",
+   "new": "Reported, but not when fed through a push or slide switch"
+  },
+  {
+   "fault": "Transistor with no base resistor",
+   "old": "Not reported",
+   "new": "Reported"
+  },
+  {
+   "fault": "Motor with no diode",
+   "old": "Not reported",
+   "new": "Reported for a new Motor. Not for a motor from an old board"
+  },
+  {
+   "fault": "Gate output joined to 0 V",
+   "old": "Only \"second link not needed\"",
+   "new": "\"No problems found\""
+  },
+  {
+   "fault": "Missing link",
+   "old": "A note about loose legs",
+   "new": "Reported as \"Will not work\""
+  },
+  {
+   "fault": "Link with both ends on one track",
+   "old": "Reported",
+   "new": "Not reported"
+  },
+  {
+   "fault": "Second link not needed",
+   "old": "Reported",
+   "new": "Not reported"
+  },
+  {
+   "fault": "Parts in parallel",
+   "old": "A note",
+   "new": "Not reported"
+  },
+  {
+   "fault": "Two test points on one connection",
+   "old": "A note",
+   "new": "Not reported"
+  },
+  {
+   "fault": "Red link used for 0 V",
+   "old": "Reported twice",
+   "new": "Reported"
+  },
+  {
+   "fault": "Same colour for two signals",
+   "old": "Reported",
+   "new": "Not reported"
+  },
+  {
+   "fault": "Cut in a place that does nothing",
+   "old": "Not reported",
+   "new": "Not reported"
+  }
+ ],
+ "taps": [
+  {
+   "circuit": "LED and slide switch, 9 x 25",
+   "old": 15,
+   "new": 19
+  },
+  {
+   "circuit": "555 astable, 9 x 25",
+   "old": 41,
+   "new": 48
+  },
+  {
+   "circuit": "AND gate with pull-downs, 24 x 37",
+   "old": 53,
+   "new": 61
+  }
+ ],
+ "names": [
+  {
+   "old": "Track cut",
+   "new": "Cut a track"
+  },
+  {
+   "old": "Check my layout",
+   "new": "Check my board"
+  },
+  {
+   "old": "\"That board could be built\"",
+   "new": "\"No problems found. The wiring is safe and joined up\""
+  },
+  {
+   "old": "potentiometer",
+   "new": "Preset, or Rotary potentiometer"
+  },
+  {
+   "old": "Q1",
+   "new": "TR1"
+  },
+  {
+   "old": "SW1",
+   "new": "S1"
+  },
+  {
+   "old": "FS1",
+   "new": "F1"
+  },
+  {
+   "old": "Net 1",
+   "new": "Connection, or Net 1"
+  },
+  {
+   "old": "2-way terminal block (TB1)",
+   "new": "Screw terminal (J1). TB1 is now a terminal strip"
+  },
+  {
+   "old": "Save to a file",
+   "new": "Save file"
+  },
+  {
+   "old": "Tap",
+   "new": "Pick"
+  },
+  {
+   "old": "Place part tool",
+   "new": "No tool. Pick the part itself"
+  }
+ ],
+ "contradictions": [
+  "Links: the old guide says a link must run straight and cannot lie on another wire. The new planner allows both.",
+  "\"Both legs in one track\" and \"no cuts under a chip\" are taught in both, but only the old check finds them.",
+  "Old: relay, motor, buzzer and fuse are off the board on a 2-way block. New: their leads go straight into holes, and the relay and fuse can sit on the board.",
+  "Old: a chip with no power is a note and the board \"could be built\". New: it \"Will not work\". The new one is right.",
+  "Old: an unused switch leg or gate output is a note. New: an unused switch leg \"Will not work\", and unused outputs are not mentioned.",
+  "Old: draw \"each component's real shape\". New: draw its \"footprint\"."
+ ],
+ "old_board_import": [
+  "Every part, link, cut and test point keeps its holes.",
+  "The first +5 V and 0 V terminals become a 5 V bench supply. Input and output terminals become wire pads P1, P2.",
+  "Chips, resistors, capacitors, npn transistors, MOSFETs, diodes and LEDs become the matching new part, with a default value the pupil never chose (10 kΩ, 100 µF, BFY51).",
+  "Changed or lost: LED colour, part colours, long titles and notes, link numbers, and the type of every off-board part (compare-04, compare-05).",
+  "The old planner's own copy is left alone."
+ ],
+ "keep_from_old": [
+  "The checks for cuts under a chip and for both legs on one track",
+  "Numbered links, and the printed lists of links and cuts",
+  "The blank simulated and constructed result columns on the print",
+  "The leg tip beside each part",
+  "The date in the file name",
+  "The notes about spare links, parallel parts and signal colours",
+  "PNP transistors, if the course uses them",
+  "The guide with real pictures"
+ ],
+ "better_in_new": [
+  "Several boards joined by wires",
+  "Values, supply voltage and a much wider parts list",
+  "Everything on one screen, with zoom and folding panels",
+  "Copper side view",
+  "To-scale printing with a planning-copy mark",
+  "Checks for reversed chips and capacitors, base resistors and motor diodes",
+  "Problems that light up on the board and tick off when fixed",
+  "My projects"
+ ],
+ "must_fix_first": [
+  "Report missing cuts under a chip, and do not blame correct links (check-multi-07)",
+  "Report both legs on one track, a reversed LED, and no supply (check-multi-08, check-multi-12)",
+  "Find an LED with no resistor behind a switch (compare-01)",
+  "Stop two tabs wiping saved projects (files-01)",
+  "Stop the bar and the moving board causing wrong deletes and cuts (touch-01, wiring-01)",
+  "Let a zoomed computer in (a11y-02)",
+  "List and number links and cuts (compare-03)",
+  "Bring motors, relays and LED colours across from old boards (compare-04, compare-05)"
+ ]
+}
