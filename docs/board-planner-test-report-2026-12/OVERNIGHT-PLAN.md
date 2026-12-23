@@ -23,8 +23,8 @@ Unverified findings are claims, not results, until someone repeats them.
 
 ## Jobs left, in order
 
-Run **one job at a time**, never in parallel, on a lower model (`claude-opus-5-6`; the last
-job can be `claude-sonnet-5-6`). If the usage limit stops a job, wait for the reset and
+Run **one job at a time**, never in parallel, on a lower model (`claude-opus-5-6`; jobs 8
+and 9 can be `claude-sonnet-5-6`). If the usage limit stops a job, wait for the reset and
 carry on with the same job. Commit to `claude/gifted-dijkstra-ifdnky` after every job so
 nothing is lost. Each job tests the live page in headless Chromium (Playwright is installed;
 do not run `playwright install`; iPad results are emulated, there is no WebKit), keeps
@@ -43,9 +43,27 @@ scripts out of the repo, and writes only into this folder.
    `tools/generators/stripboard/engine/run-all.sh` as a baseline; live page against `main`
    byte for byte; fast clicks, actions mid-drag, a full board with the CPU throttled 4x,
    offline after load, a crafted saved file with HTML in the names. Then verify its own findings.
-7. **Write the report** `docs/board-planner-test-report-2026-12.md`: merge duplicates across
+7. **Compare with the old planner, thoroughly.** Old: `classes/electronics/stripboard-planner.html`
+   ("Plan your own Stripboard Schematic", v3.4) with its guide `stripboard-planner-guide.html`.
+   New: `board-planner-beta.html`. Use both on the live site, PC 1366x768 and iPad 1180x820
+   (emulated), and build the same three circuits in each (LED and switch; 555 astable; logic gate
+   with pull-downs). Write `raw/compare-old-new.json` and a table for the report covering:
+   every feature in one and not the other (both directions); the parts list and footprints;
+   what each check finds on the same faulty board, fault by fault (the old one reports missing
+   cuts under a chip, the new one does not); taps and time for the same job; saving, opening and
+   printing; how an old saved board opens in the new one and what is lost or changed; wording and
+   names for the same thing; reading load; touch and one-screen fit; accessibility; what the old
+   one taught that the new one contradicts. End with three lists: keep from the old, better in the
+   new, must fix before the new one replaces the old. Verify the "missing from new" list twice.
+8. **Suggest a name.** The working description is "Mr Stewart's stripboard schematic app". Offer
+   six to eight names that sound like an app (short, sayable by a 14-year-old, fine as a home
+   screen label of about 12 characters, still true if breadboards are added later), each with a
+   one-line reason, then recommend one and a runner-up. Web-search each shortlisted name and say
+   plainly if an electronics product, app or trade mark already uses it. No school branding. The
+   teacher decides; change nothing on the site.
+9. **Write the report** `docs/board-planner-test-report-2026-12.md`: merge duplicates across
    areas, drop refuted findings, rank blocks, wrong, confusing, polish; for each give devices,
-   steps, what happened, what was expected, screenshot, cause with file and line. Add what
+   steps, what happened, what was expected, screenshot, cause with file and line. Include the old-against-new comparison and the name suggestions as their own sections. Add what
    passed, what could not be tested, and a hands-on checklist for a real iPad in Safari.
    Delete unused screenshots, then add a pointer to `tools/open-jobs.md`.
 
