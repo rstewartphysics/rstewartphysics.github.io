@@ -1,0 +1,323 @@
+{
+ "findings": [
+  {
+   "id": "logic-01",
+   "title": "No cuts under a chip is not reported: the board is passed as \"safe and joined up\"",
+   "severity": "wrong",
+   "area": "Check my board - chips (7408 and 741)",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium, live page. Seen on the 7408 board and the 741 board. Not tried on tablet (the check code is the same).",
+   "steps": [
+    "New project. Board settings: Large (24 x 37).",
+    "Bench supply: + lead in A1, - lead in N1 (5 V).",
+    "7408 AND, in a socket, pin 1 in E15 (pin 14 lands in E18). Cut E16 to K16.",
+    "Red link A20-E20, black link K14-N14. Push switches S1 (C3,C6,E3,E6) and S2 (D8,D11,F8,F11), red links A7-C7 and A12-D12, black link B2-N2, resistors B13-E13 and B12-F12, resistor G9-M9, LED + in M10 and - in N10, black links H13-N13, I11-N11, F21-N21, G22-N22, I23-N23, J24-N24.",
+    "Check my board: No problems found (correct).",
+    "Pick Cut a track and pick each of E16 to K16 again to mend all seven cuts. Check my board."
+   ],
+   "actual": "\"No problems found. The wiring is safe and joined up on this board.\" Mending one cut at a time (E16, G16 or K16) gives the same. With no cuts pin 1 is joined to pin 14 (+5 V), output pin 3 to pin 12 (0 V) and output pin 8 to pin 7 (0 V). On the 741 comparator, mending all four cuts gives only \"Tidy up: The blue link F9-K9 (board 1) is on +9 V, so it has to be red.\"",
+   "expected": "A message naming the chip and the tracks with no cut between its two rows of pins. The page's own How to use calls this the most common fault in the verifiers' reports.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:14-15 (bundled in assets/js/stripboard-project.js:369-370): \"Placement, link and cut checks (C12, C14, C17-C19) stay with the one-board engine until stage 5\", and assets/js/board-planner.js:1043 only calls SBD.project.check. No rule looks for two pins of one chip on the same copper.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-logic/logic-01-no-cuts-under-chip.jpg"
+   ]
+  },
+  {
+   "id": "logic-02",
+   "title": "False alarm: chip \"has no power\" when the board is fed by the +V and 0 V supply lead pads",
+   "severity": "wrong",
+   "area": "Check my board - supply",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium, live page.",
+   "steps": [
+    "Build the correct 7408 board from logic-01 (No problems found).",
+    "Pick the bench supply's + lead hole A1 and press Delete (the supply goes).",
+    "Components, Supply: place \"+V supply lead\" in A1 and \"0 V supply lead\" in N1.",
+    "Check my board."
+   ],
+   "actual": "\"Will not work: IC1 has no power. Pin 14 (+V) is not joined to +V.\" Pin 14 is on a red link to track A, which carries the red pad labelled \"P1 +V\". Deleting the pads as well gives the same message.",
+   "expected": "No problem, or a plain message that the project has no battery or bench supply yet. A pupil sees a +V pad on the track and is told the pin is not joined to +V.",
+   "cause": "tools/generators/stripboard/engine/sbd-project.js:224-240: +V and 0 V exist only when a Battery or Bench supply part is present; with pads alone supply.pos is null, so isPos() is false everywhere and sbd-project-checks.js:227 raises C8. The pads count as \"meant supply\" for C10 and C20 (checks.js:180-187) but not for C8.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-logic/logic-02-supply-pads-no-power.jpg"
+   ]
+  },
+  {
+   "id": "logic-03",
+   "title": "False alarm: a slide switch used as on/off is reported \"Will not work\" for its unused leg",
+   "severity": "wrong",
+   "area": "Check my board - dead-end legs (logic input)",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium, live page.",
+   "steps": [
+    "Build the correct 7408 board from logic-01.",
+    "Delete push switch S1 (keep the pull-down resistor B13-E13).",
+    "Place a Slide switch with legs in P5, Q5 (middle), R5. Link E7-Q7 (middle leg to pin 1). Red link A9-P9.",
+    "Check my board."
+   ],
+   "actual": "\"Will not work: S3's bottom leg is on track R (board 1), but nothing else is joined to it. Check the cuts and links on track R.\" The circuit is right: +5 V through the switch to pin 1, with a pull-down.",
+   "expected": "No message. A changeover switch often has one way unused. The relay's spare contacts are already let off.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:342-349: C9 fires for any leg alone on its track; line 345 exempts relay pins 1 and 10 only, not a switch's spare way.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-logic/logic-03-slide-switch-spare-leg.jpg"
+   ]
+  },
+  {
+   "id": "logic-04",
+   "title": "False alarm: a spare gate with its inputs tied to +5 V is reported \"Will not work\"",
+   "severity": "wrong",
+   "area": "Check my board - spare-gate rule",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium, live page.",
+   "steps": [
+    "Build the correct 7408 board from logic-01.",
+    "Delete the black links H13-N13 and I11-N11 (pins 4 and 5 to 0 V).",
+    "Add red links A13-H13 and A11-I11 (pins 4 and 5 to +5 V).",
+    "Check my board."
+   ],
+   "actual": "\"Will not work: IC1 pin 6 is an output, but it is not joined to anything. Its signal goes nowhere.\"",
+   "expected": "No message. Tying spare inputs to +5 V holds them just as well as 0 V. The spare gates tied to 0 V on the same board are quiet.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:260-269: tied() accepts only 0 V (model.isNeg) or a resistor to 0 V, so a gate tied high counts as a used gate with an open output and raises C11.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-logic/logic-04-spare-gate-tied-high.jpg"
+   ]
+  },
+  {
+   "id": "logic-05",
+   "title": "A reversed LED (or buzzer) is never reported",
+   "severity": "wrong",
+   "area": "Check my board - polarised parts",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium, live page. Seen on all three circuits.",
+   "steps": [
+    "Large board. Battery (4 x AA, 6 V): + in A1, - in L1.",
+    "Resistor A3-D3; LDR D5-F5; link F7-L7; resistor D9-I9 (Legs + twice); npn BC547B with c in H11, b in I11, e in J11; link J13-L13; LED + in G15, - in H15; resistor A17-G17 (Legs + three times).",
+    "Check my board: only two Tidy up lines about blue links.",
+    "Move the LED so + is in H15 and - is in G15 (rotate twice, then Move). Check my board."
+   ],
+   "actual": "The same two Tidy up lines and nothing else. The same on the 7408 board (LED + in N10, - in M10: \"No problems found\") and the 741 board. An on-board buzzer fitted with + on the collector track and - on +6 V also passes.",
+   "expected": "\"LED1 is the wrong way round\", as is already given for an electrolytic capacitor. Here the + leg goes straight to the transistor collector and the - leg to the resistor from +V, so it can be seen without knowing the circuit.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:304-306: the only LED rule is C4 (no series resistor). There is no polarity rule for led or buzzer; C3 at lines 300-303 covers electrolytic capacitors only.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-logic/logic-05-led-reversed.jpg"
+   ]
+  },
+  {
+   "id": "logic-06",
+   "title": "Both legs of a component in one track is not reported",
+   "severity": "wrong",
+   "area": "Check my board - placement",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium, live page. Seen on all three circuits.",
+   "steps": [
+    "Build the transistor switch from logic-05.",
+    "Pick R1, Move it to clear space, Rotate until it lies along a track, then Move it so its legs are in A3 and A6 (both on the +6 V track).",
+    "Check my board."
+   ],
+   "actual": "Only the two Tidy up lines about link colours. R1 now does nothing, and the LDR and base resistor hang off the divider with no top resistor. Also seen: an extra resistor with legs in N5 and N8 on an empty track gives no message at all; an LED with both legs in track M on the 7408 board gives \"No problems found\"; the pull-down R1 with both legs in track N on the 741 board gives \"No problems found\".",
+   "expected": "\"R1 has both legs in track A. The track joins them, so the part does nothing.\" The How to use page lists this among the faults the verifiers flag every year.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:14-15: placement checks are not built for projects. C9 (line 344) counts pins on the net, so two legs of the same part on one track count as \"joined to something\".",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-logic/logic-06-both-legs-one-track.jpg"
+   ]
+  },
+  {
+   "id": "logic-07",
+   "title": "A chip output linked straight to +5 V or 0 V, or two outputs joined, passes the check",
+   "severity": "wrong",
+   "area": "Check my board - chips",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium, live page.",
+   "steps": [
+    "Build the correct 7408 board from logic-01.",
+    "Link wire, colour red: A8 to G8 (track G is output pin 3). Check my board.",
+    "Undo. Black link G8-N8 (output to 0 V). Check. Undo. Blue link G7-J7 (output pin 3 to output pin 6). Check."
+   ],
+   "actual": "\"No problems found\" in all three cases. With a blue link the only message is the Tidy up line that the link \"is on +5 V, so it has to be red\", which tells the pupil to colour the short red. On the 741 board, output pin 6 linked to 0 V also passes.",
+   "expected": "A \"Could damage parts\" message: an output must not be joined to +V, 0 V or another output.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:240-270: outputs are only tested for being alone (C11). Nothing tests isPos/isNeg on an output pin or two outputs on one net. The output-to-pin-12 and pin-8-to-pin-7 joins in logic-01 slip through the same gap.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-logic/logic-07-output-shorted-to-rail.jpg"
+   ]
+  },
+  {
+   "id": "logic-08",
+   "title": "A short through a missing cut blames the chip's own +5 V link",
+   "severity": "wrong",
+   "area": "Check my board - short circuit message",
+   "who": "pupil",
+   "devices": "PC 1440x900 Chromium, live page.",
+   "steps": [
+    "Build the correct 7408 board from logic-01.",
+    "Delete S1 and the resistor B13-E13. Add a black link E8-N8 (pin 1 tied to 0 V).",
+    "Cut a track: pick E16 again to mend that cut. Check my board."
+   ],
+   "actual": "\"Could damage parts: +5 V and 0 V are joined by the link A20-E20 (board 1). This is a short circuit. Move or take out that link.\" A20-E20 is the correct supply link to pin 14. If the pupil takes it out, the next check says \"IC1 has no power\".",
+   "expected": "Point at track E under IC1: pin 1 and pin 14 are joined because the track is not cut between them. At least say \"check for a missing cut\" rather than name one link as the culprit.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:406-435: shortCulprit() removes links one at a time in the order they were drawn and names the first whose removal clears the short (line 429). It never considers a missing cut, and several links can each clear the same short.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-logic/logic-08-short-blames-supply-link.jpg"
+   ]
+  },
+  {
+   "id": "logic-09",
+   "title": "A push switch wired straight across +5 V and 0 V passes the check",
+   "severity": "wrong",
+   "area": "Check my board - short circuit",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium, live page.",
+   "steps": [
+    "Build the correct 7408 board from logic-01.",
+    "Place a Push switch, board, with legs in P5, P8, R5, R8.",
+    "Red link A9-P9, black link N6-R6. Check my board."
+   ],
+   "actual": "\"No problems found. The wiring is safe and joined up on this board.\" Pressing the real switch would short the supply.",
+   "expected": "A \"Could damage parts\" message: pressing S3 joins +5 V to 0 V.",
+   "cause": "tools/generators/stripboard/engine/sbd-project.js:202-206: only fuses and two-lead off-board switches are closed for the supply test; on-board push and slide switches are always open, and sbd-project-checks.js:156 tests the short only in that view.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-logic/logic-09-switch-across-supply.jpg"
+   ]
+  },
+  {
+   "id": "logic-10",
+   "title": "Floating input missed: a comparator (741) input joined to nothing passes",
+   "severity": "wrong",
+   "area": "Check my board - floating-input rule (comparator)",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium, live page.",
+   "steps": [
+    "Large board. Battery PP3 9 V: + in A1, - in N1.",
+    "741 op-amp, pin 1 in E15 (pin 8 in E18). Cut E16, F16, G16, H16. Red link A20-F20 (pin 7), black link H12-N12 (pin 4).",
+    "Preset (in-line) legs J5, K5, L5; red link A7-J7; black link L7-N7; link F9-K9 (wiper to pin 2).",
+    "Resistor N3-Q3; thermistor Q5-T5 (Legs +); red link A22-T22; link G13-Q13 (divider to pin 3).",
+    "Resistor G21-M21 (Legs + three times); LED + in M23, - in N23. Check my board: No problems found (correct).",
+    "Delete the link G13-Q13. Check my board."
+   ],
+   "actual": "\"No problems found.\" Pin 3 is joined to nothing. Deleting F9-K9 instead is caught only because the preset wiper is then a dead end (\"VR1's pin 2 (wiper) is on track K ...\"), not because pin 2 floats. Removing the LED and its resistor (output pin 6 joined to nothing) also passes.",
+   "expected": "\"IC1 pin 3 is an input joined to nothing.\"",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:237-242: for chips that are not logic gates only the 555 output is looked at (\"The 741 is left out\"), and line 344 keeps chip pins out of the dead-end check (C9).",
+   "screenshots": []
+  },
+  {
+   "id": "logic-11",
+   "title": "Floating input missed: a panel toggle switch to a gate input with no pull-down passes",
+   "severity": "wrong",
+   "area": "Check my board - floating-input rule (logic)",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium, live page.",
+   "steps": [
+    "Build the correct 7408 board from logic-01.",
+    "Delete S1 and the pull-down resistor B13-E13.",
+    "Toggle switch, type on/off: lead 1 in A9 (+5 V), lead 2 in E7 (pin 1 track). Check my board."
+   ],
+   "actual": "\"No problems found.\" With the switch off, pin 1 floats. The same wiring with \"Push-to-make, panel\" is caught correctly: \"IC1 pin 1 is joined to a push button (S3), but nothing pulls it down ...\".",
+   "expected": "The same pull-down message as for a push button.",
+   "cause": "tools/generators/stripboard/engine/sbd-project.js:202-204: every two-lead off-board switch is treated as a supply switch and counted as ON, so pin 1 reads as \"on +5 V\" and sbd-project-checks.js:251 skips it.",
+   "screenshots": []
+  },
+  {
+   "id": "logic-12",
+   "title": "A board with no battery or supply is passed as \"safe and joined up\"",
+   "severity": "confusing",
+   "area": "Check my board - supply",
+   "who": "pupil",
+   "devices": "PC 1440x900 Chromium, live page.",
+   "steps": [
+    "Build the transistor switch from logic-05.",
+    "Pick the battery's + lead hole A1 and press Delete.",
+    "Check my board."
+   ],
+   "actual": "\"No problems found. The wiring is safe and joined up on this board.\" Even the link-colour lines go. With no supply none of the supply-based rules can run (reversed capacitor, chip power, short circuit).",
+   "expected": "\"This project has no battery or bench supply. Add one so the board can be checked.\"",
+   "cause": "tools/generators/stripboard/engine/sbd-project.js:224-240 leaves supply.pos and supply.neg null when there is no supply part, and sbd-project-checks.js has no rule for a missing supply. assets/js/board-planner.js:1060 then prints the all-clear.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-logic/logic-12-no-supply-no-problems.jpg"
+   ]
+  },
+  {
+   "id": "logic-13",
+   "title": "One cut on the 0 V track gives ten messages, most asking for pull-down resistors on spare gates",
+   "severity": "confusing",
+   "area": "Check my board - wording",
+   "who": "pupil",
+   "devices": "PC 1440x900 Chromium, live page.",
+   "steps": [
+    "Build the correct 7408 board from logic-01.",
+    "Cut a track at N18 (the 0 V track, between the chip and the four spare-gate links). Check my board."
+   ],
+   "actual": "10 problems: four \"IC1 pin 9 [10, 12, 13] has no pull-down resistor ... Join a pull-down resistor from this track to 0 V\", two \"pin 8 [11] is an output, but it is not joined to anything\", and four Tidy up \"The black link F21-N21 ... is not on 0 V\". A pupil following the first six would add four resistors. Only the Tidy up lines hint at the real fault.",
+   "expected": "One message about track N: part of the 0 V track is cut off from 0 V at N18.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:249-256 and 268: each input on the cut-off piece is tested on its own; nothing notices that a track carrying black links has lost its join to 0 V, except the colour rule C20 at Tidy up level (lines 369-376).",
+   "screenshots": []
+  },
+  {
+   "id": "logic-14",
+   "title": "Link wires default to blue, so a correct board shows \"2 problems found\"",
+   "severity": "polish",
+   "area": "Check my board - link colours",
+   "who": "pupil",
+   "devices": "PC 1440x900 Chromium, live page.",
+   "steps": [
+    "Build the transistor switch from logic-05 without changing the link colour.",
+    "Check my board."
+   ],
+   "actual": "\"2 problems found. Pick one to see it.\" Both are Tidy up: \"The blue link F7-L7 (board 1) is on 0 V, so it has to be black.\" The wiring is correct. A link drawn in the right colour gives none.",
+   "expected": "Either colour a link red or black when it lands on a supply track, or count Tidy up lines apart from problems (\"No problems. 2 things to tidy up\").",
+   "cause": "assets/js/board-planner.js:411 keeps the colour the pupil picked (default blue) and sbd-project-checks.js:356-376 (C20) reports it; board-planner.js:1062 counts every level as a \"problem\".",
+   "screenshots": []
+  },
+  {
+   "id": "logic-15",
+   "title": "Refusal messages name a hole that does not exist and start with a small letter",
+   "severity": "polish",
+   "area": "Placing parts - edge and shared holes",
+   "who": "pupil",
+   "devices": "PC 1440x900 Chromium, live page.",
+   "steps": [
+    "On the large 7408 board pick 7400 NAND and pick hole T20 (too near the bottom edge).",
+    "Pick 7400 NAND again and pick E13 (it would sit on the end of a link in H13)."
+   ],
+   "actual": "\"IC2 falls off the board at Z22\" (the board stops at track X, and the chip was never given that name on screen). \"the link H13–N13 and IC2 are both in H13. Two things cannot go in one hole\". Both refusals are correct and nothing is placed.",
+   "expected": "\"The chip would hang off the bottom edge of the board.\" and a capital letter at the start of the second.",
+   "cause": "tools/generators/stripboard/engine/sbd-engine.js:512 and 547 write the engine's own wording; assets/js/board-planner.js:144 passes it through tidy() only.",
+   "screenshots": []
+  }
+ ],
+ "passed": [
+  "PC 1440x900: transistor switch (LDR divider, base resistor, BC547B, LED and resistor) built by clicks on a correct layout: no \"Could damage parts\" or \"Will not work\" messages (only Tidy up for blue links).",
+  "PC: 7408 AND board (two push switches with pull-downs, LED and resistor on the output, three spare gates tied to 0 V, 5 V bench supply) built by clicks: \"No problems found\".",
+  "PC: 741 comparator board (thermistor divider, preset reference, LED and resistor, 9 V battery) built by clicks: \"No problems found\".",
+  "PC: relay version of the transistor switch with a 1N4001 across the coil, band to +6 V: no damage or will-not-work messages. The relay's own two track cuts are made for the pupil.",
+  "PC: +V to 0 V short through a link (A20-L20, A25-N25) on all three boards: one \"Could damage parts\" message naming the right link.",
+  "PC: LED with no series resistor (resistor swapped for a link) on all three boards: \"LED1 has no resistor in series ...\".",
+  "PC: electrolytic capacitor reversed, across the supply and from a signal track to 0 V: \"C1 is the wrong way round. Its + leg is on 0 V ...\". Fitted the right way round: quiet.",
+  "PC: relay with no diode: \"RLY1 has no diode across its coil ...\". Diode reversed: \"D1 is across the coil the wrong way round ... Turn D1 round: the band goes to +6 V.\" Diode fitted elsewhere on the board: still reported as no diode.",
+  "PC: transistor base joined straight to +V by a link, and straight to a gate output: \"TR1's base has no resistor ...\". Base on the sensor divider with no extra resistor: quiet (correct).",
+  "PC: 7408 turned round with the R key: \"IC1 is the wrong way round. Pin 14 is on 0 V and pin 7 is on +5 V ...\". 741 turned round: reported too.",
+  "PC: chip with no supply: +V link removed, 0 V link removed, 0 V track cut at N12, chip one track too low: \"IC1 has no power. Pin 14 (+V) / Pin 7 (0 V) is not joined ...\" each time. Same for 741 pins 7 and 4.",
+  "PC: 74-series chip on a 9 V supply: \"IC1 is a 74-series chip on 9 V. These chips need 5 V.\"",
+  "PC: floating gate input, both ways: push button with no pull-down reported; input joined to nothing reported; cut E14 between switch and pin reported; pull-down only, pull-down plus button, thermistor as pull-down, LDR/resistor divider, slide switch between +5 V and 0 V, and input fed from another gate output all quiet.",
+  "PC: spare-gate rule: both inputs loose gives Tidy up \"IC1 has a spare gate with loose inputs (pins 4, 5)\"; all three spare gates loose lists pins 4, 5, 9, 10, 12, 13; one input loose and one tied gives \"Will not work ... pin 4 is a gate input joined to nothing\"; tied to 0 V is quiet.",
+  "PC: used gate with its output joined to nothing: \"IC1 pin 3 is an output, but it is not joined to anything.\"",
+  "PC: open circuits: missing emitter link, missing LDR 0 V link, missing LED resistor, cut at the base (I10), cut on +V next to the battery (A2), preset end or wiper not joined, thermistor +V link missing: each gives \"... is on track X (board 1), but nothing else is joined to it\" naming the right leg and track.",
+  "PC: part over the board edge, part sharing a hole with a leg or a link end, link ending on a leg: all refused at once and nothing is placed.",
+  "PC: every scenario above was run at least twice with the same result; no console errors on the live page."
+ ],
+ "not_tested": [
+  "Tablet or touch input: this area was PC 1440x900 only, and only Chromium is available here.",
+  "Boards joined by wires (multi-board projects), terminal strips and the wire checks: all three circuits were built on one board.",
+  "7400 NAND, 7432 OR, 7402 NOR, 7404 NOT and 7486 XOR: only the 7408 was built. The gate rules are shared in the code; the 7402 and 7404 pin tables were not exercised.",
+  "MOSFET, 555, motor and solenoid rules (gate resistor, IRF520, 555 output): outside the three circuits.",
+  "Fuse and supply-switch handling.",
+  "Whether the printed check list matches the on-screen list.",
+  "Fault scenarios were planted on a layout first built by clicks, then restored from that layout's saved project between faults to save time; each fault itself was made with mouse and keyboard, and undone with Ctrl+Z."
+ ],
+ "unconfirmed": [
+  "Limit that may surprise a pupil (within the tool's stated claim, so not a finding): transistor legs in the wrong order pass. Collector and emitter swapped (c in J11, e in H11) and the transistor moved up one track (c on the LED + track, b on the collector track, e on the base-resistor track) both gave no message.",
+  "Same limit: a battery fitted the other way round (+ in L1, - in A1) on the transistor board gave only \"The blue link F7-L7 ... is on +6 V, so it has to be red\". The planner takes the pupil's + track as +V, so it cannot know.",
+  "Same limit: a pull-up resistor in place of the pull-down with the switch also to +5 V (input always high) passes; a relay coil with both ends on +6 V is reported only as \"no diode across its coil\".",
+  "A preset with its wiper linked to +9 V and one end on 0 V passes; turned fully one way it would short the supply. Seen once on the 741 board, not explored further.",
+  "A link that starts and ends in the same track (A20-A24, N5-N8) is accepted and never mentioned. Harmless, but it does nothing; seen twice, not written up as a finding.",
+  "With the large board at the first zoom level, holes past about column 27 sit under the Details panel until Fit is pressed; I noticed it while scripting and did not test it as a layout fault."
+ ]
+}
