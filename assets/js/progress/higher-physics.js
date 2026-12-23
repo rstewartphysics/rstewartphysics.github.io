@@ -128,6 +128,48 @@
     { id: "hp-spec1p", name: "Spectra: practice done", section: "Particles & Waves", unlock: "page",
       href: "/classes/higher/particles-waves/spectra-practice.html",
       cond: "Finish the gap-fill and get every multiple choice right on Spectra practice" },
+    { id: "hpskunc1p", name: "Uncertainties: practice done", section: "Skills", unlock: "page",
+      href: "/classes/higher/skills/uncertainties-practice.html",
+      cond: "Finish the gap-fill and get every multiple choice right on Uncertainties practice" },
+    { id: "hpskexp1p", name: "Experiments, data and graphs 1: graphs and unfamiliar relationships: practice done", section: "Skills", unlock: "page",
+      href: "/classes/higher/skills/graphs-relationships-practice.html",
+      cond: "Finish the gap-fill and get every multiple choice right on Experiments, data and graphs 1: graphs and unfamiliar relationships practice" },
+    { id: "hpskexp2p", name: "Experiments, data and graphs 2: describing and evaluating experiments: practice done", section: "Skills", unlock: "page",
+      href: "/classes/higher/skills/describing-experiments-practice.html",
+      cond: "Finish the gap-fill and get every multiple choice right on Experiments, data and graphs 2: describing and evaluating experiments practice" },
+    { id: "hpskopen1p", name: "Open-ended questions: Our Dynamic Universe: practice done", section: "Skills", unlock: "page",
+      href: "/classes/higher/skills/open-ended-dynamic-universe-practice.html",
+      cond: "Finish the gap-fill on Open-ended questions: Our Dynamic Universe practice" },
+    { id: "hpskopen2p", name: "Open-ended questions: Particles and Waves, and Electricity: practice done", section: "Skills", unlock: "page",
+      href: "/classes/higher/skills/open-ended-particles-waves-electricity-practice.html",
+      cond: "Finish the gap-fill on Open-ended questions: Particles and Waves, and Electricity practice" },
+    { id: "hpskshow1p", name: "\"Show that\" questions: Our Dynamic Universe: practice done", section: "Skills", unlock: "page",
+      href: "/classes/higher/skills/show-that-dynamic-universe-practice.html",
+      cond: "Finish the gap-fill on \"Show that\" questions: Our Dynamic Universe practice" },
+    { id: "hpskshow2p", name: "\"Show that\" questions: Particles and Waves, and Electricity: practice done", section: "Skills", unlock: "page",
+      href: "/classes/higher/skills/show-that-particles-waves-electricity-practice.html",
+      cond: "Finish the gap-fill on \"Show that\" questions: Particles and Waves, and Electricity practice" },
+    { id: "hpskexpl1p", name: "\"Explain\" questions: Our Dynamic Universe: practice done", section: "Skills", unlock: "page",
+      href: "/classes/higher/skills/explain-dynamic-universe-practice.html",
+      cond: "Finish the gap-fill on \"Explain\" questions: Our Dynamic Universe practice" },
+    { id: "hpskexpl2p", name: "\"Explain\" questions: Particles and Waves: practice done", section: "Skills", unlock: "page",
+      href: "/classes/higher/skills/explain-particles-waves-practice.html",
+      cond: "Finish the gap-fill on \"Explain\" questions: Particles and Waves practice" },
+    { id: "hpskexpl3p", name: "\"Explain\" questions: Electricity: practice done", section: "Skills", unlock: "page",
+      href: "/classes/higher/skills/explain-electricity-practice.html",
+      cond: "Finish the gap-fill on \"Explain\" questions: Electricity practice" },
+    { id: "hpskjust1p", name: "\"Must justify\" questions: Our Dynamic Universe: practice done", section: "Skills", unlock: "page",
+      href: "/classes/higher/skills/must-justify-dynamic-universe-practice.html",
+      cond: "Finish the gap-fill on \"Must justify\" questions: Our Dynamic Universe practice" },
+    { id: "hpskjust2p", name: "\"Must justify\" questions: Particles and Waves: practice done", section: "Skills", unlock: "page",
+      href: "/classes/higher/skills/must-justify-particles-waves-practice.html",
+      cond: "Finish the gap-fill on \"Must justify\" questions: Particles and Waves practice" },
+    { id: "hpskjust3p", name: "\"Must justify\" questions: Electricity: practice done", section: "Skills", unlock: "page",
+      href: "/classes/higher/skills/must-justify-electricity-practice.html",
+      cond: "Finish the gap-fill on \"Must justify\" questions: Electricity practice" },
+    { id: "hp-qtool", name: "Question practice: a set finished", section: "Skills", thr: 1,
+      href: "/classes/higher/question-practice.html",
+      cond: "Finish a set of questions in Higher question practice" },
     { id: "hp-ac1p", name: "Monitoring and measuring a.c.: practice done", section: "Electricity", unlock: "page",
       href: "/classes/higher/electricity/monitoring-measuring-ac-practice.html",
       cond: "Finish the gap-fill and get every multiple choice right on Monitoring and measuring a.c. practice" },
@@ -174,6 +216,35 @@
       test: function (b, data) { return !!data && (data.bestStreak || 0) >= 6; } }
   ];
 
+  /* practice pages, skills pages and the question tool (Progress.practiceTrophies, progress.js); guarded
+     because a device can hold an older progress.js in its cache */
+  var TROPHIES = !window.Progress.practiceTrophies ? [] : window.Progress.practiceTrophies({
+    course: "Higher Physics",
+    units: [
+      { id: "odu", name: "Our Dynamic Universe", badges: ["hp-eu1p", "hp-eu2p", "hp-eu3p", "hp-eu4p", "hp-mot1p", "hp-for1p", "hp-enp1p", "hp-mom1p", "hp-grav1p", "hp-grav2p", "hp-grav3p", "hp-sr1p", "hp-sr2p", "hp-sr3p"] },
+      { id: "pw", name: "Particles and Waves", badges: ["hp-isl1p", "hp-ref1p", "hp-ref2p", "hp-ref3p", "hp-int1p", "hp-int2p", "hp-focp1p", "hp-std1p", "hp-nuc1p", "hp-dual1p", "hp-spec1p"] },
+      { id: "elec", name: "Electricity", badges: ["hp-ac1p", "hp-cpr1p", "hp-emf1p", "hp-cap1p", "hp-semi1p"] }
+    ],
+    skills: [
+      { id: "unc1", name: "Uncertainties", badge: "hpskunc1p" },
+      { id: "exp1", name: "Experiments, data and graphs 1: graphs and unfamiliar relationships", badge: "hpskexp1p" },
+      { id: "exp2", name: "Experiments, data and graphs 2: describing and evaluating experiments", badge: "hpskexp2p" },
+      { id: "open1", name: "Open-ended questions: Our Dynamic Universe", badge: "hpskopen1p" },
+      { id: "open2", name: "Open-ended questions: Particles and Waves, and Electricity", badge: "hpskopen2p" },
+      { id: "show1", name: "\"Show that\" questions: Our Dynamic Universe", badge: "hpskshow1p" },
+      { id: "show2", name: "\"Show that\" questions: Particles and Waves, and Electricity", badge: "hpskshow2p" },
+      { id: "expl1", name: "\"Explain\" questions: Our Dynamic Universe", badge: "hpskexpl1p" },
+      { id: "expl2", name: "\"Explain\" questions: Particles and Waves", badge: "hpskexpl2p" },
+      { id: "expl3", name: "\"Explain\" questions: Electricity", badge: "hpskexpl3p" },
+      { id: "just1", name: "\"Must justify\" questions: Our Dynamic Universe", badge: "hpskjust1p" },
+      { id: "just2", name: "\"Must justify\" questions: Particles and Waves", badge: "hpskjust2p" },
+      { id: "just3", name: "\"Must justify\" questions: Electricity", badge: "hpskjust3p" }
+    ],
+    tool: "hp-qtool",
+    milestones: [50, 200, 500, 1000],
+    hasAType: true
+  });
+
   /* points → rank ladder (academic progression) */
   var RANKS = [
     { at: 0,   name: "Level 1" },
@@ -189,7 +260,7 @@
     plain: true,   /* site audit 2027, Higher batch (D35, D37): text, no emoji. Ids and saved keys unchanged. DRAFT names: drafts/BADGE-NAMES-HIGHER.md */
     threshold: 0.8,
     topic: TOPIC,
-    ach: ACH,
+    ach: ACH.concat(TROPHIES),
     ranks: RANKS,
     points: { challenge: 10, badge: 25 }
   });
