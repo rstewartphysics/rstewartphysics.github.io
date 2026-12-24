@@ -976,7 +976,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     educational use. The tower crane photo is no longer used.
 - **National 5 Electronics Block 6 Lesson 1 *Testing with a Multimeter and a Logic Probe*** (added
   27 October 2026) — the lesson slide deck `classes/electronics/slides/b6-l1-testing-multimeter-logic-probe.pdf`
-  and its `-answers.pdf` twin. Each item is credited on the deck's Credits slide. The screenshots and
+  and its `-answers.html` page. Each item is credited on the deck's Credits slide. The screenshots and
   figures are from this site's Practise Testing and Lesson 1 Testing pages; the multimeter drawing and the
   555 practice board are from the Block 6 booklet; all by R Stewart, 2026. No photos.
   - Figures and questions: National 5 Practical Electronics 2024 Q4(a) and Q7; 2025 Q1(a), Q4(a), Q6(a),
@@ -984,7 +984,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     and Q4(a); the 2018 and 2024 marking instructions. The course specification v2.1, p.9, is quoted.
     © Qualifications Scotland (SQA), reproduced for educational use.
 - **National 5 Electronics Block 6 Lesson 4 *The 555 Astable*** (added 29 October 2026) — the
-  lesson slide deck `classes/electronics/slides/b6-l4-555-astable.pdf` and its `-answers.pdf` twin.
+  lesson slide deck `classes/electronics/slides/b6-l4-555-astable.pdf` and its `-answers.html` page.
   Each item is credited on the deck's Credits slide. The screenshots and figures are from this site's
   Lesson 4 The 555 Astable page and its stripboard guide; the parts on the What to Collect slide are drawn
   by this site's board engine; the circuit drawings, the 555 symbol, the graphs, the oscilloscope trace,
@@ -1001,7 +1001,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   - Past-paper finder QR: J Keegan's N5 Practical Electronics past-paper compilation (Nov 2025 update),
     used with permission.
 - **National 5 Electronics Block 6 Lesson 3 *The 555 Monostable*** (added 29 October 2026) — the
-  lesson slide deck `classes/electronics/slides/b6-l3-555-monostable.pdf` and its `-answers.pdf` twin.
+  lesson slide deck `classes/electronics/slides/b6-l3-555-monostable.pdf` and its `-answers.html` page.
   Each item is credited on the deck's Credits slide. The screenshots and figures are from this site's
   Lesson 3 The 555 Monostable page and its build guide; the parts on the What to Collect slide are drawn by
   this site's board engine; the circuit drawings, the 555 symbol, the graph and the booklet pages are from
@@ -1016,7 +1016,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   - Past-paper finder QR: J Keegan's N5 Practical Electronics past-paper compilation (Nov 2025 update),
     used with permission.
 - **National 5 Electronics Block 6 Lesson 2 *The Op-amp Comparator*** (added 28 October 2026) — the
-  lesson slide deck `classes/electronics/slides/b6-l2-op-amp-comparator.pdf` and its `-answers.pdf` twin.
+  lesson slide deck `classes/electronics/slides/b6-l2-op-amp-comparator.pdf` and its `-answers.html` page.
   Each item is credited on the deck's Credits slide. The screenshots and figures are from this site's
   Lesson 2 The Op-amp Comparator page; the circuit drawings, the 741 pinout and the booklet pages are from
   the Block 6 booklet; all by R Stewart, 2026. No photos.
