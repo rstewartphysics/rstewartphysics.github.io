@@ -241,6 +241,8 @@ async function findChecks(course, data, url, bad, steps) {
   /* share: the link opens the same list; nonsense is left out */
   await sel("#qpSelFrom", String(y1)); await page.fill("#qpWords", word); await page.waitForTimeout(300);
   const before = await rows();
+  /* Safari does not focus a button when it is tapped: do the same here, so closing the window is tested as an iPad does it */
+  await page.evaluate(() => { document.activeElement.blur(); document.addEventListener("mousedown", (e) => e.preventDefault(), { once: true, capture: true }); });
   await page.click("#qpShare");
   const link = await page.inputValue("#qpLink");
   if (!(await page.waitForSelector("#qpQr svg path", { timeout: 5000 }).catch(() => null))) bad("the QR code was not drawn");
@@ -264,7 +266,7 @@ async function findChecks(course, data, url, bad, steps) {
   steps.push("shared link and QR code open the same list");
 
   /* print: the pages asked for */
-  await page.evaluate(() => { window.prints = 0; window.print = () => { window.prints++; setTimeout(() => { const o = document.getElementById("qpPrint"); window.printed = { secs: [...o.querySelectorAll(".qpp-sec > h1")].map((h) => h.textContent), qs: o.querySelectorAll(".qpp-sec:not(.qpp-log) .qpp-q").length, broken: [...o.querySelectorAll("img")].filter((i) => !i.naturalWidth).length, boxes: o.querySelectorAll(".qpp-box").length, on: document.body.classList.contains("qp-printing") }; }, 200); }; });      /* print() returns before an iPad draws the pages */
+  await page.evaluate(() => { window.prints = 0; window.print = () => { window.prints++; setTimeout(() => { const o = document.getElementById("qpPrint"); window.printed = { secs: [...o.querySelectorAll(".qpp-sec > h1")].map((h) => h.textContent), qs: o.querySelectorAll(".qpp-sec:not(.qpp-log) .qpp-q").length, broken: [...o.querySelectorAll("img")].filter((i) => !i.naturalWidth).length, boxes: o.querySelectorAll(".qpp-box").length, alone: [...o.querySelectorAll(".qpp-q h2")].filter((h) => !h.closest(".qpp-keep") || !h.closest(".qpp-keep").querySelector("img, p")).length, on: document.body.classList.contains("qp-printing") }; }, 200); }; });      /* print() returns before an iPad draws the pages */
   await page.click("#qpPrintBtn");
   if (before.length > 1) { await page.click(".qp-choose summary"); await page.uncheck("#qpPr0"); }
   await page.check("#qpPrLog");
@@ -275,6 +277,7 @@ async function findChecks(course, data, url, bad, steps) {
     if (pr.secs.length !== 3 || !/revision log/.test(pr.secs[0]) || !/^Marking/.test(pr.secs[2])) bad(`print made the wrong pages: ${pr.secs.join(" | ")}`);
     if (pr.qs !== np * 2) bad(`print holds ${pr.qs / 2} questions, ${np} were chosen`);
     if (pr.broken) bad(`print: ${pr.broken} pictures did not load`);
+    if (pr.alone) bad(`print: ${pr.alone} question headings can be left at the foot of a page, away from their question`);
     if (pr.boxes < np) bad("the revision log leaves questions out");
     if (!pr.on) bad("the page left its printed form as soon as print() returned: an iPad would print the wrong thing");
     await page.emulateMedia({ media: "print" });

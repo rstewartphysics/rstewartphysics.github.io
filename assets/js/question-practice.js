@@ -1247,8 +1247,14 @@
   }
 
   /* ----- a window over the page: holds the focus, Escape and Close leave it ----- */
+  /* Safari does not give a tapped button the focus, so the button that opens a window is noted here */
+  var pressed = null;
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("button, a[href]") : null;
+    if (t && !t.closest(".qp-pop")) { pressed = t; }
+  }, true);
   function popup(title, body, opts) {
-    var o = opts || {}, back = document.activeElement;
+    var o = opts || {}, back = pressed && document.body.contains(pressed) ? pressed : document.activeElement;
     var h = el("h2", { "class": "qp-h", id: "qpPopHead", tabindex: "-1", text: title });
     var box = el("div", { "class": "qp-popbox", role: "dialog", "aria-modal": "true", "aria-labelledby": "qpPopHead" }, [h].concat(body));
     var pop = el("div", { "class": "qp-pop" }, [box]);
@@ -1334,7 +1340,7 @@
         itemsOf(q).forEach(function (it) {
           var c = part === "q" ? it.q : it.mi;
           (c ? c.pieces && c.pieces.length ? c.pieces : [c] : [{ w: 0 }]).forEach(function (p) {
-            put(head + (p.w ? Math.min(695, p.h / p.w * printWidth(c)) : 34));
+            put(head + (p.w ? Math.min(652, p.h / p.w * printWidth(c)) : 34));
             head = 0;
           });
           at += 8;
@@ -1375,10 +1381,12 @@
     ]);
     paint();
   }
-  function printPic(c) {
-    return el("div", { "class": "qpp-pic" }, (c.pieces && c.pieces.length ? c.pieces : [c]).map(function (p, k) {
+  /* top: what stays on the page with the first picture. Safari leaves a heading behind unless they share one unbroken box */
+  function printPic(c, top) {
+    var pics = (c.pieces && c.pieces.length ? c.pieces : [c]).map(function (p, k) {
       return el("img", { src: p.img, width: p.w, height: p.h, alt: k === 0 ? (c.alt || "") : "", style: "width:" + printWidth(c).toFixed(0) + "pt" });
-    }));
+    });
+    return el("div", { "class": "qpp-pic" }, [el("div", { "class": "qpp-keep" }, (top || []).concat(pics[0]))].concat(pics.slice(1)));
   }
   /* key area down the side, year along the top, as the revision logs in the past-paper finders */
   function revisionLog(qs) {
@@ -1416,18 +1424,19 @@
     if (want.q) {
       secs.push(el("section", { "class": "qpp-sec" }, [el("h1", { text: title })].concat(qs.map(function (q) {
         var its = itemsOf(q);
-        return el("div", { "class": "qpp-q" }, [el("h2", { text: q.ref + " (" + plural(marksOf(its), "mark") + ")" })].concat(its.map(function (it) {
+        return el("div", { "class": "qpp-q" }, its.map(function (it, n) {
           var lead = its.length > 1 ? (q.leads || {})[it.id] : it.lead;
-          return el("div", null, [lead ? el("p", { html: lead }) : null, printPic(it.q)]);
-        })));
+          return printPic(it.q, [n ? null : el("h2", { text: q.ref + " (" + plural(marksOf(its), "mark") + ")" }), lead ? el("p", { html: lead }) : null]);
+        }));
       }))));
     }
     if (want.mi) {
       secs.push(el("section", { "class": "qpp-sec" }, [el("h1", { text: "Marking: " + title })].concat(qs.map(function (q) {
-        return el("div", { "class": "qpp-q" }, [el("h2", { text: q.ref })].concat(itemsOf(q).map(function (it) {
-          if (it.type === "mc") { return el("p", { html: "Answer: <strong>" + it.key + "</strong>. " + ((it.fb && it.fb[LETTERS.indexOf(it.key)]) || "").replace(/^<strong>Right\.<\/strong>\s*/, "") }); }
-          return el("div", null, [it.mi ? printPic(it.mi) : null, it.mi_note ? el("p", { html: it.mi_note }) : null]);
-        })));
+        return el("div", { "class": "qpp-q" }, itemsOf(q).map(function (it, n) {
+          var head = n ? null : el("h2", { text: q.ref });
+          if (it.type === "mc") { return el("div", { "class": "qpp-keep" }, [head, el("p", { html: "Answer: <strong>" + it.key + "</strong>. " + ((it.fb && it.fb[LETTERS.indexOf(it.key)]) || "").replace(/^<strong>Right\.<\/strong>\s*/, "") })]); }
+          return el("div", null, [it.mi ? printPic(it.mi, [head]) : head, it.mi_note ? el("p", { html: it.mi_note }) : null]);
+        }));
       }))));
     }
     if (want.sheets) {

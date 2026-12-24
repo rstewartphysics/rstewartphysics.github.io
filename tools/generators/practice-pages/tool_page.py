@@ -29,8 +29,8 @@ COURSE = {
     "lessons": "/classes/higher/slides.html",
     "theme_dark": "#0a0f1f",
 }
-CSS_V = "qp-20261223e"
-JS_V = "qp-20261223e"
+CSS_V = "qp-20261224a"
+JS_V = "qp-20261224a"
 
 
 def esc(s):
