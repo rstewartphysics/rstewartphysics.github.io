@@ -1449,6 +1449,24 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     means from Centre Data. The N5 Physics course specification v5.1, p.8, is quoted. © Qualifications
     Scotland (SQA), reproduced for educational use. Photos in the papers: 2021 Q5 drivingcat/shutterstock.com;
     2022 Q5 ployy/shutterstock.com.
+- **S3 Physics *Radiation*, lessons L1 to L13 and the review** (added 6 January 2027) — the sixteen lesson
+  slide decks `classes/s3-n5-physics/slides/r*.pdf` and `radiation-review.pdf`, with their `-answers.pdf`
+  twins. Each item is credited on the deck's Credits slide. The drawings and the half-life model named in L7
+  are by R Stewart. No screenshots of the model are used on this site.
+  - Dose comparisons (L10): UK Health Security Agency, *Ionising radiation: dose comparisons* (gov.uk).
+    Contains public sector information licensed under the Open Government Licence v3.0.
+  - Figures and questions: N5 Physics 2015 Section 1 Q10 and Q11 and Section 2 Q6(c); 2016 Section 2 Q7(a),
+    Q8(a), Q8(b) and Q13(a); 2017 Section 2 Q6(a), Q6(c), Q7(a) and Q7(c); 2018 Section 1 Q23, Q24 and Q25
+    and Section 2 Q12(a); 2019 Section 1 Q23, Q24 and Q25 and Section 2 Q12(a), Q12(b), Q12(c), Q12(d) and
+    Q13; 2021 Section 1 Q23, Q24 and Q25 and Section 2 Q12(b)(i), Q12(b)(ii), Q13(a), Q13(b) and Q13(c);
+    2022 Section 1 Q22, Q23 and Q25 and Section 2 Q13(a), Q13(b), Q13(c), Q14(a) and Q14(b)(ii); 2023
+    Section 1 Q25 and Section 2 Q9(b), Q11(c)(ii), Q13(a) and Q14(a); 2024 Section 1 Q22, Q23, Q24 and Q25
+    and Section 2 Q14(a), Q14(b)(ii) and Q15(b) and (c); 2025 Section 1 Q23 and Q24 and Section 2 Q14(a),
+    Q14(b)(i), Q14(b)(ii), Q14(c), Q15(a), Q15(b) and Q15(c); 2026 Section 1 Q24 and Q25 and Section 2
+    Q11(a), Q11(b)(i), Q11(b)(ii), Q11(b)(iii) and Q12(b); their marking instructions; the 2023 to 2026
+    course reports; Scotland item mean from Centre Data (2025 Section 2 Q15(b)). The radiation weighting
+    factors are from the 2026 N5 Physics Data Sheet, p.2. The N5 Physics course specification v5.1,
+    pp.13-14, is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
 - **S3 Physics *Electricity 2*, lessons L1 to L8B** (added 13 December 2026, all twelve decks 6 January
   2027) — the lesson slide decks `classes/s3-n5-physics/slides/e2-l*.pdf` and their `-answers.pdf` twins. Each
   item is credited on the deck's Credits slide. The drawings are by R Stewart; the class multimeter is the
