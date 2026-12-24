@@ -207,6 +207,8 @@ def audit():
                 add(rel, "P1", "broken", f"internal link broken: {h[:100]}")
             else:
                 if tgt != rel: inbound[tgt] += 1
+                # "#find?unit=space" is a list in the question tool, read by its script, not an id
+                if tgt.endswith("/question-practice.html") and frag and frag.startswith("find?"): continue
                 if frag and tgt.endswith(".html") and tgt in ids_of and frag not in ids_of[tgt] and "{" not in frag:
                     add(rel, "P2", "broken", f"anchor #{frag} not found in {tgt}")
         # css/js refs

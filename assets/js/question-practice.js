@@ -634,7 +634,8 @@
       sitting ? clockBox() : null,
       el("h2", { "class": "qp-ref", id: "qpHead", tabindex: "-1" }, [sc.ref + " ", el("span", { "class": "qp-marks", text: "(" + plural(marks, "mark") + ")" })]),
       sitting ? null : kas.length === 1 ? el("p", { "class": "qp-ka" }, [kaName(it.ka) + ". ",
-        el("a", { href: it.page, target: "_blank", rel: "noopener", "aria-label": "This question on its practice page (opens in a new tab)" }, ["On its practice page"])])
+        it.page.indexOf("#") > 0 ? el("a", { href: it.page, target: "_blank", rel: "noopener", "aria-label": "This question on its practice page (opens in a new tab)" }, ["On its practice page"])
+          : el("a", { href: it.page, target: "_blank", rel: "noopener", "aria-label": "More practice on this topic (opens in a new tab)" }, ["More practice"])])
         : el("p", { "class": "qp-ka qp-kas" }, ["Practice pages: "].concat(kas.map(function (x) {
           return el("a", { href: x.page, target: "_blank", rel: "noopener", "aria-label": kaName(x.ka) + " practice page (opens in a new tab)" }, [kaName(x.ka)]);
         })))
@@ -1374,7 +1375,8 @@
   function printWidth(c) { return Math.min(510, (c.minw || 550) / 1.1667); }     /* a crop at the size of the paper */
   function printView(qs) {
     var pick = {}, want = { q: true, mi: true, log: false, sheets: false };
-    qs.forEach(function (q) { pick[q.id] = true; });
+    var had = {};                     /* a question the SQA used in two papers is ticked once, not printed twice */
+    qs.forEach(function (q) { pick[q.id] = !q.ids.every(function (i) { return had[i]; }); q.ids.forEach(function (i) { had[i] = true; }); });
     var chosen = function () { return qs.filter(function (q) { return pick[q.id]; }); };
     var labels = {}, count = el("p", { "class": "qp-stat", id: "qpPrintCount", role: "status" });
     var tick = function (id, text, on, fn) {
@@ -1426,7 +1428,7 @@
       el("details", { "class": "qp-choose" }, [
         el("summary", { text: "Choose the questions" }),
         el("div", { "class": "qp-chooselist", tabindex: "0", role: "group", "aria-label": "Questions to print" }, qs.map(function (q, n) {
-          return tick("qpPr" + n, q.ref + " (" + marksOf(itemsOf(q)) + ")", true, function (v) { pick[q.id] = v; });
+          return tick("qpPr" + n, q.ref + " (" + marksOf(itemsOf(q)) + ")", pick[q.id], function (v) { pick[q.id] = v; });
         }))
       ]),
       el("div", { "class": "qp-links" }, [go, btn("Close", function () { close(); }, "", { id: "qpPopClose" })]),
@@ -1445,7 +1447,7 @@
   function revisionLog(qs) {
     var cols = [], rows = {}, f = find;
     qs.forEach(function (q) {
-      var p = paperById[q.p], y = /pecimen/.test(p.name) ? "Specimen" : String(yearOf(q));
+      var p = paperById[q.p], y = /pecimen/.test(p.name) ? p.name.replace(/ Paper \d$/, "") : String(yearOf(q));
       if (cols.indexOf(y) < 0) { cols.push(y); }
       var part = /(Paper|Section) (\d)/.exec(q.ref), num = /(Question|Task) (\d+)/.exec(q.ref);
       var hit = hitsOf(q, f).filter(function (it) { return q.ids.indexOf(it.id) >= 0; });
@@ -1455,7 +1457,7 @@
         (rows[k][y] = rows[k][y] || []).push((part ? part[1].charAt(0) + part[2] + " " : "") + (num ? (num[1] === "Task" ? "T" : "Q") + num[2] : q.ref) + some);
       });
     });
-    cols.sort(function (a, b) { return a === "Specimen" ? 1 : b === "Specimen" ? -1 : Number(b) - Number(a); });
+    cols.sort(function (a, b) { var x = /pecimen/.test(a), y = /pecimen/.test(b); return x !== y ? (x ? 1 : -1) : x ? (a < b ? 1 : -1) : Number(b) - Number(a); });
     return el("section", { "class": "qpp-sec qpp-log" }, [
       el("h1", { text: NAME + " revision log" + (summary(f) ? ": " + summary(f) : "") }),
       el("p", { text: "Colour each question. Green: right, and you are sure of it. Yellow: right with help or notes. Red: you could not do it yet." }),
