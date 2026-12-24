@@ -725,8 +725,19 @@ def exam_questions(key, cfg, items):
     only in parts is its parts in exam order; where one part is held twice (alone, and inside a longer
     item) the set that covers the most marks is used. A paper is "full" when its questions add up to the paper's marks."""
     papers, found, errs = cfg.get("papers", []), {}, []
-    starts = sorted(((m, p["id"], n) for p in papers for n, m in enumerate(p["match"])), key=lambda x: -len(x[0]))
-    for e in items:
+    # "repeats": the SQA has used some questions in two papers. One item, one crop; it is listed under both.
+    pool, again = {e["id"]: e for e in items}, []
+    for r in cfg.get("repeats", []):
+        for i in r["ids"]:
+            if i in pool:
+                again.append({**pool[i], "ref": r["ref"], "year": r["year"]})
+            else:
+                errs.append(f'tool/{key}.json "repeats": no item called {i}')
+    # one paper can be written two ways ("Specimen Paper 2", "2019 Specimen Paper 2"): its number says the section
+    number = lambda m: (re.search(r"(?:Paper|Section) (\d)$", m) or [0, "1"])[1]
+    sects = {p["id"]: sorted({number(m) for m in p["match"]}) for p in papers}
+    starts = sorted(((m, p["id"], sects[p["id"]].index(number(m))) for p in papers for m in p["match"]), key=lambda x: -len(x[0]))
+    for e in items + again:
         m = re.match(r"(.*?),? *(?:Question (\d+)|Task (\d+))", e["ref"])
         hit = m and next(((p, n) for start, p, n in starts if m.group(1).rstrip(", ") == start), None)
         if not hit:
@@ -734,8 +745,7 @@ def exam_questions(key, cfg, items):
             continue
         num = int(m.group(2) or m.group(3))
         name = e["ref"] if m.group(3) else f"{m.group(1).rstrip(', ')}, Question {num}"
-        sect = 0 if m.group(1).endswith("Paper 1") else hit[1]
-        k = (hit[0], sect, e["year"] if m.group(3) else 0, num)
+        k = (hit[0], hit[1], e["year"] if m.group(3) else 0, num)
         found.setdefault(k, {"ref": name, "items": []})["items"].append(e)
     order = {p["id"]: n for n, p in enumerate(papers)}
     questions, held = [], {}
@@ -859,10 +869,11 @@ def tool_data(key, cfg, specs):
         e = {**{k: i[k] for k in ("id", "type", "ref", "year", "marks", "unit", "ka")}, "skills": list(i["skills"]),
              "a": i["a"], "page": kas[i["ka"]]["page"], "q": pic(i)}
         if i.get("replaces"):
-            if i["replaces"] not in items:
-                errs.append(f'tool-items/{key}.json: {i["id"]} replaces "{i["replaces"]}", which is on no page')
+            old = [i["replaces"]] if isinstance(i["replaces"], str) else i["replaces"]
+            if any(x not in items for x in old):
+                errs.append(f'tool-items/{key}.json: {i["id"]} replaces "{old}", which is on no page')
                 continue
-            e["page"] = items.pop(i["replaces"])["page"]
+            e["page"] = [items.pop(x)["page"] for x in old][0]
         if i["type"] == "mc":
             fb = i.get("fb") or []
             if len(fb) != 5 or i.get("key") not in tuple(LETTERS) or not strip_tags(fb[LETTERS.index(i["key"])]).startswith("Right."):
