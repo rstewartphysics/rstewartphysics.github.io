@@ -132,6 +132,31 @@ jobs:
       - name: Check the simulators
         run: npm run sims
 
+      # The question tool of every course that has one: a set, a multiple choice and a written answer,
+      # the result, the points and a trophy, in the same browser. Passes with a notice while no course has one.
+      - name: Check the question tools
+        run: npm run qtool
+
+      # Practice pages job: every new practice page is checked in the browser (no sideways scroll, crops
+      # loaded and centred, marking panels open) and one light 1180 x 760 picture a page is kept with the
+      # run, so a pull request can be skimmed without a build. Exit 2 = no new pages yet.
+      - name: Check and picture the new practice pages
+        if: github.event_name == 'pull_request'
+        run: |
+          rc=0
+          node scripts/practice-shots.mjs --new --light-only --out "$RUNNER_TEMP/practice-shots" || rc=$?
+          if [ "$rc" = 2 ]; then echo "No new practice pages."; exit 0; fi
+          exit "$rc"
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && hashFiles('tools/generators/practice-pages/tool/*.json') != ''
+        continue-on-error: true
+        with:
+          name: practice-page-pictures
+          path: ${{ runner.temp }}/practice-shots
+          if-no-files-found: ignore
+          retention-days: 30
+
       # Re-running an older main build must not publish over a newer one (run 192's re-run did,
       # 10 Nov 2026, and took the S3 Space pages off the site). Only main's newest commit deploys.
       - name: Check this is still main's newest commit

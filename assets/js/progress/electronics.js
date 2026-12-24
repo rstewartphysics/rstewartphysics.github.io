@@ -225,6 +225,89 @@
       } }
   ];
 
+  /* The past-paper practice pages and the question tool (December 2026). Kept apart from TOPIC so the older
+     achievements ("Unlock every topic badge", "Open every interactive") ask for the same pages as before. */
+  var PRACTICE = [
+    { id: "elx-rn-p", name: "Resistor networks and power: practice done", section: "Practice pages", unlock: "page",
+      href: "/classes/electronics/resistor-networks-practice.html",
+      cond: "Finish the gap-fill on Resistor networks and power practice" },
+    { id: "elx-ds-p", name: "Voltage dividers and transistor switching: practice done", section: "Practice pages", unlock: "page",
+      href: "/classes/electronics/dividers-and-switching-practice.html",
+      cond: "Finish the gap-fill on Voltage dividers and transistor switching practice" },
+    { id: "elx-sig-p", name: "Oscilloscope traces and signals: practice done", section: "Practice pages", unlock: "page",
+      href: "/classes/electronics/signals-practice.html",
+      cond: "Finish the gap-fill on Oscilloscope traces and signals practice" },
+    { id: "elx-lg-p", name: "Logic gates and truth tables: practice done", section: "Practice pages", unlock: "page",
+      href: "/classes/electronics/logic-practice.html",
+      cond: "Finish the gap-fill on Logic gates and truth tables practice" },
+    { id: "elx-bd-p", name: "Block diagrams: practice done", section: "Practice pages", unlock: "page",
+      href: "/classes/electronics/block-diagrams-practice.html",
+      cond: "Finish the gap-fill on Block diagrams practice" },
+    { id: "elx-cmp-p", name: "The comparator: practice done", section: "Practice pages", unlock: "page",
+      href: "/classes/electronics/op-amp-comparator-practice.html",
+      cond: "Finish the gap-fill on The comparator practice" },
+    { id: "elx-sym-p", name: "Component symbols and functions: practice done", section: "Practice pages", unlock: "page",
+      href: "/classes/electronics/symbols-practice.html",
+      cond: "Finish the gap-fill on Component symbols and functions practice" },
+    { id: "elx-rc-p", name: "Resistor colour codes and tolerance: practice done", section: "Practice pages", unlock: "page",
+      href: "/classes/electronics/resistor-codes-practice.html",
+      cond: "Finish the gap-fill on Resistor colour codes and tolerance practice" },
+    { id: "elx-sim-p", name: "Simulation, faults and pre-power-up checks: practice done", section: "Practice pages", unlock: "page",
+      href: "/classes/electronics/simulation-practice.html",
+      cond: "Finish the gap-fill on Simulation, faults and pre-power-up checks practice" },
+    { id: "elx-te-p", name: "Multimeter, logic probe and continuity: practice done", section: "Practice pages", unlock: "page",
+      href: "/classes/electronics/test-equipment-practice.html",
+      cond: "Finish the gap-fill on Multimeter, logic probe and continuity practice" },
+    { id: "elx-ws-p", name: "Wiring, cables and soldering safety: practice done", section: "Practice pages", unlock: "page",
+      href: "/classes/electronics/wiring-and-soldering-practice.html",
+      cond: "Finish the gap-fill on Wiring, cables and soldering safety practice" },
+    { id: "elx-ld-p", name: "Layout diagrams and circuit diagrams: practice done", section: "Practice pages", unlock: "page",
+      href: "/classes/electronics/layout-diagrams-practice.html",
+      cond: "Finish the gap-fill on Layout diagrams and circuit diagrams practice" },
+    { id: "elx-cost-p", name: "Costing a circuit: practice done", section: "Practice pages", unlock: "page",
+      href: "/classes/electronics/costing-practice.html",
+      cond: "Finish the gap-fill on Costing a circuit practice" },
+    { id: "elx-skc-p", name: "Calculations: practice done", section: "Practice pages", unlock: "page",
+      href: "/classes/electronics/skills-calculations-practice.html",
+      cond: "Finish the gap-fill on Calculations practice" },
+    { id: "elx-skd-p", name: "Describe and explain: practice done", section: "Practice pages", unlock: "page",
+      href: "/classes/electronics/skills-describe-explain-practice.html",
+      cond: "Finish the gap-fill on Describe and explain practice" },
+    { id: "elx-skf-p", name: "Fault finding and testing: practice done", section: "Practice pages", unlock: "page",
+      href: "/classes/electronics/skills-fault-finding-practice.html",
+      cond: "Finish the gap-fill on Fault finding and testing practice" },
+    { id: "elx-skg-p", name: "Graphs, tables and the data sheet: practice done", section: "Practice pages", unlock: "page",
+      href: "/classes/electronics/skills-data-practice.html",
+      cond: "Finish the gap-fill on Graphs, tables and the data sheet practice" },
+    { id: "elx-skdg-p", name: "Drawing and completing diagrams: practice done", section: "Practice pages", unlock: "page",
+      href: "/classes/electronics/skills-diagrams-practice.html",
+      cond: "Finish the gap-fill on Drawing and completing diagrams practice" },
+    { id: "elec-qtool", name: "Question practice: a set finished", section: "Practice pages", thr: 1,
+      href: "/classes/electronics/question-practice.html",
+      cond: "Finish a set of questions in Electronics question practice" }
+  ];
+
+  /* practice pages, skills pages and the question tool (Progress.practiceTrophies, progress.js); guarded
+     because a device can hold an older progress.js in its cache */
+  var TROPHIES = !window.Progress.practiceTrophies ? [] : window.Progress.practiceTrophies({
+    course: "National 5 Electronics",
+    units: [
+      { id: "design", name: "Circuit design", badges: ["elx-rn-p", "elx-ds-p", "elx-sig-p", "elx-cmp-p"] },
+      { id: "simulation", name: "Circuit simulation", badges: ["elx-lg-p", "elx-bd-p", "elx-sim-p"] },
+      { id: "construction", name: "Circuit construction", badges: ["elx-sym-p", "elx-rc-p", "elx-te-p", "elx-ws-p", "elx-ld-p", "elx-cost-p"] }
+    ],
+    skills: [
+      { id: "calculations", name: "Calculations", badge: "elx-skc-p" },
+      { id: "describe-explain", name: "Describe and explain", badge: "elx-skd-p" },
+      { id: "fault-finding", name: "Fault finding and testing", badge: "elx-skf-p" },
+      { id: "data", name: "Graphs, tables and the data sheet", badge: "elx-skg-p" },
+      { id: "diagrams", name: "Drawing and completing diagrams", badge: "elx-skdg-p" }
+    ],
+    tool: "elec-qtool",
+    milestones: [50, 200, 400],
+    hasAType: true
+  });
+
   /* points → rank ladder (workshop progression) */
   var RANKS = [
     { at: 0,   name: "Trainee" },
@@ -241,8 +324,8 @@
     threshold: 0.8,
     /* one-time, lossless copy of the legacy key on first load (Phase 1 shim) */
     migrateFrom: "el-progress-v1",
-    topic: TOPIC,
-    ach: ACH,
+    topic: TOPIC.concat(PRACTICE),
+    ach: ACH.concat(TROPHIES),
     ranks: RANKS,
     points: { challenge: 10, badge: 25 }
   });

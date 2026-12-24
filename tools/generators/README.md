@@ -7,11 +7,71 @@ worked out from where the script sits, so it runs from any folder.
 | Generator | Run | Writes |
 |---|---|---|
 | Practice tests | `cd` into the test's folder, then `python3 build.py` / `build_b.py` (S3 Eng and AH Stellar: `build.py a` / `build.py b`; S3 Electricity 1 graphing: `build_graphing.py`) | `classes/{s3-physics/electricity1,s3-engineering,higher/practice-tests,adv/practice-tests}/…` |
-| Practice pages (one per deck part) | `python3 tools/generators/practice-pages/build.py` (crops come from the Mac: `_odu6-build/practice/crops_practice.py <part> web`) | `classes/higher/dynamic-universe/*-practice-<n>.html`, `classes/adv/electromagnetism/*-practice-<n>.html` |
+| Practice pages, skills pages and the question tool | `python3 tools/generators/practice-pages/build.py` (one page: add its spec id; details below) | `classes/{higher,adv,s3-n5-physics,n5-engineering,electronics}/…-practice*.html` and `*-questions.html`; with a course's tool switched on, `assets/data/question-practice/<course>.json` and its `question-practice.html` |
 | Lessons page cards (one card per topic, one row per deck part) | `python3 tools/generators/lessons/build.py` (edit `src/<course>.json`) | `classes/higher/slides.html`, `classes/adv/slides.html`, between the `lessons:start`/`end` markers |
 | Block 6 build guides (Node) | `node tools/build-guides/build-guides.mjs` | `assets/guides/*.json`, read by `assets/js/build-guide.js` |
 | Test bench solver (Node) | `npm run bench` (tests, then writes; `-- --check` in CI, `-- --report f.md` for every reading's range) | `assets/js/test-bench-engine.js`, from `test-bench/` and the build guide's layouts |
 | Stripboard / breadboard pages | `python3 tools/generators/stripboard/page/build.py` | the four Builder / Planner pages in `classes/electronics/`, and `assets/js/stripboard.js` |
+
+## Practice pages, skills pages and the question tool
+
+One `practice-pages/src/<id>.json` per page. `build.py` with no argument checks every spec, writes
+every page and then the question tool files; `build.py <id>` writes that page only; `build.py --tool`
+writes only the tool files. A mistake stops the run with a list (exit 1) before anything is written.
+
+**Crops.** The question and marking-instruction pictures are cut from the SQA papers with
+`analysis/practice_crops.py` in the private `Qualifications-and-code` repo, on the Mac or in a cloud
+session that has that repo (teacher, 23 Dec 2026). Only the PNGs come here (`assets/<course>/`).
+Never here: bank or label CSVs, box coordinates, selections, question text.
+
+**Spec fields added 23 Dec 2026** (older specs do not have them and are not edited):
+
+| Field | Type | Meaning |
+|---|---|---|
+| `audit` | `true` | A new page of any course: easy-to-hard order, the "Start with the warm-up" line, the gap-fill instruction, `description` in the front matter. Same as a course in `AUDIT_2027`, but for this page only. Needs `tool`, and `parts` on every written item |
+| `tool` | object | `{"course", "unit", "ka", "ka_name"}` on a key-area page, `{"course", "skill", "skill_name"}` on a skills page. `course` is a file in `tool/`; `unit` and `skill` are ids from it |
+| `parts[].facility` | number or `null` | `null` = no Scotland mean for that part: no chip and no figure for it. With any `null`, the question is placed by its `order` |
+| `order` | number | Now optional; 50 when missing |
+| `skills`, `a` (item) | list, bool | Working-skill codes (`CALC`, `SHOW` …) and the A-type flag, for the question tool |
+| `ka`, `unit` (item) | ids | On a skills page: the key area and unit the question belongs to |
+| `lead` (item) | HTML | A line above the crop ("Do part (b)(ii) only."). Now on multiple choice too |
+| `p2_title` | text | Heading of the written-questions section for this page ("Open-ended questions") |
+| `guidance` | HTML, or `{"title", "html"}` | A panel above the written questions (how a 3 mark open-ended answer is marked) |
+
+No deck, examples or links: no pill row. No `xb`, `keep_going` or `next`: no "Keep going" panel.
+The `out` folder is made if it is missing.
+
+**Question tool.** `practice-pages/tool/<course>.json`, one per course (`higher-physics`,
+`ah-physics`, `n5-physics`, `n5-electronics`, `n5-engsci`):
+
+| Key | Meaning |
+|---|---|
+| `on` | `true` writes the data file and the tool page in the full run |
+| `name`, `ns`, `badge`, `out`, `theme_color`, `course` | Course name, progress namespace, the tool's scored badge, the tool page, and the chrome block a spec's `course` takes |
+| `units`, `skills` | `[{"id", "name"}]` in course order. A skill may add `"codes": ["SHOW"]`: questions tagged with that code get the skill |
+| `sheets` | Relationships and data sheets: `[{"title", "img", "w", "h", "alt"}]` or `[{"title", "href"}]` |
+| `ka_order` | Optional key-area ids in course order (otherwise unit by unit, as first met) |
+| `pages` | For specs older than the tool: `{"<spec id>": {"unit", "ka", "ka_name"}}` |
+| `items` | For their questions: `{"<item id>": {"parts": [{"label", "marks"}], "skills": [...], "a": true}}`. A written question with no parts here or in its spec is marked in the tool as one "whole question" row; the run lists those of more than 1 mark on stderr, to be filled before the course is switched on |
+| `rename` | `{"<spec id>": {"<item id>": "<id in the tool>"}}` where two old pages show different parts of a question under one id |
+
+The data file, `assets/data/question-practice/<course>.json`, holds `course`, `name`, `ns`, `badge`,
+`units`, `key_areas` (`id`, `unit`, `name`, `page`), `skills`, `sheets` and `items`: every official
+question on the course's pages, once each (`id`, `type` `mc` or `written`, `ref`, `year`, `marks`,
+`unit`, `ka`, `skills`, `a`, `page`, `q`, and where they apply `lead`, `key`, `fb`, `mi`, `mi_note`;
+`parts` as label and marks). The key-area page's copy of a question wins; a skills page adds its
+skill. The teacher's own questions, check questions and booklet answers are left out. It is what
+the pages already show: no boxes, no bank columns. The page comes from `tool_page.py`.
+
+The run stops on: one id with two different crops; a multiple choice item without five `fb` lines,
+with a key outside A to E, or whose key's feedback does not start "Right."; parts that do not add
+up to `marks`; an `audit` spec with no `tool`; a `store` or `out` used twice.
+
+**Lessons source** (`lessons/src/<course>.json`), added 23 Dec 2026: a topic with no deck takes
+`"parts": []` and its own `"practice"` (`{"href", "badge"}`, or a list of `{"label": "Practice 1",
+"say", "href", "badge"}`); a unit with `"practice_only": true` (a Skills group) has a two-column
+table, name and Practice (`"head"` names the first column, default "Skill"). A topic keeps its
+Topic page and practice test links when it gains practice pages.
 
 **Retired 22 Dec 2026** (N5 Engineering pare-back): `programmable-control/`, `logic-and-digital-control/` and
 `mcq-bank/`. Their pages are now redirects. Do not run them: they would write over the redirects.
