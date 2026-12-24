@@ -223,7 +223,17 @@ async rules() {
   is('C26 New pupil starts empty and keeps the last project', [(await p.b()).parts.length, (await titles(p)).length], [0, 1]);
   // P27, P14, C23, C33, C37
   is('P27 one h1', await p.ev(() => [...document.querySelectorAll('h1')].map(h => h.textContent)), ['Stripboard Planner']); is('P14 Report opens a new tab', await p.getAttribute('.feedback-btn', 'target'), '_blank');
-  is('C23 no empty Clip boxes', await p.locator('.clip').count(), 0);
+  // C23: every clip box has a real clip, the clip plays, and the dialog gives the keyboard back
+  is('C23 nine clips, each with its files', await p.ev(async () => { const c = [...document.querySelectorAll('.clip')]; const ok = await Promise.all(c.flatMap(b => ['.mp4', '.jpg'].map(x => fetch('/assets/electronics/planner-clips/' + b.dataset.clip + x, { method: 'HEAD' }).then(r => r.ok)))); return [c.length, ok.every(Boolean), c.every(b => b.dataset.says && b.innerText.trim())]; }), [9, true, true]);
+  await p.click('#howtobtn');
+  for (const k of await p.ev(() => [...document.querySelectorAll('.clip')].map(b => b.dataset.clip))) {
+    await p.click(`[data-clip="${k}"]`); await p.waitForFunction(() => document.getElementById('clip-v').currentTime > .1);
+    const v = await p.ev(() => { const v = document.getElementById('clip-v'); return [v.videoWidth, v.videoHeight, v.duration > 6 && v.duration < 14, v.muted, document.getElementById('clipbox').contains(document.activeElement)]; });
+    is('C23 the ' + k + ' clip plays', v, [960, 540, true, true, true]); await p.keyboard.press('Escape');
+    is('C23 Esc closes only the ' + k + ' clip', await p.ev(() => [document.getElementById('clipbox').open, document.getElementById('howto').hasAttribute('data-show'), document.activeElement.dataset.clip]), [false, true, k]);
+  }
+  await p.emulateMedia({ reducedMotion: 'reduce' }); await p.click('[data-clip=place]'); is('C23 with reduced motion the clip waits for Play', await p.ev(() => new Promise(r => setTimeout(() => r(document.getElementById('clip-v').paused), 300))), true);
+  await p.click('#clip-x'); await p.emulateMedia({ reducedMotion: null }); await p.click('#howto header button');
   await p.keyboard.press('Tab'); await p.focus('#projbtn'); is('C33 the ring on the top bar is white', await p.ev(() => getComputedStyle(document.activeElement).outlineColor), 'rgb(255, 255, 255)');
   await p.addStyleTag({ content: 'html{font-size:200%}' }); is('C37 Check my board stays on the page with larger text', await p.ev(() => { const r = document.getElementById('checkbtn').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), true);
   await ctx.close();

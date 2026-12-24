@@ -5,12 +5,15 @@
 // for an iPad on the same Wi-Fi: only the classes and assets folders are served, and only until Ctrl C.
 import http from 'node:http'; import os from 'node:os'; import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(here, '../..');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.pdf': 'application/pdf', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.pdf': 'application/pdf', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp4': 'video/mp4' };
 const args = process.argv.slice(2), lan = args.includes('--lan'), serve = lan || args.includes('--serve');
 const server = http.createServer((q, s) => {
   const p = path.join(ROOT, path.normalize(decodeURIComponent(q.url.split('?')[0])));
   if (!p.startsWith(ROOT + path.sep) || (lan && !/^\/(classes|assets)\//.test(p.slice(ROOT.length))) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { s.writeHead(q.url === '/favicon.ico' ? 204 : 404); return s.end(); }
   let b = fs.readFileSync(p); if (p.endsWith('.html')) b = b.toString().replace(/^---[\s\S]*?\n---\n/, '').replace(/\{%[\s\S]*?%\}/g, '');
+  // Safari only plays a video from a server that sends it in parts
+  const part = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range || '');
+  if (part) { const a = +part[1], z = Math.min(part[2] ? +part[2] : Infinity, b.length - 1); s.writeHead(206, { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream', 'content-range': `bytes ${a}-${z}/${b.length}`, 'accept-ranges': 'bytes', 'cache-control': 'no-store' }); return s.end(b.slice(a, z + 1)); }
   s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' }); s.end(b);
 });
 await new Promise(r => server.listen(serve ? 8123 : 0, lan ? '0.0.0.0' : '127.0.0.1', r));

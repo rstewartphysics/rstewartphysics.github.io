@@ -1373,7 +1373,7 @@
     $("howto").inert = on && !$("howto").hasAttribute("data-show");
   }
   function trap(e) {
-    if (e.key !== "Tab") return;
+    if (e.key !== "Tab" || $("clipbox").open) return;
     var how = $("howto").hasAttribute("data-show"), box = $("veil").hasAttribute("data-show") ? (how ? $("howto") : $("pop")) : null; if (!box) return;
     var all = [].filter.call(box.querySelectorAll("a[href],button,input,select,[tabindex]"), function (x) { return !x.disabled && x.tabIndex >= 0 && x.offsetParent; });
     if (!all.length) { e.preventDefault(); return; }
@@ -2066,8 +2066,22 @@
     hb.addEventListener("click", function () { showHow(!howto.hasAttribute("data-show")); });
     howto.querySelector("header button").addEventListener("click", function () { showHow(false); });
 
+    /* The How to use clips.  Nothing is fetched until a clip is picked.  The dialog element keeps the keyboard inside it and gives it back. */
+    var cbox = $("clipbox"), cv = $("clip-v");
+    howto.addEventListener("click", function (e) {
+      var c = e.target.closest("[data-clip]"); if (!c) return;
+      $("clip-h").textContent = c.querySelector("span > span").lastChild.textContent; $("clip-says").textContent = c.dataset.says;
+      cv.poster = c.querySelector("img").src; cv.src = "/assets/electronics/planner-clips/" + c.dataset.clip + ".mp4";
+      cbox.showModal();
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) { var go = cv.play(); if (go) go.catch(function () {}); }
+    });
+    cbox.addEventListener("close", function () { cv.pause(); cv.removeAttribute("src"); cv.load(); });
+    cbox.addEventListener("click", function (e) { if (e.target === cbox) cbox.close(); });
+    $("clip-x").addEventListener("click", function () { cbox.close(); });
+
     document.addEventListener("keydown", trap, true);
     document.addEventListener("keydown", function (e) {
+      if (cbox.open) return;
       var k = e.key, mod = e.ctrlKey || e.metaKey;
       if (k === "Escape") {
         if (swpop) closeSw(true);
