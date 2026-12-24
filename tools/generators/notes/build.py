@@ -29,7 +29,7 @@ sys.path.insert(0, str(HERE.parent / "practice-pages"))
 sys.dont_write_bytecode = True
 import build as practice  # noqa: E402  (course defaults and the banner)
 
-CSS_V = "np-20261224i"
+CSS_V = "np-20261224m"
 
 
 def esc(s):

@@ -63,19 +63,6 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
 - **Pagefind** (© Pagefind) — the site search index and the search code it serves, used under
   the [MIT licence](https://github.com/Pagefind/pagefind/blob/main/LICENSE) (added 12 October 2026).
   <https://pagefind.app>
-- **Photographs under open licences** (added 15 September 2026) — real-life applications in the
-  Higher Physics *Semiconductors & p-n Junctions* slides (`classes/higher/slides/h-e5-semiconductors-pn-junctions.pdf`),
-  each credited on the slide it appears on. Resized to fit; not otherwise changed.
-  - Speaker cable, copper ends — RobertKuhlmann, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lautsprecherkabel_Makro_nah.jpg).
-  - Glass insulators on a power-line pole — Maoileann, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Power_Lines-1300302,_Dingle_Peninsula,_Co._Kerry,_Ireland.jpg).
-  - A 12-inch silicon wafer — Peellden, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:12-inch_silicon_wafer.jpg).
-  - Cross-section of a silicon diode — TubeTimeUS, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Silicon_diode_cross_section.jpg).
-  - LED traffic light on red — Kevin Payravi, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:LED_traffic_light_on_red.jpg).
-  - Ultraviolet LEDs curing glue — Maxmust, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ultraviolet_LEDs.jpg).
-  - LED street lamp at night — W.carter, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:New_multiple_LED_street_lamp_in_Tuntorp.jpg).
-  - Solar Meadow at Hardengreen, Midlothian — © M J Richardson, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), via [Geograph](https://www.geograph.org.uk/photo/5256064).
-  - The International Space Station and its solar arrays — NASA, via [NASA Image and Video Library](https://images.nasa.gov/details/0100333).
-  - InSight's dusty solar panel on Mars — NASA/JPL-Caltech, via [NASA Image and Video Library](https://images.nasa.gov/details/PIA25286).
 - **Photographs under open licences** (added 16 September 2026) — the Advanced Higher Physics
   *Stellar Physics* slides (`classes/adv/slides/ah-g-stellar-physics.pdf`), each credited on the
   slide it appears on. Resized to fit; not otherwise changed.
@@ -222,55 +209,13 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   diagrams, oscilloscope traces, the R against 1/I graph and the energy-band diagrams on those
   pages are drawn for this site (© R Stewart, 2026).
 
-  **Reproduced figures, named individually** (first added 1 September 2026). The Higher Physics
-  *Semiconductors & p-n Junctions* deck reproduces four past-paper figures, each credited on the
-  slide it appears on:
-  - Higher Physics 2024, Paper 1 (multiple choice) Q23 — band structures of three solids.
-  - Higher Physics 2024, Paper 1 (multiple choice) Q25 — four LEDs on an a.c. supply.
-  - Higher Physics 2023, Paper 2 Q5(b)(iii) — energy band diagram for a red LED.
-  - Higher Physics 2012 Q30(b) — a p-n junction used as a photodiode.
-
-  All four are © Qualifications Scotland (SQA), reproduced for educational use.
-
-  Three of those four — 2024 P1 Q23, 2023 P2 Q5(b)(iii) and 2012 Q30(b) — are reproduced
-  again on the **E5 diagram printouts sheet** (`classes/higher/slides/h-e5-diagram-printouts.pdf`,
-  added 12 September 2026), the cut-and-stick sheet that replaces copying those diagrams by
-  hand. Each carries its credit at the diagram. Everything else on that sheet is drawn for
-  this course (© R Stewart, 2026).
-
-  Added 15 September 2026, when that deck was rebuilt so the notes sit beside their diagrams:
-  it also reproduces **Higher Physics specimen (current structure) Paper 1 Q20** — four LEDs on
-  a 2 V d.c. supply, figure and question — and, as multiple-choice hinge questions, the text of
-  the specimen Paper 1 Q19, **Revised Higher specimen Q14**, **Revised Higher 2013 Q20** and
-  **Revised Higher 2014 Q19**. The printouts sheet (now three pages) adds **Higher Physics 2016
-  Section 2 Q12(b)** — a forward-biased p-n junction band diagram. All © Qualifications
-  Scotland (SQA), reproduced for educational use and credited where they appear.
-
-  The *Monitoring & Measuring AC* deck reproduces two more (added 2 September 2026):
-  - Higher Physics 2015, Paper 1 (multiple choice) Q17 — an oscilloscope with its Y-gain and
-    timebase dials.
-  - Higher Physics 2014 Q27 — an oscilloscope connected across one of two resistors.
-
-  The *Current, p.d., Power & Resistance* deck reproduces three more (added 2 September 2026):
-  - Higher Physics 2022 Q19 — a mixed series/parallel resistor network.
-  - Higher Physics 2016, Paper 1 (multiple choice) Q18 — a 3.0 kΩ / 7.0 kΩ potential divider.
-  - Higher Physics 2011 Q9 — a Wheatstone bridge.
-
-  All five are © Qualifications Scotland (SQA), reproduced for educational use.
-
-  The *Motion — Equations, Graphs & Projectiles* deck (added 5 September 2026) reproduces no
-  past-paper figures — its apparatus figure and all its graphs are drawn for this site
-  (© R Stewart, 2026) — but it works seven past-paper questions and opens six of its parts
-  with a past-paper starter, each credited on the slide it appears on:
-  - Higher Physics 2024, Paper 2 Q2(b); 2015, Section 1 Q2; 2013 Revised Higher, Section A Q1;
-    2025, Paper 1 Q1 — one worked question for each equation of motion.
-  - Higher Physics 2022, Paper 1 Q2 — the light-gate slope experiment.
-  - Higher Physics 2022, Paper 2 Q1(a) and Q1(a)(i) — the crossbar projectile.
-  - Starters: Higher Physics 2008, 2011, 2012, 2013 and 2015 Section A, and 2014 Revised
-    Higher Section A.
-  The deck also quotes the 2024 Higher Physics course report and the Higher Physics course
-  specification v3.0 (pp. 6 and 9). All are © Qualifications Scotland (SQA), reproduced for
-  educational use.
+  **Reproduced figures, named individually.** The Higher Physics **E5 diagram printouts sheet**
+  (`classes/higher/slides/h-e5-diagram-printouts.pdf`, three pages, added 12 September 2026), the
+  cut-and-stick sheet that replaces copying diagrams by hand, reproduces four past-paper figures, each
+  credited at the diagram: 2024 Paper 1 Q23 (band structures of three solids), 2023 Paper 2 Q5(b)(iii)
+  (energy band diagram for a red LED), 2012 Q30(b) (a p-n junction used as a photodiode) and 2016
+  Section 2 Q12(b) (a forward-biased p-n junction band diagram). © Qualifications Scotland (SQA),
+  reproduced for educational use. Everything else on that sheet is drawn for this course (© R Stewart, 2026).
 
   Added 9 September 2026: the **National 5 Practical Electronics Data Sheet** (X860/75/12,
   12 May 2025) is reproduced in full at `assets/electronics/datasheets/` and linked from the
@@ -1018,6 +963,39 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   - Figures and questions, National 5 Physics: 2019 Section 1, Question 9 and 2022 Section 1, Question 14 (L5); 2021 Section 2, Question 7(b)(i) (L7); 2026 Section 2, Question 6(d) (L7A); with their marking instructions, and advice drawn from the 2023, 2024 and 2026 course reports. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/s3-n5-physics/electricity/notes/sqa-2026-s2-q6d-dishwasher-circuit.png`.
   - Figures and questions, National 5 Practical Electronics: 2019, Question 5(b) and 2024, Question 7(c) (L2); 2024, Question 5(a) (L3); 2026, Question 5(b)(ii) (L4A); 2026, Question 1(a) (L5); specimen question paper, Question 7(a) and 2025, Question 9(a) (L6); 2024, Question 1(a) (L7); 2026, Question 2 and specimen question paper, Question 9(a) (L8); 2026, Question 5(b)(iii) (L8A); 2025, Question 9(b)(i) (L8B); with their marking instructions, and advice drawn from the 2024, 2025 and 2026 course reports. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/s3-n5-physics/electricity/notes/sqa-2026-n5-electronics-q5b-stripboard.png`, `assets/s3-n5-physics/electricity/notes/sqa-2026-n5-electronics-q5biii-multimeter.png`, `assets/s3-n5-physics/electricity/notes/sqa-2026-n5-electronics-q5biii-mi-dial.png`, `assets/s3-n5-physics/electricity/notes/sqa-2025-n5-electronics-q9b-car-lights.png`.
 
+- **Higher Physics Electricity notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/higher/electricity/monitoring-measuring-ac-notes.html`, `classes/higher/electricity/current-pd-power-resistance-notes.html`, `classes/higher/electricity/electrical-sources-internal-resistance-notes.html`, `classes/higher/electricity/capacitors-notes.html` and `classes/higher/electricity/semiconductors-pn-junctions-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Monitoring and measuring a.c.: Circuit redrawn from 2014 Higher Physics, Question 27. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Current, p.d., power and resistance: Circuits redrawn from 2022 Higher Physics Paper 1, Question 19, 2016 Higher Physics Section 1, Question 18 and, with no values, 2011 Higher Physics, Question 9. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Semiconductors and p-n junctions: A 12-inch silicon wafer. Peellden, CC BY-SA 3.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:12-inch_silicon_wafer.jpg> Files: `assets/higher/notes/silicon-wafer.jpg`.
+  - Semiconductors and p-n junctions: Cross-section of a silicon diode. TubeTimeUS, CC BY-SA 4.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:Silicon_diode_cross_section.jpg> Files: `assets/higher/notes/diode-cross-section.jpg`.
+  - Semiconductors and p-n junctions: Questions: Revised Higher Physics specimen paper Section A, Question 14, 2013 Revised Higher Physics Section A, Question 20 and 2014 Revised Higher Physics Section A, Question 19, with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+
+- **Higher Physics Our Dynamic Universe notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/higher/dynamic-universe/motion-notes.html`, `classes/higher/dynamic-universe/forces-notes.html`, `classes/higher/dynamic-universe/energy-power-notes.html`, `classes/higher/dynamic-universe/momentum-impulse-notes.html`, `classes/higher/dynamic-universe/gravitation-1-notes.html`, `classes/higher/dynamic-universe/gravitation-2-notes.html`, `classes/higher/dynamic-universe/gravitation-3-notes.html`, `classes/higher/dynamic-universe/special-relativity-1-notes.html`, `classes/higher/dynamic-universe/special-relativity-2-notes.html`, `classes/higher/dynamic-universe/special-relativity-3-notes.html`, `classes/higher/dynamic-universe/expanding-universe-1-notes.html`, `classes/higher/dynamic-universe/expanding-universe-2-notes.html`, `classes/higher/dynamic-universe/expanding-universe-3-notes.html` and `classes/higher/dynamic-universe/expanding-universe-4-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Motion: equations, graphs and projectiles: Questions, wording shortened: 2013 Revised Higher Physics Section A, Question 1, 2025 Higher Physics Paper 1, Question 1 and 2022 Higher Physics Paper 2, Question 1(a), with their marking instructions, and advice drawn from the 2024 course report. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Forces: Questions and graph: 2015 Higher Physics Section 1, Questions 4 and 5 and 2017 Higher Physics Section 1, Question 3, with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/higher/notes/sqa-2017-s1-q3-skydiver-graph.png`.
+  - Momentum and impulse: Questions: 2021 Higher Physics Paper 2, Question 3(c), 2018 Higher Physics Section 2, Question 3(c) and 2024 Higher Physics Paper 2, Question 1(b)(ii), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Satellites in free fall: Astronaut Alexander Gerst floating in the Unity module of the International Space Station, 22 June 2018, iss056e032027. NASA (Johnson Space Center). Resized to fit. <https://images.nasa.gov/details/iss056e032027> Files: `assets/higher/notes/h-odu4-1-floating-in-the-iss.jpg`.
+  - Newton's law of universal gravitation: Questions: 2019 Higher Physics Paper 2, Question 4(c) and (d), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Gravitation beyond Higher: Question: 2024 Higher Physics Paper 2, Question 4(a)(ii), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Time dilation: Caesium beam atomic clock (HP 5061A). Binarysequence, CC BY-SA 3.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:HP_5061A_Cesium_Beam_Frequency_Standard.JPG> Files: `assets/higher/notes/h-odu5-2-caesium-clock.jpg`.
+  - Time dilation: Deep Space Atomic Clock hardware, PIA24573. NASA/JPL-Caltech. Cropped and resized. <https://images.nasa.gov/details/PIA24573> Files: `assets/higher/notes/h-odu5-2-deep-space-atomic-clock.jpg`.
+  - Length contraction: Classroom cosmic-ray (muon) detector. CusterDome, CC0, via Wikimedia Commons. Cropped. <https://commons.wikimedia.org/wiki/File:Notre_Dame_QuarkNet_Center_classroom_cosmic_ray_detector_setup.jpg> Files: `assets/higher/notes/h-odu5-3-muon-detector.jpg`.
+  - The Doppler effect: Questions and figures: 2017 Higher Physics Section 2, Question 1(b)(i); 2019 Higher Physics Paper 2, Question 5(a)(ii); 2022 Higher Physics Paper 1, Question 9 and Paper 2, Question 5(a); 2023 Higher Physics Paper 2, Question 5(a); 2024 Higher Physics Paper 2, Question 1(b)(i); 2025 Higher Physics Paper 2, Question 2(d); 2026 Higher Physics specimen paper Section 1, Question 8; with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/higher/notes/h-odu6-1-2022-p2-q5a-buzzer.png`, `assets/higher/notes/h-odu6-1-2025-p2-q2d-air-track.png`.
+  - Redshift and Hubble's law: Questions and figures: 2016 Higher Physics Section 2, Question 5(a) and (b); 2017 Higher Physics Section 1, Question 5 and Section 2, Question 5(b)(i); 2018 Higher Physics Section 2, Question 10(c); 2021 Higher Physics Paper 1, Question 11; 2022 Higher Physics Paper 2, Question 5(b); 2024 Higher Physics Paper 2, Question 5(a) and (b); 2025 Higher Physics Paper 2, Question 10(c); with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/higher/notes/sqa-2016-s2-q5a-elastic-band.png`, `assets/higher/notes/sqa-2017-s2-q5bi-exoplanet-redshift.png`, `assets/higher/notes/sqa-2022-p2-q5b-binary-star.png`, `assets/higher/notes/sqa-2024-p2-q5ab-walking-wavefronts.png`, `assets/higher/notes/sqa-2025-p2-q10c-galaxy-lines.png`.
+  - Dark matter and dark energy: Questions: 2021 Higher Physics Paper 1, Question 12, 2025 Higher Physics Paper 2, Question 10(d) and 2026 Higher Physics Paper 1, Question 10, with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Stellar temperature and the Big Bang: Questions and figures: 2021 Higher Physics Paper 2, Question 4 (images in the paper: Pixabay, Creative Commons); 2023 Higher Physics Paper 1, Question 9 and Paper 2, Question 6 (lyrics in the paper: "The History of Everything" by Ed Robertson and Steven Page); 2024 Higher Physics Paper 2, Question 5(c); 2025 Higher Physics Paper 1, Question 9 and Paper 2, Question 5(b); with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/higher/notes/sqa-2025-p2-q5b-star-radiation.png`, `assets/higher/sqa-2021-p2-q4-evolution-of-universe.png`, `assets/higher/sqa-2023-p2-q6-big-bang-lyrics.png`.
+
+- **Higher Physics Particles and Waves notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/higher/particles-waves/inverse-square-law-notes.html`, `classes/higher/particles-waves/refraction-of-light-notes.html`, `classes/higher/particles-waves/interference-notes.html` and `classes/higher/particles-waves/forces-on-charged-particles-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Irradiance and the inverse square law: Questions: 2023 Higher Physics Paper 2, Question 8(b)(ii) (its data also plotted in the graph) and 2025 Higher Physics Paper 2, Question 7(d)(i), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Refraction of light: Questions and figure: 2026 Higher Physics Paper 2, Question 10(a)(ii) and (iii) and 2024 Higher Physics Paper 2, Question 12(b), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/higher/notes/sqa-2026-p2-q10a-prism-figure.png`.
+  - Interference: Questions and figures: 2022 Higher Physics Paper 2, Question 10(c) and 2026 Higher Physics Paper 2, Question 8(a)(iii), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/higher/notes/sqa-2022-p2-q10-sound-figure.png`, `assets/higher/notes/sqa-2026-p2-q8-grating-figure.png`.
+
 - **National 5 Engineering Science *Voltage Dividers & Sensors* slides** (added 15 September 2026,
   `assets/engineering-science/national-5/03-electronics-and-analogue-control/slides/l5-voltage-dividers-and-sensors.pdf`).
   Each item is credited on the slide it appears on.
@@ -1245,23 +1223,6 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   Engineering Science. The kit drawings are drawn by R Stewart from the Matrix CP2080 kit
   (© Matrix Technology Solutions Limited); no Matrix images are copied.
 
-- **Higher Physics *Forces* and *Energy & Power*** (added 7 October 2026) — the two lesson slide
-  decks `classes/higher/slides/h-odu2a-forces.pdf` and `h-odu2b-energy-power.pdf`, each with its
-  `-answers.pdf` twin. Each item is credited on the deck's Credits slide. The lift, slope,
-  connected-object, terminal-velocity and energy drawings and graphs are drawn by R Stewart.
-  - Figures and questions: Higher Physics 2015 Section 1 Q4 and Q5; 2016 Section 2 Q2; 2017
-    Section 1 Q3; 2022 Paper 1 Q3, Q5 and Q6; 2023 Paper 1 Q4 and Paper 2 Q2; 2024 Paper 1 Q3
-    and Paper 2 Q2; 2025 Paper 1 Q3, Q4 and Q5 and Paper 2 Q1; 2026 Paper 1 Q2 and Q3. Starters
-    from Higher Physics 2007–2015, Revised Higher 2012–2014 and the Revised Higher specimen. The Higher Physics course
-    specification v3.0, p.7, is quoted. © Qualifications Scotland (SQA), reproduced for
-    educational use.
-  - A glass lift on the outside of a building — © David Anstiss, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), via [Geograph](https://www.geograph.org.uk/photo/2020666). Resized to fit.
-  - A drop tower ride — Stefan Scheer, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Hangover%E2%80%93The_Tower-2.jpg). Resized to fit.
-  - Two skydivers in free fall, and a free-fall formation — Rstpch, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via Wikimedia Commons ([pair](https://commons.wikimedia.org/wiki/File:Two_Skydivers_in_Linked_Freefall_Formation.jpg), [formation](https://commons.wikimedia.org/wiki/File:Group_of_Skydivers_in_Freefall_Formation_at_Sunset.jpg)). Resized to fit.
-  - *Energy & Power* updated 22 October 2026 (cut to 23 slides): also Higher Physics 2015 Section 1
-    Q6; 2024 Paper 1 Q5; 2026 Paper 2 Q4; Higher Physics specimen question paper (S857) Paper 2 Q2;
-    course specification v4.1 (September 2026), p.7. © Qualifications Scotland (SQA), reproduced for
-    educational use. The tower crane photo is no longer used.
 - **National 5 Electronics Block 6 Lesson 1 *Testing with a Multimeter and a Logic Probe*** (added
   27 October 2026) — the lesson slide deck `classes/electronics/slides/b6-l1-testing-multimeter-logic-probe.pdf`
   and its `-answers.pdf` twin. Each item is credited on the deck's Credits slide. The screenshots and
@@ -1311,125 +1272,6 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   - Figures and questions: National 5 Practical Electronics 2024 Q1(a), Q1(b)(i), Q3(a)(i), Q5(a) and Q9
     (the night-light figure); 2025 Q1(b)(ii), Q2, Q7(a)(i) and Q7(b)(ii); 2026 Q7(a); the 2024 marking
     instructions. The N5 Electronics course specification v3.1, pp.5–7, is quoted.
-    © Qualifications Scotland (SQA), reproduced for educational use.
-- **Higher Physics *Collisions, explosions & impulse*** (added 23 October 2026) — the lesson slide deck
-  `classes/higher/slides/h-odu3-momentum-impulse.pdf` and its `-answers.pdf` twin. Each item is credited on
-  the deck's Credits slide. The trolley, collision, graph and demo drawings are drawn by R Stewart; no photos.
-  - Figures and questions: Higher Physics 2018 Section 2 Q3(c); 2019 Paper 1 Q6; 2020 Paper 1 Q7 and Paper 2 Q3(c); 2023 Paper 1 Q3 and Paper 2 Q3; 2024 Paper 1 Q6 and Paper 2 Q1(b)(ii); 2025 Paper 1 Q6 and Q7 and Paper 2 Q2; 2026 Paper 1 Q4 and Q6. The Higher Physics course specification v4.1 (September 2026), pp.7–8, is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
-- **Higher Physics *Gravitation 1: Satellites in free fall*** (added 6 November 2026) — the lesson slide deck
-  `classes/higher/slides/h-odu4-1-satellites-free-fall.pdf` and its `-answers.pdf` twin. Each item is credited on
-  the deck's Credits slide. The Newton's cannon and orbit drawings are drawn by R Stewart.
-  - Photos: the International Space Station over the Earth (STS106-314-023) and an astronaut floating in the ISS
-    (iss056e032027) — NASA, via the NASA Image and Video Library (not copyrighted).
-  - Newton's cannon figure from Isaac Newton, *A Treatise of the System of the World* (1728) — public domain, via
-    Wikimedia Commons (File:Newton's cannonball cropped.png).
-  - Screenshot of *Gravity and Orbits* — PhET Interactive Simulations, University of Colorado Boulder,
-    https://phet.colorado.edu, CC BY-NC 4.0.
-  - Figures and questions: 2023 Higher Physics Paper 1, Q5; 2026 Higher Physics Paper 1, Q7 and Paper 2, Q1. The Higher Physics course specification v4.1
-    (September 2026), p.8, is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
-- **Higher Physics *Gravitation 2: Newton's law of universal gravitation*** (added 8 November 2026) — the lesson slide
-  deck `classes/higher/slides/h-odu4-2-newtons-law.pdf` and its `-answers.pdf` twin. Each item is credited on the
-  deck's Credits slide. The two-mass, r = R + h, asteroid, satellite, moon and inverse-square drawings are by
-  R Stewart.
-  - Photo: the International Space Station over the Earth (STS106-314-023) — NASA, via the NASA Image and Video
-    Library (not copyrighted).
-  - Figures and questions: 2016 Higher Physics Section 1, Q5; 2018 Higher Physics Section 1, Q5; 2019 Higher Physics
-    Paper 2, Q4; 2023 Higher Physics Paper 1, Q6. The Higher Physics course specification v4.1 (September 2026),
-    p.8, is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
-- **Higher Physics *Gravitation 3: Beyond Higher and exam practice*** (added 10 November 2026) — the lesson slide
-  deck `classes/higher/slides/h-odu4-3-beyond-higher.pdf` and its `-answers.pdf` twin. Each item is credited on the
-  deck's Credits slide. The field-strength, g-against-distance and orbit drawings are by R Stewart.
-  - Photo: the International Space Station over the Earth (STS106-314-023) — NASA, via the NASA Image and Video
-    Library (not copyrighted).
-  - Figures and questions: 2024 Higher Physics Paper 2, Q4; 2025 Higher Physics Paper 2, Q5; the 2024 and 2025 course
-    reports. The Higher Physics course specification v4.1 (September 2026), p.8, is quoted. © Qualifications
-    Scotland (SQA), reproduced for educational use.
-- **Higher Physics *Special relativity 1: Frames and the speed of light*** (added 10 November 2026) — the lesson
-  slide deck `classes/higher/slides/h-odu5-1-frames-speed-of-light.pdf` and its `-answers.pdf` twin. Each item is
-  credited on the deck's Credits slide. The train, walker, spaceship, light, clock and ruler drawings (and their
-  animations) are by R Stewart.
-  - Figures and questions: 2016 Higher Physics Section 2, Q4; 2018 Higher Physics Section 1, Q6; 2021 Higher Physics
-    Paper 1, Q9; 2023 Higher Physics Paper 2, Q4; the 2023 course report. The Higher Physics course specification
-    v4.1 (September 2026), p.8, is quoted. © Qualifications Scotland (SQA), reproduced for educational use. Photo in
-    the 2023 paper: Iscotlanda Photography/shutterstock.com.
-- **Higher Physics *Special relativity 2: Time dilation*** (added 11 November 2026) — the lesson slide deck
-  `classes/higher/slides/h-odu5-2-time-dilation.pdf` and its `-answers.pdf` twin. Each item is credited on the
-  deck's Credits slide. The light clock, spaceship, clock, muon and graph drawings (and their animations) are by
-  R Stewart.
-  - Photos: caesium beam atomic clock — Binarysequence, CC BY-SA 3.0, via Wikimedia Commons
-    (https://commons.wikimedia.org/wiki/File:HP_5061A_Cesium_Beam_Frequency_Standard.JPG); Deep Space Atomic Clock —
-    NASA/JPL-Caltech (https://images.nasa.gov/details/PIA24573); cloud chamber tracks — Cloudylabs, CC BY-SA 3.0, via
-    Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Nuclear_particle_in_a_diffusion_cloud_chamber.png).
-  - Figures and questions: 2016 Higher Physics Section 2, Q4; 2021 Higher Physics Paper 1, Q10; 2023 Higher Physics
-    Paper 1, Q7; 2024 Higher Physics Paper 1, Q7; 2025 Higher Physics Paper 2, Q4; the 2025 course report. The
-    Higher Physics course specification v4.1 (September 2026), p.8–9, is quoted. © Qualifications Scotland (SQA),
-    reproduced for educational use.
-- **Higher Physics *Special relativity 3: Length contraction and the exam*** (added 11 November 2026) — the lesson
-  slide deck `classes/higher/slides/h-odu5-3-length-contraction.pdf` and its `-answers.pdf` twin. Each item is
-  credited on the deck's Credits slide. The spaceship, muon, atmosphere and cosmic-ray shower drawings (and their
-  animations) are by R Stewart.
-  - Photo: classroom cosmic-ray (muon) detector — CusterDome, CC0, via Wikimedia Commons
-    (https://commons.wikimedia.org/wiki/File:Notre_Dame_QuarkNet_Center_classroom_cosmic_ray_detector_setup.jpg).
-  - Figures and questions: 2019 Higher Physics Paper 1, Q8; 2022 Higher Physics Paper 2, Q6; 2023 Higher Physics
-    Paper 2, Q4; 2025 Higher Physics Paper 1, Q8; 2026 Higher Physics Paper 1, Q8; Specimen Higher Physics Paper 1,
-    Q9; Specimen Higher Physics Paper 2, Q4. The Higher Physics course specification v4.1 (September 2026), p.8–9, is
-    quoted. © Qualifications Scotland (SQA), reproduced for educational use.
-- **Higher Physics *Expanding universe 1: The Doppler effect*** (added 20 November 2026) — the lesson slide deck
-  `classes/higher/slides/h-odu6-1-doppler-effect.pdf` and its `-answers.pdf` twin. Each item is credited on the deck's
-  Credits slide. The wavefront, pitch-graph, sign and light-shift drawings (and the wavefront animation) are by R
-  Stewart.
-  - Third-party content in SQA items: Photo in 2017 Higher Physics Section 2, Q1: KieferPix/shutterstock.com (the
-    paper's own acknowledgement).
-  - Figures and questions: 2015 Higher Physics Section 1, Q8; 2016 Higher Physics Section 1, Q6; 2017 Higher Physics
-    Section 2, Q1; 2019 Higher Physics Paper 2, Q5; 2022 Higher Physics Paper 1, Q9; 2022 Higher Physics Paper 2,
-    Q5; 2023 Higher Physics Paper 2, Q5; 2024 Higher Physics Paper 2, Q1; 2025 Higher Physics Paper 2, Q2; 2026
-    Higher Physics Paper 1, Q9; Specimen Higher Physics Section 1, Q8. The Higher Physics course specification v4.1
-    (September 2026), p.9, is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
-- **Higher Physics *Expanding universe 2: Redshift and Hubble's law*** (added 20 November 2026) — the lesson slide
-  deck `classes/higher/slides/h-odu6-2-redshift-hubbles-law.pdf` and its `-answers.pdf` twin. Each item is credited on
-  the deck's Credits slide. The spectrum, expansion, Hubble graph and washers drawings are by R Stewart.
-  - Figures and questions: 2016 Higher Physics Section 2, Q5; 2017 Higher Physics Section 1, Q5; 2018 Higher Physics
-    Section 2, Q5; 2018 Higher Physics Section 2, Q10; 2019 Higher Physics Paper 1, Q9; 2021 Higher Physics Paper 1,
-    Q11; 2024 Higher Physics Paper 2, Q5; 2026 Higher Physics Paper 2, Q3; Specimen Higher Physics Paper 2, Q5. The
-    Higher Physics course specification v4.1 (September 2026), p.9, is quoted. © Qualifications Scotland (SQA),
-    reproduced for educational use.
-- **Higher Physics *Expanding universe 3: Dark matter and dark energy*** (added 20 November 2026) — the lesson slide
-  deck `classes/higher/slides/h-odu6-3-dark-matter-dark-energy.pdf` and its `-answers.pdf` twin. Each item is credited
-  on the deck's Credits slide. The galaxy-orbit, rotation-curve and expansion-rate drawings are by R Stewart.
-  - Figures and questions: 2017 Higher Physics Section 1, Q6; 2017 Higher Physics Section 2, Q5; 2018 Higher Physics
-    Section 2, Q5; 2019 Higher Physics Paper 1, Q10; 2021 Higher Physics Paper 1, Q12; 2022 Higher Physics Paper 1,
-    Q8; 2023 Higher Physics Paper 2, Q10; 2025 Higher Physics Paper 2, Q10; 2026 Higher Physics Paper 1, Q10. The
-    Higher Physics course specification v4.1 (September 2026), p.10, is quoted. © Qualifications Scotland (SQA),
-    reproduced for educational use.
-- **Higher Physics *Expanding universe 4: Stellar temperature and the Big Bang*** (added 20 November 2026) — the
-  lesson slide deck `classes/higher/slides/h-odu6-4-stellar-temperature-big-bang.pdf` and its `-answers.pdf` twin.
-  Each item is credited on the deck's Credits slide. The black-body, star-colour, CMB, Olbers' paradox and hydrogen-
-  helium drawings are by R Stewart.
-  - Third-party content in SQA items: Images in 2021 Higher Physics Paper 2, Q4: Pixabay, Creative Commons; lyrics
-    in 2023 Higher Physics Paper 2, Q6: 'The History of Everything' by Ed Robertson and Steven Page (the papers' own
-    acknowledgements).
-  - Figures and questions: 2015 Higher Physics Section 2, Q5; 2016 Higher Physics Section 1, Q7; 2017 Higher Physics
-    Section 1, Q7; 2018 Higher Physics Section 2, Q5; 2019 Higher Physics Paper 2, Q6; 2021 Higher Physics Paper 2,
-    Q4; 2023 Higher Physics Paper 1, Q9; 2023 Higher Physics Paper 2, Q6; 2024 Higher Physics Paper 1, Q9; 2024
-    Higher Physics Paper 2, Q5; 2025 Higher Physics Paper 1, Q9; 2025 Higher Physics Paper 2, Q5; Specimen Higher
-    Physics Paper 1, Q11. The Higher Physics course specification v4.1 (September 2026), p.10, is quoted. ©
-    Qualifications Scotland (SQA), reproduced for educational use.
-- **Higher Physics *PW 1: Irradiance and the inverse square law*** (added 1 December 2026) — the lesson slide deck
-  `classes/higher/slides/h-pw1-irradiance-inverse-square-law.pdf` and its `-answers.pdf` twin. Each item is credited on
-  the deck's Credits slide. The area, apparatus, point-source-and-laser, solar panel and graph drawings are by R Stewart.
-  - Figures and questions: 2015 Higher Physics Section 2, Q8; 2023 Higher Physics Paper 2, Q8; 2025 Higher Physics
-    Paper 1, Q13; 2025 Higher Physics Paper 2, Q7; 2026 Higher Physics Paper 1, Q15. The Higher Physics course
-    specification v4.1 (September 2026), pp.12–13, is quoted. © Qualifications Scotland (SQA), reproduced for
-    educational use.
-- **Higher Physics *PW 2: Refraction of light*** (added 6 December 2026) — the lesson slide deck
-  `classes/higher/slides/h-pw2-refraction-of-light.pdf` and its `-answers.pdf` twin. Each item is credited on the deck's
-  Credits slide. The boundary, glass-to-air, experiment, critical-angle, optical-fibre and prism drawings are by R Stewart.
-  - Figures and questions: 2019 Higher Physics Paper 2, Q11; 2021 Higher Physics Paper 2, Q12; 2023 Higher Physics Paper 2, Q11; 2024 Higher Physics Paper 1, Q17 and Paper 2, Q12; 2025 Higher Physics Paper 1, Q17; 2026 Higher Physics Paper 2, Q10. The Higher Physics course specification v4.1 (September 2026), p.14, is quoted.
-    © Qualifications Scotland (SQA), reproduced for educational use.
-- **Higher Physics *PW 3: Interference*** (added 13 December 2026) — the lesson slide deck
-  `classes/higher/slides/h-pw3-interference.pdf` and its `-answers.pdf` twin. Each item is credited on the deck's
-  Credits slide. The wave, path-difference, loudspeaker, microwave, grating, lines-per-mm, white-light and experiment drawings are by R Stewart; the prism drawing is from PW 2.
-  - Figures and questions: 2019 Higher Physics Paper 2, Q10; 2021 Higher Physics Paper 2, Q5 (image of merging neutron stars in the paper: Andrey VP/shutterstock.com); 2022 Higher Physics Paper 2, Q10; 2023 Higher Physics Paper 1, Q15; 2024 Higher Physics Paper 2, Q10; 2025 Higher Physics Paper 1, Q16 and Paper 2, Q9; 2026 Higher Physics Paper 2, Q8. The Higher Physics course specification v4.1 (September 2026), p.13, is quoted.
     © Qualifications Scotland (SQA), reproduced for educational use.
 - **National 5 Engineering Science *Programmable Control* topic page** (added 11 October 2026; page retired 22 December 2026, files kept) —
   `classes/n5-engineering/programmable-control.html`. The text, programs, flowcharts and wiring drawings are

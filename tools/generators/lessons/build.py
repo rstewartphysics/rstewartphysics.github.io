@@ -231,8 +231,10 @@ def ui_topic(c, t, practice_only=False):
         base, cnt = c["base"] + p["file"], f'{p["count"]} slides'
         who = f'{say} {n}, {p.get("say") or plain(p["name"])}' if multi else say
         txt = str(n) if multi else ""          # numbers, as Practice: the column head says what they are
-        slides.append((base + ".pdf", txt or "Slides", f"{who} — slides, PDF, {cnt}. {NEW_TAB}", True, "rc-link"))
-        if p.get("answers"):
+        note = NOTES.get(base + ".pdf")
+        slides.append((note, txt or "Notes", f"{who} — notes page", False, "rc-link") if note else
+                      (base + ".pdf", txt or "Slides", f"{who} — slides, PDF, {cnt}. {NEW_TAB}", True, "rc-link"))
+        if p.get("answers") and not note:
             answers.append((base + "-answers.pdf", txt or "Answers",
                             f"{who} — slides with answers, PDF, {cnt}. {NEW_TAB}", True, "rc-link"))
         if multi:
@@ -272,7 +274,9 @@ def ui_topic(c, t, practice_only=False):
     b = badges(t)
     battr = f' data-prog-badges="{b}"' if b else ""
     anc = "".join(f'<span class="rc-anchor" id="{a}"></span>' for a in anchors if a != rid)
-    cells = [ui_pills(slides, "Slides", "slides"), ui_pills(answers, "Answers", "answers"),
+    cells = [ui_pills(slides, "Notes" if on_notes(c) else "Slides", "slides")]
+    cells += [] if on_notes(c) else [ui_pills(answers, "Answers", "answers")]
+    cells += [
              ui_pills(practice, "Practice", "practice"), ui_pills(more, "More", "more")]
     if practice_only:                      # a Skills group: no decks, so no empty Slides and Answers columns
         cells = [ui_pills(practice, "Practice", "practice")]
@@ -280,6 +284,11 @@ def ui_topic(c, t, practice_only=False):
     return [f'''<article class="ruled-row is-key" id="{rid}" aria-labelledby="{tid}-name">
           <h3 class="rc-name" id="{tid}-name"{battr}><span>{name}</span>{anc}</h3>{cs}
         </article>''']
+
+
+def on_notes(c):
+    """Every deck in the course has its notes page: the Slides and Answers columns become one Notes column."""
+    return all(c["base"] + p["file"] + ".pdf" in NOTES for u in c["units"] for t in u["topics"] for p in t.get("parts", []))
 
 
 def ui_unit(c, u):
@@ -297,11 +306,15 @@ def ui_unit(c, u):
         rows = "\n        ".join(rows)
         head = ('<div class="ruled-row ruled-head" aria-hidden="true"><span>Topic</span><span class="rc-c">Slides</span>'
                 '<span class="rc-c">Answers</span><span class="rc-c">Practice</span><span class="rc-c">More</span></div>')
+        cols = ""
+        if on_notes(c):
+            head = head.replace("Slides", "Notes").replace('<span class="rc-c">Answers</span>', "")
+            cols = ' style="--cols:minmax(0,1fr) 11.2em 11.2em 13.2em"'
         if only:
             head = f'<div class="ruled-row ruled-head" aria-hidden="true"><span>{u.get("head", "Skill")}</span><span class="rc-c">Practice</span></div>'
         table = f'''
 
-      <div class="ruled is-decks {c.get("table_class", "is-lessons-ah")}">
+      <div class="ruled is-decks {c.get("table_class", "is-lessons-ah")}"{cols if not only else ""}>
         {head}
         {rows}
       </div>'''
