@@ -87,6 +87,11 @@ def order(items, by_difficulty=False):
     return rated + rest
 
 
+def easy_first(d):
+    """S3 Engineering (24 Dec 2026): "easy_first": true puts each lesson's unrated items in easy-to-hard order."""
+    return bool(d.get("easy_first"))
+
+
 def esc(s):
     return html.escape(s, quote=True)
 
@@ -240,7 +245,7 @@ def lesson_sections(d):
         finder = '<a class="backlink" href="#intro"><span aria-hidden="true">↑</span> Find your lesson</a>'
         pill = (f'<a class="top-pill" href="{x["slides"]["href"]}" target="_blank" rel="noopener" '
                 f'aria-label="{esc(x["slides"]["aria"])}">{x["slides"].get("label", x["code"] + " slides (PDF)")}</a>' if x.get("slides") else "")
-        items = "\n        ".join(p2(i, n) for n, i in enumerate(order(x["paper2"]), 1))
+        items = "\n        ".join(p2(i, n) for n, i in enumerate(order(x["paper2"], easy_first(d)), 1))
         hint = ('\n      <p class="hint">Answer on paper first. Then open the marking and mark your own answer.</p>'
                 if k == 0 else "")
         listing = f'''<div class="pp-list">
@@ -349,7 +354,7 @@ def page(d):
     on = audit(d, c)
     p2_title = d.get("p2_title", c["p2_title"])
     warm, mcs = order(d.get("warmup_mc", []), on), order(d.get("mc", []), on)
-    p2s = [i for x in by_lesson for i in order(x["paper2"], on)] if by_lesson else order(d["paper2"], on)
+    p2s = [i for x in by_lesson for i in order(x["paper2"], on or easy_first(d))] if by_lesson else order(d["paper2"], on)
     warm_p2 = order(d.get("warmup_p2", []), on)
     if on:
         warm, mcs, p2s, warm_p2 = map(label_2021, (warm, mcs, p2s, warm_p2))

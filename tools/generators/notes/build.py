@@ -12,7 +12,8 @@ notes page), which 404.html, the Lessons and practice generators and the unit hu
 spec re-points every link by itself.
 
 "practice" names the lesson's spec in ../practice-pages/src: its course chrome (banner, body class,
-subject sheet) is used here, so the two pages always match. A lesson with none names a
+subject sheet) is used here, so the two pages always match. A lesson with several practice pages gives
+lists in "practice" and "practice_label". A lesson with none names a
 sister lesson in "chrome" for the look, and gives its own "kicker" and "lessons_anchor".
 Section "blocks" are drawn by the b_* functions below. Figures are figures/<name>.svg, inlined.
 """
@@ -28,7 +29,7 @@ sys.path.insert(0, str(HERE.parent / "practice-pages"))
 sys.dont_write_bytecode = True
 import build as practice  # noqa: E402  (course defaults and the banner)
 
-CSS_V = "np-20261224d"
+CSS_V = "np-20261224i"
 
 
 def esc(s):
@@ -40,6 +41,21 @@ def maths(s):
     return re.sub(r"\{([^{}|]+)\|([^{}|]+)\}",
                   r'<span class="np-frac"><span class="fr-n">\1</span><span class="visually-hidden"> over </span>'
                   r'<span class="fr-d">\2</span></span>', s)
+
+
+UNIT = re.compile(r"(\d) (?=(?:[kMGmμµnp]?(?:Ω|V|A|W|J|N|F|Hz|Pa|eV|m|g|s|C|H|T|Bq|Gy|Sv)|km|kg|°C|K|rad|minutes|hours)(?![A-Za-z]))")
+
+
+def hold_units(h):
+    """A number never leaves its unit at the end of a line. Words only: tags, attributes and drawings stay as they are."""
+    out, svg = [], False
+    for bit in re.split(r"(<[^>]+>)", h):
+        if bit.startswith("<"):
+            svg = True if bit.startswith("<svg") else False if bit.startswith("</svg") else svg
+        elif not svg:
+            bit = UNIT.sub("\\1\u00a0", bit)
+        out.append(bit)
+    return "".join(out)
 
 
 def b_points(b):
@@ -76,7 +92,7 @@ def b_equation(b):
 
 def b_table(b):
     head = "".join(f'<th scope="col">{x}</th>' for x in b["table"]["head"])
-    rows = "".join(f'<tr><th scope="row">{r[0]}</th>' + "".join(f"<td>{x}</td>" for x in r[1:]) + "</tr>"
+    rows = "".join(f'<tr><th scope="row">{maths(r[0])}</th>' + "".join(f"<td>{maths(x)}</td>" for x in r[1:]) + "</tr>"
                    for r in b["table"]["rows"])
     return (f'<table class="np-table"><caption class="visually-hidden">{b["table"]["caption"]}</caption>'
             f"<thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>")
@@ -85,7 +101,7 @@ def b_table(b):
 def b_example(b):
     """info on the left, named steps on the right (N5 Physics: the IESSUU names, rule 96)."""
     e = b["example"]
-    info = "".join(f"<p>{x}</p>" for x in e["info"])
+    info = "".join(f"<p>{maths(x)}</p>" for x in e["info"])
     rows = "".join(f'<div class="np-row"><span class="np-step">{name}</span><div class="np-work">'
                    + "".join(f"<p>{maths(x)}</p>" for x in lines) + "</div></div>" for name, lines in e["steps"])
     return (f'<article class="np-example"><h3>{e["title"]}</h3><p class="np-q">{e["q"]}</p>'
@@ -156,17 +172,23 @@ def section(s):
 
 def page(d):
     p = {}
-    if d.get("practice"):
-        p = json.loads((HERE.parent / "practice-pages" / "src" / f'{d["practice"]}.json').read_text(encoding="utf-8"))
+    names = d.get("practice") or []
+    pages = [json.loads((HERE.parent / "practice-pages" / "src" / f"{n}.json").read_text(encoding="utf-8"))
+             for n in (names if isinstance(names, list) else [names])]
+    if pages:
+        p = pages[0]
     look = p
     if not p and d.get("chrome"):   # no practice page: borrow a sister lesson's course chrome
         look = json.loads((HERE.parent / "practice-pages" / "src" / f'{d["chrome"]}.json').read_text(encoding="utf-8"))
     c = {**practice.COURSE, **look.get("course", {}), **d.get("course", {})}
     kicker, theme, anchor = (d.get(k) or look[k] for k in ("kicker", "theme_color", "lessons_anchor"))
-    href = d.get("practice_href") or (f'/{p["out"]}' if p else None)
+    hrefs = [d["practice_href"]] if d.get("practice_href") else [f'/{x["out"]}' for x in pages]
+    labels = d.get("practice_label", []) if isinstance(d.get("practice_label", []), list) else [d["practice_label"]]
+    assert len(hrefs) == len(labels) or not hrefs, d["_id"] + ": one practice_label for each practice page"
+    href = hrefs[0] if hrefs else None
     title_plain = re.sub(r"<[^>]+>", "", d["title"])
     criteria = "".join(f"<li>{x}</li>" for x in d["criteria"])
-    go = (f'<a class="top-pill" href="{href}">{d["practice_label"]} <span aria-hidden="true">→</span></a>' if href else "")
+    go = "\n      ".join(f'<a class="top-pill" href="{h}">{x} <span aria-hidden="true">→</span></a>' for h, x in zip(hrefs, labels))
     ui = (f'''
   <link rel="stylesheet" href="{c.get("themes_css", "/assets/css/s3-themes.css")}">
   <link rel="stylesheet" href="/assets/css/site-ui.css">
@@ -223,7 +245,7 @@ description: {json.dumps(d["description"], ensure_ascii=False)}
       <h3>Success Criteria</h3>
       <ul class="np-criteria">{criteria}</ul>
     </section>
-{"".join(section(s) for s in d["sections"])}{finish}
+{hold_units("".join(section(s) for s in d["sections"]))}{finish}
     <p class="credit-line" data-credit-note><a href="/classes/credits.html">Sources &amp; credits</a> · {d["owner"]}</p>
   </main>
 
