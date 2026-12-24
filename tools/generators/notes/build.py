@@ -29,7 +29,7 @@ sys.path.insert(0, str(HERE.parent / "practice-pages"))
 sys.dont_write_bytecode = True
 import build as practice  # noqa: E402  (course defaults and the banner)
 
-CSS_V = "np-20261224m"
+CSS_V = "np-20261224n"
 
 
 def esc(s):
@@ -121,7 +121,7 @@ def b_questions(b):
             rows.append(f'<details class="np-ask"><summary>{q}</summary><div class="{cls}">{a}</div></details>')
         else:
             rows.append(f'<p class="np-ask">{q}</p>')
-    return (f'<div class="np-group"><h3>{b["title"]}</h3>' + "\n        ".join(rows) + "</div>")
+    return (f'<div class="np-group">{"<h3>" + b["title"] + "</h3>" if b.get("title") else ""}' + "\n        ".join(rows) + "</div>")
 
 
 def b_sub(b):

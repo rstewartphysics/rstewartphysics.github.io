@@ -119,6 +119,8 @@ def img(d, cls="pp-img"):
 
 
 def chip(item):
+    if str(item.get("lead") or "").startswith("Level Up"):    # past the S3 course: a "Core" chip beside it misleads
+        return ""
     if item.get("parts"):
         rated = [p for p in item["parts"] if p.get("facility") is not None]
         if not rated:

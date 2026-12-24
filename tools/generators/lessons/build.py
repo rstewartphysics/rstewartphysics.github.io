@@ -341,7 +341,7 @@ def s3_card(base, l):
         return f'''<div class="deck-card" id="{l["id"]}">
           {ic}
           <span class="deck-txt">
-            <span class="deck-name">L{l["n"]} — {who}</span>
+            <span class="deck-name">{num}{who}</span>
             <span class="deck-pills">
               {links}
             </span>
