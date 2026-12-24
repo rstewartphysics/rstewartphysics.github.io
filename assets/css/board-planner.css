@@ -1,4 +1,4 @@
-/* Board Planner (classes/electronics/board-planner-beta.html). The frame approved as mock round 5
+/* Stripboard Planner (classes/electronics/board-planner-beta.html). The frame approved as mock round 5
    (teacher, 20 Dec 2026). Full page: top bar, Components, board, details. Desktop first; tablets get
    the full app; phones get a notice. The board is always a light sheet, in both appearances, because
    the engine draws in fixed colours. */
@@ -44,8 +44,8 @@ svg.ic{ width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stro
 .top .back{ border-right:1px solid rgba(255,255,255,.22); padding-right:.7rem !important; }
 .top .end .txt{ font-size:1rem; }
 .top .name{ display:flex; flex-direction:column; justify-content:center; padding:0 .6rem; line-height:1.15; white-space:nowrap; }
-.top .name b{ font-size:1rem; }
-.top .name span{ font-size:.875rem; display:flex; align-items:center; gap:.3rem; }
+.top .name h1{ font-size:1rem; font-weight:700; margin:0; line-height:1.15; }
+
 .top .name span svg{ width:13px; height:13px; stroke-width:2.4; }
 .tabs{ display:flex; align-items:stretch; }
 .tabs button{ font-size:.9rem; border-bottom:3px solid transparent !important; padding:3px .55rem 0 !important; }
@@ -210,11 +210,12 @@ svg.ic{ width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stro
 
 /* phones: not supported (teacher 19 Dec) */
 .nophone{ display:none; }
-@media (max-width:699px), (max-height:480px){
-  body{ display:block; overflow:auto; }
+/* A phone is a small touch screen.  A computer zoomed in, or a tablet in split view, is just as narrow and gets the planner. */
+@media (max-width:479px) and (pointer:coarse), (max-height:480px) and (pointer:coarse){
+  body{ display:block !important; overflow:auto; min-width:0 !important; }
   body > :not(.nophone):not(svg){ display:none !important; }
   .nophone{ display:block; max-width:28rem; margin:0 auto; padding:2rem 1.2rem; }
-  .nophone h1{ font-size:1.4rem; margin:.8rem 0 .6rem; }
+  .nophone h2{ font-size:1.4rem; margin:.8rem 0 .6rem; }
   .nophone p{ margin:.5rem 0; }
   .nophone .btn{ margin-top:1rem; text-decoration:none; }
   .nophone .art{ width:120px; height:auto; color:var(--muted); }
@@ -231,7 +232,9 @@ svg.ic{ width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stro
 }
 /* ---- round 5 ---- */
 [hidden]{ display:none !important; }
-.top .name span{ max-width:15rem; overflow:hidden; text-overflow:ellipsis; display:block; }
+.top .name{ min-width:0; }
+.top .name > span{ font-size:.875rem; max-width:19rem; display:flex; white-space:pre; }      /* a long title gives way first: the name and "not saved" stay */
+.top .name .ttl{ flex:0 1 auto; min-width:2ch; overflow:hidden; text-overflow:ellipsis; } .top .name .who{ flex:none; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
 .tabs{ flex:0 1 auto; min-width:0; }
 .tabs button{ min-width:0; flex:0 1 auto; }
 .tabs button.fix{ flex:none; }
@@ -308,7 +311,6 @@ kbd.k{ font:600 .875rem/1 var(--font); border:1px solid var(--rule); border-bott
 .pickbox{ width:17rem; } .pickbox .btn{ white-space:normal; text-align:left; line-height:1.2; padding-top:.3rem; padding-bottom:.3rem; }
 .bcard{ display:flex; flex-direction:column; justify-content:flex-start; }
 .tools .btn{ flex:none; }
-@media (max-width:1250px){ #flipbtn span{ display:none; } #flipbtn{ width:44px; padding:0; justify-content:center; } }
 .recent{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .recent button{ min-width:0; overflow-wrap:anywhere; }
 @media (max-width:1250px){ .recent{ gap:.25rem; padding:.2rem .5rem .6rem; } .recent button{ padding:0 .3rem; gap:.25rem; } .recent .fp{ width:22px; } }
 .emptycard{ margin:.8rem 0 0; max-width:30rem; border:1px solid var(--rule); border-radius:var(--r); background:var(--card); padding:.7rem .9rem .9rem; }
@@ -441,7 +443,7 @@ body[data-pal=off] .main > .palette,body[data-info=off] .main > .info{ display:n
 @media (max-width:900px){      /* iPad upright: the board tabs need the room */
   .top .back span,.top .end .txt{ display:none; }
   .top .back{ min-width:44px; justify-content:center; }
-  .top .name span{ max-width:9rem; }
+  .top .name > span{ max-width:9rem; }
   .tabs .tn{ min-width:5ch; }
 }
 .pop[data-kind=print] .row.end{ position:sticky; bottom:-.9rem; background:var(--card); padding:.5rem 0 .9rem; margin:.3rem 0 -.9rem; }
@@ -506,3 +508,48 @@ button.wn{ width:44px; height:44px; border:0; cursor:pointer; font:inherit; font
 .howto .sheets a{ display:inline-flex; align-items:center; min-height:44px; padding:0 .8rem; border:1px solid var(--muted); border-radius:var(--r); color:var(--text); font-weight:700; text-decoration:none; background:var(--card); }
 .howto .sheets a:hover{ background:var(--bg); }
 .howto .sheets a:focus-visible{ outline:var(--focus-ring,3px solid var(--sel)); outline-offset:2px; }
+
+/* ---- after the test report (December 2026) ---- */
+/* The line above the board keeps one height, so the board never moves under a second click.  The bar for the
+   picked part sits at its end, clear of the holes. */
+.hintrow{ flex:none; height:58px; display:flex; align-items:center; gap:.5rem; padding:0 .8rem 0 0; min-width:0; }
+.ltable td{ vertical-align:middle; }
+.hint{ flex:1 1 0; flex-wrap:nowrap !important; min-width:0; height:58px; min-height:0; padding:0 0 0 1rem; line-height:1.2; font-size:.95rem; overflow:hidden; }
+.hint .say{ flex:1 1 auto; min-width:0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+.hint .ch,.hint .seg{ margin:0; flex:none; } .hint .seg{ flex-wrap:nowrap; }
+.actbar{ position:static; flex:none; border-width:1px; }
+.stagehead .sw{ display:none; }
+@media (max-width:1099px){ .hintrow,.hint{ height:76px; } .hint .say{ -webkit-line-clamp:4; } }
+.tools{ flex-wrap:wrap; }
+/* white shows on the dark bar in both appearances */
+.top :focus-visible{ outline-color:#fff; outline-offset:-4px; }
+.top .end .long{ display:none; } @media (min-width:1360px){ .top .end .long{ display:inline; } }
+.top .end .txt{ font-size:.95rem; }
+@media (max-width:900px){
+  .top .end .txt{ display:inline; font-size:.875rem; line-height:1; } .top .end button,.top .end a{ flex-direction:column; justify-content:center; gap:.15rem !important; padding:.2rem .35rem !important; min-height:52px; }
+}
+/* a zoomed computer or half a tablet: the page scrolls instead of shutting the pupil out */
+@media (max-width:699px),(max-height:480px){
+  html{ height:auto; } body{ height:auto; min-height:100%; min-width:600px; overflow:auto; grid-template-rows:auto minmax(540px,calc(100vh - 56px)) auto; }
+  .top .name{ display:none; }
+}
+.proj > div:first-child{ min-width:0; overflow-wrap:anywhere; } .proj{ grid-template-columns:minmax(0,1fr) auto; }
+.sw em{ display:none; font-style:normal; font-size:.875rem; }
+@media (forced-colors:active){
+  .sw i,.colbtn i{ forced-color-adjust:none; }
+  .sw-set{ grid-template-columns:repeat(auto-fill,72px); } .sw{ width:72px; height:64px; } .sw em{ display:block; }
+  .sw[aria-checked=true],[aria-pressed=true],[aria-selected=true]{ outline:3px solid Highlight; outline-offset:-3px; }
+}
+.search input::placeholder{ color:var(--muted); opacity:1; }
+#pl-board .sbd-lab,#under .sbd-lab{ fill:#55635c; }
+#pl-board [data-label]{ cursor:pointer; pointer-events:auto; }
+.prob.l4 svg,.prob.l4 .lv-w{ color:var(--muted); }
+.nameline > span{ white-space:normal; }
+.ltabs button{ padding:0 .5rem; }
+/* a box taller than the screen: a shadow at the foot says there is more below */
+.veil .pop{ background:linear-gradient(var(--card) 30%,transparent) 0 0/100% 40px no-repeat local,linear-gradient(transparent,var(--card) 70%) 0 100%/100% 40px no-repeat local,
+  linear-gradient(rgba(0,0,0,.28),transparent) 0 0/100% 12px no-repeat scroll,linear-gradient(transparent,rgba(0,0,0,.28)) 0 100%/100% 12px no-repeat scroll,var(--card); }
+.pop[data-kind=print]{ width:min(40rem,100%); padding-top:.6rem; } .pop[data-kind=print] .ch{ margin:.35rem 0 .1rem; } .pop[data-kind=print] .plist li{ margin:.05rem 0; } .pop[data-kind=print] .note{ margin:.35rem 0 0; }
+.pop[data-kind=rules] .row{ gap:.5rem; }
+@media print{ .pp-mark{ margin:0 0 2mm; font-size:10pt; font-weight:700; text-align:center; } .pp-lists .pp-wrap > thead > tr > td{ padding:0; border:0; } }
+@media (max-width:1560px){ .stagehead .lclab{ display:none; } }      /* its row is named for screen readers; the words pushed Board on to a second line */

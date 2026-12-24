@@ -61,7 +61,7 @@ await page.keyboard.press('Delete'); is('Delete does nothing to a track', await 
 
 // rename
 const before = h.name;
-await page.click('#info [data-a=rename]'); is('Rename opens a box with the name in it', await ev(() => document.activeElement.id + '=' + document.activeElement.value), 'pl-netname=' + (before || ''));
+await page.click('#info [data-a=rename]'); is('Rename opens a box with the name in it', await ev(() => document.activeElement.id + '=' + document.activeElement.value), 'pl-netname=' + (before || '').replace(/^Net (\d+)$/, 'Connection $1'));
 await page.keyboard.type('Beam level'); await page.keyboard.press('Enter');
 is('the new name is kept in the project', await ev(() => JSON.stringify(PL.state.proj.netNames)), JSON.stringify({ ...A0.netNames, [h.first]: 'Beam level' }).replace(/^\{\}$/, '{}'));
 is('the engine uses the new name', await ev(r => PL.state.model.netAt(2, r).name, h.ref), 'Beam level');
@@ -125,18 +125,21 @@ if (haveS4) {
   for (const c of names) {
     const proj = json(path.join(S4, 'projects', c + '.json')), exp = json(path.join(S4, 'expect', c + '.json'));
     await load(proj); await page.click('#checkbtn');
-    const got = await ev(() => ({ rows: [...document.querySelectorAll('#info .prob')].map((b, i) => [PL.state.checked[i].m.code, +b.className.replace(/\D/g, ''), b.querySelector('.lv-w').textContent, b.querySelector('.t').textContent, b.querySelector('.tag').textContent.replace(/^On the (.*?)( board)?$/, '$1'),
+    const got = await ev(() => ({ rows: [...document.querySelectorAll('#info .prob:not(.l4)')].map((b, i) => [PL.state.checked[i].m.code, +b.className.replace(/\D/g, ''), b.querySelector('.lv-w').textContent, b.querySelector('.t').textContent, b.querySelector('.tag').textContent.replace(/^On the (.*?)( board)?$/, '$1'),
         (PL.state.model.boards[PL.state.checked[i].m.board - 1] || {}).name]),
       sum: document.querySelector('#info .sum').textContent, cnt: (document.querySelector('#ptabs .cnt') || {}).textContent || '0', errors: PL.state.model.errors.length }));
     const want = exp.messages.map(x => [x.code, x.level, x.label, x.text, x.tab, x.tab]);
-    const sum = exp.messages.length ? exp.messages.length + (exp.messages.length === 1 ? ' problem' : ' problems') + ' found. Pick one to see it.' : 'No problems found.';
-    if (JSON.stringify(got.rows) === JSON.stringify(want) && got.sum === sum && +got.cnt === want.length) okE++;
+    // things to tidy up are listed and said, but they are not counted as problems
+    const nb = want.filter(x => x[1] < 3).length, nt = want.length - nb, tidy = nt ? ', and ' + nt + (nt === 1 ? ' thing' : ' things') + ' to tidy up' : '';
+    const sum = nb ? nb + (nb === 1 ? ' problem' : ' problems') + ' found' + tidy + '. Pick one to see it.' : 'No problems found' + tidy + '.';
+    if (JSON.stringify(got.rows) === JSON.stringify(want) && got.sum === sum && +got.cnt === nb) okE++;
     else console.log('FAIL expect ' + c + '\n   got  ' + JSON.stringify(got) + '\n   want ' + JSON.stringify(want));
     await page.click('#ptabs [data-ptab=lists]'); await page.click('#info [data-ltab=conn]');
     const conn = await ev(() => [...document.querySelectorAll('#info .net')].map(d => [d.children[0].textContent, d.children[1].textContent, d.children[2].textContent]));
     const m = globalThis.SBD.project.build(proj), pw = id => { const q = m.pins[id], part = proj.boards.flatMap(b => b.parts).find(x => x.id === q.comp);
-      return q.comp + (part && part.footprint === 'term-1' ? ' pad' : q.offBoard ? ' lead ' + q.pin : ' pin ' + q.pin); };
-    const wantC = globalThis.SBD.project.netList(m).map(x => [x.name, x.pins.length + ' joined, on ' + (x.boards.length === 1 ? 'board ' : 'boards ') + x.boards.join(', ') + (x.wires.length ? '. Wires ' + x.wires.join(', ') : ''), x.pins.map(pw).join(', ')]);
+      return part && part.footprint === 'term-1' ? q.comp + ' pad' : m.parts[q.comp].kind === 'chip' ? q.comp + ' pin ' + q.pin : q.comp + "'s " + globalThis.SBD.project.legWords(m, id); };
+    const legs = ws => [...new Set(ws)].map(w => w + (ws.filter(x => x === w).length > 1 ? ' (' + ws.filter(x => x === w).length + ' legs)' : '')).join(', ');
+    const wantC = globalThis.SBD.project.netList(m).map(x => [x.name.replace(/^Net (\d+)$/, 'Connection $1'), x.pins.length + ' joined, on ' + (x.boards.length === 1 ? 'board ' : 'boards ') + x.boards.join(', ') + (x.wires.length ? '. Wires ' + x.wires.join(', ') : ''), legs(x.pins.map(pw))]);
     if (JSON.stringify(conn) === JSON.stringify(wantC) && wantC.length) okC++;
     else console.log('FAIL connections ' + c + '\n   got  ' + JSON.stringify(conn).slice(0, 600) + '\n   want ' + JSON.stringify(wantC).slice(0, 600));
   }
@@ -148,7 +151,7 @@ if (haveS4) {
 /* ---------------------------------------------------------------- Lists */
 await load(A0); await page.click('#ptabs [data-ptab=lists]'); await page.click('#info [data-ltab=parts]');
 const all = A0.boards.flatMap(b => b.parts.concat(b.offBoard || []));
-is('Components list: every part once, wire pads left out', await ev(() => [...document.querySelectorAll('#info .ltable tbody tr')].map(r => r.cells[0].textContent)), all.filter(x => x.footprint !== 'term-1').map(x => x.id));
+is('Components list: every part once, wire pads left out, terminal strips at the end', await ev(() => [...document.querySelectorAll('#info .ltable tbody tr')].map(r => r.cells[0].textContent)), all.filter(x => x.footprint !== 'term-1').concat(A0.strips).map(x => x.id));
 is('Components list: no part without a name', await ev(() => [...document.querySelectorAll('#info .ltable tbody tr')].filter(r => !r.cells[1].textContent.trim()).map(r => r.cells[0].textContent)), []);
 await page.click('#info [data-ltab=wires]');
 is('Wires list: one row a wire, in number order', await ev(() => [...document.querySelectorAll('#info .wires .wn')].map(s => +s.textContent)), A0.wires.map(w => w.n));
@@ -170,12 +173,12 @@ await page.click('#pl-search'); await page.keyboard.type('test point'); await pa
 is('a test point goes in an empty hole', await tps(), JSON.stringify([[], [{ id: 'TP1', at: tpAt, desc: '' }], [], []]));
 is('it is picked, and the tool stops', await ev(() => JSON.stringify(PL.state.sel) + ' ' + PL.state.tool), '{"t":"tp","id":"TP1"} null');
 is('the engine draws it on the board', await ev(() => /TP1/.test(document.querySelector('#pl-board svg').textContent)), true);
-is('Details names the hole and the connection', await info(), new RegExp('^Test point TP1, hole ' + tpAt + ' On the connection ' + h.name.replace(/[+]/g, '\\+') + '\\. Should read'));
+is('Details names the hole and the connection', await info(), new RegExp('^Test point TP1, hole ' + tpAt + ' On the connection ' + h.name.replace(/^Net /, 'Connection ').replace(/[+]/g, '\\+') + '\\. Should read'));
 await page.fill('#info [data-f=tpdesc]', '5 V when the beam is broken'); await page.keyboard.press('Tab');
 is('Should read is kept', await ev(() => PL.state.proj.boards[1].testpoints[0].desc), '5 V when the beam is broken');
 await page.click('#ptabs [data-ptab=lists]');
 is('the Testing table has the point, its place and its connection', await ev(() => [...document.querySelectorAll('#info .tptable tbody tr')].map(r => [r.cells[0].textContent, r.cells[1].innerText.replace(/\s+/g, ' '), r.cells[2].querySelector('input').value])),
-  [['TP1', A0.boards[1].name + ' ' + tpAt + ' ' + h.name, '5 V when the beam is broken']]);
+  [['TP1', A0.boards[1].name + ' ' + tpAt + ' ' + h.name.replace(/^Net /, 'Connection '), '5 V when the beam is broken']]);
 await page.fill('#info .tptable input', '0 V'); await page.keyboard.press('Tab');
 is('Should read can be changed in the table', await ev(() => PL.state.proj.boards[1].testpoints[0].desc), '0 V');
 await page.click('#ptabs [data-ptab=details]');

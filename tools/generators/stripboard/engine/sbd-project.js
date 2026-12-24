@@ -120,7 +120,7 @@
                    socket: !!p.socket, colour: p.colour || null, stub: p.stub || null,
                    kind: kindOf(KIND_BY_FOOTPRINT, p.footprint), chip: chipOf(p.value) };
         }),
-        links: (b.links || []).map(function (l) { return { a: l.a, b: l.b, colour: l.colour || null }; }),
+        links: (b.links || []).map(function (l) { var k = { a: l.a, b: l.b, colour: l.colour || null }; if (l.n > 0) k.n = l.n; return k; }),
         cuts: (b.cuts || []).slice(),
         testpoints: (b.testpoints || []).map(function (t, k) { return { id: t.id || ("TP" + (k + 1)), at: t.at, desc: t.desc || "" }; }),
         offBoard: (b.offBoard || []).map(function (o) {

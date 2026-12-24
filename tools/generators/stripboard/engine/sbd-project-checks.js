@@ -58,6 +58,7 @@
     /* the same rules, said when the link is drawn */
     link: { diagonal: "A link wire must run straight. {a} to {b} is at an angle. Pick a hole on the same track, or in the same column.",
             body:     "That link would run under {id}. You could not solder it there. Take it round the part.",
+            place:    "{id} does not fit there. It would sit on the link {link}.",
             over:     "That link would lie on top of the link {other}. Move it along." },
 
     C23: { led: "{id} is the wrong way round. Its cathode (\u2212) faces {V} and its anode (+) faces 0 V. Turn it round.",
@@ -865,6 +866,18 @@
     return f ? fill(WORDS.link[f.why], { a: a, b: b, id: f.id, other: f.other }) : "";
   }
 
+  /* Every link that may not be where it is: [{ key, text }].  The page refuses a change that adds one. */
+  function linkFaults(model) {
+    var out = [];
+    model.proj.boards.forEach(function (b) {
+      b.links.forEach(function (l, i) {
+        var f = linkFault(model.boards[b.index - 1], l.a, l.b, b.links.slice(0, i)), name = l.a + "-" + l.b;
+        if (f) out.push({ key: b.index + name + f.why, text: fill(f.why === "body" ? WORDS.link.place : WORDS.C18[f.why], { link: name, b: b.index, id: f.id, other: f.other }) });
+      });
+    });
+    return out;
+  }
+
   /* What a link or wire is called in a list */
   function nameOf(c) { return c.link ? "link " + c.link.a + "-" + c.link.b + " (board " + c.board + ")" : c.wire ? "wire " + c.wire.n : c.sw; }
 
@@ -939,6 +952,7 @@
   }
 
   P.check = check;
+  P.linkFaults = linkFaults;
   P.linkProblem = linkProblem;      // why a link may not be drawn there, or ""
   P.legWords = legWords;      // the page names a leg the way a message does
   P.CHECK_WORDS = WORDS;

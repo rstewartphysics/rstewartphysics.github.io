@@ -36,9 +36,9 @@ await ready(page);
 await page.evaluate(() => PL.example()); await page.waitForFunction(() => PL.state.proj.boards.length === 4);
 is('Print is on', await page.locator('#printbtn').isDisabled(), false);
 await page.click('#printbtn');
-is('the print box lists what prints', (await page.locator('.pop[data-kind=print] .plist').innerText()).replace(/\s+/g, ' '), /^4 boards to scale, component side \(4 pages\) .*real size, \d+ mm by \d+ mm.* A 50 mm check line prints on each board page\. Components list Connections and wires (Testing table )?Checks: no problems found$/);
+is('the print box lists what prints', (await page.locator('.pop[data-kind=print] .plist').innerText()).replace(/\s+/g, ' '), /^4 boards to scale, component side \(4 pages\) .*real size, \d+ mm by \d+ mm.* A 50 mm check line prints on each board page\. Components list Links, cuts, connections and wires (Testing table )?Checks: no problems found$/);
 is('the print box opens on To scale, component side, all boards', await page.evaluate(() => ['pr-size', 'pr-side', 'pr-boards'].map(n => document.querySelector('.pop [data-f=' + n + '][aria-checked=true]').dataset.v).join('|')), 'scale|top|all');
-is('it says the mark', await page.locator('.pop[data-kind=print]').innerText(), new RegExp('Every board page says "' + MARK + '"'));
+is('it says the mark', await page.locator('.pop[data-kind=print]').innerText(), new RegExp('Every page says "' + MARK + '"'));
 await page.fill('#pr-name', 'Test Pupil');
 await page.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
 await page.click('[data-p=pr-print]');
@@ -59,18 +59,19 @@ const facts = () => page.evaluate(MARK => {
 let f = await facts();
 is('only the print-out shows in print', f.shown, 'printout');
 is('one page for each board', f.boards.length, 4);
-const want = await page.evaluate(() => ({ parts: PL.state.proj.boards.reduce((a, b) => a + b.parts.concat(b.offBoard || []).filter(x => x.footprint !== 'term-1').length, 0), nets: SBD.project.netList(PL.state.model).length, wires: PL.state.proj.wires.length, names: PL.state.model.boards.map(b => b.name) }));
+const want = await page.evaluate(() => ({ parts: PL.state.proj.boards.reduce((a, b) => a + b.parts.concat(b.offBoard || []).filter(x => x.footprint !== 'term-1').length, 0) + PL.state.proj.strips.length, nets: SBD.project.netList(PL.state.model).length, wires: PL.state.proj.wires.length, tps: PL.state.proj.boards.reduce((a, b) => a + (b.testpoints || []).length, 0), links: PL.state.proj.boards.reduce((a, b) => a + b.links.length, 0), cuts: PL.state.model.boards.filter(b => b.top.cuts.size).length, names: PL.state.model.boards.map(b => b.name) }));
+const two = v => String(v).padStart(2, '0'), day = [new Date().getFullYear(), two(new Date().getMonth() + 1), two(new Date().getDate())].join('-');
 const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 f.boards.forEach((b, i) => {
   near('board ' + (i + 1) + ' prints at 2.54 mm a hole', b.pitch, PX, 0.01);
   is('board ' + (i + 1) + ' carries the mark, many times', b.marks > 10, true);
   is('board ' + (i + 1) + ': the mark covers the drawing', b.wmCovers, true);
   is('board ' + (i + 1) + ' heading', b.head, new RegExp('^Light alarm \\(example\\) Board ' + (i + 1) + ' of 4: ' + want.names[i] + '\\. \\d+ tracks by \\d+ holes\\. Component side\\. To scale: 2\\.54 mm from hole to hole\\.$'));
-  is('board ' + (i + 1) + ' foot', b.foot, 'Light alarm (example) · Test Pupil · Printed ' + today + ' · Made with the Board Planner, mrstewartphysics.co.uk');
+  is('board ' + (i + 1) + ' foot', b.foot, 'Light alarm (example) · Test Pupil · Printed ' + today + ' · Made with the Stripboard Planner, mrstewartphysics.co.uk');
   is('board ' + (i + 1) + ' is not turned or shrunk', b.turn + '|' + b.k, 'false|1');
   is('board ' + (i + 1) + ' ends its page', b.breaks, 'page');
 });
-is('the lists', JSON.stringify(f.tables), JSON.stringify([['Components', want.parts], ['Connections', want.nets], ['Wires between boards', want.wires], ['Checks', 'No problems found. The wiring is safe and joined up on all 4 boards. This does not mean it is the right circuit. Check it against your circuit diagram.']]));
+is('the lists', JSON.stringify(f.tables), JSON.stringify([['Components', want.parts], ['Link wires', want.links], ['Track cuts', want.cuts], ['Connections', want.nets], ['Wires between boards', want.wires], ['Testing', want.tps], ['Checks', 'No problems found. The wiring is safe and joined up on all 4 boards. This does not mean it is the right circuit. Check it against your circuit diagram.']]));
 is('the lists foot', f.lfoot, f.boards[0].foot);
 
 // ---- the PDF itself, measured
@@ -93,10 +94,10 @@ print(json.dumps(out))`, file, MARK]).toString());
 const pdfA = path.join(out, 'A0-planning-copy.pdf'); await page.pdf({ path: pdfA, preferCSSPageSize: true, printBackground: false });
 let pg = measure(pdfA);
 console.log('     A0 pages: ' + pg.map(p => p.marks + ' marks, ' + JSON.stringify(p.text.replace(/\s+/g, ' ').slice(0, 40))).join(' | '));
-is('A0 prints four board pages, then the lists', pg.length >= 5 && pg.slice(0, 4).every((p, i) => p.text.includes('Board ' + (i + 1) + ' of 4')) && /Lists and checks/.test(pg[4].text), true);
+is('A0 prints four board pages, then the lists', pg.length >= 5 && pg.slice(0, 4).every((p, i) => p.text.includes('Board ' + (i + 1) + ' of 4')) && /^\s*Planning copy/.test(pg[4].text), true);
 is('every page is A4 upright', pg.every(p => p.w === 210 && p.h === 297), true);
 pg.slice(0, 4).forEach((p, i) => { is('PDF board page ' + (i + 1) + ': 2.54 mm from hole to hole', p.pitch, 2.54); is('PDF board page ' + (i + 1) + ' carries the mark', p.marks > 5, true); });
-is('the lists page has no mark', pg[4].marks, 0);
+is('every lists page has the mark once, at the top', pg.slice(4).every(p => p.marks === 1), true);
 
 // ---- a project with problems: the checks print by level
 await page.emulateMedia({ media: 'screen' });
@@ -111,7 +112,7 @@ is('the browser print key builds the print-out too', await page.locator('#printo
 const probs = await page.evaluate(() => [...document.querySelectorAll('#printout .pp-probs li')].map(li => li.textContent));
 is('every problem prints', probs.length, msgs.length);
 is('worst first', JSON.stringify(probs.map(t => t.split('.')[0])), JSON.stringify(msgs.map(m => m.split('|')).sort((a, b) => a[0] - b[0]).map(m => m[1])));
-is('with no name, the foot has none', await page.locator('#printout .pp-board .pp-foot').textContent(), 'Faulty · Printed ' + today + ' · Made with the Board Planner, mrstewartphysics.co.uk');
+is('with no name, the foot has none', await page.locator('#printout .pp-board .pp-foot').textContent(), 'Faulty · Printed ' + today + ' · Made with the Stripboard Planner, mrstewartphysics.co.uk');
 
 // ---- the biggest board fits upright.  A wider drawing is turned on its side; one too big even then is made smaller and says so.
 await page.evaluate(() => PL.example()); await page.waitForFunction(() => PL.state.proj.boards.length === 4);
@@ -124,7 +125,7 @@ const pdfB = path.join(out, 'big-board.pdf'); await page.pdf({ path: pdfB, prefe
 is('the biggest board prints upright at true size', big.turn + '|' + big.k, 'false|1');
 is('big board PDF: 2.54 mm from hole to hole', pg[0].pitch, 2.54);
 is('big board PDF carries the mark', pg[0].marks > 5, true);
-is('big board: still one page for each board', pg.slice(0, 4).every(p => p.marks > 5) && pg[4].marks === 0, true);
+is('big board: still one page for each board', pg.slice(0, 4).every(p => p.marks > 5) && pg[4].marks === 1, true);
 await page.evaluate(() => { PL.pageRoom(150, 236); PL.buildPrint(); }); f = await facts();
 is('with less room across, it is turned, not shrunk', f.boards[0].turn + '|' + f.boards[0].k, 'true|1');
 near('turned: still 2.54 mm a hole', f.boards[0].pitch, PX, 0.01);
@@ -163,7 +164,8 @@ is('enlarged, both sides, this board: two board pages', f.boards.length, 2);
 const sides = await page.evaluate(() => [...document.querySelectorAll('#printout .pp-board')].map(s => s.dataset.side + '|' + s.dataset.size).join(' '));
 is('component side then copper side', sides, 'top|big copper|big');
 console.log('     enlarged: ' + f.boards.map(b => b.k + ' x, ' + b.w.toFixed(0) + ' by ' + b.h.toFixed(0) + ' mm' + (b.turn ? ', turned' : '')).join(' | '));
-is('enlarged fills the page: bigger than real size, inside the page', f.boards.every(b => b.k > 1.2 && b.w <= 186.01 && b.h <= 236.01 && (b.w > 180 || b.h > 230)), true);
+is('enlarged fills the page: bigger than real size, inside the page', f.boards.every(b => b.k > 1.2 && b.w <= 186.01 && b.h <= 236.01) && f.boards.some(b => b.w > 180 || b.h > 230), true);
+is('both sides are the same size, so one can be laid on the other', f.boards[0].k, f.boards[1].k);
 is('enlarged heading says the size', f.boards[0].head, /Component side\. Enlarged: \d(\.\d)? times real size, \d+\.\d mm from hole to hole\./);
 is('copper heading', f.boards[1].head, /Copper side, seen from below\. The faint shapes are the parts on the other side\. Enlarged: /);
 is('enlarged pages keep the mark', f.boards.every(b => b.marks > 5 && b.wmCovers), true);
@@ -192,12 +194,12 @@ await page.emulateMedia({ media: 'screen' });
 await page.evaluate(() => PL.example()); await page.waitForFunction(() => /^Light alarm/.test(PL.state.proj.title) && PL.state.proj.boards.length === 4); await page.evaluate(() => PL.openBoard(2));
 await page.click('#printbtn');
 const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-p=pr-pic]')]);
-is('the picture file name', dl.suggestedFilename(), 'Light alarm (example) - Sensor - Board Planner.svg');
+is('the picture file name', dl.suggestedFilename(), 'Light alarm (example) - Test Pupil - ' + day + ' - Sensor - Stripboard Planner.svg');
 const pic = path.join(out, 'picture.svg'); await dl.saveAs(pic); const svg = fs.readFileSync(pic, 'utf8');
 is('the picture is of the open board', /data-board="2"/.test(svg), true);
 is('the picture carries the mark', svg.split(MARK).length - 1 > 3, true);
 is('the picture is sound SVG with its own styles', await page.evaluate(t => { const d = new DOMParser().parseFromString(t, 'image/svg+xml'); return !d.querySelector('parsererror') && d.documentElement.tagName === 'svg' && !!d.querySelector('style'); }, svg), true);
-is('the hint says so', await page.evaluate(() => document.getElementById('hint').innerText), /Picture saved: Light alarm \(example\) - Sensor - Board Planner\.svg/);
+is('the hint says so', await page.evaluate(() => document.getElementById('hint').innerText), /Picture saved: Light alarm \(example\) - Test Pupil - \S+ - Sensor - Stripboard Planner\.svg/);
 
 is('no console errors', log.join(' ; '), '');
 console.log((bad ? 'FAILED ' + bad + ' of ' : 'ok  ') + n + ' print and rules checks' + '   (files in ' + out + ')');

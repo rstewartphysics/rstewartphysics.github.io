@@ -124,7 +124,7 @@
                    socket: !!p.socket, colour: p.colour || null, stub: p.stub || null,
                    kind: kindOf(KIND_BY_FOOTPRINT, p.footprint), chip: chipOf(p.value) };
         }),
-        links: (b.links || []).map(function (l) { return { a: l.a, b: l.b, colour: l.colour || null }; }),
+        links: (b.links || []).map(function (l) { var k = { a: l.a, b: l.b, colour: l.colour || null }; if (l.n > 0) k.n = l.n; return k; }),
         cuts: (b.cuts || []).slice(),
         testpoints: (b.testpoints || []).map(function (t, k) { return { id: t.id || ("TP" + (k + 1)), at: t.at, desc: t.desc || "" }; }),
         offBoard: (b.offBoard || []).map(function (o) {
@@ -492,6 +492,7 @@
     /* the same rules, said when the link is drawn */
     link: { diagonal: "A link wire must run straight. {a} to {b} is at an angle. Pick a hole on the same track, or in the same column.",
             body:     "That link would run under {id}. You could not solder it there. Take it round the part.",
+            place:    "{id} does not fit there. It would sit on the link {link}.",
             over:     "That link would lie on top of the link {other}. Move it along." },
 
     C23: { led: "{id} is the wrong way round. Its cathode (\u2212) faces {V} and its anode (+) faces 0 V. Turn it round.",
@@ -1299,6 +1300,18 @@
     return f ? fill(WORDS.link[f.why], { a: a, b: b, id: f.id, other: f.other }) : "";
   }
 
+  /* Every link that may not be where it is: [{ key, text }].  The page refuses a change that adds one. */
+  function linkFaults(model) {
+    var out = [];
+    model.proj.boards.forEach(function (b) {
+      b.links.forEach(function (l, i) {
+        var f = linkFault(model.boards[b.index - 1], l.a, l.b, b.links.slice(0, i)), name = l.a + "-" + l.b;
+        if (f) out.push({ key: b.index + name + f.why, text: fill(f.why === "body" ? WORDS.link.place : WORDS.C18[f.why], { link: name, b: b.index, id: f.id, other: f.other }) });
+      });
+    });
+    return out;
+  }
+
   /* What a link or wire is called in a list */
   function nameOf(c) { return c.link ? "link " + c.link.a + "-" + c.link.b + " (board " + c.board + ")" : c.wire ? "wire " + c.wire.n : c.sw; }
 
@@ -1373,6 +1386,7 @@
   }
 
   P.check = check;
+  P.linkFaults = linkFaults;
   P.linkProblem = linkProblem;      // why a link may not be drawn there, or ""
   P.legWords = legWords;      // the page names a leg the way a message does
   P.CHECK_WORDS = WORDS;
@@ -1422,6 +1436,7 @@
   var LED_COL = { red: "#d8322b", green: "#2fa84f", yellow: "#f2c230", blue: "#2f6fd6" };
   var BANDS = ["#222222", "#7b4a2a", "#c0392b", "#e0892c", "#e4c342", "#3d9a5c", "#2668b8", "#8352a8", "#8a8a8a", "#f3f5f6"];
   var GOLD = "#c9a227", SILVER = "#b4babd";
+  var COLOUR_LETTERS = { red: "R", black: "Bk", blue: "Bu", green: "G", yellow: "Y", orange: "O", purple: "P", pink: "Pk", brown: "Bn", grey: "Gy", white: "W" };
   var SANS = "ui-sans-serif, system-ui, -apple-system, Helvetica, sans-serif";
   var wireCol = function (c) { return WIRE[c] || "#2668b8"; };
   var tw = function (s, size) { return String(s).length * size * 0.6; };
@@ -1486,7 +1501,7 @@
     var size = o.size || 12, anchor = o.anchor || "start", w = o.width || tw(o.plain || s, size);
     var halo = o.halo === false ? "" : ' paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"';
     this.add('<text x="' + n(x) + '" y="' + n(y) + '" font-family="' + SANS + '" font-size="' + size + '" font-weight="' +
-             (o.weight || 800) + '" text-anchor="' + anchor + '" fill="' + (o.fill || INK) + '"' + halo + '>' +
+             (o.weight || 800) + '"' + (o.attr || "") + ' text-anchor="' + anchor + '" fill="' + (o.fill || INK) + '"' + halo + '>' +
              (o.raw ? s : esc(s)) + '</text>', o.layer || "label");
     var x1 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
     var box = [x1 - 2, y - size * 0.85, x1 + w + 2, y + size * 0.3];
@@ -2066,7 +2081,7 @@
     if (!v) return [part.id];
     return v.length > 16 ? [part.id, v] : [part.id + " " + v];
   }
-  function placeLabel(c, box, lines) {
+  function placeLabel(c, box, lines, id) {
     var w = Math.max(tw(lines[0], 13), lines[1] ? tw(lines[1], 11) : 0), h = lines[1] ? 30 : 15, gap = 6;
     var cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
     var cands = [
@@ -2085,8 +2100,8 @@
       if (!best || score < best.score) best = { score: score, k: k };
     });
     var k = best.k;
-    c.text(k[1], k[2] + 12, lines[0], { size: 13, anchor: k[0], weight: 800 });
-    if (lines[1]) c.text(k[1], k[2] + 26, lines[1], { size: 11, anchor: k[0], weight: 600, fill: LAB });
+    c.text(k[1], k[2] + 12, lines[0], { size: 13, anchor: k[0], weight: 800, attr: ' data-label="' + esc(id) + '"' });
+    if (lines[1]) c.text(k[1], k[2] + 26, lines[1], { size: 11, anchor: k[0], weight: 600, fill: LAB, attr: ' data-label="' + esc(id) + '"' });
   }
 
   /* What is printed on a chip in a project drawing: the full marking on the real part
@@ -2768,7 +2783,7 @@
       else c.block(x - r, y - P * 0.95, x + r, y + r);
     });
 
-    var occ = new Set();
+    var occ = new Set(), tags = [];
     B.attempt.links.forEach(function (l, i) {
       var a = SBD.parseRef(l.a), b = SBD.parseRef(l.b), x1 = c.X(a.c), y1 = c.Y(a.r), x2 = c.X(b.c), y2 = c.Y(b.r), r, q;
       var line = function (extra, col, w) {
@@ -2780,6 +2795,7 @@
         c.add('<circle data-linkend="' + e[2] + '" cx="' + n(e[0]) + '" cy="' + n(e[1]) + '" r="' + n(P * 0.13) + '" fill="' + INK + '"/>', "pin");
       });
       c.block(x1 - 3, y1 - 3, x2 + 3, y2 + 3);
+      if (l.n) tags.push({ l: l, x1: x1, y1: y1, x2: x2, y2: y2, own: c.boxes[c.boxes.length - 1] });
       for (r = Math.min(a.r, b.r); r <= Math.max(a.r, b.r); r++) for (q = Math.min(a.c, b.c); q <= Math.max(a.c, b.c); q++) occ.add(r * 1000 + q);
     });
 
@@ -2791,7 +2807,25 @@
       cells.pins.forEach(function (q) { occ.add(key(q.hole)); });
       cells.body.forEach(function (h) { occ.add(key(h)); });
       if (p.footprint === "term-1") { pads.push({ p: p, part: part, hole: cells.pins[0].hole }); return; }
-      labels.push({ box: drawPart(c, part), lines: labelLines(part) });
+      labels.push({ box: drawPart(c, part), lines: labelLines(part), id: p.id });
+    });
+
+    /* A numbered link: its number and the letters of its colour, on the wire.  The letters are for a pupil who
+       cannot tell red from green.  Only the planner's own projects number their links.  Placed once the parts are
+       drawn: on the middle of the wire, or along it or beside it where that would cover a pin number or another tag. */
+    tags.forEach(function (t) {
+      var l = t.l, word = l.n + " " + (COLOUR_LETTERS[l.colour] || "Bu"), w = tw(word, 9.5) + 6, mx = (t.x1 + t.x2) / 2, my = (t.y1 + t.y2) / 2, up = t.x1 === t.x2, best = null;
+      var spots = [[mx, my]], long = Math.abs(up ? t.y2 - t.y1 : t.x2 - t.x1);
+      for (var d = P / 2; d < long / 2 - 8; d += P / 2) spots.push(up ? [mx, my - d] : [mx - d, my], up ? [mx, my + d] : [mx + d, my]);
+      if (up) spots.push([mx + w / 2 + 3, my], [mx - w / 2 - 3, my]); else spots.push([mx, my - 11], [mx, my + 11]);
+      spots.forEach(function (q, i) {
+        var b = [q[0] - w / 2, q[1] - 6.5, q[0] + w / 2, q[1] + 6.5], over = 0;
+        c.boxes.forEach(function (o) { if (o !== t.own) over += Math.max(0, Math.min(b[2], o[2]) - Math.max(b[0], o[0])) * Math.max(0, Math.min(b[3], o[3]) - Math.max(b[1], o[1])); });
+        if (!best || over + i * 0.5 < best.cost) best = { cost: over + i * 0.5, x: q[0], y: q[1] };
+      });
+      c.add('<g data-linkno="' + l.n + '" data-link="' + l.a + "-" + l.b + '"><rect x="' + n(best.x - w / 2) + '" y="' + n(best.y - 6.5) + '" width="' + n(w) + '" height="13" rx="3" fill="#ffffff" stroke="' + wireCol(l.colour) +
+            '" stroke-width="1.3"/><text x="' + n(best.x) + '" y="' + n(best.y + 3.5) + '" font-family="' + SANS + '" font-size="9.5" font-weight="800" text-anchor="middle" fill="' + INK + '">' + word + "</text></g>", "label");
+      c.block(best.x - w / 2, best.y - 7, best.x + w / 2, best.y + 7);
     });
 
     /* where each off-board lead can meet the board: every edge it reaches without passing over
@@ -2879,7 +2913,7 @@
     if (plan && plan.side) sideZone(c, model, pb, plan.side, rows, cols, occ, plan);
     else if (plan) offZone(c, model, zone, cand, Math.max(c.bb[3] + 12, (rows - 0.5) * P + 22), plan);
 
-    labels.forEach(function (l) { placeLabel(c, l.box, l.lines); });
+    labels.forEach(function (l) { placeLabel(c, l.box, l.lines, l.id); });
 
     (opts.rings || []).forEach(function (rg) {     // a change ringed in red, for the fault cards
       var a = SBD.parseRef(rg[0]), b = SBD.parseRef(rg[1] || rg[0]);
@@ -2981,6 +3015,28 @@
       }
       path(d + " L " + n(xEnd) + " " + n(yEnd), colour, num);
     };
+    /* A lead that leaves its board on the far side goes round the board, never across it: out, down past the bottom
+       edge, along, up and in.  Each such wire has its own lane. */
+    var round = function (a, b, colour, num) {
+      var out1 = 22 + lanes * 12, ly = laneY + lanes * 12;
+      var clear = function (p) {
+        if (!p.k) return p.x + (p.dir === "left" ? -34 : 34);                       // an end on a terminal strip
+        return p.dir === "left" ? D[p.k].X - out1 : D[p.k].X + D[p.k].vb[2] + out1;
+      };
+      lanes++;
+      var xa = clear(a), xb = clear(b), pts = [[a.x, a.y], [xa, a.y], [xa, ly], [xb, ly], [xb, b.y], [b.x, b.y]], d = "M " + n(a.x) + " " + n(a.y), r = 10;
+      for (var j = 1; j < pts.length - 1; j++) {
+        var p = pts[j], q0 = pts[j - 1], q1 = pts[j + 1];
+        d += " L " + n(p[0] + Math.sign(q0[0] - p[0]) * r) + " " + n(p[1] + Math.sign(q0[1] - p[1]) * r) + " Q " + n(p[0]) + " " + n(p[1]) + " " + n(p[0] + Math.sign(q1[0] - p[0]) * r) + " " + n(p[1] + Math.sign(q1[1] - p[1]) * r);
+      }
+      path(d + " L " + n(b.x) + " " + n(b.y), colour, num);
+    };
+    /* a is left of b: only a lead that points the other way has to go round */
+    var join = function (a, b, colour, num) { if (a.dir === "left" || b.dir === "right") round(a, b, colour, num); else curve(a, b, colour, num); };
+    var ringOn = function (p, w) {
+      top.push('<circle cx="' + n(p.x) + '" cy="' + n(p.y) + '" r="10" fill="#ffffff" stroke="' + wireCol(w.colour) + '" stroke-width="2.4"/><text x="' + n(p.x) + '" y="' + n(p.y + 4.5) +
+               '" data-ringno="' + w.n + '" font-family="' + SANS + '" font-size="12" font-weight="800" text-anchor="middle" fill="' + INK + '">' + w.n + "</text>");
+    };
     var mean = function (a) { return a.reduce(function (t, v) { return t + v; }, 0) / a.length; };
     var ends = function (w) {
       var a = { k: bOf(w.from), id: w.from.split(".")[0] }, b = { k: bOf(w.to), id: w.to.split(".")[0] }, t;
@@ -3001,8 +3057,9 @@
                '<text x="' + n(sx + sa.h / 2) + '" y="' + n(sy - 9) + '" font-family="' + SANS + '" font-size="13" font-weight="800" text-anchor="middle" fill="' + INK + '">' + esc(t.id + (t.value ? " (" + t.value + ")" : "")) + "</text>");
       ws.forEach(function (e) {
         var way = e.w.via.split(".")[1], wy = sy + sa.top[way][0], L = { x: sx + sa.top[way][1], y: wy, dir: "left" }, Rr = { x: sx + sa.bot[way][1], y: wy, dir: "right" };
-        if (near) curve(e.a, L, e.w.colour, e.w.n); else lane(e.a, L.x, wy, e.w.colour, e.w.n);
-        curve(Rr, e.b, e.w.colour, e.w.n);
+        if (near || e.a.dir === "left") join(e.a, L, e.w.colour, e.w.n); else lane(e.a, L.x, wy, e.w.colour, e.w.n);
+        join(Rr, e.b, e.w.colour, e.w.n);
+        ringOn(e.a, e.w); ringOn(e.b, e.w);
         top.push('<text x="' + n(sx + sa.h / 2) + '" y="' + n(wy + 3.5) + '" font-family="' + SANS + '" font-size="10" font-weight="800" text-anchor="middle" fill="' + INK + '">' + esc(way) + "</text>");
         if (e.w.signal) top.push('<text x="' + n(sx - 9) + '" y="' + n(wy - 7) + '" font-family="' + SANS + '" font-size="12" font-weight="800" text-anchor="end" fill="' + INK +
                                  '" paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">' + esc(e.w.signal) + "</text>");
@@ -3011,7 +3068,9 @@
     wires.forEach(function (w) {                          // a wire with no strip: ring to ring
       if (done[w.n]) return;
       var e = ends(w); if (!e) return;
-      if (col[e.b.k] - col[e.a.k] === 1) curve(e.a, e.b, w.colour, w.n); else lane(e.a, e.b.x, e.b.y, w.colour, w.n);
+      ringOn(e.a, w); ringOn(e.b, w);
+      if (e.a.dir === "left" || e.b.dir === "right") round(e.a, e.b, w.colour, w.n);
+      else if (col[e.b.k] - col[e.a.k] === 1) curve(e.a, e.b, w.colour, w.n); else lane(e.a, e.b.x, e.b.y, w.colour, w.n);
     });
     var H = laneY + (lanes ? lanes * 12 + 14 : 0) + 8, cards = "", inner = "", boards = [];
     order.forEach(function (k) {
