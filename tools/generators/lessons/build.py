@@ -217,7 +217,7 @@ def short_test(label):
     return label.replace("Practice test", "Test")
 
 
-def ui_topic(c, t, practice_only=False):
+def ui_topic(c, t, practice_only=False, notes_col=False):
     """Teacher, 19 Dec 2026: one line per key area. Several decks or practice pages become numbered pills in their own
     cell; labs, topic pages, tests and sims sit in a More cell on the same line. The old part-row ids (#m-p1, #l-2,
     #pw6-more ...) stay as empty anchors in the row, so every practice page's back link still lands here."""
@@ -247,6 +247,8 @@ def ui_topic(c, t, practice_only=False):
             practice.append((x["href"], label, f"{whox} — practice page", False, "rc-link is-practice"))
             if many:
                 anchors.append(f"{tid}-p{k}")
+    if t.get("notes"):                     # a notes page that never had a deck: its address is on the topic
+        slides.append((t["notes"], "Notes", f"{say} — notes page", False, "rc-link"))
     # A key area or skill with no deck (practice pages job, 23 Dec 2026): "parts": [] and the practice page, or
     # a list of pages, on the topic itself. Same row, same anchors (#<id>-p<k> for a list).
     tp = t.get("practice")
@@ -279,7 +281,7 @@ def ui_topic(c, t, practice_only=False):
     cells += [
              ui_pills(practice, "Practice", "practice"), ui_pills(more, "More", "more")]
     if practice_only:                      # a Skills group: no decks, so no empty Slides and Answers columns
-        cells = [ui_pills(practice, "Practice", "practice")]
+        cells = ([ui_pills(slides, "Notes", "slides")] if notes_col else []) + [ui_pills(practice, "Practice", "practice")]
     cs = "".join("\n          " + x for x in cells)
     return [f'''<article class="ruled-row is-key" id="{rid}" aria-labelledby="{tid}-name">
           <h3 class="rc-name" id="{tid}-name"{battr}><span>{name}</span>{anc}</h3>{cs}
@@ -297,7 +299,8 @@ def ui_unit(c, u):
     table = ""
     if live:
         only = bool(u.get("practice_only"))
-        rows = [r for t in live for r in ui_topic(c, t, only)]
+        with_notes = only and any(t.get("notes") for t in live)
+        rows = [r for t in live for r in ui_topic(c, t, only, with_notes)]
         if u.get("unit_links"):               # Higher H1: one links row for the whole unit, under its topics
             who = u.get("say") or plain(u["title"])
             rows.append(ui_more(u["id"], [(x["href"], x["label"], f'{who} — {x["label"].lower()}', x.get("badge", ""),
@@ -311,7 +314,8 @@ def ui_unit(c, u):
             head = head.replace("Slides", "Notes").replace('<span class="rc-c">Answers</span>', "")
             cols = ' style="--cols:minmax(0,1fr) 11.2em 11.2em 13.2em"'
         if only:
-            head = f'<div class="ruled-row ruled-head" aria-hidden="true"><span>{u.get("head", "Skill")}</span><span class="rc-c">Practice</span></div>'
+            notes_head = '<span class="rc-c">Notes</span>' if with_notes else ""
+            head = f'<div class="ruled-row ruled-head" aria-hidden="true"><span>{u.get("head", "Skill")}</span>{notes_head}<span class="rc-c">Practice</span></div>'
         table = f'''
 
       <div class="ruled is-decks {c.get("table_class", "is-lessons-ah")}"{cols if not only else ""}>

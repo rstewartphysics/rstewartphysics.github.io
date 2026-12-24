@@ -414,6 +414,8 @@ def page(d):
         deck_pills = f'<a class="top-pill" href="{notes}">{name}</a>'
     elif d.get("deck") and d["deck"].get("answers", True):
         deck_pills += (f'\n        <a class="top-pill" href="{answers_href(d)}" target="_blank" rel="noopener" aria-label="{esc(d["deck"]["aria"].replace(". PDF", ", with answers. PDF"))}">{d["deck"]["label"].replace(" (PDF)", " with answers (PDF)")}</a>')
+    if d.get("notes") and not d.get("deck"):   # a notes page that never had a deck
+        deck_pills = f'<a class="top-pill" href="{d["notes"]["href"]}">{esc(d["notes"]["label"])}</a>'
     examples = "".join(
         f'\n        <a class="top-pill" href="{d["deck"]["href"]}#page={x["slide"]}" target="_blank" rel="noopener" '
         f'aria-label="Worked example, {esc(x["ref"])}, slide {x["slide"]}. PDF, opens in a new tab">Worked example: slide {x["slide"]}</a>'

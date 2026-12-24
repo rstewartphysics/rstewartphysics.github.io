@@ -9,7 +9,8 @@ equations, one example per skill) and the deck's questions, each opening to its 
 
 "deck" is the old PDF's address. Every deck named here goes into _data/notes-pages.json (old address to
 notes page), which 404.html, the Lessons and practice generators and the unit hubs read, so a new
-spec re-points every link by itself.
+spec re-points every link by itself. A page that never had a deck leaves "deck" out: its links go by hand in the
+Lessons source ("notes" on the topic) and the practice spec ("notes").
 
 "practice" names the lesson's spec in ../practice-pages/src: its course chrome (banner, body class,
 subject sheet) is used here, so the two pages always match. A lesson with several practice pages gives
@@ -114,9 +115,10 @@ def b_questions(b):
     rows = []
     for n, x in enumerate(b["questions"], 1):
         opts = "".join(f'<span class="np-opt"><b>{L}</b> {t}</span>' for L, t in zip("ABCDE", x.get("options", [])))
-        q = f'<span class="np-qt"><span class="np-n">{n}.</span> {x["q"]}{opts}</span>'
+        q = f'<span class="np-qt"><span class="np-n">{n}.</span> {maths(x["q"])}{opts}</span>'
         if x.get("a"):
             a = "".join(f"<p>{maths(t)}</p>" for t in (x["a"] if isinstance(x["a"], list) else [x["a"]]))
+            a += figure(x["fig"]) if x.get("fig") else ""   # a drawn answer, such as a sketch graph
             cls = "np-answer np-maths" if isinstance(x["a"], list) else "np-answer"   # a list is lines of working
             rows.append(f'<details class="np-ask"><summary>{q}</summary><div class="{cls}">{a}</div></details>')
         else:
@@ -260,7 +262,8 @@ def write_map():
     for p in sorted((HERE / "src").glob("*.json")):
         d = json.loads(p.read_text(encoding="utf-8"))
         page_url = "/" + d["out"]
-        for deck in d["deck"] if isinstance(d["deck"], list) else [d["deck"]]:
+        decks = d.get("deck") or []            # a page written with no deck has no old address to forward
+        for deck in decks if isinstance(decks, list) else [decks]:
             m[deck] = m[deck[:-4] + "-answers.pdf"] = page_url
     (REPO / "_data" / "notes-pages.json").write_text(json.dumps(m, indent=1) + "\n", encoding="utf-8")
 
