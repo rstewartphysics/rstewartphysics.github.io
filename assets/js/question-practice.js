@@ -1456,7 +1456,7 @@
         (rows[k][y] = rows[k][y] || []).push((part ? part[1].charAt(0) + part[2] + " " : "") + (num ? (num[1] === "Task" ? "T" : "Q") + num[2] : q.ref) + some);
       });
     });
-    cols.sort(function (a, b) { return var x = /pecimen/.test(a), y = /pecimen/.test(b); return x !== y ? (x ? 1 : -1) : x ? (a < b ? 1 : -1) : Number(b) - Number(a); });
+    cols.sort(function (a, b) { var x = /pecimen/.test(a), y = /pecimen/.test(b); return x !== y ? (x ? 1 : -1) : x ? (a < b ? 1 : -1) : Number(b) - Number(a); });
     return el("section", { "class": "qpp-sec qpp-log" }, [
       el("h1", { text: NAME + " revision log" + (summary(f) ? ": " + summary(f) : "") }),
       el("p", { text: "Colour each question. Green: right, and you are sure of it. Yellow: right with help or notes. Red: you could not do it yet." }),
