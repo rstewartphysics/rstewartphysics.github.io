@@ -1,0 +1,656 @@
+{
+ "out": "classes/n5-engineering/notes/programmable-control/l3b-writing-arduino-cpp-notes.html",
+ "deck": "/assets/engineering-science/national-5/04b-programmable-control/slides/l3b-writing-arduino-cpp.pdf",
+ "practice": "n5e-digital",
+ "practice_href": "/classes/n5-engineering/digital-questions.html#b4b-l3a",
+ "title": "Writing Arduino C++: notes",
+ "kicker": "Booklet 4b, Programmable Control · Lesson L3b",
+ "lessons_anchor": "b4b-r4-title",
+ "search_keywords": "Arduino C++, Arduino Uno, setup, loop, pinMode, digitalWrite, digitalRead, delay, while, if else, for, pseudocode, flowchart, National 5 Engineering Science, notes",
+ "description": "Lesson notes and questions on writing a flowchart or pseudocode as Arduino C++, with answers. National 5 Engineering Science, Booklet 4b Lesson L3b.",
+ "intention": "We are learning about <strong>writing Arduino C++</strong>, specifically turning pseudocode into code the Uno can run.",
+ "criteria": [
+  "I can <strong>lay out</strong> an Arduino program: setup() and loop().",
+  "I can <strong>write</strong> pseudocode as Arduino C++, line by line.",
+  "I can <strong>find</strong> and <strong>fix</strong> common Arduino mistakes."
+ ],
+ "sections": [
+  {
+   "id": "two-ways",
+   "title": "One program, two ways",
+   "blocks": [
+    {
+     "points": [
+      "The Uno cannot read a flowchart. It runs <strong>Arduino C++</strong>."
+     ]
+    },
+    {
+     "dual": [
+      {
+       "note": "<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Pseudocode</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 14.5),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>main:    switch on 5\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>         pause 500\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>         switch off 5\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>         pause 1000\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>         goto main</code></span>"
+      },
+      {
+       "note": "<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Arduino C++</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 16.3),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>void setup() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>  pinMode(5, OUTPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>}\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>void loop() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>  digitalWrite(5, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>  delay(500);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>  digitalWrite(5, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>  delay(1000);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>}</code></span>"
+      }
+     ],
+     "fig": {
+      "svg": "n5e-b4b-l3b-writing-arduino-cpp-flash"
+     }
+    }
+   ]
+  },
+  {
+   "id": "layout",
+   "title": "The standard layout",
+   "blocks": [
+    {
+     "terms": [
+      [
+       "<code>setup()</code>",
+       "Runs once: set each pin as input or output."
+      ],
+      [
+       "<code>loop()</code>",
+       "Runs for ever: the control program."
+      ]
+     ]
+    },
+    {
+     "note": "<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 12.7),15.5px)\">void setup() {\n  pinMode(5, OUTPUT);\n}\n\nvoid loop() {\n  // the program\n}</code></span>"
+    }
+   ]
+  },
+  {
+   "id": "translate",
+   "title": "Pseudocode to Arduino C++",
+   "blocks": [
+    {
+     "table": {
+      "caption": "Pseudocode commands and the same command in Arduino C++",
+      "head": [
+       "Pseudocode",
+       "Arduino C++"
+      ],
+      "rows": [
+       [
+        "<code>switch on 4</code>",
+        "<code>digitalWrite(4, HIGH);</code>"
+       ],
+       [
+        "<code>switch off 4</code>",
+        "<code>digitalWrite(4, LOW);</code>"
+       ],
+       [
+        "<code>pause 250</code>",
+        "<code>delay(250);</code>"
+       ],
+       [
+        "<code>if input2 is off then main</code>",
+        "<code>while (digitalRead(2) == LOW) { }</code>"
+       ],
+       [
+        "<code>let count = 0 … if count = 4</code>",
+        "<code>for (int count = 0; count &lt; 4; count++) { … }</code>"
+       ],
+       [
+        "<code>goto main</code>",
+        "the last <code>}</code> of <code>loop()</code>"
+       ],
+       [
+        "<code>end</code>",
+        "<code>while (true) { }</code>"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "grammar",
+   "title": "The grammar rules",
+   "blocks": [
+    {
+     "terms": [
+      [
+       "<code>;</code>",
+       "Ends every command."
+      ],
+      [
+       "<code>{ }</code>",
+       "Every <code>{</code> needs a <code>}</code>."
+      ],
+      [
+       "Capitals",
+       "<code>digitalWrite</code>, <code>HIGH</code>"
+      ],
+      [
+       "ms",
+       "<code>delay(1000)</code> is 1 s."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "python",
+   "title": "Coming from Python?",
+   "blocks": [
+    {
+     "table": {
+      "caption": "The same thing in Python and in Arduino C++",
+      "head": [
+       "Python",
+       "Arduino C++"
+      ],
+      "rows": [
+       [
+        "<code>if x == 1:</code>",
+        "<code>if (x == 1) { … }</code>"
+       ],
+       [
+        "the indent marks the block",
+        "<code>{ }</code> mark the block"
+       ],
+       [
+        "no <code>;</code> at the end",
+        "<code>;</code> ends every command"
+       ],
+       [
+        "<code># a comment</code>",
+        "<code>// a comment</code>"
+       ],
+       [
+        "<code>count = 0</code>",
+        "<code>int count = 0;</code>"
+       ],
+       [
+        "<code>for i in range(4):</code>",
+        "<code>for (int i = 0; i &lt; 4; i++) { … }</code>"
+       ],
+       [
+        "<code>time.sleep(1)</code> (seconds)",
+        "<code>delay(1000);</code> (ms)"
+       ],
+       [
+        "<code>True, False</code>",
+        "<code>true, false</code> (pins: <code>HIGH, LOW</code>)"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "example-write",
+   "title": "Example: write it in Arduino C++",
+   "blocks": [
+    {
+     "dual": [
+      {
+       "note": "<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Pseudocode</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 23.0),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>main:    if input2 is off then main\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>         switch on 5\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>         pause 3000\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>         switch off 5\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>         goto main</code></span>"
+      },
+      {
+       "note": "<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Arduino C++</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 23.0),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>void setup() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>  pinMode(2, INPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>  pinMode(5, OUTPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>}\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>void loop() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>  while (digitalRead(2) == LOW) { }\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>  digitalWrite(5, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>  delay(3000);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>  digitalWrite(5, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">10 </span>}</code></span>"
+      }
+     ],
+     "fig": {
+      "svg": "n5e-b4b-l3b-writing-arduino-cpp-wait"
+     }
+    }
+   ]
+  },
+  {
+   "id": "q-lines",
+   "title": "Questions: what does it do?",
+   "blocks": [
+    {
+     "hint": "Answer in your jotter first. Then open the answer."
+    },
+    {
+     "title": "What does it do?",
+     "questions": [
+      {
+       "q": "State what <code>pinMode(3, INPUT);</code> does.",
+       "a": "It sets pin 3 as an input"
+      },
+      {
+       "q": "State what <code>digitalWrite(7, HIGH);</code> does.",
+       "a": "It switches pin 7 on"
+      },
+      {
+       "q": "State how long <code>delay(250);</code> waits. (value and unit)",
+       "a": "0.25 s"
+      },
+      {
+       "q": "State what <code>digitalWrite(7, LOW);</code> does.",
+       "a": "It switches pin 7 off"
+      },
+      {
+       "q": "State what <code>digitalRead(2)</code> does.",
+       "a": "It reads the input on pin 2"
+      }
+     ]
+    },
+    {
+     "title": "Programming in real life",
+     "questions": [
+      {
+       "q": "State what <code>setup()</code> does.",
+       "a": "It runs once at the start and sets each pin as an input or an output."
+      },
+      {
+       "q": "State what <code>loop()</code> does.",
+       "a": "It runs for ever after <code>setup()</code>: the main program."
+      },
+      {
+       "q": "Write the line that switches on an LED on pin 13.",
+       "a": "<code>digitalWrite(13, HIGH);</code>"
+      },
+      {
+       "q": "Write the line that sets pin 4 as an input.",
+       "a": "<code>pinMode(4, INPUT);</code>"
+      },
+      {
+       "q": "State how long <code>delay(2500)</code> waits.",
+       "a": "2.5 s"
+      },
+      {
+       "q": "Write pseudocode that flashes an LED 4 times, on 0.5 s and off 0.5 s, then stops. (4 marks)",
+       "a": "<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 22.4),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>main:    let count = 0\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>label_1: switch on 4\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>         pause 500\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>         switch off 4\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>         pause 500\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>         let count = count + 1\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>         if count = 4 then label_2\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>         goto label_1\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>label_2: end</code></span>Marks: 4 times (1); on (1); off (1); both pauses, then end (1)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shapes",
+   "title": "Flowchart shapes in Arduino C++",
+   "blocks": [
+    {
+     "figures": [
+      {
+       "svg": "n5e-b4b-l3b-writing-arduino-cpp-shape-while",
+       "label": "<code>while (…) { }</code><br>wait here"
+      },
+      {
+       "svg": "n5e-b4b-l3b-writing-arduino-cpp-shape-if",
+       "label": "<code>if (…) { } else { }</code><br>two ways out"
+      }
+     ]
+    },
+    {
+     "figures": [
+      {
+       "svg": "n5e-b4b-l3b-writing-arduino-cpp-shape-for",
+       "label": "<code>for (…) { }</code><br>count"
+      },
+      {
+       "svg": "n5e-b4b-l3b-writing-arduino-cpp-shape-loop",
+       "label": "the last <code>}</code> of <code>loop()</code><br>back to the start"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "garage",
+   "title": "Waiting partway through: a garage door",
+   "blocks": [
+    {
+     "dual": [
+      {
+       "note": "<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Arduino C++</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 23.0),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>void setup() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>  pinMode(1, INPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>  pinMode(2, INPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>  pinMode(6, OUTPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>}\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>void loop() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>  while (digitalRead(1) == LOW) { }\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>  digitalWrite(6, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>  while (digitalRead(2) == LOW) { }\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">10 </span>  digitalWrite(6, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">11 </span>}</code></span>"
+      }
+     ],
+     "fig": {
+      "svg": "n5e-b4b-l3b-writing-arduino-cpp-garage"
+     }
+    }
+   ]
+  },
+  {
+   "id": "if-else",
+   "title": "Two ways out: <code>if … else</code>",
+   "blocks": [
+    {
+     "dual": [
+      {
+       "note": "<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Arduino C++</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 20.6),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>void setup() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>  pinMode(3, INPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>  pinMode(6, OUTPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>  pinMode(7, OUTPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>}\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>void loop() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>  if (digitalRead(3) == HIGH) {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>    digitalWrite(6, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>    digitalWrite(7, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">10 </span>  } else {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">11 </span>    digitalWrite(7, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">12 </span>    digitalWrite(6, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">13 </span>  }\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">14 </span>}</code></span>"
+      }
+     ],
+     "fig": {
+      "svg": "n5e-b4b-l3b-writing-arduino-cpp-two-ways"
+     }
+    }
+   ]
+  },
+  {
+   "id": "if-only",
+   "title": "One way back: <code>if</code> with no <code>else</code>",
+   "blocks": [
+    {
+     "dual": [
+      {
+       "note": "<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Arduino C++</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 20.6),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>void setup() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>  pinMode(2, INPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>  pinMode(7, OUTPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>}\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>void loop() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>  digitalWrite(7, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>  if (digitalRead(2) == HIGH) {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>    digitalWrite(7, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>    delay(1000);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">10 </span>    digitalWrite(7, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">11 </span>  }\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">12 </span>}</code></span>"
+      }
+     ],
+     "fig": {
+      "svg": "n5e-b4b-l3b-writing-arduino-cpp-one-way"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hand-dryer",
+   "title": "Two decisions: a hand dryer",
+   "blocks": [
+    {
+     "dual": [
+      {
+       "note": "<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Arduino C++</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 23.0),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>void setup() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>  pinMode(1, INPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>  pinMode(2, INPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>  pinMode(4, OUTPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>  pinMode(5, OUTPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>}\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>void loop() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>  digitalWrite(4, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>  while (digitalRead(1) == LOW) { }\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">10 </span>  if (digitalRead(2) == HIGH) {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">11 </span>    digitalWrite(4, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">12 </span>    delay(5000);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">13 </span>    digitalWrite(4, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">14 </span>  } else {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">15 </span>    digitalWrite(5, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">16 </span>    delay(500);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">17 </span>    digitalWrite(5, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">18 </span>  }\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">19 </span>}</code></span>"
+      }
+     ],
+     "fig": {
+      "svg": "n5e-b4b-l3b-writing-arduino-cpp-hand-dryer"
+     }
+    }
+   ]
+  },
+  {
+   "id": "times",
+   "title": "Times in Arduino C++",
+   "blocks": [
+    {
+     "dual": [
+      {
+       "terms": [
+        [
+         "0.5 s",
+         "<code>delay(500);</code>"
+        ],
+        [
+         "1 min",
+         "<code>delay(60000);</code>"
+        ],
+        [
+         "5 min",
+         "<code>delay(300000);</code>"
+        ],
+        [
+         "3 times in 1.5 s",
+         "6 waits of 0.25 s"
+        ]
+       ]
+      }
+     ],
+     "fig": {
+      "svg": "n5e-b4b-l3b-writing-arduino-cpp-times"
+     }
+    }
+   ]
+  },
+  {
+   "id": "counting",
+   "title": "Counting things going past",
+   "blocks": [
+    {
+     "dual": [
+      {
+       "note": "<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Arduino C++</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 27.8),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>void setup() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>  pinMode(2, INPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>  pinMode(7, OUTPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>}\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>void loop() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>  for (int count = 0; count &lt; 6; count++) {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>    while (digitalRead(2) == LOW) { }\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>    while (digitalRead(2) == HIGH) { }\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>  }\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">10 </span>  digitalWrite(7, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">11 </span>  delay(500);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">12 </span>  digitalWrite(7, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">13 </span>}</code></span>"
+      }
+     ],
+     "fig": {
+      "svg": "n5e-b4b-l3b-writing-arduino-cpp-counting"
+     }
+    }
+   ]
+  },
+  {
+   "id": "alarm-bell",
+   "title": "Example: the alarm bell (10 marks)",
+   "blocks": [
+    {
+     "points": [
+      "When the start switch is activated, the bell rings three times, turning on for 0.5 seconds and off for 0.5 seconds each time.",
+      "The lamp then turns on until the reset switch is activated.",
+      "The lamp then turns off.",
+      "The sequence returns to the start."
+     ]
+    },
+    {
+     "table": {
+      "caption": "Pins for the alarm bell",
+      "head": [
+       "Input connection",
+       "Pin",
+       "Output connection"
+      ],
+      "rows": [
+       [
+        "",
+        "7",
+        "lamp"
+       ],
+       [
+        "",
+        "6",
+        "bell"
+       ],
+       [
+        "reset switch",
+        "2",
+        ""
+       ],
+       [
+        "start switch",
+        "1",
+        ""
+       ]
+      ]
+     }
+    },
+    {
+     "note": "Complete the flowchart. Include all pin numbers and delay units. (10) Then write it in Arduino C++."
+    },
+    {
+     "dual": [
+      {
+       "note": "<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Arduino C++</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 27.8),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>void setup() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>  pinMode(1, INPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>  pinMode(2, INPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>  pinMode(6, OUTPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>  pinMode(7, OUTPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>}\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>void loop() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>  while (digitalRead(1) == LOW) { }\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>  for (int count = 0; count &lt; 3; count++) {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">10 </span>    digitalWrite(6, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">11 </span>    delay(500);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">12 </span>    digitalWrite(6, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">13 </span>    delay(500);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">14 </span>  }\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">15 </span>  digitalWrite(7, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">16 </span>  while (digitalRead(2) == LOW) { }\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">17 </span>  digitalWrite(7, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">18 </span>}</code></span>"
+      }
+     ],
+     "fig": {
+      "svg": "n5e-b4b-l3b-writing-arduino-cpp-alarm-bell"
+     }
+    }
+   ]
+  },
+  {
+   "id": "greenhouse",
+   "title": "Your turn: the greenhouse (8 marks)",
+   "blocks": [
+    {
+     "points": [
+      "When the start switch is activated, the soil sensor is checked.",
+      "If the soil is dry, the pump turns on for 1 minute and then turns off.",
+      "If the soil is not dry, the green LED turns on for 2 seconds and then turns off.",
+      "The sequence returns to the start."
+     ]
+    },
+    {
+     "table": {
+      "caption": "Pins for the greenhouse",
+      "head": [
+       "Input connection",
+       "Pin",
+       "Output connection"
+      ],
+      "rows": [
+       [
+        "",
+        "5",
+        "pump"
+       ],
+       [
+        "",
+        "4",
+        "green LED"
+       ],
+       [
+        "soil sensor",
+        "2",
+        ""
+       ],
+       [
+        "start switch",
+        "1",
+        ""
+       ]
+      ]
+     }
+    },
+    {
+     "title": "Flowchart and code",
+     "questions": [
+      {
+       "q": "Complete the flowchart. Include all pin numbers and delay units. (8) Then write it in Arduino C++.",
+       "a": "<svg style=\"display:block;font-weight:400;max-width:480px;margin:.4rem auto .8rem\" viewBox=\"-126 -8 480 502\" role=\"img\" aria-labelledby=\"n5e-b4b-l3b-writing-arduino-cpp-greenhouse-t\"><title id=\"n5e-b4b-l3b-writing-arduino-cpp-greenhouse-t\">Flowchart: start, pin 1 on? with N back to itself. Y goes to pin 2 on? Y goes to pin 5 on, pause 1 min, pin 5 off. N goes to pin 4 on, pause 2 s, pin 4 off. Both go back to the top.</title><rect class=\"nf-ink\" style=\"fill:var(--card)\" x=\"-80\" y=\"0\" width=\"160\" height=\"42\" rx=\"21\"/><text class=\"nf-lab\" x=\"0\" y=\"27.5\" text-anchor=\"middle\">start</text><path class=\"nf-ink\" style=\"fill:var(--card)\" d=\"M0 88 L95 120 L0 152 L-95 120 Z\"/><text class=\"nf-lab\" x=\"0\" y=\"126.5\" text-anchor=\"middle\">pin 1 on?</text><path class=\"nf-ink\" style=\"fill:var(--card)\" d=\"M0 188 L95 220 L0 252 L-95 220 Z\"/><text class=\"nf-lab\" x=\"0\" y=\"226.5\" text-anchor=\"middle\">pin 2 on?</text><path class=\"nf-ink\" d=\"M0 152 L0 182\"/><path class=\"nf-head\" d=\"M0 188 L-5.5 177 L5.5 177 Z\"/><path class=\"nf-ink\" style=\"fill:var(--card)\" d=\"M-70 288 L90 288 L70 330 L-90 330 Z\"/><text class=\"nf-lab\" x=\"0\" y=\"315.5\" text-anchor=\"middle\">pin 5 on</text><path class=\"nf-ink\" d=\"M0 252 L0 282\"/><path class=\"nf-head\" d=\"M0 288 L-5.5 277 L5.5 277 Z\"/><rect class=\"nf-ink\" style=\"fill:var(--card)\" x=\"-84\" y=\"358\" width=\"168\" height=\"42\"/><text class=\"nf-lab\" x=\"0\" y=\"385.5\" text-anchor=\"middle\">pause 1 min</text><path class=\"nf-ink\" d=\"M0 330 L0 352\"/><path class=\"nf-head\" d=\"M0 358 L-5.5 347 L5.5 347 Z\"/><path class=\"nf-ink\" style=\"fill:var(--card)\" d=\"M-70 428 L90 428 L70 470 L-90 470 Z\"/><text class=\"nf-lab\" x=\"0\" y=\"455.5\" text-anchor=\"middle\">pin 5 off</text><path class=\"nf-ink\" d=\"M0 400 L0 422\"/><path class=\"nf-head\" d=\"M0 428 L-5.5 417 L5.5 417 Z\"/><path class=\"nf-ink\" d=\"M0 42 L0 82\"/><path class=\"nf-head\" d=\"M0 88 L-5.5 77 L5.5 77 Z\"/><path class=\"nf-ink\" d=\"M95 120 L125 120 L125 73 L0 73\"/><path class=\"nf-head\" d=\"M125 91.5 L119.5 102.5 L130.5 102.5 Z\"/><text class=\"nf-lab\" x=\"100\" y=\"142\" text-anchor=\"start\">N</text><text class=\"nf-lab\" x=\"10\" y=\"172\" text-anchor=\"start\">Y</text><path class=\"nf-ink\" style=\"fill:var(--card)\" d=\"M162 266 L322 266 L302 308 L142 308 Z\"/><text class=\"nf-lab\" x=\"232\" y=\"293.5\" text-anchor=\"middle\">pin 4 on</text><rect class=\"nf-ink\" style=\"fill:var(--card)\" x=\"148\" y=\"336\" width=\"168\" height=\"42\"/><text class=\"nf-lab\" x=\"232\" y=\"363.5\" text-anchor=\"middle\">pause 2 s</text><path class=\"nf-ink\" d=\"M232 308 L232 330\"/><path class=\"nf-head\" d=\"M232 336 L226.5 325 L237.5 325 Z\"/><path class=\"nf-ink\" style=\"fill:var(--card)\" d=\"M162 406 L322 406 L302 448 L142 448 Z\"/><text class=\"nf-lab\" x=\"232\" y=\"433.5\" text-anchor=\"middle\">pin 4 off</text><path class=\"nf-ink\" d=\"M232 378 L232 400\"/><path class=\"nf-head\" d=\"M232 406 L226.5 395 L237.5 395 Z\"/><path class=\"nf-ink\" d=\"M95 220 L232 220 L232 260\"/><path class=\"nf-head\" d=\"M232 266 L226.5 255 L237.5 255 Z\"/><text class=\"nf-lab\" x=\"101\" y=\"211\" text-anchor=\"start\">N</text><text class=\"nf-lab\" x=\"10\" y=\"272\" text-anchor=\"start\">Y</text><path class=\"nf-ink\" d=\"M232 448 L232 464 L344 464 L344 54 L0 54\"/><path class=\"nf-head\" d=\"M344 254 L338.5 265 L349.5 265 Z\"/><path class=\"nf-ink\" d=\"M0 470 L0 486 L-116 486 L-116 54 L0 54\"/><path class=\"nf-head\" d=\"M-116 265 L-121.5 276 L-110.5 276 Z\"/></svg><span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Arduino C++</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 23.0),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>void setup() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>  pinMode(1, INPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>  pinMode(2, INPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>  pinMode(4, OUTPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>  pinMode(5, OUTPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>}\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>void loop() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>  while (digitalRead(1) == LOW) { }\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>  if (digitalRead(2) == HIGH) {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">10 </span>    digitalWrite(5, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">11 </span>    delay(60000);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">12 </span>    digitalWrite(5, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">13 </span>  } else {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">14 </span>    digitalWrite(4, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">15 </span>    delay(2000);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">16 </span>    digitalWrite(4, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">17 </span>  }\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">18 </span>}</code></span>"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mistakes",
+   "title": "Common mistakes",
+   "blocks": [
+    {
+     "terms": [
+      [
+       "1. The missing <code>;</code>",
+       "The mistake: <code>digitalWrite(7, HIGH)</code><br>Verify says: expected <code>';'</code> before <code>'delay'</code><br>Correct: <code>digitalWrite(7, HIGH);</code><br>Every command ends with <code>;</code>. Verify names the line after the mistake: look up."
+      ],
+      [
+       "2. The missing <code>}</code>",
+       "The mistake: nothing after the last command.<br>Verify says: expected <code>'}'</code> at end of input<br>Correct: close it with <code>}</code><br>Every <code>{</code> needs its <code>}</code>. Count them: they must match."
+      ],
+      [
+       "3. Capitals matter",
+       "The mistake: <code>digitalwrite(7, HIGH);</code> or <code>digitalWrite(7, high);</code><br>Verify says: <code>'digitalwrite'</code> was not declared<br>Correct: <code>digitalWrite</code>, capital W. <code>HIGH</code>, <code>LOW</code>, <code>INPUT</code>, <code>OUTPUT</code>.<br>Copy the table exactly."
+      ],
+      [
+       "4. <code>=</code> is not <code>==</code>",
+       "The mistake: <code>if (digitalRead(2) = HIGH)</code><br>Verify says: lvalue required as left operand<br>Correct: <code>if (digitalRead(2) == HIGH)</code><br><code>=</code> sets a value. <code>==</code> compares two values. Read <code>==</code> as ‘is equal to’."
+      ],
+      [
+       "5. <code>delay(1)</code> is not 1 second",
+       "The mistake: <code>delay(1);</code> waits 1 ms: too fast to see.<br>Verify passes it.<br>Correct: <code>delay(1000);</code><br><code>delay()</code> is in milliseconds. 1 s = 1000 ms."
+      ],
+      [
+       "6. No <code>pinMode</code>",
+       "The mistake: <code>void setup() { }</code> The pin is never an output.<br>Verify passes it.<br>Correct: <code>pinMode(7, OUTPUT);</code><br>One <code>pinMode</code> for every pin. It goes in <code>setup()</code>."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spot",
+   "title": "Spot the mistakes",
+   "blocks": [
+    {
+     "note": "<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 16.3),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>void setup() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>  pinMode(6, OUTPUT)\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>}\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>void loop() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>  digitalWrite(6, high);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>  delay(2);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>  digitalWrite(6, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>  delay(2000);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>}</code></span>"
+    },
+    {
+     "title": "The program should flash pin 6: 2 s on, 2 s off",
+     "questions": [
+      {
+       "q": "Find the three mistakes.",
+       "a": "Line 2: the missing <code>;</code> <code>pinMode(6, OUTPUT);</code><br>Line 5: the capitals <code>digitalWrite(6, HIGH);</code><br>Line 6: the delay <code>delay(2000);</code>"
+      },
+      {
+       "q": "State which mistake Verify would not find."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "simulator",
+   "title": "Let the simulator write it",
+   "blocks": [
+    {
+     "points": [
+      "Use <a href=\"https://sites.google.com/view/nostrainsim\" target=\"_blank\" rel=\"noopener\">NoSyntaxSim<span class=\"visually-hidden\"> (external site, opens in a new tab)</span></a>, by Peter Strain. Click <strong>Generate Code</strong>."
+     ]
+    },
+    {
+     "terms": [
+      [
+       "Flowchart in",
+       "Arduino C++ out"
+      ],
+      [
+       "The decision",
+       "<code>if (digitalRead(…) == HIGH)</code>"
+      ],
+      [
+       "The wait",
+       "<code>delay(3000)</code>"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "look-back",
+   "title": "Look back",
+   "blocks": [
+    {
+     "title": "Plenary",
+     "questions": [
+      {
+       "q": "State how often <code>setup()</code> runs.",
+       "a": "Once"
+      },
+      {
+       "q": "State how long <code>delay(1000)</code> waits. (value and unit)",
+       "a": "1 s"
+      },
+      {
+       "q": "State what every command ends with.",
+       "a": "A semicolon <code>;</code>"
+      },
+      {
+       "q": "State which sign compares in an <code>if</code>: <code>=</code> or <code>==</code>.",
+       "a": "<code>==</code>"
+      },
+      {
+       "q": "Write ‘pause 1 second’ the exam’s way.",
+       "a": "<code>pause 1000</code>"
+      }
+     ]
+    },
+    {
+     "title": "Extension",
+     "questions": [
+      {
+       "q": "In the 4-flash program (Programming in real life, question 6), line 8 is changed to <code>goto main</code>. Describe what happens.",
+       "a": "It flashes for ever"
+      },
+      {
+       "q": "State how many times <code>for (int i = 0; i &lt; 5; i++)</code> runs.",
+       "a": "5 times"
+      },
+      {
+       "q": "Explain why Arduino C++ needs no <code>goto main</code>.",
+       "a": "<code>loop()</code> already repeats for ever"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "practice_label": "Programs practice",
+ "practice_line": "Past-paper questions on reading programs, with the marking instructions.",
+ "owner": "R Stewart - January 2027"
+}

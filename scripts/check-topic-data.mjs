@@ -99,7 +99,7 @@ for (const f of yamlFiles("_data/topics")) {
       if (!Array.isArray(s.spec) || !s.spec.length) { err(sw, "no spec tag"); }
       if (!s.keypoint) { err(sw, "no keypoint"); }
       if (!s.predict || !s.predict.q) { err(sw, "no predict question"); } else { checkOptions(`${sw} predict`, s.predict.options); }
-      for (const href of [s.deck && s.deck.pdf, s.deck && s.deck.answers, s.worked && s.worked.stepper].filter(Boolean)) {
+      for (const href of [s.deck && s.deck.notes, s.worked && s.worked.stepper].filter(Boolean)) {
         const why = sitePathExists(href); if (why) { err(sw, `${href} ${why}`); }
       }
       for (const mid of s.misconceptions || []) {

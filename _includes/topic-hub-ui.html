@@ -1,6 +1,6 @@
 {% comment %}
   DRAFT round 5 (site audit 2027, Phase 0b pilot): the unit hub body in the shared style (site-ui.css v0.2).
-  Same data as topic-hub.html (_data/topics/<topic>.yml). Order:
+  Data: _data/topics/<topic>.yml. Order:
   Start here (theme bands) → Lessons (ruled list, link cells are the buttons, I-can total = progress) →
   Tests and quizzes (ruled lists) → folded tips. The page holds the sub-nav and the credit line.
   Usage: {% include topic-hub-ui.html topic="n5-space" phone="one" %}   (phone="one": phone layout ii)
@@ -31,26 +31,16 @@
     <div class="rt-bar" aria-hidden="true"><div></div></div>
     <p class="muted rt-note">Open <i>I can</i> and tick what you could do in the test without your notes. {{ rt.intro }}</p>
   </div>
-  <div class="ruled is-lessons{% if include.phone == 'one' %} ph-one{% endif %}">
+  <div class="ruled is-lessons has-notes{% if include.phone == 'one' %} ph-one{% endif %}">
     <div class="ruled-row ruled-head" aria-hidden="true">
-      <span>No.</span><span>Lesson</span><span class="rc-c">Slides</span><span class="rc-c"><span class="w-long">Answers</span><span class="w-short">Ans</span></span><span class="rc-c">Practice</span><span class="rc-c">Learn</span><span class="rc-c"><span class="w-long">I can</span><span class="w-short">✓</span></span>
+      <span>No.</span><span>Lesson</span><span class="rc-c">Notes</span><span class="rc-c">Practice</span><span class="rc-c">Learn</span><span class="rc-c"><span class="w-long">I can</span><span class="w-short">✓</span></span>
     </div>
 {%- for l in rt.lessons %}{% assign num = l.id | remove: "l" | plus: 0 %}{% assign d = nil %}{% for x in decks %}{% if x.n == num %}{% assign d = x %}{% endif %}{% endfor %}
     <article class="ruled-row" id="{{ t.unit }}-{{ l.id }}" aria-labelledby="lrow-{{ l.id }}">
       <span class="rc-num" aria-hidden="true">{{ l.id | upcase }}</span>
       <h3 class="rc-name" id="lrow-{{ l.id }}"><span class="visually-hidden">Lesson {{ num }}: </span>{{ l.title }}</h3>
-{%- if d %}
-      <a class="rc-link rc-c1" href="/classes/s3-n5-physics/slides/{{ d.deck }}.pdf" target="_blank" rel="noopener">Slides<span class="visually-hidden"> for lesson {{ num }}</span>{{ nt }}</a>
-{%- else %}
-      <span class="rc-none rc-c1" aria-hidden="true">–</span>
-{%- endif %}
-{%- if d.answers == "page" %}
-      <a class="rc-link rc-c2" href="/classes/s3-n5-physics/slides/{{ d.deck }}-answers.html"><span class="w-long">Answers</span><span class="w-short" aria-hidden="true">Ans</span><span class="visually-hidden"> for lesson {{ num }} slides</span></a>
-{%- elsif d.answers %}
-      <a class="rc-link rc-c2" href="/classes/s3-n5-physics/slides/{{ d.deck }}-answers.pdf" target="_blank" rel="noopener"><span class="w-long">Answers</span><span class="w-short" aria-hidden="true">Ans</span><span class="visually-hidden"> for lesson {{ num }} slides</span>{{ nt }}</a>
-{%- else %}
-      <span class="rc-none rc-c2"><span aria-hidden="true">–</span><span class="visually-hidden">No answer slides for lesson {{ num }}</span></span>
-{%- endif %}
+{%- assign pdf = d.deck | prepend: "/classes/s3-n5-physics/slides/" | append: ".pdf" %}
+      <a class="rc-link rc-c1" href="{{ site.data["notes-pages"][pdf] }}">Notes<span class="visually-hidden"> for lesson {{ num }}</span></a>
       <a class="rc-link rc-c3 is-practice" href="{{ l.practice }}">Practice<span class="visually-hidden"> for lesson {{ num }}</span></a>
       <a class="rc-link rc-c4" href="{{ l.learn }}">Learn<span class="visually-hidden"> lesson {{ num }}</span></a>
       <details class="rt-lesson" id="rt-{{ l.id }}">

@@ -18,6 +18,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 START, END = "<!-- lessons:start -->", "<!-- lessons:end -->"
 NEW_TAB = "Opens in a new tab"
+# old deck address -> notes page, written by ../notes/build.py: a lesson in it links to its notes, not the PDFs
+NOTES = json.loads((REPO / "_data" / "notes-pages.json").read_text(encoding="utf-8"))
 
 
 def plain(s):
@@ -31,13 +33,6 @@ def pill(href, text, label, new_tab=True):
             f'                   aria-label="{label}">{text} <span aria-hidden="true">{arrow}</span></a>')
 
 
-def answers_link(base, who, count):
-    """(href, spoken label, new tab): a web page once the deck is in deck-answers/, else the answers PDF."""
-    if (HERE.parent / "deck-answers" / "src" / (base.split("/")[-1] + ".json")).exists():
-        return base + "-answers.html", f"{who} — answers page", False
-    return base + "-answers.pdf", f"{who} — slides with answers, PDF, {count}. {NEW_TAB}", True
-
-
 def part_row(c, t, p, n, multi):
     base = c["base"] + p["file"]
     who = t.get("say") or plain(t["name"])
@@ -46,8 +41,7 @@ def part_row(c, t, p, n, multi):
     slides = f'{p["count"]} slides'
     pills = [pill(base + ".pdf", "Slides", f"{who} — slides, PDF, {slides}. {NEW_TAB}")]
     if p.get("answers"):
-        href, spoken, new = answers_link(base, who, slides)
-        pills.append(pill(href, "With answers" if new else "Answers", spoken, new_tab=new))
+        pills.append(pill(base + "-answers.pdf", "With answers", f"{who} — slides with answers, PDF, {slides}. {NEW_TAB}"))
     pr = p.get("practice")
     if isinstance(pr, list):        # one deck in several parts: a Practice pill per part (AH j)
         pills += [pill(x["href"], x["label"], f'{who} — {x["say"]} practice page', new_tab=False) for x in pr]
@@ -183,8 +177,8 @@ def ui_deck_cells(c, who, p):
     base = c["base"] + p["file"]
     n = f'{p["count"]} slides'
     out = [cell(base + ".pdf", "Slides", f"{who} — slides, PDF, {n}. {NEW_TAB}")]
-    href, spoken, new = answers_link(base, who, n)
-    out.append(cell(href, "Answers", spoken, new_tab=new) if p.get("answers") else NONE)
+    out.append(cell(base + "-answers.pdf", "Answers", f"{who} — slides with answers, PDF, {n}. {NEW_TAB}")
+               if p.get("answers") else NONE)
     return out
 
 
@@ -223,7 +217,7 @@ def short_test(label):
     return label.replace("Practice test", "Test")
 
 
-def ui_topic(c, t, practice_only=False):
+def ui_topic(c, t, practice_only=False, notes_col=False):
     """Teacher, 19 Dec 2026: one line per key area. Several decks or practice pages become numbered pills in their own
     cell; labs, topic pages, tests and sims sit in a More cell on the same line. The old part-row ids (#m-p1, #l-2,
     #pw6-more ...) stay as empty anchors in the row, so every practice page's back link still lands here."""
@@ -237,10 +231,12 @@ def ui_topic(c, t, practice_only=False):
         base, cnt = c["base"] + p["file"], f'{p["count"]} slides'
         who = f'{say} {n}, {p.get("say") or plain(p["name"])}' if multi else say
         txt = str(n) if multi else ""          # numbers, as Practice: the column head says what they are
-        slides.append((base + ".pdf", txt or "Slides", f"{who} — slides, PDF, {cnt}. {NEW_TAB}", True, "rc-link"))
-        if p.get("answers"):
-            href, spoken, new = answers_link(base, who, cnt)
-            answers.append((href, txt or "Answers", spoken, new, "rc-link"))
+        note = NOTES.get(base + ".pdf")
+        slides.append((note, txt or "Notes", f"{who} — notes page", False, "rc-link") if note else
+                      (base + ".pdf", txt or "Slides", f"{who} — slides, PDF, {cnt}. {NEW_TAB}", True, "rc-link"))
+        if p.get("answers") and not note:
+            answers.append((base + "-answers.pdf", txt or "Answers",
+                            f"{who} — slides with answers, PDF, {cnt}. {NEW_TAB}", True, "rc-link"))
         if multi:
             anchors.append(f"{tid}-{n}")
         pr = p.get("practice")
@@ -251,6 +247,8 @@ def ui_topic(c, t, practice_only=False):
             practice.append((x["href"], label, f"{whox} — practice page", False, "rc-link is-practice"))
             if many:
                 anchors.append(f"{tid}-p{k}")
+    if t.get("notes"):                     # a notes page that never had a deck: its address is on the topic
+        slides.append((t["notes"], "Notes", f"{say} — notes page", False, "rc-link"))
     # A key area or skill with no deck (practice pages job, 23 Dec 2026): "parts": [] and the practice page, or
     # a list of pages, on the topic itself. Same row, same anchors (#<id>-p<k> for a list).
     tp = t.get("practice")
@@ -278,14 +276,21 @@ def ui_topic(c, t, practice_only=False):
     b = badges(t)
     battr = f' data-prog-badges="{b}"' if b else ""
     anc = "".join(f'<span class="rc-anchor" id="{a}"></span>' for a in anchors if a != rid)
-    cells = [ui_pills(slides, "Slides", "slides"), ui_pills(answers, "Answers", "answers"),
+    cells = [ui_pills(slides, "Notes" if on_notes(c) else "Slides", "slides")]
+    cells += [] if on_notes(c) else [ui_pills(answers, "Answers", "answers")]
+    cells += [
              ui_pills(practice, "Practice", "practice"), ui_pills(more, "More", "more")]
     if practice_only:                      # a Skills group: no decks, so no empty Slides and Answers columns
-        cells = [ui_pills(practice, "Practice", "practice")]
+        cells = ([ui_pills(slides, "Notes", "slides")] if notes_col else []) + [ui_pills(practice, "Practice", "practice")]
     cs = "".join("\n          " + x for x in cells)
     return [f'''<article class="ruled-row is-key" id="{rid}" aria-labelledby="{tid}-name">
           <h3 class="rc-name" id="{tid}-name"{battr}><span>{name}</span>{anc}</h3>{cs}
         </article>''']
+
+
+def on_notes(c):
+    """Every deck in the course has its notes page: the Slides and Answers columns become one Notes column."""
+    return all(c["base"] + p["file"] + ".pdf" in NOTES for u in c["units"] for t in u["topics"] for p in t.get("parts", []))
 
 
 def ui_unit(c, u):
@@ -294,7 +299,8 @@ def ui_unit(c, u):
     table = ""
     if live:
         only = bool(u.get("practice_only"))
-        rows = [r for t in live for r in ui_topic(c, t, only)]
+        with_notes = only and any(t.get("notes") for t in live)
+        rows = [r for t in live for r in ui_topic(c, t, only, with_notes)]
         if u.get("unit_links"):               # Higher H1: one links row for the whole unit, under its topics
             who = u.get("say") or plain(u["title"])
             rows.append(ui_more(u["id"], [(x["href"], x["label"], f'{who} — {x["label"].lower()}', x.get("badge", ""),
@@ -303,11 +309,16 @@ def ui_unit(c, u):
         rows = "\n        ".join(rows)
         head = ('<div class="ruled-row ruled-head" aria-hidden="true"><span>Topic</span><span class="rc-c">Slides</span>'
                 '<span class="rc-c">Answers</span><span class="rc-c">Practice</span><span class="rc-c">More</span></div>')
+        cols = ""
+        if on_notes(c):
+            head = head.replace("Slides", "Notes").replace('<span class="rc-c">Answers</span>', "")
+            cols = ' style="--cols:minmax(0,1fr) 11.2em 11.2em 13.2em"'
         if only:
-            head = f'<div class="ruled-row ruled-head" aria-hidden="true"><span>{u.get("head", "Skill")}</span><span class="rc-c">Practice</span></div>'
+            notes_head = '<span class="rc-c">Notes</span>' if with_notes else ""
+            head = f'<div class="ruled-row ruled-head" aria-hidden="true"><span>{u.get("head", "Skill")}</span>{notes_head}<span class="rc-c">Practice</span></div>'
         table = f'''
 
-      <div class="ruled is-decks {c.get("table_class", "is-lessons-ah")}">
+      <div class="ruled is-decks {c.get("table_class", "is-lessons-ah")}"{cols if not only else ""}>
         {head}
         {rows}
       </div>'''
@@ -326,6 +337,20 @@ def s3_card(base, l):
     n = f'{l["count"]} slides'
     ic = f'<svg class="deck-ic" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#{l["icon"]}"/></svg>'
     href = base + l["deck"] + ".pdf"
+    if href in NOTES:
+        pills = [f'<a class="deck-pill" href="{NOTES[href]}" aria-label="{who} — notes page">Notes</a>']
+        if l.get("practice"):
+            pills.append(f'<a class="deck-pill" href="{l["practice"]["href"]}" aria-label="{who} — practice page">Practice</a>')
+        links = "\n              ".join(pills)
+        return f'''<div class="deck-card" id="{l["id"]}">
+          {ic}
+          <span class="deck-txt">
+            <span class="deck-name">{num}{who}</span>
+            <span class="deck-pills">
+              {links}
+            </span>
+          </span>
+        </div>'''
     if not l["answers"] and not l.get("practice"):
         return f'''<a class="deck-card" id="{l["id"]}" href="{href}" target="_blank" rel="noopener"
            aria-label="{who} lesson slides — PDF, {n}. {NEW_TAB}">
@@ -334,9 +359,7 @@ def s3_card(base, l):
           <span class="go" aria-hidden="true">↗</span>
         </a>'''
     pills = [pill(href, "Notes and Questions", f"{who} — notes and questions, PDF, {n}. {NEW_TAB}")]
-    if l["answers"] == "page":  # one deck, answers on a web page (tools/generators/deck-answers/)
-        pills.append(pill(base + l["deck"] + "-answers.html", "Answers", f"{who} — answers page", new_tab=False).replace(' <span aria-hidden="true">→</span>', ""))
-    elif l["answers"]:
+    if l["answers"]:
         pills.append(pill(base + l["deck"] + "-answers.pdf", "With Answers", f"{who} — with answers, PDF, {n}. {NEW_TAB}"))
     if l.get("practice"):
         pills.append(pill(l["practice"]["href"], "Practice", f"{who} — practice page", new_tab=False).replace(' <span aria-hidden="true">→</span>', ""))
@@ -378,7 +401,7 @@ def s3_area(c, a):
     more = s3_practice(c, a["id"], linked)
     if a["status"] != "live" and more:
         return (f'<section class="panel" id="{a["id"]}" aria-labelledby="{a["id"]}-title">\n'
-                f'      <h2 id="{a["id"]}-title">{a["title"]}</h2>\n      <p class="unit-note">{a["outline"]} Coming soon: slides.</p>\n\n'
+                f'      <h2 id="{a["id"]}-title">{a["title"]}</h2>\n      <p class="unit-note">{a["outline"]} Coming soon: notes.</p>\n\n'
                 f'      <div class="deck-list" aria-label="{a["title"]} practice pages">\n        {more}\n      </div>\n    </section>')
     if a["status"] != "live":
         return (f'<section class="panel soon" id="{a["id"]}" aria-labelledby="{a["id"]}-title">\n'
@@ -390,7 +413,7 @@ def s3_area(c, a):
         head = "" if b["title"] == a["title"] else f'\n      <h3 id="{b["id"]}">{b["title"]}</h3>'
         note = f'\n      <p class="unit-note">{b["note"]}</p>' if b.get("note") and head else ""
         cards = "\n\n        ".join(s3_card(c["base"], l) for l in b["lessons"])
-        blocks.append(f'{head}{note}\n\n      <div class="deck-list" aria-label="{b["title"]} lesson slides">\n        {cards}\n      </div>')
+        blocks.append(f'{head}{note}\n\n      <div class="deck-list" aria-label="{b["title"]} lessons">\n        {cards}\n      </div>')
     if more:
         blocks.append(f'\n      <h3 id="{a["id"]}-practice">More practice pages</h3>\n\n'
                       f'      <div class="deck-list" aria-label="More {a["title"]} practice pages">\n        {more}\n      </div>')

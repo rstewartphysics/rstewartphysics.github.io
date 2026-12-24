@@ -67,103 +67,13 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
 - **Pagefind** (© Pagefind) — the site search index and the search code it serves, used under
   the [MIT licence](https://github.com/Pagefind/pagefind/blob/main/LICENSE) (added 12 October 2026).
   <https://pagefind.app>
-- **Photographs under open licences** (added 15 September 2026) — real-life applications in the
-  Higher Physics *Semiconductors & p-n Junctions* slides (`classes/higher/slides/h-e5-semiconductors-pn-junctions.pdf`),
-  each credited on the slide it appears on. Resized to fit; not otherwise changed.
-  - Speaker cable, copper ends — RobertKuhlmann, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lautsprecherkabel_Makro_nah.jpg).
-  - Glass insulators on a power-line pole — Maoileann, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Power_Lines-1300302,_Dingle_Peninsula,_Co._Kerry,_Ireland.jpg).
-  - A 12-inch silicon wafer — Peellden, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:12-inch_silicon_wafer.jpg).
-  - Cross-section of a silicon diode — TubeTimeUS, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Silicon_diode_cross_section.jpg).
-  - LED traffic light on red — Kevin Payravi, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:LED_traffic_light_on_red.jpg).
-  - Ultraviolet LEDs curing glue — Maxmust, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ultraviolet_LEDs.jpg).
-  - LED street lamp at night — W.carter, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:New_multiple_LED_street_lamp_in_Tuntorp.jpg).
-  - Solar Meadow at Hardengreen, Midlothian — © M J Richardson, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), via [Geograph](https://www.geograph.org.uk/photo/5256064).
-  - The International Space Station and its solar arrays — NASA, via [NASA Image and Video Library](https://images.nasa.gov/details/0100333).
-  - InSight's dusty solar panel on Mars — NASA/JPL-Caltech, via [NASA Image and Video Library](https://images.nasa.gov/details/PIA25286).
-- **Photographs under open licences** (added 16 September 2026) — the Advanced Higher Physics
-  *Stellar Physics* slides (`classes/adv/slides/ah-g-stellar-physics.pdf`), each credited on the
-  slide it appears on. Resized to fit; not otherwise changed.
-  - Hertzsprung–Russell diagram — ESO, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), via [eso.org](https://www.eso.org/public/images/eso0728c/).
-  - Orion constellation — Giuseppe Donatiello, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Orion_-_Flickr_-_gjdonatiello.jpg).
-- **Photographs under open licences** (added 23 September 2026) — the Advanced Higher Physics
-  *General Relativity* slides (`classes/adv/slides/ah-f-general-relativity.pdf`), each credited on
-  the slide it appears on. Resized to fit; not otherwise changed.
-  - M87*, the first direct image of a black hole — Event Horizon Telescope Collaboration, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87.jpg).
-  - Gravitational lens SDSS J1038+4849 — NASA/ESA Hubble, via [NASA Image and Video Library](https://images.nasa.gov/details/GSFC_20171208_Archive_e000791).
-  - GPS Block IIF satellite (an artist's impression, not a photograph) — USAF, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Navstar-2F.jpg).
-- **Photographs under open licences** (added 4 October 2026) — the Advanced Higher Physics
-  *Interference 1: Division of Wavefront* slides
-  (`classes/adv/slides/ah-n-interference-1-division-of-wavefront.pdf`), credited on the deck's
-  Credits slide. Resized or cropped to fit; not otherwise changed.
-  - Interfering surface waves on a lake — Markus Pössel, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Interfering_surface_waves_on_a_lake.jpg).
-  - Young's own two-source sketch (1803) — Thomas Young, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Young_Diffraction.png).
-  - Thomas Young, engraving by Henry Adlard after Thomas Lawrence (Smithsonian Libraries) — Henry Adlard, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Young_Thomas_Dibner_collection_Smithsonian_SIL14-Y001-01a.jpg).
-  - A real Young's slits pattern — Graham Beards, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Young%27s_slits.jpg).
-  - The Very Large Array radio telescope — Dameon Hudson, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:National_Radio_Astronomy_Observatory_Very_Large_Array_Telescope_(VLA)_-_panoramio.jpg).
-- **Photographs under open licences** (added 6 November 2026) — the Advanced Higher Physics
-  *Electric Fields 1: Point Charges* slides
-  (`classes/adv/slides/ah-i-electric-fields-1-point-charges.pdf`), credited on the deck's
-  Credits slide. Resized or cropped to fit; not otherwise changed. The deck's past-paper items
-  (AH Physics 2016-2019 and 2023-2025, questions and marking instructions) are
-  © Qualifications Scotland (SQA), reproduced for educational use and credited on the Credits slide.
-  - Two charged balloons pushing apart — MikeRun, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Repulsive-electric-force-between-balloons.jpg).
-  - Lightning from a storm cloud — US Air Force, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lightning3.jpg).
-  - Birds sitting on a high-voltage line — Vanja Kovac, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Birds_on_a_power_line.jpg).
-- **Photographs under open licences** (added 11 November 2026) — the Advanced Higher Physics
-  *Magnetic Fields* slides
-  (`classes/adv/slides/ah-j-magnetic-fields.pdf`), credited on the deck's
-  Credits slide. Resized or cropped to fit; not otherwise changed. The deck's past-paper items
-  (AH Physics 2016-2026, questions and marking instructions) and course specification pages are
-  © Qualifications Scotland (SQA), reproduced for educational use and credited on the Credits slide.
-  - An electron beam bent into a circle in a fine-beam tube — Treguel, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Electron_charge-mass_relation_experiment.jpg).
-  - Updated 23 November 2026: the lean deck (82 slides) no longer carries the compass photo, the 2024 Q15 crop or the homework slide; they moved to the Magnetic Fields practice pages below.
-- **Photographs under open licences** (added 10 December 2026) — the Advanced Higher Physics
-  *Circuits 2: Inductors* slides
-  (`classes/adv/slides/ah-l-circuits-2-inductors.pdf`), credited on the deck's
-  Credits slide. Resized to fit; not otherwise changed. The deck's past-paper items
-  (AH Physics 2017, 2021 resource paper, 2022, 2023 and 2025, questions and marking instructions) and course
-  specification pages are © Qualifications Scotland (SQA), reproduced for educational use and credited on the Credits slide.
-  - A toroidal inductor — Peripitus, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Toroidal_inductor.jpg).
-  - A car ignition coil — Nick Ares, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ignition_coil.jpg).
-- **Photographs under open licences** (added 8 November 2026) — the Advanced Higher Physics
-  *Electric Fields 2: Uniform Fields* slides
-  (`classes/adv/slides/ah-i-electric-fields-2-uniform-fields.pdf`), credited on the deck's
-  Credits slide. Resized or cropped to fit; not otherwise changed. The deck's past-paper items
-  (AH Physics 2021-2026, questions, marking instructions and 2026 Q14 Figure 14A) are
-  © Qualifications Scotland (SQA), reproduced for educational use and credited on the Credits slide.
-  - An electron gun from an old TV tube — Mister rf, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:31LK3b_electron_gun.jpg).
-  - A sine wave on an analogue oscilloscope — Pittigrilli, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sine_wave_10_kHz_displayed_on_analog_oscilloscope.jpg).
-  - Millikan's oil drop apparatus, about 1916 — Daderot, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Millikan%27s_Oil_Drop_apparatus,_c._1916,_used_by_Robert_Millikan_and_Harvey_Fletcher_in_several_experiments_to_measure_an_electron%27s_charge_-_Museum_of_Science_and_Industry_(Chicago)_-_DSC06505.JPG).
-- **Photographs under open licences** (added 4 October 2026) — the Advanced Higher Physics
-  *Interference 2: Division of Amplitude* slides
-  (`classes/adv/slides/ah-n-interference-2-division-of-amplitude.pdf`), credited on the deck's
-  Credits slide. Resized or cropped to fit; not otherwise changed.
-  - A metal crystal with a thin oxide layer (bismuth) — Maxim Bilovitskiy, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bismuth_Crystals.JPG).
-  - Oil film on a wet road — Aniskov, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Maslo%D0%BC%D0%B0%D1%81%D0%BB%D1%8F%D0%BD%D0%BE%D0%B5_%D0%BF%D1%8F%D1%82%D0%BD%D0%BE_%D0%BD%D0%B0_%D0%B0%D1%81%D1%84%D0%B0%D0%BB%D1%8C%D1%82%D0%B52.jpg).
-  - A soap film draining — KarlGaff, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Soap_Film.jpg).
-  - Thin-film colours on a soap bubble — Pksois23, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Thin_Film_Interference_Soap_Bubble.jpg).
-  - Petrol on water in 589 nm light — Zaereth, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Thin_film_interference_gasoline_on_water_%40_589nm.jpg).
-  - Uncoated and coated spectacle lenses — Maximilian Schönherr, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Reflective_and_anti-reflective_lens.jpg).
-  - A spectacle lens, half coated — Mattes, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Vergleich_Entspiegeltes_und_nicht-entspiegeltes_Brillenglas.JPG).
-  - Newton's rings — Ulfbastel, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Newton_rings.jpg).
-  - Isaac Newton, portrait by Godfrey Kneller (1689) — Godfrey Kneller, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Portrait_of_Sir_Isaac_Newton%2C_1689.jpg).
-  - Newton's prism experiment, rebuilt — Sascha Grusche, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Newton%27s_Experimentum_Crucis_%28Grusche_2015%29.jpg).
-- **Institute of Physics Scotland** and the **Perimeter Institute for Theoretical Physics**
-  (added 23 September 2026) — 41 slides on the equivalence principle, used **in class only**, with
-  their own branding left intact. They are **not published**: the public PDF at
-  `classes/adv/slides/ah-f-general-relativity.pdf` has those 41 pages removed and replaced with a
-  placeholder page that names them, so the only mentions of either organisation in the published
-  file are the placeholder, the section divider and the Credits pages — names, not reproduced
-  material.
 - **Qualifications Scotland (SQA)** — course specifications, past-paper and assessment material
   reproduced for educational use. © Qualifications Scotland. This includes the Higher Physics
   past-paper archive at `classes/higher/past-papers/` — question papers 2006–2015 (Higher and
   Revised Higher), the Revised Higher specimen paper, and the corresponding marking instructions,
   reproduced in support of SQA qualifications on a non-commercial basis.
-  It also covers the Higher Physics lesson-slide PDFs at `classes/higher/slides/`, the Advanced
-  Higher ones at `classes/adv/slides/`, the National 5 Engineering Science ones at
-  `assets/engineering-science/national-5/*/slides/`, and the National 5 Electronics ones at
-  `classes/electronics/slides/`: the decks are written by the site owner, but the past-paper
+  It also covers the lesson notes pages, and the National 5 Electronics lesson-slide PDFs at
+  `classes/electronics/slides/`: the notes and decks are written by the site owner, but the past-paper
   questions, extracted figures, quoted marking-instruction wording and marking-instruction links
   they carry are © Qualifications Scotland, reproduced for educational use.
 
@@ -226,55 +136,13 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   diagrams, oscilloscope traces, the R against 1/I graph and the energy-band diagrams on those
   pages are drawn for this site (© R Stewart, 2026).
 
-  **Reproduced figures, named individually** (first added 1 September 2026). The Higher Physics
-  *Semiconductors & p-n Junctions* deck reproduces four past-paper figures, each credited on the
-  slide it appears on:
-  - Higher Physics 2024, Paper 1 (multiple choice) Q23 — band structures of three solids.
-  - Higher Physics 2024, Paper 1 (multiple choice) Q25 — four LEDs on an a.c. supply.
-  - Higher Physics 2023, Paper 2 Q5(b)(iii) — energy band diagram for a red LED.
-  - Higher Physics 2012 Q30(b) — a p-n junction used as a photodiode.
-
-  All four are © Qualifications Scotland (SQA), reproduced for educational use.
-
-  Three of those four — 2024 P1 Q23, 2023 P2 Q5(b)(iii) and 2012 Q30(b) — are reproduced
-  again on the **E5 diagram printouts sheet** (`classes/higher/slides/h-e5-diagram-printouts.pdf`,
-  added 12 September 2026), the cut-and-stick sheet that replaces copying those diagrams by
-  hand. Each carries its credit at the diagram. Everything else on that sheet is drawn for
-  this course (© R Stewart, 2026).
-
-  Added 15 September 2026, when that deck was rebuilt so the notes sit beside their diagrams:
-  it also reproduces **Higher Physics specimen (current structure) Paper 1 Q20** — four LEDs on
-  a 2 V d.c. supply, figure and question — and, as multiple-choice hinge questions, the text of
-  the specimen Paper 1 Q19, **Revised Higher specimen Q14**, **Revised Higher 2013 Q20** and
-  **Revised Higher 2014 Q19**. The printouts sheet (now three pages) adds **Higher Physics 2016
-  Section 2 Q12(b)** — a forward-biased p-n junction band diagram. All © Qualifications
-  Scotland (SQA), reproduced for educational use and credited where they appear.
-
-  The *Monitoring & Measuring AC* deck reproduces two more (added 2 September 2026):
-  - Higher Physics 2015, Paper 1 (multiple choice) Q17 — an oscilloscope with its Y-gain and
-    timebase dials.
-  - Higher Physics 2014 Q27 — an oscilloscope connected across one of two resistors.
-
-  The *Current, p.d., Power & Resistance* deck reproduces three more (added 2 September 2026):
-  - Higher Physics 2022 Q19 — a mixed series/parallel resistor network.
-  - Higher Physics 2016, Paper 1 (multiple choice) Q18 — a 3.0 kΩ / 7.0 kΩ potential divider.
-  - Higher Physics 2011 Q9 — a Wheatstone bridge.
-
-  All five are © Qualifications Scotland (SQA), reproduced for educational use.
-
-  The *Motion — Equations, Graphs & Projectiles* deck (added 5 September 2026) reproduces no
-  past-paper figures — its apparatus figure and all its graphs are drawn for this site
-  (© R Stewart, 2026) — but it works seven past-paper questions and opens six of its parts
-  with a past-paper starter, each credited on the slide it appears on:
-  - Higher Physics 2024, Paper 2 Q2(b); 2015, Section 1 Q2; 2013 Revised Higher, Section A Q1;
-    2025, Paper 1 Q1 — one worked question for each equation of motion.
-  - Higher Physics 2022, Paper 1 Q2 — the light-gate slope experiment.
-  - Higher Physics 2022, Paper 2 Q1(a) and Q1(a)(i) — the crossbar projectile.
-  - Starters: Higher Physics 2008, 2011, 2012, 2013 and 2015 Section A, and 2014 Revised
-    Higher Section A.
-  The deck also quotes the 2024 Higher Physics course report and the Higher Physics course
-  specification v3.0 (pp. 6 and 9). All are © Qualifications Scotland (SQA), reproduced for
-  educational use.
+  **Reproduced figures, named individually.** The Higher Physics **E5 diagram printouts sheet**
+  (`classes/higher/slides/h-e5-diagram-printouts.pdf`, three pages, added 12 September 2026), the
+  cut-and-stick sheet that replaces copying diagrams by hand, reproduces four past-paper figures, each
+  credited at the diagram: 2024 Paper 1 Q23 (band structures of three solids), 2023 Paper 2 Q5(b)(iii)
+  (energy band diagram for a red LED), 2012 Q30(b) (a p-n junction used as a photodiode) and 2016
+  Section 2 Q12(b) (a forward-biased p-n junction band diagram). © Qualifications Scotland (SQA),
+  reproduced for educational use. Everything else on that sheet is drawn for this course (© R Stewart, 2026).
 
   Added 9 September 2026: the **National 5 Practical Electronics Data Sheet** (X860/75/12,
   12 May 2025) is reproduced in full at `assets/electronics/datasheets/` and linked from the
@@ -321,11 +189,11 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   external verification reports, © Qualifications Scotland (SQA), reproduced for educational
   use. Circuits, diagrams and code are original to this site (© R Stewart, 2026).
 - **SCHOLAR, Heriot-Watt University** — the Advanced Higher Physics study guides and online course.
-  Not reproduced here: the Advanced Higher lesson slides direct pupils to Scholar for notes and
-  end-of-topic tests, and the topic notes in those decks follow Scholar's treatment. © Heriot-Watt
+  Not reproduced here: the Advanced Higher practice pages link to Scholar, and the notes
+  pages follow Scholar's treatment. © Heriot-Watt
   University. <https://scholar.hw.ac.uk>
-- **BrightRed Publishing** — *Advanced Higher Physics Study Guide*. Not reproduced: the lesson
-  slides cite its page numbers for reading.
+- **BrightRed Publishing** — *Advanced Higher Physics Study Guide*. Not reproduced: the practice
+  pages give its page numbers for reading.
 - **Embedded videos** — "The Other Mr Stewart" (YouTube [@mrstewartphysics](https://www.youtube.com/@mrstewartphysics))
   and Mr Bell – Practical Electronics. Videos remain © their respective creators and are embedded
   via YouTube; each clip is credited where it appears.
@@ -495,14 +363,12 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   reproduced for educational use. The page-foot credit paragraphs on these pages, the *Hubble simulation*, the calculation
   checklist and the Higher practice pages moved here (each already credited in its own entry); each foot keeps the
   Sources & credits link and the ownership line.
-- **Advanced Higher Physics *Capacitors: practice*, *Inductors: practice* and slides** (added 6 December 2026) —
+- **Advanced Higher Physics *Capacitors: practice*, *Inductors: practice*** (added 6 December 2026) —
   `classes/adv/electromagnetism/circuits-practice-1.html` and `circuits-practice-2.html`, generated by
-  `tools/generators/practice-pages/`, and the slides PDFs `classes/adv/slides/ah-l-circuits-1-capacitors.pdf`,
-  `ah-l-circuits-2-inductors.pdf` and their `-answers.html` copies. Answer feedback, the gap-fills, the errors lists and the
+  `tools/generators/practice-pages/`. Answer feedback, the gap-fills, the errors lists and the
   drawings © R Stewart, 2026. The past-paper questions and marking instructions shown as images in `assets/adv/` are from
   2026 Advanced Higher Physics, Q16; 2026 Advanced Higher Physics specimen question paper, Q12; 2025 Advanced Higher Physics, Q10(c) and Q15; 2024 Advanced Higher Physics, Q16; 2023 Advanced Higher Physics, Q15; 2022 Advanced Higher Physics, Q16; 2021 Advanced Higher Physics resource paper, Q15; 2019 Advanced Higher Physics, Q16; 2018 Advanced Higher Physics, Q15; 2017 Advanced Higher Physics, Q13 and Q14. Two crops carry the paper's own photograph, credited as the paper credits it — 2017 Q13: Vasca/shutterstock.com;
-  2018 Q15: Luciano Cosmo/shutterstock.com. All © Qualifications Scotland (SQA), reproduced for educational use; the slides
-  also quote the AH Physics course specification v3.1, pages 19–20. Links (does not copy) Isaac Science (University of
+  2018 Q15: Luciano Cosmo/shutterstock.com. All © Qualifications Scotland (SQA), reproduced for educational use. Links (does not copy) Isaac Science (University of
   Cambridge); SCHOLAR (Heriot-Watt University) is linked, not copied.
 
 - **Advanced Higher Physics lab sheets *Line Spectra and the Bohr Model* and *Planck's Constant from LEDs*** (added 20 December 2026) —
@@ -512,34 +378,29 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   2026 Advanced Higher Physics, Q7 (also on Quantum 1); 2024 Higher Physics Paper 2, Q11 (line spectra); 2023 Higher Physics
   Paper 2, Q5 and 2026 Higher Physics Paper 2, Q7 (LEDs). All © Qualifications Scotland (SQA), reproduced for educational use.
 
-- **Advanced Higher Physics *Quantum 1: light and atoms practice*, *Quantum 2: waves and particles practice*, *Quantum 3: uncertainty and tunnelling practice* and slides** (added 19 December 2026) —
+- **Advanced Higher Physics *Quantum 1: light and atoms practice*, *Quantum 2: waves and particles practice*, *Quantum 3: uncertainty and tunnelling practice*** (added 19 December 2026) —
   `classes/adv/quanta-waves/quantum-practice-1.html`, `quantum-practice-2.html` and `quantum-practice-3.html`, generated by
-  `tools/generators/practice-pages/`, and the slides PDFs `classes/adv/slides/ah-p-quantum.pdf` and `-answers.html`. Answer
+  `tools/generators/practice-pages/`. Answer
   feedback, the gap-fill, the errors lists and the drawings © R Stewart, 2026. The past-paper questions and marking
   instructions shown as images in `assets/adv/` are from 2026 Advanced Higher Physics, Q7 and Q13; 2025 Advanced Higher Physics, Q6; 2023 Advanced Higher Physics, Q8; 2022 Advanced Higher Physics, Q7; 2026 Advanced Higher Physics specimen question paper, Q6 and Q7; 2016 Advanced Higher Physics, Q7 (page 1); 2026 Advanced Higher Physics, Q7 and Q8; 2025 Advanced Higher Physics, Q6; 2024 Advanced Higher Physics, Q7; 2023 Advanced Higher Physics, Q8; 2022 Advanced Higher Physics, Q8; 2021 Advanced Higher Physics, Q7; 2016 Advanced Higher Physics, Q6 (page 2); 2025 Advanced Higher Physics, Q7 and Q8; 2023 Advanced Higher Physics, Q7; 2022 Advanced Higher Physics, Q6; 2021 Advanced Higher Physics, Q8; 2019 Advanced Higher Physics, Q8 and Q9; 2018 Advanced Higher Physics, Q7; 2017 Advanced Higher Physics, Q7; 2016 Advanced Higher Physics, Q8; 2026 Advanced Higher Physics specimen question paper, Q6 (page 3). All © Qualifications Scotland (SQA), reproduced
-  for educational use; the slides also quote the AH Physics course specification v3.1, pages 13–14. Links (does not copy)
+  for educational use. Links (does not copy)
   Isaac Science (University of Cambridge) boards and PhET Interactive Simulations (University of Colorado Boulder);
   SCHOLAR (Heriot-Watt University) is linked, not copied.
 
-- **Advanced Higher Physics *Waves 1: travelling waves practice*, *Waves 2: stationary waves practice* and slides** (added 11 December 2026) —
-  `classes/adv/quanta-waves/waves-practice-1.html` and `waves-practice-2.html`, generated by `tools/generators/practice-pages/`,
-  and the slides PDFs `classes/adv/slides/ah-m-waves.pdf` and `-answers.html`. Answer feedback, the gap-fill and the
+- **Advanced Higher Physics *Waves 1: travelling waves practice*, *Waves 2: stationary waves practice*** (added 11 December 2026) —
+  `classes/adv/quanta-waves/waves-practice-1.html` and `waves-practice-2.html`, generated by `tools/generators/practice-pages/`. Answer feedback, the gap-fill and the
   drawings © R Stewart, 2026. The past-paper questions and marking instructions shown as images in `assets/adv/` are from
   2025 Advanced Higher Physics, Q10; 2024 Advanced Higher Physics, Q10; 2023 Advanced Higher Physics, Q10; 2022 Advanced Higher Physics, Q11; 2021 Advanced Higher Physics, Q10; 2018 Advanced Higher Physics, Q10; 2017 Advanced Higher Physics, Q9; 2016 Advanced Higher Physics, Q11 (page 1) and 2026 Advanced Higher Physics specimen question paper, Q8; 2019 Advanced Higher Physics, Q12; 2017 Advanced Higher Physics, Q9 (page 2). The 2024 Q10 crop carries the paper's own image, credited as the paper
-  credits it — Aastels/shutterstock.com. All © Qualifications Scotland (SQA), reproduced for educational use; the slides
-  also quote the AH Physics course specification v3.1, pages 14–16. Links (does not copy) Isaac Science (University of
+  credits it — Aastels/shutterstock.com. All © Qualifications Scotland (SQA), reproduced for educational use. Links (does not copy) Isaac Science (University of
   Cambridge); SCHOLAR (Heriot-Watt University) is linked, not copied. The resonance tube lab page
   (`classes/adv/quanta-waves/lab-m-resonance-tube.html`) is R Stewart's own text and drawings; it links the 2019 paper and
   marking instructions on scotpapers.com.
 
-- **Advanced Higher Physics *Particles from space: practice* and slides** (added 3 December 2026) —
-  `classes/adv/quanta-waves/particles-from-space-practice.html`, generated by `tools/generators/practice-pages/`, and the
-  slides PDFs `classes/adv/slides/ah-k-particles-from-space.pdf` and `-answers.html`. Answer feedback, the gap-fill, the
+- **Advanced Higher Physics *Particles from space: practice*** (added 3 December 2026) —
+  `classes/adv/quanta-waves/particles-from-space-practice.html`, generated by `tools/generators/practice-pages/`. Answer feedback, the gap-fill, the
   errors list and the drawings © R Stewart, 2026. The past-paper questions and marking instructions shown as images in
   `assets/adv/` are from 2026 Advanced Higher Physics specimen question paper, Q5; 2025 Advanced Higher Physics, Q7; 2024 Advanced Higher Physics, Q8; 2023 Advanced Higher Physics, Q9; 2022 Advanced Higher Physics, Q9; 2019 Advanced Higher Physics, Q10; 2018 Advanced Higher Physics, Q8; 2017 Advanced Higher Physics, Q12; 2016 Advanced Higher Physics, Q9. The 2019 Q10 crop carries the paper's own photograph, credited as the paper credits it —
-  Pyty/shutterstock.com. All © Qualifications Scotland (SQA), reproduced for educational use; the slides also quote the
-  AH Physics course specification v2.0, page 14. Photo in the slides: aurora from the International Space Station
-  (iss066e146457) — NASA, via the NASA Image and Video Library (not copyrighted). Links (does not copy) Isaac Science
+  Pyty/shutterstock.com. All © Qualifications Scotland (SQA), reproduced for educational use. Links (does not copy) Isaac Science
   (University of Cambridge); SCHOLAR (Heriot-Watt University) is linked, not copied.
 
 - **Advanced Higher Physics *Magnetism and field patterns: practice*** (added 23 November 2026) —
@@ -744,6 +605,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   `classes/s3-n5-physics/electricity/e1-l4-ohms-law-practice.html`: 2026 National 5 Physics Section 1, Q10; 2025 National 5 Physics Section 2, Q6; 2024 National 5 Physics Section 2, Q8; 2022 National 5 Physics Section 1, Q12; 2021 National 5 Physics Section 1, Q12; 2019 National 5 Physics Section 2, Q5; 2017 National 5 Physics Section 1, Q3; 2016 National 5 Physics Section 2, Q2; 2015 National 5 Physics Section 2, Q2.
   `classes/s3-n5-physics/electricity/e1-l5-combining-resistors-practice.html`: 2026 National 5 Physics Section 2, Q5; 2025 National 5 Physics Section 1, Q14; 2024 National 5 Physics Section 1, Q13; 2023 National 5 Physics Section 2, Q6; 2022 National 5 Physics Section 2, Q6; 2019 National 5 Physics Section 2, Q5 and Q6; 2017 National 5 Physics Section 2, Q2; 2016 National 5 Physics Section 1, Q4; 2015 National 5 Physics Section 1, Q3.
   `classes/s3-n5-physics/electricity/e2-l1-potential-dividers-practice.html`: 2026 National 5 Physics Section 1, Q11 and Section 2, Q5; 2025 National 5 Physics Section 1, Q13; 2024 National 5 Physics Section 1, Q11; 2023 National 5 Physics Section 1, Q12; 2022 National 5 Physics Section 2, Q6; 2021 National 5 Physics Section 2, Q7; 2018 National 5 Physics Section 2, Q6; 2014 National 5 Physics Section 2, Q2.
+  `classes/s3-n5-physics/electricity/e2-diodes-and-leds-practice.html`: 2026 National 5 Physics Section 2, Q8; 2024 National 5 Physics Section 2, Q7; 2023 National 5 Physics Section 1, Q11; 2022 National 5 Physics Section 2, Q7; 2021 National 5 Physics Section 2, Q6; 2019 National 5 Physics Section 1, Q10; 2018 National 5 Physics Section 2, Q6; 2016 National 5 Physics Section 1, Q1; 2015 National 5 Physics Section 2, Q2.
   `classes/s3-n5-physics/electricity/e2-switching-circuits-practice.html`: 2026 National 5 Physics Section 2, Q6; 2025 National 5 Physics Section 2, Q7; 2024 National 5 Physics Section 2, Q7; 2023 National 5 Physics Section 1, Q13; 2022 National 5 Physics Section 2, Q7; 2019 National 5 Physics Section 1, Q11; 2018 National 5 Physics Section 1, Q13; 2017 National 5 Physics Section 1, Q4; 2016 National 5 Physics Section 2, Q3; 2014 National 5 Physics Section 2, Q2.
   `classes/s3-n5-physics/electricity/e3-charge-and-current-practice.html`: 2026 National 5 Physics Section 1, Q9; 2025 National 5 Physics Section 1, Q11 and Section 2, Q5; 2024 National 5 Physics Section 2, Q7; 2023 National 5 Physics Section 1, Q10; 2022 National 5 Physics Section 1, Q11; 2021 National 5 Physics Section 1, Q10 and Q11; 2018 National 5 Physics Section 1, Q11 and Section 2, Q6; 2017 National 5 Physics Section 1, Q2; 2016 National 5 Physics Section 2, Q1; 2015 National 5 Physics Section 2, Q2.
   `classes/s3-n5-physics/electricity/e3-electric-fields-practice.html`: 2025 National 5 Physics Section 1, Q12 and Section 2, Q5; 2024 National 5 Physics Section 1, Q9; 2023 National 5 Physics Section 1, Q9; 2021 National 5 Physics Section 1, Q22; 2019 National 5 Physics Section 1, Q21; 2018 National 5 Physics Section 1, Q12; 2015 National 5 Physics Section 1, Q2; 2014 National 5 Physics Section 1, Q1.
@@ -998,34 +860,279 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   2023 Section 2, Q3(a), (b) and (c); 2025 Section 2, Q4(a). All © Qualifications Scotland (SQA), reproduced
   for educational use; photographs as credited in the papers (practice pages entry above).
 
-- **National 5 Engineering Science *Voltage Dividers & Sensors* slides** (added 15 September 2026,
-  `assets/engineering-science/national-5/03-electronics-and-analogue-control/slides/l5-voltage-dividers-and-sensors.pdf`).
-  Each item is credited on the slide it appears on.
-  - Figure: National 5 Engineering Science 2024 Q10 — the kettle's thermistor sensing circuit;
-    and the course specification v2.0, p.5, quoted. © Qualifications Scotland (SQA), reproduced
-    for educational use.
-  - Photo: street lamp with its photocell — Bidgee, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:High_Pressure_Sodium_Lamp_with_photocell.jpg). Resized to fit.
-  - Photo: multispan greenhouse with side ventilation — Kattegattt, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:5_Bay_Multispan.jpg). Resized to fit.
+- **S3 Physics Space notes page, Lesson 2, *Mass and weight*** (R Stewart - January 2027) —
+  `classes/s3-n5-physics/space/l2-mass-and-weight-notes.html`, generated by `tools/generators/notes/`. Text, the
+  two examples, all the questions and answers (ORIGINAL, from the lesson slides), the crate drawing and the field
+  strength graph © R Stewart, 2026. No past-paper question is on the page. Values of *g* are from the
+  National 5 Physics data sheet, © Qualifications Scotland (SQA). Photo
+  (`assets/s3-n5-physics/space/notes/iss-mass-measurement.jpg`): SLAMMD body mass measurement on the International
+  Space Station, 11 June 2013. Credit NASA, image
+  [iss036e007226](https://images.nasa.gov/details/iss036e007226), resized.
 
-- **National 5 Engineering Science *Transistors, Relays & Control Circuits* slides** (added 17 September 2026,
-  `assets/engineering-science/national-5/03-electronics-and-analogue-control/slides/l6-transistors-and-relays.pdf`).
-  Each item is credited on the slide it appears on.
-  - Figures: National 5 Engineering Science 2023 Q7 (the night light circuit) and 2024 Q10 (the
-    kettle's LED circuit); the 2023 and 2024 marking instructions cited; and the course specification
-    v2.0, p.5, quoted. © Qualifications Scotland (SQA), reproduced for educational use.
-  - Photo: three transistor packages on a centimetre scale — Drahtlos, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:TO-39_vs_TO-18_vs_TO-92_cm.jpg). Resized to fit.
-  - Photo: a relay with its case off — redhat, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Relais_offen.jpg). Resized to fit.
-  - Photo: a greenhouse vent fan — Dwight Sipler, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Greenhouse_Vent_Fan_(2737319720).jpg). Resized to fit.
+- **S3 Physics Space notes pages: Lessons 1 and 3 to 10** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/s3-n5-physics/space/l1-our-place-in-space-notes.html`, `classes/s3-n5-physics/space/l3-space-exploration-notes.html`, `classes/s3-n5-physics/space/l4-getting-around-notes.html`, `classes/s3-n5-physics/space/l5-satellites-notes.html`, `classes/s3-n5-physics/space/l6-forces-on-rockets-notes.html`, `classes/s3-n5-physics/space/l7-big-bang-notes.html`, `classes/s3-n5-physics/space/l8-spectra-notes.html`, `classes/s3-n5-physics/space/l9-light-years-notes.html` and `classes/s3-n5-physics/space/l10-telescopes-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - L1 and L7: "Hubble sees galaxies galore" (the Hubble Ultra Deep Field). NASA, ESA, and S. Beckwith (STScI) and the HUDF Team, CC BY 4.0. Cropped. <https://esahubble.org/images/heic0406a/> Files: `assets/s3-n5-physics/space/notes/hubble-ultra-deep-field.jpg`.
+  - L1: the Whirlpool Galaxy (M51) and companion galaxy. NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA), CC BY 4.0. Resized. <https://esahubble.org/images/heic0506a/> Files: `assets/s3-n5-physics/space/notes/whirlpool-galaxy.jpg`.
+  - L1: the Sun, AIA 171, 10 September 2025. Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams. <https://sdo.gsfc.nasa.gov/data/rules.php> Files: `assets/s3-n5-physics/space/notes/sun-sdo.jpg`.
+  - L1: Cassini Jupiter Portrait, PIA04866. NASA/JPL/Space Science Institute. Cropped. <https://images.nasa.gov/details/PIA04866> Files: `assets/s3-n5-physics/space/notes/jupiter-cassini.jpg`.
+  - L1: asteroid Ida, from "Ida and Dactyl in Enhanced Color", PIA00069 (Galileo, 1993). NASA/JPL. Cropped. <https://images.nasa.gov/details/PIA00069> Files: `assets/s3-n5-physics/space/notes/asteroid-ida.jpg`.
+  - L3: "Walker on Treadmill", iss024e007998, 12 July 2010. NASA. Cropped. <https://images.nasa.gov/details/iss024e007998> Files: `assets/s3-n5-physics/space/notes/iss-treadmill.jpg`.
+  - L3: Artemis II splashdown, DSC_3427, 10 April 2026. NASA / Josh Valcarcel. Cropped. <https://images.nasa.gov/details/DSC_3427> Files: `assets/s3-n5-physics/space/notes/artemis-ii-splashdown.jpg`.
+  - L4: Soyuz MS-29 approaches the International Space Station, iss074e0814091, 2026. NASA. Resized. <https://images.nasa.gov/details/iss074e0814091> Files: `assets/s3-n5-physics/space/notes/soyuz-approach.jpg`.
+  - L5: low pressure system off Ireland, 5 June 2015. Jeff Schmaltz, MODIS Land Rapid Response Team, NASA GSFC. Cropped. <https://images.nasa.gov/details/GSFC_20171208_Archive_e000709> Files: `assets/s3-n5-physics/space/notes/low-pressure-off-ireland.jpg`.
+  - L6: "Lighting up the Night", RS-25 engine test, Stennis Space Center, 9 January 2015, SSC-2015-00064. NASA. <https://images.nasa.gov/details/SSC-2015-00064> Files: `assets/s3-n5-physics/space/notes/rs-25-engine-test.jpg`.
+  - L9: Andromeda Galaxy, PIA04921 (GALEX). NASA/JPL/California Institute of Technology. <https://images.nasa.gov/details/PIA04921> Files: `assets/s3-n5-physics/space/notes/andromeda-galex-ultraviolet.jpg`.
+  - L10: Pillars of Creation, heic1501a. NASA, ESA/Hubble and the Hubble Heritage Team, CC BY 4.0. Resized. <https://esahubble.org/images/heic1501a/> Files: `assets/s3-n5-physics/space/notes/pillars-hubble-visible.jpg`.
+  - L10: Pillars of Creation, weic2216b. NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI), CC BY 4.0. Cropped and resized. <https://esawebb.org/images/weic2216b/> Files: `assets/s3-n5-physics/space/notes/pillars-webb-infrared.jpg`.
+  - Figures: National 5 Physics 2022 Section 2, Question 5 (L1; photo in the paper: ployy/shutterstock.com); 2016 Section 2, Question 7 (L3). © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/s3-n5-physics/space/notes/sqa-2022-q5-orion.png`, `assets/s3-n5-physics/space/notes/sqa-2016-q7-rtg.png`.
+  - Questions: National 5 Physics 2023 Section 1, Question 8, 2024 Section 1, Question 3 and 2025 Section 2, Question 2(a)(ii) (L6); 2019 Section 2, Question 4(b)(ii), 2025 Section 1, Question 9 and 2026 Section 1, Question 7 (L9); with their marking instructions. Values of g are from the National 5 Physics data sheet. © Qualifications Scotland (SQA), reproduced for educational use.
 
-- **National 5 Engineering Science Booklet 5 slides, D1–D5** (added 26 November 2026,
-  `assets/engineering-science/national-5/05-mechanisms-and-drive-systems/slides/`: D1 *Motion and Mechanisms*,
-  D2 *Simple Gear Trains and Idler Gears*, D3 *Output Speed of Gear Trains*, D4 *Compound Gear Trains: Working
-  Backwards*, D5 *Friction and Efficiency in Drive Systems*, each with its `-answers` copy).
-  Every item is listed on each deck's Credits slides. Past-paper questions, marking instructions, course reports
-  and the course specification v2.0 © Qualifications Scotland (SQA), reproduced for educational use. Gear and
-  motion drawings by R Stewart in the Qualifications Scotland paper style. Tasks from Engineering Science Scotland
-  (free for educational use; three Engineering Science teachers, ECSES-funded), Drive Systems course notes. One
-  photo, on D2–D4: the school's Fischertechnik kit, by R Stewart. The web copies carry no ESS answers password. The Build Its on D2–D4 are real assignment tasks with their marking instructions (2020 National 5 Engineering Science Assignment, task 5; 2026, task 5; 2019, task 2), and D4 shows candidate evidence and commentary from Understanding Standards, National 5 Engineering Science Assignment 2019, all © Qualifications Scotland (SQA), reproduced for educational use (revised 27 November 2026).
+- **S3 Physics Electricity 1 notes pages: Lessons 1 to 7** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/s3-n5-physics/electricity/e1-l1-circuit-symbols-notes.html`, `classes/s3-n5-physics/electricity/e1-l2-current-and-voltage-notes.html`, `classes/s3-n5-physics/electricity/e1-l3-measuring-resistance-notes.html`, `classes/s3-n5-physics/electricity/e1-l4-ohms-law-notes.html`, `classes/s3-n5-physics/electricity/e1-l5-combining-resistors-1-notes.html`, `classes/s3-n5-physics/electricity/e1-l6-combining-resistors-2-notes.html` and `classes/s3-n5-physics/electricity/e1-l7-review-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026. The multimeter is a simplified form of the Block 6 Electronics drawing.
+
+- **S3 Physics Electricity 2 notes pages: Lessons 1 to 8B** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/s3-n5-physics/electricity/e2-l1-potential-dividers-notes.html`, `classes/s3-n5-physics/electricity/e2-l2-building-and-testing-a-potential-divider-notes.html`, `classes/s3-n5-physics/electricity/e2-l3-simulating-a-potential-divider-notes.html`, `classes/s3-n5-physics/electricity/e2-l4-diodes-and-leds-notes.html`, `classes/s3-n5-physics/electricity/e2-l4a-led-practical-notes.html`, `classes/s3-n5-physics/electricity/e2-l5-capacitor-ldr-and-thermistor-notes.html`, `classes/s3-n5-physics/electricity/e2-l6-light-and-temperature-control-circuits-notes.html`, `classes/s3-n5-physics/electricity/e2-l7-transistors-and-relays-notes.html`, `classes/s3-n5-physics/electricity/e2-l7a-four-switching-circuits-notes.html`, `classes/s3-n5-physics/electricity/e2-l8-soldering-safely-notes.html`, `classes/s3-n5-physics/electricity/e2-l8a-the-practice-board-notes.html` and `classes/s3-n5-physics/electricity/e2-l8b-solder-a-switching-circuit-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Kit photographs (L5, L6, L7) and the soldering kit photographs (L8). © R Stewart, 2025 and 2026. Files: `assets/s3-n5-physics/electricity/notes/e2-l5-ldr-resistance-kit.jpg`, `assets/s3-n5-physics/electricity/notes/e2-l6-ldr-divider-kit.jpg`, `assets/s3-n5-physics/electricity/notes/e2-l7-switching-voltage-kit.jpg`, `assets/s3-n5-physics/electricity/notes/soldering-kit.jpg`, `assets/s3-n5-physics/electricity/notes/soldering-iron-stand.jpg`.
+  - The class multimeter is the Block 6 Electronics drawing. The breadboards and stripboards are drawn with this site's Stripboard Builder engine.
+  - Simulator used in L3: NoShockSim V2 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim>
+  - Figures and questions, National 5 Physics: 2019 Section 1, Question 9 and 2022 Section 1, Question 14 (L5); 2021 Section 2, Question 7(b)(i) (L7); 2026 Section 2, Question 6(d) (L7A); with their marking instructions, and advice drawn from the 2023, 2024 and 2026 course reports. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/s3-n5-physics/electricity/notes/sqa-2026-s2-q6d-dishwasher-circuit.png`.
+  - Figures and questions, National 5 Practical Electronics: 2019, Question 5(b) and 2024, Question 7(c) (L2); 2024, Question 5(a) (L3); 2026, Question 5(b)(ii) (L4A); 2026, Question 1(a) (L5); specimen question paper, Question 7(a) and 2025, Question 9(a) (L6); 2024, Question 1(a) (L7); 2026, Question 2 and specimen question paper, Question 9(a) (L8); 2026, Question 5(b)(iii) (L8A); 2025, Question 9(b)(i) (L8B); with their marking instructions, and advice drawn from the 2024, 2025 and 2026 course reports. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/s3-n5-physics/electricity/notes/sqa-2026-n5-electronics-q5b-stripboard.png`, `assets/s3-n5-physics/electricity/notes/sqa-2026-n5-electronics-q5biii-multimeter.png`, `assets/s3-n5-physics/electricity/notes/sqa-2026-n5-electronics-q5biii-mi-dial.png`, `assets/s3-n5-physics/electricity/notes/sqa-2025-n5-electronics-q9b-car-lights.png`.
+
+- **Higher Physics Electricity notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/higher/electricity/monitoring-measuring-ac-notes.html`, `classes/higher/electricity/current-pd-power-resistance-notes.html`, `classes/higher/electricity/electrical-sources-internal-resistance-notes.html`, `classes/higher/electricity/capacitors-notes.html` and `classes/higher/electricity/semiconductors-pn-junctions-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Monitoring and measuring a.c.: Circuit redrawn from 2014 Higher Physics, Question 27. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Current, p.d., power and resistance: Circuits redrawn from 2022 Higher Physics Paper 1, Question 19, 2016 Higher Physics Section 1, Question 18 and, with no values, 2011 Higher Physics, Question 9. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Semiconductors and p-n junctions: A 12-inch silicon wafer. Peellden, CC BY-SA 3.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:12-inch_silicon_wafer.jpg> Files: `assets/higher/notes/silicon-wafer.jpg`.
+  - Semiconductors and p-n junctions: Cross-section of a silicon diode. TubeTimeUS, CC BY-SA 4.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:Silicon_diode_cross_section.jpg> Files: `assets/higher/notes/diode-cross-section.jpg`.
+  - Semiconductors and p-n junctions: Questions: Revised Higher Physics specimen paper Section A, Question 14, 2013 Revised Higher Physics Section A, Question 20 and 2014 Revised Higher Physics Section A, Question 19, with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+
+- **Higher Physics Our Dynamic Universe notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/higher/dynamic-universe/motion-notes.html`, `classes/higher/dynamic-universe/forces-notes.html`, `classes/higher/dynamic-universe/energy-power-notes.html`, `classes/higher/dynamic-universe/momentum-impulse-notes.html`, `classes/higher/dynamic-universe/gravitation-1-notes.html`, `classes/higher/dynamic-universe/gravitation-2-notes.html`, `classes/higher/dynamic-universe/gravitation-3-notes.html`, `classes/higher/dynamic-universe/special-relativity-1-notes.html`, `classes/higher/dynamic-universe/special-relativity-2-notes.html`, `classes/higher/dynamic-universe/special-relativity-3-notes.html`, `classes/higher/dynamic-universe/expanding-universe-1-notes.html`, `classes/higher/dynamic-universe/expanding-universe-2-notes.html`, `classes/higher/dynamic-universe/expanding-universe-3-notes.html` and `classes/higher/dynamic-universe/expanding-universe-4-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Motion: equations, graphs and projectiles: Questions, wording shortened: 2013 Revised Higher Physics Section A, Question 1, 2025 Higher Physics Paper 1, Question 1 and 2022 Higher Physics Paper 2, Question 1(a), with their marking instructions, and advice drawn from the 2024 course report. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Forces: Questions and graph: 2015 Higher Physics Section 1, Questions 4 and 5 and 2017 Higher Physics Section 1, Question 3, with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/higher/notes/sqa-2017-s1-q3-skydiver-graph.png`.
+  - Momentum and impulse: Questions: 2021 Higher Physics Paper 2, Question 3(c), 2018 Higher Physics Section 2, Question 3(c) and 2024 Higher Physics Paper 2, Question 1(b)(ii), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Satellites in free fall: Astronaut Alexander Gerst floating in the Unity module of the International Space Station, 22 June 2018, iss056e032027. NASA (Johnson Space Center). Resized to fit. <https://images.nasa.gov/details/iss056e032027> Files: `assets/higher/notes/h-odu4-1-floating-in-the-iss.jpg`.
+  - Newton's law of universal gravitation: Questions: 2019 Higher Physics Paper 2, Question 4(c) and (d), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Gravitation beyond Higher: Question: 2024 Higher Physics Paper 2, Question 4(a)(ii), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Time dilation: Caesium beam atomic clock (HP 5061A). Binarysequence, CC BY-SA 3.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:HP_5061A_Cesium_Beam_Frequency_Standard.JPG> Files: `assets/higher/notes/h-odu5-2-caesium-clock.jpg`.
+  - Time dilation: Deep Space Atomic Clock hardware, PIA24573. NASA/JPL-Caltech. Cropped and resized. <https://images.nasa.gov/details/PIA24573> Files: `assets/higher/notes/h-odu5-2-deep-space-atomic-clock.jpg`.
+  - Length contraction: Classroom cosmic-ray (muon) detector. CusterDome, CC0, via Wikimedia Commons. Cropped. <https://commons.wikimedia.org/wiki/File:Notre_Dame_QuarkNet_Center_classroom_cosmic_ray_detector_setup.jpg> Files: `assets/higher/notes/h-odu5-3-muon-detector.jpg`.
+  - The Doppler effect: Questions and figures: 2017 Higher Physics Section 2, Question 1(b)(i); 2019 Higher Physics Paper 2, Question 5(a)(ii); 2022 Higher Physics Paper 1, Question 9 and Paper 2, Question 5(a); 2023 Higher Physics Paper 2, Question 5(a); 2024 Higher Physics Paper 2, Question 1(b)(i); 2025 Higher Physics Paper 2, Question 2(d); 2026 Higher Physics specimen paper Section 1, Question 8; with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/higher/notes/h-odu6-1-2022-p2-q5a-buzzer.png`, `assets/higher/notes/h-odu6-1-2025-p2-q2d-air-track.png`.
+  - Redshift and Hubble's law: Questions and figures: 2016 Higher Physics Section 2, Question 5(a) and (b); 2017 Higher Physics Section 1, Question 5 and Section 2, Question 5(b)(i); 2018 Higher Physics Section 2, Question 10(c); 2021 Higher Physics Paper 1, Question 11; 2022 Higher Physics Paper 2, Question 5(b); 2024 Higher Physics Paper 2, Question 5(a) and (b); 2025 Higher Physics Paper 2, Question 10(c); with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/higher/notes/sqa-2016-s2-q5a-elastic-band.png`, `assets/higher/notes/sqa-2017-s2-q5bi-exoplanet-redshift.png`, `assets/higher/notes/sqa-2022-p2-q5b-binary-star.png`, `assets/higher/notes/sqa-2024-p2-q5ab-walking-wavefronts.png`, `assets/higher/notes/sqa-2025-p2-q10c-galaxy-lines.png`.
+  - Dark matter and dark energy: Questions: 2021 Higher Physics Paper 1, Question 12, 2025 Higher Physics Paper 2, Question 10(d) and 2026 Higher Physics Paper 1, Question 10, with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Stellar temperature and the Big Bang: Questions and figures: 2021 Higher Physics Paper 2, Question 4 (images in the paper: Pixabay, Creative Commons); 2023 Higher Physics Paper 1, Question 9 and Paper 2, Question 6 (lyrics in the paper: "The History of Everything" by Ed Robertson and Steven Page); 2024 Higher Physics Paper 2, Question 5(c); 2025 Higher Physics Paper 1, Question 9 and Paper 2, Question 5(b); with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/higher/notes/sqa-2025-p2-q5b-star-radiation.png`, `assets/higher/sqa-2021-p2-q4-evolution-of-universe.png`, `assets/higher/sqa-2023-p2-q6-big-bang-lyrics.png`.
+
+- **Higher Physics Particles and Waves notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/higher/particles-waves/inverse-square-law-notes.html`, `classes/higher/particles-waves/refraction-of-light-notes.html`, `classes/higher/particles-waves/interference-notes.html` and `classes/higher/particles-waves/forces-on-charged-particles-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Irradiance and the inverse square law: Questions: 2023 Higher Physics Paper 2, Question 8(b)(ii) (its data also plotted in the graph) and 2025 Higher Physics Paper 2, Question 7(d)(i), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Refraction of light: Questions and figure: 2026 Higher Physics Paper 2, Question 10(a)(ii) and (iii) and 2024 Higher Physics Paper 2, Question 12(b), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/higher/notes/sqa-2026-p2-q10a-prism-figure.png`.
+  - Interference: Questions and figures: 2022 Higher Physics Paper 2, Question 10(c) and 2026 Higher Physics Paper 2, Question 8(a)(iii), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/higher/notes/sqa-2022-p2-q10-sound-figure.png`, `assets/higher/notes/sqa-2026-p2-q8-grating-figure.png`.
+
+- **Advanced Higher Physics Rotational Motion and Astrophysics notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/adv/rotational-astrophysics/kinematic-relationships-notes.html`, `classes/adv/rotational-astrophysics/gravitation-notes.html`, `classes/adv/rotational-astrophysics/general-relativity-notes.html` and `classes/adv/rotational-astrophysics/stellar-physics-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Kinematic relationships: Questions: 2007 Advanced Higher Physics, Question 1(a), 2009 Advanced Higher Physics, Question 1(a), 2012 Advanced Higher Physics, Questions 2(a)(i) and 2(b)(i), 2013 Advanced Higher Physics (Revised), Question 1(c), 2014 Advanced Higher Physics (Revised), Question 1, 2016 Advanced Higher Physics, Question 1 and 2017 Advanced Higher Physics, Question 1, with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Gravitation: Questions: 2018 Advanced Higher Physics, Question 4(a)(i), (a)(ii) and (b) and 2019 Advanced Higher Physics, Question 5(b) and (c), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - General relativity: M87*, the first direct image of a black hole. Event Horizon Telescope Collaboration, CC BY 4.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87.jpg> Files: `assets/adv/notes/m87-black-hole.jpg`.
+  - General relativity: Gravitational lens SDSS J1038+4849. NASA/ESA Hubble, via the NASA Image and Video Library. Resized to fit. <https://images.nasa.gov/details/GSFC_20171208_Archive_e000791> Files: `assets/adv/notes/gravitational-lens.jpg`.
+  - General relativity: Question: 2018 Advanced Higher Physics, Question 5(b)(i), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Stellar physics: Questions and figures: 2023 Advanced Higher Physics, Question 6(c), (d) and (e) with Figure 6C and 2024 Advanced Higher Physics, Question 6(b) with Figure 6A, with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/adv/notes/sqa-2023-q6e-hr-diagram-figure.png`, `assets/adv/notes/sqa-2024-q6b-pp-chain-figure.png`.
+
+- **Advanced Higher Physics Quanta and Waves notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/adv/quanta-waves/quantum-notes.html`, `classes/adv/quanta-waves/particles-from-space-notes.html`, `classes/adv/quanta-waves/simple-harmonic-motion-notes.html`, `classes/adv/quanta-waves/waves-notes.html`, `classes/adv/quanta-waves/interference-1-notes.html`, `classes/adv/quanta-waves/interference-2-notes.html` and `classes/adv/quanta-waves/polarisation-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Introduction to quantum theory: Questions: 2026 Advanced Higher Physics specimen question paper, Question 6(c), 2024 Advanced Higher Physics, Question 7(b) and 2023 Advanced Higher Physics, Question 7(a)(i), (ii) and (iii), with their marking instructions; the definition of tunnelling follows the 2021 Advanced Higher Physics marking instructions, Question 8(a), and the momentum relationship is quoted from 2026 Advanced Higher Physics, Question 8. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Particles from space: Aurora seen from the International Space Station, iss066e146457. NASA (Johnson Space Center). Resized to fit. <https://images.nasa.gov/details/iss066e146457> Files: `assets/adv/notes/aurora-from-space-station.jpg`.
+  - Particles from space: Questions: 2019 Advanced Higher Physics, Question 10(a)(i) and 2024 Advanced Higher Physics, Question 8(a)(ii), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Simple harmonic motion: Questions: 2018 Advanced Higher Physics, Question 9(a) and 2019 Advanced Higher Physics, Question 11(a) and (b), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Waves: Questions and figures: 2022 Advanced Higher Physics, Question 11(a) and (b) with Figure 11A, 2023 Advanced Higher Physics, Question 10(d) and (e) and 2026 Advanced Higher Physics specimen question paper, Question 8(c) and (d) with Figure 8B, with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/adv/notes/sqa-2022-q11b-figure-11a.png`, `assets/adv/notes/sqa-2026-sqp-q8c-melted-spots.png`.
+  - Division of wavefront: Interfering surface waves on a lake. Markus Pössel, CC BY 4.0, via Wikimedia Commons. Resized or cropped to fit. <https://commons.wikimedia.org/wiki/File:Interfering_surface_waves_on_a_lake.jpg> Files: `assets/adv/notes/interfering-waves-on-a-lake.jpg`.
+  - Division of wavefront: A real Young’s slits pattern. Graham Beards, CC BY-SA 4.0, via Wikimedia Commons. Resized or cropped to fit. <https://commons.wikimedia.org/wiki/File:Young%27s_slits.jpg> Files: `assets/adv/notes/youngs-slits-pattern.jpg`.
+  - Division of wavefront: The Very Large Array radio telescope. Dameon Hudson, CC BY 3.0, via Wikimedia Commons. Resized or cropped to fit. <https://commons.wikimedia.org/wiki/File:National_Radio_Astronomy_Observatory_Very_Large_Array_Telescope_(VLA)_-_panoramio.jpg> Files: `assets/adv/notes/very-large-array.jpg`.
+  - Division of amplitude: A soap film draining. KarlGaff, CC BY 4.0, via Wikimedia Commons. Resized or cropped to fit. <https://commons.wikimedia.org/wiki/File:Soap_Film.jpg> Files: `assets/adv/notes/n2-soap-film.jpg`.
+  - Division of amplitude: Thin-film colours on a soap bubble. Pksois23, CC BY-SA 4.0, via Wikimedia Commons. Resized or cropped to fit. <https://commons.wikimedia.org/wiki/File:Thin_Film_Interference_Soap_Bubble.jpg> Files: `assets/adv/notes/n2-white-light.jpg`.
+  - Division of amplitude: Petrol on water in 589 nm light. Zaereth, CC BY-SA 4.0, via Wikimedia Commons. Resized or cropped to fit. <https://commons.wikimedia.org/wiki/File:Thin_film_interference_gasoline_on_water_%40_589nm.jpg> Files: `assets/adv/notes/n2-one-wavelength.jpg`.
+  - Division of amplitude: Uncoated and coated spectacle lenses. Maximilian Schönherr, CC0, via Wikimedia Commons. Resized or cropped to fit. <https://commons.wikimedia.org/wiki/File:Reflective_and_anti-reflective_lens.jpg> Files: `assets/adv/notes/n2-coated-lenses.jpg`.
+  - Division of amplitude: A spectacle lens, half coated. Mattes, CC BY-SA 3.0, via Wikimedia Commons. Resized or cropped to fit. <https://commons.wikimedia.org/wiki/File:Vergleich_Entspiegeltes_und_nicht-entspiegeltes_Brillenglas.JPG> Files: `assets/adv/notes/n2-half-coated.jpg`.
+  - Polarisation: Question: Advanced Higher Physics specimen question paper, Question 10(b)(i), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+
+- **Advanced Higher Physics Electromagnetism notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/adv/electromagnetism/electric-fields-1-notes.html`, `classes/adv/electromagnetism/electric-fields-2-notes.html`, `classes/adv/electromagnetism/magnetic-fields-notes.html`, `classes/adv/electromagnetism/circuits-1-notes.html` and `classes/adv/electromagnetism/inductors-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Point charges: Question: 2023 Advanced Higher Physics, Question 13(b), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Uniform electric fields: The Millikan apparatus drawing is redrawn from 2026 Advanced Higher Physics, Question 14, Figure 14A. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Magnetic fields: An electron beam bent into a circle in a fine-beam tube. Treguel, CC BY-SA 4.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:Electron_charge-mass_relation_experiment.jpg> Files: `assets/adv/notes/fine-beam-tube.jpg`.
+  - Magnetic fields: Questions and figures: 2021 Advanced Higher Physics resource paper, Question 14(a), (b) and (c) with Figure 14A; 2022 Advanced Higher Physics, Question 15(a)(i) and (ii) with Figure 15A; 2023 Advanced Higher Physics, Question 14(a) with Figure 14A; 2024 Advanced Higher Physics, Question 14(a) and (b) with Figures 14A and 14B; 2025 Advanced Higher Physics, Question 14(a)(i) to (iii) and (c) with Figures 14A and 14B; 2026 Advanced Higher Physics, Question 15(a)(i) and (iii) with Figure 15A; with their marking instructions and the 2024 field sketch from them. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/adv/notes/sqa-2021-q14-cyclotron-figure.png`, `assets/adv/notes/sqa-2022-q15a-cables-figure.png`, `assets/adv/notes/sqa-2023-q14a-sensor-figure.png`, `assets/adv/notes/sqa-2024-q14a-solenoid-field-mi.png`, `assets/adv/notes/sqa-2024-q14a-solenoid-figure.png`, `assets/adv/notes/sqa-2024-q14b-short-solenoid-figure.png`, `assets/adv/notes/sqa-2025-q14-mass-spectrometer-figure.png`, `assets/adv/notes/sqa-2025-q14-velocity-selector-figure.png`, `assets/adv/notes/sqa-2026-q15a-motor-figure.png`.
+  - Capacitors: Questions: 2024 Advanced Higher Physics, Question 16(a)(ii) and (c)(ii), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Inductors: A toroidal inductor. Peripitus, CC BY-SA 4.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:Toroidal_inductor.jpg> Files: `assets/adv/notes/toroidal-inductor.jpg`.
+  - Inductors: A car ignition coil. Nick Ares, CC BY-SA 2.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:Ignition_coil.jpg> Files: `assets/adv/notes/ignition-coil.jpg`.
+  - Inductors: Questions and figures: 2025 Advanced Higher Physics, Question 15(a)(ii) with Figures 15A and 15B and 2017 Advanced Higher Physics, Question 14(b), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/adv/notes/sqa-2025-q15-current-graph-figure.png`, `assets/adv/notes/sqa-2025-q15-inductor-circuit-figure.png`.
+
+- **National 5 Engineering Science Booklet 1, Contexts and Systems, notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/n5-engineering/notes/engineering-contexts-and-systems/contexts-and-systems-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+
+- **National 5 Engineering Science Booklet 2, Energy and Efficiency, notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/n5-engineering/notes/energy-and-efficiency/l1-forms-of-energy-notes.html`, `classes/n5-engineering/notes/energy-and-efficiency/l2-conservation-and-transfers-notes.html`, `classes/n5-engineering/notes/energy-and-efficiency/l3-work-done-notes.html`, `classes/n5-engineering/notes/energy-and-efficiency/l4-kinetic-and-potential-energy-notes.html`, `classes/n5-engineering/notes/energy-and-efficiency/l5-electrical-and-heat-energy-notes.html`, `classes/n5-engineering/notes/energy-and-efficiency/l6-power-notes.html`, `classes/n5-engineering/notes/energy-and-efficiency/l7-efficiency-notes.html`, `classes/n5-engineering/notes/energy-and-efficiency/l8-energy-audits-notes.html`, `classes/n5-engineering/notes/energy-and-efficiency/l9-engineering-decision-task-notes.html` and `classes/n5-engineering/notes/energy-and-efficiency/l10-unit-1-test-preparation-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+
+- **National 5 Engineering Science Booklet 3, Electronics and Analogue Control, notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/n5-engineering/notes/electronics-and-analogue-control/l1-circuits-and-circuit-symbols-notes.html`, `classes/n5-engineering/notes/electronics-and-analogue-control/l2-ohms-law-and-resistors-notes.html`, `classes/n5-engineering/notes/electronics-and-analogue-control/l3-electrical-power-notes.html`, `classes/n5-engineering/notes/electronics-and-analogue-control/l4-input-and-output-devices-notes.html`, `classes/n5-engineering/notes/electronics-and-analogue-control/l4b-identifying-an-unknown-thermistor-notes.html`, `classes/n5-engineering/notes/electronics-and-analogue-control/l5-voltage-dividers-and-sensors-notes.html` and `classes/n5-engineering/notes/electronics-and-analogue-control/l6-transistors-and-relays-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Identifying an unknown thermistor: Question and figure: 2024 National 5 Engineering Science Section 2, Question 10(a), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/engineering-science/national-5/notes/sqa-2024-s2-q10-thermistor-graph.png`, `assets/engineering-science/national-5/notes/sqa-2024-s2-q10-thermistor-graph-85c.png`.
+  - Voltage dividers and sensors: Street lamp with its photocell. Bidgee, CC BY 3.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:High_Pressure_Sodium_Lamp_with_photocell.jpg> Files: `assets/engineering-science/national-5/notes/street-lamp-photocell.jpg`.
+  - Voltage dividers and sensors: Multispan greenhouse with side ventilation. Kattegattt, CC BY-SA 4.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:5_Bay_Multispan.jpg> Files: `assets/engineering-science/national-5/notes/multispan-greenhouse.jpg`.
+  - Transistors and relays: Three transistor packages. Drahtlos, CC BY-SA 4.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:TO-39_vs_TO-18_vs_TO-92_cm.jpg> Files: `assets/engineering-science/national-5/notes/transistor-packages.jpg`.
+  - Transistors and relays: A relay with its case off. redhat, public domain, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:Relais_offen.jpg> Files: `assets/engineering-science/national-5/notes/relay-case-off.jpg`.
+  - Transistors and relays: A greenhouse vent fan. Dwight Sipler, CC BY 2.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:Greenhouse_Vent_Fan_(2737319720).jpg> Files: `assets/engineering-science/national-5/notes/greenhouse-vent-fan.jpg`.
+  - Transistors and relays: The mark pattern follows the 2024 National 5 Engineering Science marking instructions, Section 2, Question 10(d). © Qualifications Scotland (SQA), reproduced for educational use.
+
+- **National 5 Engineering Science Booklet 4a, Logic and Digital Control, notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/n5-engineering/notes/logic-and-digital-control/l1-digital-signals-and-logic-states-notes.html`, `classes/n5-engineering/notes/logic-and-digital-control/l2-and-or-and-not-gates-notes.html`, `classes/n5-engineering/notes/logic-and-digital-control/l3-truth-tables-for-combinations-notes.html`, `classes/n5-engineering/notes/logic-and-digital-control/l4-boolean-expressions-notes.html` and `classes/n5-engineering/notes/logic-and-digital-control/l5-designing-logic-for-engineering-problems-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - AND, OR and NOT gates: Logic board: drawn by R Stewart from the UKESF / University of Southampton Logic and Arithmetic kit teacher guide.
+  - Designing logic for engineering problems: Logic board: drawn by R Stewart from the UKESF / University of Southampton Logic and Arithmetic kit teacher guide.
+
+- **National 5 Engineering Science Booklet 4b, Programmable Control, notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/n5-engineering/notes/programmable-control/l1-microcontrollers-notes.html`, `classes/n5-engineering/notes/programmable-control/l2-flowcharts-notes.html`, `classes/n5-engineering/notes/programmable-control/l3a-reading-programs-notes.html`, `classes/n5-engineering/notes/programmable-control/l3b-writing-arduino-cpp-notes.html`, `classes/n5-engineering/notes/programmable-control/l4-build-test-and-fix-notes.html` and `classes/n5-engineering/notes/programmable-control/l5-assignment-practice-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Microcontrollers: An Arduino Uno board. JrawX, CC0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:Arduino_Uno_board.jpg> Files: `assets/engineering-science/national-5/notes/arduino-uno.jpg`.
+  - Microcontrollers: Wording from the National 5 Engineering Science marking instructions: 2021 Q7(b), 2022 Q14(c), 2023 Q9(d), 2025 Q8(c) and Q9(b) and (c). © Qualifications Scotland (SQA), reproduced for educational use.
+  - Microcontrollers: Simulator: NoSyntaxSim V2 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim>
+  - Flowcharts: Flowchart symbols from the N4/N5 Engineering Science Data Booklet, page 6; wording from the National 5 Engineering Science marking instructions: 2021 Q13(b), 2022 Q9(a), 2023 Q8(a) and 2024 Q11(b). © Qualifications Scotland (SQA), reproduced for educational use.
+  - Flowcharts: Simulator: NoSyntaxSim V2 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim>
+  - Reading programs: Wording from the National 5 Engineering Science marking instructions: 2022 Q9(b) and (c), 2023 Q9(c) and 2025 Q2. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Writing Arduino C++: Simulator: NoSyntaxSim V2 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim>
+  - Build, test and fix: An Arduino Uno board. JrawX, CC0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:Arduino_Uno_board.jpg> Files: `assets/engineering-science/national-5/notes/arduino-uno.jpg`.
+  - Build, test and fix: Simulator: NoSyntaxSim V2 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim>
+  - Assignment practice: Marks and marking points from the National 5 Engineering Science Assignment marking instructions 2024 and 2025, Task 2, and the test table headings of the 2026 Assignment worksheets. © Qualifications Scotland (SQA), reproduced for educational use.
+
+- **National 5 Engineering Science Booklet 5, Mechanisms and Drive Systems, notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/n5-engineering/notes/mechanisms-and-drive-systems/d1-motion-and-mechanisms-notes.html`, `classes/n5-engineering/notes/mechanisms-and-drive-systems/d2-simple-gear-trains-and-idler-gears-notes.html`, `classes/n5-engineering/notes/mechanisms-and-drive-systems/d3-output-speed-of-gear-trains-notes.html`, `classes/n5-engineering/notes/mechanisms-and-drive-systems/d4-compound-gear-trains-working-backwards-notes.html` and `classes/n5-engineering/notes/mechanisms-and-drive-systems/d5-friction-and-efficiency-in-drive-systems-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed. Some tasks are from Engineering Science Scotland course notes (three Engineering Science teachers, ECSES-funded), free for educational use.
+  - Simple gear trains and idler gears: Diagram redrawn from 2023 National 5 Engineering Science Section 1, Question 2. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Simple gear trains and idler gears: Kit photo: R Stewart. Files: `assets/engineering-science/national-5/notes/gear-kit.jpg`.
+  - Output speed of gear trains: Question and figure: 2025 National 5 Engineering Science Section 2, Question 14(d), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/engineering-science/national-5/notes/sqa-2025-s2-q14d-brush-bar-figure.png`.
+  - Compound gear trains, working backwards: Gear train redrawn from 2024 National 5 Engineering Science Section 2, Question 9(a). © Qualifications Scotland (SQA), reproduced for educational use.
+
+- **National 5 Engineering Science Booklet 6, Pneumatics, notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/n5-engineering/notes/pneumatics/pn1-pneumatic-systems-and-air-types-notes.html`, `classes/n5-engineering/notes/pneumatics/pn2-single-acting-cylinder-and-3-2-valve-notes.html`, `classes/n5-engineering/notes/pneumatics/pn3-double-acting-cylinder-5-2-valve-and-pilot-air-notes.html`, `classes/n5-engineering/notes/pneumatics/pn4-controlling-speed-restrictors-notes.html`, `classes/n5-engineering/notes/pneumatics/pn5-time-delays-the-reservoir-notes.html` and `classes/n5-engineering/notes/pneumatics/pn6-and-and-or-control-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed. Circuits and kit drawings by R Stewart, from the Matrix CP2080 kit; no Matrix images are copied.
+  - Pneumatic systems and air types: An automated assembly machine. Wikimachinespeciale, CC BY-SA 3.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:Assemblage_automatis%C3%A9_valves_m%C3%A9dicales_-_ASM_2012.jpg> Files: `assets/engineering-science/national-5/notes/automated-assembly-machine.jpg`.
+  - The double-acting cylinder, the 5/2 valve and pilot air: Question and figure: 2017 National 5 Engineering Science Section 2, Question 11(a), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/engineering-science/national-5/notes/sqa-2017-s2-q11-pneumatic-circuit.png`.
+
+- **National 5 Engineering Science Booklet 7, Structures and Materials, notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/n5-engineering/notes/structures-and-materials/m1-selecting-materials-notes.html`, `classes/n5-engineering/notes/structures-and-materials/m2-stress-and-strain-notes.html`, `classes/n5-engineering/notes/structures-and-materials/s1-forces-and-free-body-diagrams-notes.html`, `classes/n5-engineering/notes/structures-and-materials/s2-the-triangle-of-forces-notes.html`, `classes/n5-engineering/notes/structures-and-materials/s3-the-principle-of-moments-notes.html` and `classes/n5-engineering/notes/structures-and-materials/s4-reaction-forces-on-beams-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed. Some tasks are from Engineering Science Scotland course notes (three Engineering Science teachers, ECSES-funded), free for educational use.
+  - Selecting materials: Marking points from the National 5 Engineering Science marking instructions: 2024 Section 2, Q13(c), 2022 Section 1, Q5(b) and 2017 Section 2, Q14(b). © Qualifications Scotland (SQA), reproduced for educational use.
+  - Stress and strain: Marking points from the National 5 Engineering Science marking instructions: 2025 Section 2, Q10(e), 2022 Section 2, Q12(d)(ii) and 2026 Section 2, Q9(b), and the 2023 course report, Q4(b); Build It adapted from 2026 Section 2, Q9. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Forces and free body diagrams: Task named from 2026 National 5 Engineering Science Section 2, Question 9(a); free body diagram values from 2021 Section 1, Question 4, redrawn. © Qualifications Scotland (SQA), reproduced for educational use.
+  - The triangle of forces: Build It adapted from 2023 National 5 Engineering Science Section 1, Question 4. © Qualifications Scotland (SQA), reproduced for educational use.
+  - The triangle of forces: Simulator: NoStressSim V3 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/forces-and-structures>
+  - The principle of moments: Build It adapted from 2026 National 5 Engineering Science Section 2, Question 11. © Qualifications Scotland (SQA), reproduced for educational use.
+  - The principle of moments: Simulator: NoStressSim V3 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/forces-and-structures>
+  - Reaction forces on beams: Build It adapted from 2019 National 5 Engineering Science Section 2, Question 11(a). © Qualifications Scotland (SQA), reproduced for educational use.
+  - Reaction forces on beams: Simulator: NoStressSim V3 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/forces-and-structures>
+
+- **S3 Engineering Science Contexts and Energy notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/s3-engineering/contexts-and-energy/l1-engineers-and-what-they-do-notes.html`, `classes/s3-engineering/contexts-and-energy/l2-impacts-of-engineering-notes.html`, `classes/s3-engineering/contexts-and-energy/l3-energy-in-energy-out-notes.html` and `classes/s3-engineering/contexts-and-energy/l4-efficiency-power-and-teams-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Engineers and what they do: Edinburgh tram at a West End stop. © artful, CC BY-SA 2.0, via Geograph. Cropped at the sides to remove bystanders, then resized. <https://www.geograph.org.uk/photo/7415051> Files: `assets/engineering-science/s3/notes/edinburgh-tram.jpg`.
+  - Impacts of engineering: A train on the Borders Railway. © Russel Wills, CC BY-SA 2.0, via Geograph. Resized. <https://www.geograph.org.uk/photo/4545489> Files: `assets/engineering-science/s3/notes/borders-railway.jpg`.
+  - Impacts of engineering: The Queensferry Crossing. © Bill Kasman, CC BY-SA 2.0, via Geograph. Resized. <https://www.geograph.org.uk/photo/5830353> Files: `assets/engineering-science/s3/notes/queensferry-crossing.jpg`.
+  - Impacts of engineering: The fish ladder at Pitlochry Dam. © Thomas Nugent, CC BY-SA 2.0, via Geograph. Resized. <https://www.geograph.org.uk/photo/8096211> Files: `assets/engineering-science/s3/notes/pitlochry-fish-ladder.jpg`.
+  - Impacts of engineering: Whitelee Wind Farm. © Thomas Nugent, CC BY-SA 2.0, via Geograph. Resized. <https://www.geograph.org.uk/photo/7735519> Files: `assets/engineering-science/s3/notes/whitelee-wind-farm.jpg`.
+  - Energy in, energy out: Whitelee Wind Farm. © Thomas Nugent, CC BY-SA 2.0, via Geograph. Resized. <https://www.geograph.org.uk/photo/7735519> Files: `assets/engineering-science/s3/notes/whitelee-wind-farm.jpg`.
+  - Efficiency, power and teams: Low-energy LED street lights. © Roger A Smith, CC BY-SA 2.0, via Geograph. Resized. <https://www.geograph.org.uk/photo/5634608> Files: `assets/engineering-science/s3/notes/led-street-lights.jpg`.
+
+- **S3 Engineering Science Booklet 6, Pneumatics, notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/s3-engineering/pneumatics/b6-l1-single-acting-cylinder-notes.html`, `classes/s3-engineering/pneumatics/b6-l2-actuators-and-valves-notes.html`, `classes/s3-engineering/pneumatics/b6-l3-uni-directional-restrictor-notes.html`, `classes/s3-engineering/pneumatics/b6-l4-double-acting-cylinder-notes.html`, `classes/s3-engineering/pneumatics/b6-l5-fault-finding-notes.html`, `classes/s3-engineering/pneumatics/b6-l6-force-pressure-and-area-notes.html`, `classes/s3-engineering/pneumatics/b6-l7-or-control-notes.html`, `classes/s3-engineering/pneumatics/b6-l8-and-control-notes.html`, `classes/s3-engineering/pneumatics/b6-l9-design-and-evaluation-notes.html` and `classes/s3-engineering/pneumatics/b6-l10-review-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed. Circuits adapted from the Matrix CP2080 Pneumatics Essentials worksheets (© Matrix Technology Solutions Limited); no Matrix images are copied.
+  - Force, pressure and area: The example layout follows National 5 Engineering Science 2021 Q12(c), 2022 Q15(c) and 2025 Q8(d). © Qualifications Scotland (SQA), reproduced for educational use.
+
+- **S3 Engineering Science Booklet 7, Mechanisms and Structures, notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/s3-engineering/mechanisms/b7-l1-motion-and-mechanisms-notes.html`, `classes/s3-engineering/mechanisms/b7-l1a-motion-practice-and-build-notes.html`, `classes/s3-engineering/mechanisms/b7-l2-belt-drives-notes.html`, `classes/s3-engineering/mechanisms/b7-l2a-belt-drives-practice-and-build-notes.html`, `classes/s3-engineering/mechanisms/b7-l3-chain-drives-and-friction-notes.html`, `classes/s3-engineering/mechanisms/b7-l3a-chain-drives-practice-and-build-notes.html`, `classes/s3-engineering/mechanisms/b7-l4-cams-and-cranks-notes.html`, `classes/s3-engineering/mechanisms/b7-l4a-cams-practice-and-build-notes.html`, `classes/s3-engineering/mechanisms/b7-l5-rack-and-pinion-notes.html`, `classes/s3-engineering/mechanisms/b7-l5a-rack-and-pinion-practice-and-build-notes.html`, `classes/s3-engineering/mechanisms/b7-l7-work-done-and-power-notes.html`, `classes/s3-engineering/mechanisms/b7-l7a-efficiency-and-other-formulae-notes.html`, `classes/s3-engineering/mechanisms/b7-l8-forces-and-their-effects-notes.html`, `classes/s3-engineering/mechanisms/b7-l9-free-body-diagrams-notes.html`, `classes/s3-engineering/mechanisms/b7-l9a-structures-practice-and-build-notes.html`, `classes/s3-engineering/mechanisms/b7-l10-triangle-of-forces-notes.html` and `classes/s3-engineering/mechanisms/b7-l11-material-properties-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Motion practice and build: Video: “Types of Motion”, Jim Made a Thing (YouTube). Linked, not copied. <https://www.youtube.com/watch?v=Y3qkvf0Orrs>
+  - Belt drives: Kit photo: R Stewart, November 2026. Files: `assets/engineering-science/s3/notes/s3e-b7-l2-belt-drives-pulleys.jpg`.
+  - Belt drives practice and build: Kit photo: R Stewart, November 2026. Files: `assets/engineering-science/s3/notes/s3e-b7-l2-belt-drives-pulleys.jpg`.
+  - Belt drives practice and build: Simulator: NoGrindSim V2 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/drive-trains>
+  - Chain drives and friction: Kit photo: R Stewart, November 2026. Files: `assets/engineering-science/s3/notes/s3e-b7-l3-chain-drives-and-friction-sprockets.jpg`.
+  - Chain drives practice and build: Kit photos: R Stewart, November 2026. Files: `assets/engineering-science/s3/notes/s3e-b7-l2-belt-drives-pulleys.jpg`, `assets/engineering-science/s3/notes/s3e-b7-l3-chain-drives-and-friction-sprockets.jpg`.
+  - Chain drives practice and build: Simulator: NoGrindSim V2 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/drive-trains>
+  - Cams and cranks: Kit photo: R Stewart, November 2026. Retouched to remove a supplier’s label. Files: `assets/engineering-science/s3/notes/cam-kit.jpg`.
+  - Cams: practice and build: Kit photo: R Stewart, November 2026. Retouched to remove a supplier’s label. Files: `assets/engineering-science/s3/notes/cam-kit.jpg`.
+  - Rack and pinion: Kit photo: R Stewart, November 2026. Files: `assets/engineering-science/s3/notes/rack-kit.jpg`.
+  - Rack and pinion: practice and build: Kit photo: R Stewart, November 2026. Files: `assets/engineering-science/s3/notes/rack-kit.jpg`.
+  - Rack and pinion: practice and build: Simulator: NoGrindSim V2 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/drive-trains>
+  - Structures: practice and build: Simulator: NoStressSim V3 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/forces-and-structures>
+  - Triangle of forces: Simulator: NoStressSim V3 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/forces-and-structures>
+
+- **S3 Physics Radiation notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/s3-n5-physics/radiation/r1-the-atom-and-ionisation-notes.html`, `classes/s3-n5-physics/radiation/r2-alpha-beta-and-gamma-notes.html`, `classes/s3-n5-physics/radiation/r3-background-radiation-and-detection-notes.html`, `classes/s3-n5-physics/radiation/r4-activity-notes.html`, `classes/s3-n5-physics/radiation/r5-half-life-meaning-and-graphs-notes.html`, `classes/s3-n5-physics/radiation/r6-half-life-calculations-notes.html`, `classes/s3-n5-physics/radiation/r6a-half-life-exam-items-notes.html`, `classes/s3-n5-physics/radiation/r7-the-half-life-experiment-notes.html`, `classes/s3-n5-physics/radiation/r8-dangers-and-absorbed-dose-notes.html`, `classes/s3-n5-physics/radiation/r9-equivalent-dose-notes.html`, `classes/s3-n5-physics/radiation/r10-dose-rate-and-limits-notes.html`, `classes/s3-n5-physics/radiation/r10a-dose-exam-items-notes.html`, `classes/s3-n5-physics/radiation/r11-uses-of-nuclear-radiation-notes.html`, `classes/s3-n5-physics/radiation/r12-fission-and-chain-reactions-notes.html`, `classes/s3-n5-physics/radiation/r13-fusion-and-plasma-containment-notes.html` and `classes/s3-n5-physics/radiation/radiation-review-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - The atom and ionisation: Question: 2025 National 5 Physics Section 2, Question 15(b), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Alpha, beta and gamma: Question: 2018 National 5 Physics Section 2, Question 12(a), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Background radiation and detection: Questions and figures: 2017 National 5 Physics Section 2, Question 6(a), 2019 National 5 Physics Section 2, Question 12(d) and 2026 National 5 Physics Section 2, Question 11(b)(i), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/s3-n5-physics/radiation/notes/sqa-2017-s2-q6-shielding-apparatus.png`, `assets/s3-n5-physics/radiation/notes/sqa-2017-s2-q6-count-rate-graph.png`, `assets/s3-n5-physics/radiation/notes/sqa-2019-s2-q12d-film-badge.png`.
+  - Half-life: meaning and graphs: Question and figure: 2015 National 5 Physics Section 2, Question 6(c), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/s3-n5-physics/radiation/notes/sqa-2015-s2-q6c-activity-graph.png`.
+  - Half-life: calculations: Questions: 2016 National 5 Physics Section 2, Question 8(b) and 2021 National 5 Physics Section 2, Question 13(b), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Half-life: exam items: Question and figure: 2022 National 5 Physics Section 2, Question 13(b), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/s3-n5-physics/radiation/notes/sqa-2022-s2-q13b-three-alpha-sources.png`.
+  - Equivalent dose: Question and figure: 2019 National 5 Physics Section 2, Question 12(c), with its marking instructions; the radiation weighting factors are from the Data Sheet of the 2026 National 5 Physics question paper. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/s3-n5-physics/radiation/notes/sqa-2019-s2-q12c-technician-dose.png`.
+  - Dose rate and limits: Dose comparisons: UK Health Security Agency, Ionising radiation: dose comparisons (gov.uk). Contains public sector information licensed under the Open Government Licence v3.0. Chart drawn by R Stewart. <https://www.gov.uk/government/publications/ionising-radiation-dose-comparisons/ionising-radiation-dose-comparisons>
+  - Dose rate and limits: Question and figure: 2017 National 5 Physics Section 2, Question 6(c), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/s3-n5-physics/radiation/notes/sqa-2017-s2-q6c-technician-hours.png`.
+  - Dose exam items: Questions and figures: 2022 National 5 Physics Section 2, Question 13(c) and 2021 National 5 Physics Section 2, Question 13(c), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/s3-n5-physics/radiation/notes/sqa-2022-s2-q13c-shift-dose.png`, `assets/s3-n5-physics/radiation/notes/sqa-2021-s2-q13c-shift-dose.png`.
+  - Uses of nuclear radiation: Question: 2017 National 5 Physics Section 2, Question 7(c), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Fusion and plasma containment: Question: 2016 National 5 Physics Section 2, Question 13(a), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Radiation review: Question: 2016 National 5 Physics Section 2, Question 8(a), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+
+- **Higher Physics Spectra, Standard Model and Nuclear Reactions notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/higher/particles-waves/spectra-photoelectric-effect-notes.html`, `classes/higher/particles-waves/standard-model-notes.html` and `classes/higher/particles-waves/nuclear-reactions-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Spectra and the photoelectric effect: Questions: 2024 Higher Physics Paper 2, Question 11(b), 2025 Higher Physics Paper 2, Question 10(b) and 2026 Higher Physics Paper 2, Question 7(a)(ii) and (iii), with their marking instructions; the photocell circuit is redrawn from 2021 Higher Physics Paper 2, Question 8 and the LED circuit from 2023 Higher Physics Paper 2, Question 14. © Qualifications Scotland (SQA), reproduced for educational use.
+  - The Standard Model: Questions: 2025 Higher Physics Paper 2, Question 5(a) and Question 6(c)(iii), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - The Standard Model: Particles and symbols checked against CERN, The Standard Model. <https://home.cern/science/physics/standard-model>
+  - Nuclear reactions: Question: 2025 Higher Physics Paper 2, Question 6(a)(ii), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+
+- **S3 Engineering Science Electronics notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/s3-engineering/electronics/el1-components-and-symbols-notes.html`, `classes/s3-engineering/electronics/el2-complete-circuits-and-leds-notes.html`, `classes/s3-engineering/electronics/el3-voltage-current-and-resistance-notes.html`, `classes/s3-engineering/electronics/el4-draw-and-simulate-a-circuit-notes.html`, `classes/s3-engineering/electronics/el5-series-and-parallel-circuits-notes.html`, `classes/s3-engineering/electronics/el6-sensors-ldr-and-thermistor-notes.html`, `classes/s3-engineering/electronics/el7-voltage-dividers-notes.html`, `classes/s3-engineering/electronics/el8-soldering-safely-notes.html`, `classes/s3-engineering/electronics/el9-solder-a-circuit-board-notes.html`, `classes/s3-engineering/electronics/el10-design-a-signal-circuit-notes.html`, `classes/s3-engineering/electronics/el11-build-and-test-your-design-notes.html` and `classes/s3-engineering/electronics/el12-fault-finding-and-review-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Voltage, current and resistance: Questions: 2026 National 5 Engineering Science Section 1, Question 3(b) and 2019 National 5 Practical Electronics, Question 5(a), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/engineering-science/s3/notes/sqa-2026-s1-q3b.png`, `assets/engineering-science/s3/notes/sqa-2026-s1-q3b-mi.png`, `assets/engineering-science/s3/notes/sqa-2019-elec-q5a.png`.
+  - Draw and simulate a circuit: Simulator: NoShockSim by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim>
+  - Series and parallel circuits: Simulator: NoShockSim by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim>
+  - Sensors: LDR and thermistor: LDR and multimeter photograph. © R Stewart. Files: `assets/s3-n5-physics/electricity/notes/e2-l5-ldr-resistance-kit.jpg`.
+  - Voltage dividers: Simulator: NoShockSim by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim>
+  - Soldering safely: Soldering photographs. © R Stewart. Files: `assets/s3-n5-physics/electricity/notes/soldering-iron-stand.jpg`, `assets/s3-n5-physics/electricity/notes/soldering-kit.jpg`.
+  - Solder a circuit board: Practice board: Kitronik Learning to Solder LED Kit (2163), kitronik.co.uk. Drawing by R Stewart, not to scale.
+  - Design a signal circuit: Simulator: NoShockSim by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim>
+  - Build and test your design: Simulator: NoShockSim by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim>
+
+- **S3 Engineering Science Logic notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/s3-engineering/logic/logic-l1-digital-signals-and-the-not-gate-notes.html`, `classes/s3-engineering/logic/logic-l2-the-and-gate-notes.html`, `classes/s3-engineering/logic/logic-l3-the-or-gate-notes.html`, `classes/s3-engineering/logic/logic-l4-truth-tables-and-choosing-a-gate-notes.html`, `classes/s3-engineering/logic/logic-l5-simulate-and-test-a-logic-system-notes.html`, `classes/s3-engineering/logic/logic-l6-build-on-the-logic-board-notes.html`, `classes/s3-engineering/logic/logic-l7-fault-finding-and-review-notes.html` and `classes/s3-engineering/logic/logic-digital-review-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Digital signals and the NOT gate: Simulator: NoNANDSenseSim V3 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/logic>
+  - The AND gate: Simulator: NoNANDSenseSim V3 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/logic>
+  - The OR gate: Simulator: NoNANDSenseSim V3 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/logic>
+  - Simulate and Test a Logic System: Simulator: NoNANDSenseSim V3 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/logic>
+  - Build on the Logic Board: Logic board: drawn by R Stewart from the UKESF / University of Southampton Logic and Arithmetic kit teacher guide.
+  - Fault-finding and Review: Simulator: NoNANDSenseSim V3 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/logic>
+
+- **S3 Engineering Science Programmable Control notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/s3-engineering/computer-control/pr1-systems-and-sub-systems-notes.html`, `classes/s3-engineering/computer-control/pr2-flowcharts-steps-in-order-notes.html`, `classes/s3-engineering/computer-control/pr3-decisions-and-loops-notes.html`, `classes/s3-engineering/computer-control/pr4-flowchart-to-arduino-uno-notes.html`, `classes/s3-engineering/computer-control/pr5-button-input-notes.html`, `classes/s3-engineering/computer-control/pr6-sensors-and-alarms-notes.html` and `classes/s3-engineering/computer-control/pr7-mini-system-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Flowcharts, steps in order: Simulator: NoSyntaxSim V3 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/flowcharts>
+  - Decisions and loops: Simulator: NoSyntaxSim V3 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/flowcharts>
+  - Flowchart to Arduino Uno: An Arduino Uno board. JrawX, CC0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:Arduino_Uno_board.jpg> Files: `assets/engineering-science/national-5/notes/arduino-uno.jpg`.
+  - Flowchart to Arduino Uno: Simulator: NoSyntaxSim V3 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/flowcharts>
+  - Flowchart to Arduino Uno: The program shown was generated by NoSyntaxSim V3 (Peter Strain, NoStrainSims) from a flowchart by R Stewart.
+  - Button Input: Simulator: NoSyntaxSim V3 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/flowcharts>
+  - Sensors and Alarms: Simulator: NoSyntaxSim V3 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/flowcharts>
+  - Mini System: Simulator: NoSyntaxSim V3 by Peter Strain (NoStrainSims), free and open to all. Linked, not copied. <https://sites.google.com/view/nostrainsim/flowcharts>
 
 - **National 5 Engineering Science *D1 Motion and Mechanisms: practice*** (added 26 November 2026) —
   `classes/n5-engineering/drive-systems/d1-motion-and-mechanisms-practice.html`, generated by `tools/generators/practice-pages/`. The gap-fill, the errors list and the
@@ -1050,25 +1157,6 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   `classes/n5-engineering/drive-systems/d5-friction-and-efficiency-in-drive-systems-practice.html`, generated by `tools/generators/practice-pages/`. The gap-fill, the errors list and the
   Check your understanding questions © R Stewart, 2026. The past-paper questions and marking instructions shown
   as images in `assets/engineering-science/national-5/05-mechanisms-and-drive-systems/practice/` (`sqa-2014-s2-q16e`, `sqa-2017-s2-q12d`, `sqa-2021-s2-q14c`, `sqa-2023-s1-q6b`, `sqa-2024-s1-q7`, `sqa-2024-s2-q9c`, `sqa-2015-s2-q11bibiic`, each with its `-mi` twin; tall ones served as `-p1`, `-p2`… pieces) are from 2014 National 5 Engineering Science Section 2, Q16; 2017 National 5 Engineering Science Section 2, Q12; 2021 National 5 Engineering Science Section 2, Q14; 2023 National 5 Engineering Science Section 1, Q6 (photograph in the paper: doomu/shutterstock.com); 2024 National 5 Engineering Science Section 1, Q7; 2024 National 5 Engineering Science Section 2, Q9 (photograph in the paper: editorial image: GiulianiBruno/shutterstock.com); 2015 National 5 Engineering Science Section 2, Q11. All © Qualifications Scotland (SQA), reproduced for educational use. Links (does not copy) Engineering Science Scotland (Drive Systems course notes and simulator) and NoStrainSim *Drive Trains*.
-- **National 5 Engineering Science Booklet 7a slides, S1–S4** (added 6 December 2026,
-  `assets/engineering-science/national-5/07-structures-and-materials/slides/`: S1 *Forces and Free Body Diagrams*, S2 *The Triangle of Forces*, S3 *The Principle of Moments*,
-  S4 *Reaction Forces on Beams*, each with its `-answers` copy). Every item is listed on each deck's Credits
-  slides. Past-paper questions, marking instructions, course reports and the course specification © Qualifications
-  Scotland (SQA), reproduced for educational use, with the papers' own photo acknowledgements (2023 Section 2, Q13:
-  Adazhiy Dmytro/shutterstock.com; 2026 Section 2, Q9: sylv1rob1/shutterstock.com; 2026 Section 2, Q11:
-  Shutterstock-Pixelsquid/shutterstock.com). Force, frame and beam drawings by R Stewart in the Qualifications
-  Scotland paper style. Tasks from Engineering Science Scotland (free for educational use; three Engineering Science
-  teachers, ECSES-funded), Structures and Forces course notes; the web copies carry no ESS answers password. The
-  Build Its on S2–S4 are adapted from 2023 Section 1, Q4; 2026 Section 2, Q11; 2019 Section 2, Q11.
-- **National 5 Engineering Science Booklet 7b slides, M1–M2** (added 10 December 2026,
-  `assets/engineering-science/national-5/07-structures-and-materials/slides/`: M1 *Selecting Materials*, M2 *Stress and
-  Strain*, each with its `-answers` copy). Every item is listed on each deck's Credits slides. Past-paper questions,
-  marking instructions, course reports and the course specification © Qualifications Scotland (SQA), reproduced for
-  educational use, with the paper's own photo acknowledgement (2026 Section 2, Q9: sylv1rob1/shutterstock.com).
-  Material, cable and property drawings by R Stewart in the Qualifications Scotland paper style. Links to Engineering
-  Science Scotland (free for educational use; three Engineering Science teachers, ECSES-funded), Materials course
-  notes; the web copies carry no ESS answers password.
-
 - **National 5 Engineering Science *The systems approach: questions*** (added 22 December 2026) —
   `classes/n5-engineering/systems-questions.html`, generated by `tools/generators/practice-pages/`. The gap-fill (ORIGINAL, in marking-instruction wording) and the booklet answers © R Stewart, 2026.
   The 35 past-paper questions and their marking instructions, shown as images in
@@ -1145,8 +1233,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   Check your understanding questions © R Stewart, 2026. The worked example and its figure © R Stewart, 2026. The past-paper questions and marking instructions shown
   as images in `assets/engineering-science/national-5/07-structures-and-materials/practice/` (`sqa-2014-s2-q17bc`, `sqa-2015-s2-q13e`, `sqa-2016-s2-q16ab`, `sqa-2017-s2-q14a`, `sqa-2017sqp-s2-q11d`, `sqa-2018-s2-q13aiaii`, `sqa-2019-s2-q11aiaiib`, `sqa-2021-s2-q14ab`, `sqa-2022-s2-q11aii`, `sqa-2023-s2-q13bibii`, `sqa-2024-s2-q14aiaii`, `sqa-2026-s1-q4a`, each with its `-mi` twin; tall ones served as `-p1`, `-p2`… pieces) are from 2014 National 5 Engineering Science Section 2, Q17; 2015 National 5 Engineering Science Section 2, Q13 (photograph in the paper: John Leung/Shutterstock.com); 2016 National 5 Engineering Science Section 2, Q16 (photograph in the paper: LovePHY/shutterstock.com); 2017 National 5 Engineering Science Section 2, Q14; Specimen National 5 Engineering Science Section 2, Q11; 2018 National 5 Engineering Science Section 2, Q13 (photograph in the paper: Federico Rostagno/Shutterstock.com); 2019 National 5 Engineering Science Section 2, Q11; 2021 National 5 Engineering Science Section 2, Q14; 2022 National 5 Engineering Science Section 2, Q11; 2023 National 5 Engineering Science Section 2, Q13 (photograph in the paper: Adazhiy Dmytro/shutterstock.com); 2024 National 5 Engineering Science Section 2, Q14; 2026 National 5 Engineering Science Section 1, Q4. All © Qualifications Scotland (SQA), reproduced for educational use. Links (does not copy) Engineering Science Scotland (Structures and Forces course notes and simulator) and NoStrainSim *Forces and Structures*.
 - **S3 Engineering Science *Contexts and Energy*** (added 18 September 2026) — the revision page
-  `classes/s3-engineering/contexts-and-energy.html` and its four lesson slide PDFs
-  (`assets/engineering-science/s3/contexts-and-energy/`). Each photo is credited where it appears.
+  `classes/s3-engineering/contexts-and-energy.html`.
   The practice tests link the N4/N5 Engineering Science Data Booklet, © Qualifications Scotland (SQA).
   - Edinburgh tram at a West End stop — © artful, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), via [Geograph](https://www.geograph.org.uk/photo/7415051). Cropped at the sides to remove bystanders, then resized.
   - The Queensferry Crossing — © Bill Kasman, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), via [Geograph](https://www.geograph.org.uk/photo/5830353). Resized.
@@ -1155,6 +1242,18 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   - The fish ladder at Pitlochry Dam — © Thomas Nugent, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), via [Geograph](https://www.geograph.org.uk/photo/8096211). Resized.
   - Low-energy LED street lights — © Roger A Smith, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), via [Geograph](https://www.geograph.org.uk/photo/5634608). Resized.
 
+- **S3 Engineering Science *Pneumatics: practice*** (added January 2027) — `classes/s3-engineering/pneumatics-practice.html`, generated by `tools/generators/practice-pages/`;
+  the gap-fill and the short notes beside questions are ORIGINAL, © R Stewart, 2027. The 14 past-paper questions and their marking instructions, shown as images, are from 2015 National 5 Engineering Science Section 1, Q6; 2016 National 5 Engineering Science Section 1, Q4; 2017 National 5 Engineering Science Section 1, Q6; 2017 National 5 Engineering Science Section 2, Q11; 2018 National 5 Engineering Science Section 2, Q15; 2019 National 5 Engineering Science Section 1, Q3; 2021 National 5 Engineering Science Section 1, Q3; 2022 National 5 Engineering Science Section 2, Q15; 2024 National 5 Engineering Science Section 1, Q3; 2025 National 5 Engineering Science Section 2, Q8; 2026 National 5 Engineering Science Section 1, Q1; 2026 National 5 Engineering Science Section 2, Q14. All © Qualifications Scotland (SQA), reproduced for educational use.
+- **S3 Engineering Science *Mechanisms: practice*** (added January 2027) — `classes/s3-engineering/mechanisms-practice.html`, generated by `tools/generators/practice-pages/`;
+  the gap-fill and the short notes beside questions are ORIGINAL, © R Stewart, 2027. The 42 past-paper questions and their marking instructions, shown as images, are from 2014 National 5 Engineering Science Section 1, Q8; 2014 National 5 Engineering Science Section 1, Q9; 2014 National 5 Engineering Science Section 2, Q16; 2014 National 5 Engineering Science Section 2, Q17; 2015 National 5 Engineering Science Section 1, Q9; 2016 National 5 Engineering Science Section 1, Q5; 2016 National 5 Engineering Science Section 2, Q14; 2017 specimen National 5 Engineering Science Section 1, Q2; 2017 specimen National 5 Engineering Science Section 1, Q9; 2017 specimen National 5 Engineering Science Section 2, Q14 (photograph in the paper: Keith Publicover and rawcaptured photography/shutterstock.com); 2017 specimen National 5 Engineering Science Section 2, Q17; 2018 National 5 Engineering Science Section 1, Q3 (photograph in the paper: Sergiy Zavgorodny/Shutterstock.com); 2018 National 5 Engineering Science Section 1, Q6; 2018 National 5 Engineering Science Section 2, Q11 (photograph in the paper: Byelikova Oksana/Shutterstock.com); 2018 National 5 Engineering Science Section 2, Q17 (photograph in the paper: Ozgur Coskun/shutterstock.com); 2019 National 5 Engineering Science Section 1, Q2 (photograph in the paper: Matee Nuserm/shutterstock.com); 2019 National 5 Engineering Science Section 2, Q10; 2019 National 5 Engineering Science Section 2, Q12; 2021 National 5 Engineering Science Section 1, Q1; 2021 National 5 Engineering Science Section 1, Q4; 2021 National 5 Engineering Science Section 1, Q6; 2021 National 5 Engineering Science Section 2, Q11; 2022 National 5 Engineering Science Section 1, Q3; 2022 National 5 Engineering Science Section 1, Q5; 2022 National 5 Engineering Science Section 1, Q7; 2023 National 5 Engineering Science Section 1, Q6 (photograph in the paper: doomu/shutterstock.com); 2023 National 5 Engineering Science Section 2, Q11 (photograph in the paper: ELEPHOTOS/shutterstock.com); 2023 National 5 Engineering Science Section 2, Q13 (photograph in the paper: Adazhiy Dmytro/shutterstock.com); 2024 National 5 Engineering Science Section 1, Q6; 2024 National 5 Engineering Science Section 1, Q7; 2024 National 5 Engineering Science Section 2, Q9 (photograph in the paper: GiulianiBruno/shutterstock.com); 2024 National 5 Engineering Science Section 2, Q13; 2025 National 5 Engineering Science Section 1, Q5; 2026 National 5 Engineering Science Section 1, Q4; 2026 National 5 Engineering Science Section 1, Q6; 2026 National 5 Engineering Science Section 2, Q8 (photograph in the paper: AlexLMX/shutterstock.com); 2026 National 5 Engineering Science Section 2, Q9 (photograph in the paper: sylv1rob1/shutterstock.com); 2026 National 5 Engineering Science Section 2, Q12 (photograph in the paper: Sergio Photone/shutterstock.com); 2026 National 5 Engineering Science Section 2, Q14. All © Qualifications Scotland (SQA), reproduced for educational use.
+- **S3 Engineering Science *Contexts and Energy: practice*** (added January 2027) — `classes/s3-engineering/contexts-and-energy-practice.html`, generated by `tools/generators/practice-pages/`;
+  the gap-fill and the short notes beside questions are ORIGINAL, © R Stewart, 2027. The 20 past-paper questions and their marking instructions, shown as images, are from 2014 National 5 Engineering Science Section 1, Q3; 2014 National 5 Engineering Science Section 2, Q15 (photograph in the paper: ollyy/shutterstock.com); 2015 National 5 Engineering Science Section 1, Q8 (photograph in the paper: naten/shutterstock.com); 2015 National 5 Engineering Science Section 2, Q10 (photograph in the paper: Stephen Meese/shutterstock.com); 2016 National 5 Engineering Science Section 1, Q9; 2018 National 5 Engineering Science Section 2, Q16 (photograph in the paper: Nerthuz/shutterstock.com); 2018 National 5 Engineering Science Section 2, Q17 (photograph in the paper: Ozgur Coskun/shutterstock.com); 2019 National 5 Engineering Science Section 1, Q1 (photograph in the paper: rukxstockphoto/shutterstock.com); 2019 National 5 Engineering Science Section 1, Q2 (photograph in the paper: Matee Nuserm/shutterstock.com); 2019 National 5 Engineering Science Section 1, Q5 (photograph in the paper: © Darrell Benns/Evening Express/HJS Helicopters, by kind permission of Aberdeen Journals Ltd); 2019 National 5 Engineering Science Section 1, Q7 (photograph in the paper: The World in HDR/shutterstock.com); 2019 National 5 Engineering Science Section 2, Q14 (photograph in the paper: Oxbo 7440 Multi-Crop Harvester image from www.oxbocorp.com); 2022 National 5 Engineering Science Section 1, Q8 (photograph in the paper: symbiot/shutterstock.com); 2022 National 5 Engineering Science Section 2, Q11; 2023 National 5 Engineering Science Section 2, Q12 (photograph in the paper: AmaPhoto/shutterstock.com); 2024 National 5 Engineering Science Section 1, Q5 (photograph in the paper: Olivier Tabary/shutterstock.com); 2025 National 5 Engineering Science Section 2, Q12 (photograph in the paper: PROFFIPhoto/shutterstock.com); 2025 National 5 Engineering Science Section 2, Q13; 2026 National 5 Engineering Science Section 2, Q10. All © Qualifications Scotland (SQA), reproduced for educational use.
+- **S3 Engineering Science *Electronics: practice*** (added January 2027) — `classes/s3-engineering/electronics-practice.html`, generated by `tools/generators/practice-pages/`;
+  the gap-fill and the short notes beside questions are ORIGINAL, © R Stewart, 2027. The 39 past-paper questions and their marking instructions, shown as images, are from 2014 National 5 Engineering Science Section 2, Q14 (photograph in the paper: Everything About Tablets, www.everythingabouttablets.net, by kind permission); 2014 National 5 Engineering Science Section 2, Q16; 2015 National 5 Engineering Science Section 1, Q1; 2017 National 5 Engineering Science Section 1, Q3; 2017 National 5 Engineering Science Section 2, Q8; 2017 specimen National 5 Engineering Science Section 2, Q15 (photograph in the paper: Paul Fleet/shutterstock.com); 2018 National 5 Engineering Science Section 1, Q2; 2018 National 5 Engineering Science Section 2, Q17; 2019 National 5 Engineering Science Section 1, Q1; 2019 National 5 Engineering Science Section 2, Q13 (photograph in the paper: Proxima13/shutterstock.com); 2021 National 5 Engineering Science Section 1, Q5; 2021 National 5 Engineering Science Section 2, Q9 (photograph in the paper: Christophe Testi/shutterstock.com); 2021 National 5 Engineering Science Section 2, Q10; 2022 National 5 Engineering Science Section 2, Q13 (photograph in the paper: maxbelchenko/shutterstock.com); 2023 National 5 Engineering Science Section 1, Q5; 2023 National 5 Engineering Science Section 2, Q12; 2023 National 5 Engineering Science Section 2, Q14; 2024 National 5 Engineering Science Section 2, Q8; 2024 National 5 Engineering Science Section 2, Q10; 2025 National 5 Engineering Science Section 1, Q1; 2026 National 5 Engineering Science Section 1, Q3; 2026 National 5 Engineering Science Section 2, Q13; 2019 National 5 Practical Electronics Question paper, Q1 and Q5; 2021 National 5 Practical Electronics Question paper, Q1; 2024 National 5 Practical Electronics Question paper, Q5 and Q6; 2025 National 5 Practical Electronics Question paper, Q1, Q2 and Q5; 2026 National 5 Practical Electronics Question paper, Q1, Q2, Q5 and Q6; Specimen National 5 Practical Electronics Question paper, Q1 and Q9. All © Qualifications Scotland (SQA), reproduced for educational use.
+- **S3 Engineering Science *Logic: practice*** (added January 2027) — `classes/s3-engineering/logic-practice.html`, generated by `tools/generators/practice-pages/`;
+  the gap-fill and the short notes beside questions are ORIGINAL, © R Stewart, 2027. The 19 past-paper questions and their marking instructions, shown as images, are from 2014 National 5 Engineering Science Section 1, Q10; 2015 National 5 Engineering Science Section 2, Q13; 2016 National 5 Engineering Science Section 1, Q3; 2017 National 5 Engineering Science Section 2, Q12; 2018 National 5 Engineering Science Section 2, Q12 (photograph in the paper: nikiteev_konstantin/shutterstock.com); 2019 National 5 Engineering Science Section 2, Q15 (photograph in the paper: Plus69/shutterstock.com); 2022 National 5 Engineering Science Section 2, Q12; 2023 National 5 Engineering Science Section 1, Q3; 2023 National 5 Engineering Science Section 2, Q12 (photograph in the paper: AmaPhoto/shutterstock.com); 2024 National 5 Engineering Science Section 1, Q1; 2024 National 5 Engineering Science Section 2, Q14; 2025 National 5 Engineering Science Section 2, Q11 (photograph in the paper: Sergey Chirkov/shutterstock.com); 2026 National 5 Engineering Science Section 2, Q14; 2018 National 5 Practical Electronics Question paper, Q4; 2019 National 5 Practical Electronics Question paper, Q8; 2019 National 5 Practical Electronics Question paper, Q9; 2024 National 5 Practical Electronics Question paper, Q4; 2024 National 5 Practical Electronics Question paper, Q5. All © Qualifications Scotland (SQA), reproduced for educational use.
+- **S3 Engineering Science *Computer Control: practice*** (added January 2027) — `classes/s3-engineering/computer-control-practice.html`, generated by `tools/generators/practice-pages/`;
+  the gap-fill and the short notes beside questions are ORIGINAL, © R Stewart, 2027. The 16 past-paper questions and their marking instructions, shown as images, are from 2015 National 5 Engineering Science Section 2, Q15; 2016 National 5 Engineering Science Section 2, Q11 (photograph in the paper: Bobboz/shutterstock.com); 2018 National 5 Engineering Science Section 2, Q10; 2019 National 5 Engineering Science Section 2, Q13 (photograph in the paper: Proxima13/shutterstock.com); 2021 National 5 Engineering Science Section 2, Q13; 2022 National 5 Engineering Science Section 1, Q2; 2022 National 5 Engineering Science Section 2, Q9; 2023 National 5 Engineering Science Section 1, Q1; 2023 National 5 Engineering Science Section 2, Q8; 2024 National 5 Engineering Science Section 2, Q8 (photograph in the paper: mapush/shutterstock.com); 2024 National 5 Engineering Science Section 2, Q11 (photograph in the paper: Photology1971/shutterstock.com); 2025 National 5 Engineering Science Section 1, Q6; 2025 National 5 Engineering Science Section 2, Q9; 2026 National 5 Engineering Science Section 1, Q7; 2026 National 5 Engineering Science Section 2, Q12 (photograph in the paper: Sergio Photone/shutterstock.com). All © Qualifications Scotland (SQA), reproduced for educational use.
 - **S3 Engineering Science *Pneumatics, Lesson 1 practical*** (added 5 October 2026) — the page
   `classes/s3-engineering/pneumatics/practical-1.html`. The gate circuit, the kit picture and the
   bench card steps are drawn by R Stewart, adapted from the Matrix CP2080 Pneumatics Essentials
@@ -1180,24 +1279,13 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   valve symbols are drawn by R Stewart.
   - Simulator screenshots — NoPressureSim by Peter Strain (NoStrainSims), free and open to all.
     The same V3.2 screenshots as the Lesson 2 practical.
-- **S3 Engineering Science *Lesson slides and Booklet 6*** (added 20 October 2026; replaced 29 October
-  2026 by the slim scheme) — `classes/s3-engineering/slides.html`, the Booklet 6 deck PDFs L1 to L10
-  and the Booklet 6 PDF, each with and without answers. Slides, booklet and drawings by R Stewart.
+- **S3 Engineering Science *Booklet 6*** (added 20 October 2026; replaced 29 October
+  2026 by the slim scheme) — the Booklet 6 PDF, with and without answers,
+  linked from `classes/s3-engineering/slides.html`. Booklet and drawings by R Stewart.
   Circuits and checks adapted from the Matrix CP2080 Pneumatics Essentials worksheets (© Matrix
   Technology Solutions Limited). Past-paper questions and figures © Qualifications Scotland (SQA),
   reproduced for educational use: N5 Engineering Science 2021 Q12(c); 2022 Q15(b), Q15(c); 2024 Q3(a); 2025 Q8(a), Q8(d); and
-  2026 Q14(b), each named on its deck's Credits slide and on the booklet's last page.
-- **S3 Engineering Science *Lesson slides, Analogue Electronics, Logic and Programmable Control*** (added 6 January 2027) —
-  `classes/s3-engineering/slides.html`, the deck PDFs for Analogue Electronics El1 to El12, Logic L1 to L7 with the Digital Review, and Programmable Control Pr1 to Pr7, one PDF each, with the answers on a web page for each deck, in `assets/engineering-science/s3/electronics/slides/`, `logic/slides/` and `computer-control/slides/`. Slides, original questions and drawings by R Stewart; circuit, gate and flowchart symbols drawn the way the National 5 papers and data booklet draw them. Photographs: LDR and meter, and soldering kit, by R Stewart. Arduino Uno photo: JrawX, CC0, via Wikimedia Commons. Practice board drawing by R Stewart of the Kitronik Learning to Solder LED Kit (2163). Logic board drawn by R Stewart from the UKESF / University of Southampton Logic and Arithmetic kit teacher guide. Breadboard drawings by R Stewart (Stripboard Builder engine). Simulator screenshots: NoShockSim V2, NoNANDSenseSim V3 and NoSyntaxSim V3 by Peter Strain (NoStrainSims), free and open to all. Extensions link to (do not copy) Engineering Science Scotland course notes. Past-paper questions and figures © Qualifications Scotland (SQA), reproduced for educational use: N5 Engineering Science 2014 Q10; 2015 Q15(a); 2016 Q3, Q11(b); 2017 Q3(b), Q8(a); 2018 Q2, Q10(a), Q17(d); 2019 Q1(c), Q13(a), Q15(a); 2021 Q5(a), Q5(c); 2022 Q2(a), Q13(a); 2023 Q1(a), Q3, Q5(b), Q8(a), Q12(c), Q14(e); 2024 Q1(a), Q1(b), Q10(b), Q11(a); 2025 Q1(a), Q1(b); 2026 Q3(a), Q3(b), Q3(c), Q7(a), Q12(a); and Specimen (2017) Q15(a), Q15(b). N5 Practical Electronics 2018 Q4(a); 2019 Q5(a), Q8(b); 2024 Q4(a), Q5(a), Q6; 2025 Q1(a), Q2; 2026 Q1(a), Q2, Q5(b)(ii), Q6; and Specimen (January 2026) Q9(a), each named on its deck's Credits slide.
-- **S3 Engineering Science *Lesson slides, Booklet 7 Mechanisms and Structures*** (added 22 December 2026) —
-  `classes/s3-engineering/slides.html`, the Booklet 7 deck PDFs L1 to L11 (L1A to L9A practice and build lessons; no L6),
-  each with and without answers, in `assets/engineering-science/s3/mechanisms/slides/`. Slides and drawings by R Stewart.
-  Kit photos: R Stewart, the school's Fischertechnik kit, November 2026. Simulator screenshots: NoGrindSim V2
-  and NoStressSim V3 by Peter Strain (NoStrainSims), free and open to all. Extensions link to (do not copy) Engineering
-  Science Scotland course notes; the answers password is left off the web copies. L1A shows the poster frame of the
-  YouTube video "Types of Motion" (Jim Made a Thing), linked, not copied. Past-paper questions and figures © Qualifications
-  Scotland (SQA), reproduced for educational use: N5 Engineering Science 2014 Q8, Q9; 2015 Q9(a); 2016 Q5; 2018 Q3 (photograph in the paper: Sergiy Zavgorodny/Shutterstock.com), Q6, Q11(a) (photograph in the paper: Byelikova Oksana/Shutterstock.com); 2019 Q2, Q12(c); 2021 Q6(a), Q11(a); 2022 Q3, Q7; 2023 Q6(b); 2024 Q6(a), Q7; 2025 Q5; 2026 Q6, Q8(e), Q14(c); and Specimen (2017) Q14(a) (photographs in the paper: Keith Publicover/shutterstock.com; rawcaptured photography/shutterstock.com), each named on its deck's Credits slide.
-
+  2026 Q14(b), each named on the booklet's last page.
 - **N5 Engineering Science *Booklet 6, Pneumatics*** (added 12 November 2026) —
   `assets/engineering-science/national-5/06-pneumatics/n5-engineering-booklet-6-pneumatics.pdf`, linked from
   `classes/n5-engineering/slides.html`. Booklet and diagrams by R Stewart; past-paper items © Qualifications
@@ -1227,26 +1315,9 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   Engineering Science. The kit drawings are drawn by R Stewart from the Matrix CP2080 kit
   (© Matrix Technology Solutions Limited); no Matrix images are copied.
 
-- **Higher Physics *Forces* and *Energy & Power*** (added 7 October 2026) — the two lesson slide
-  decks `classes/higher/slides/h-odu2a-forces.pdf` and `h-odu2b-energy-power.pdf`, each with its
-  `-answers.html` page. Each item is credited on the deck's Credits slide. The lift, slope,
-  connected-object, terminal-velocity and energy drawings and graphs are drawn by R Stewart.
-  - Figures and questions: Higher Physics 2015 Section 1 Q4 and Q5; 2016 Section 2 Q2; 2017
-    Section 1 Q3; 2022 Paper 1 Q3, Q5 and Q6; 2023 Paper 1 Q4 and Paper 2 Q2; 2024 Paper 1 Q3
-    and Paper 2 Q2; 2025 Paper 1 Q3, Q4 and Q5 and Paper 2 Q1; 2026 Paper 1 Q2 and Q3. Starters
-    from Higher Physics 2007–2015, Revised Higher 2012–2014 and the Revised Higher specimen. The Higher Physics course
-    specification v3.0, p.7, is quoted. © Qualifications Scotland (SQA), reproduced for
-    educational use.
-  - A glass lift on the outside of a building — © David Anstiss, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), via [Geograph](https://www.geograph.org.uk/photo/2020666). Resized to fit.
-  - A drop tower ride — Stefan Scheer, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Hangover%E2%80%93The_Tower-2.jpg). Resized to fit.
-  - Two skydivers in free fall, and a free-fall formation — Rstpch, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via Wikimedia Commons ([pair](https://commons.wikimedia.org/wiki/File:Two_Skydivers_in_Linked_Freefall_Formation.jpg), [formation](https://commons.wikimedia.org/wiki/File:Group_of_Skydivers_in_Freefall_Formation_at_Sunset.jpg)). Resized to fit.
-  - *Energy & Power* updated 22 October 2026 (cut to 23 slides): also Higher Physics 2015 Section 1
-    Q6; 2024 Paper 1 Q5; 2026 Paper 2 Q4; Higher Physics specimen question paper (S857) Paper 2 Q2;
-    course specification v4.1 (September 2026), p.7. © Qualifications Scotland (SQA), reproduced for
-    educational use. The tower crane photo is no longer used.
 - **National 5 Electronics Block 6 Lesson 1 *Testing with a Multimeter and a Logic Probe*** (added
   27 October 2026) — the lesson slide deck `classes/electronics/slides/b6-l1-testing-multimeter-logic-probe.pdf`
-  and its `-answers.html` page. Each item is credited on the deck's Credits slide. The screenshots and
+  and its `-answers.pdf` twin. Each item is credited on the deck's Credits slide. The screenshots and
   figures are from this site's Practise Testing and Lesson 1 Testing pages; the multimeter drawing and the
   555 practice board are from the Block 6 booklet; all by R Stewart, 2026. No photos.
   - Figures and questions: National 5 Practical Electronics 2024 Q4(a) and Q7; 2025 Q1(a), Q4(a), Q6(a),
@@ -1254,7 +1325,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     and Q4(a); the 2018 and 2024 marking instructions. The course specification v2.1, p.9, is quoted.
     © Qualifications Scotland (SQA), reproduced for educational use.
 - **National 5 Electronics Block 6 Lesson 4 *The 555 Astable*** (added 29 October 2026) — the
-  lesson slide deck `classes/electronics/slides/b6-l4-555-astable.pdf` and its `-answers.html` page.
+  lesson slide deck `classes/electronics/slides/b6-l4-555-astable.pdf` and its `-answers.pdf` twin.
   Each item is credited on the deck's Credits slide. The screenshots and figures are from this site's
   Lesson 4 The 555 Astable page and its stripboard guide; the parts on the What to Collect slide are drawn
   by this site's board engine; the circuit drawings, the 555 symbol, the graphs, the oscilloscope trace,
@@ -1271,7 +1342,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   - Past-paper finder QR: J Keegan's N5 Practical Electronics past-paper compilation (Nov 2025 update),
     used with permission.
 - **National 5 Electronics Block 6 Lesson 3 *The 555 Monostable*** (added 29 October 2026) — the
-  lesson slide deck `classes/electronics/slides/b6-l3-555-monostable.pdf` and its `-answers.html` page.
+  lesson slide deck `classes/electronics/slides/b6-l3-555-monostable.pdf` and its `-answers.pdf` twin.
   Each item is credited on the deck's Credits slide. The screenshots and figures are from this site's
   Lesson 3 The 555 Monostable page and its build guide; the parts on the What to Collect slide are drawn by
   this site's board engine; the circuit drawings, the 555 symbol, the graph and the booklet pages are from
@@ -1286,7 +1357,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   - Past-paper finder QR: J Keegan's N5 Practical Electronics past-paper compilation (Nov 2025 update),
     used with permission.
 - **National 5 Electronics Block 6 Lesson 2 *The Op-amp Comparator*** (added 28 October 2026) — the
-  lesson slide deck `classes/electronics/slides/b6-l2-op-amp-comparator.pdf` and its `-answers.html` page.
+  lesson slide deck `classes/electronics/slides/b6-l2-op-amp-comparator.pdf` and its `-answers.pdf` twin.
   Each item is credited on the deck's Credits slide. The screenshots and figures are from this site's
   Lesson 2 The Op-amp Comparator page; the circuit drawings, the 741 pinout and the booklet pages are from
   the Block 6 booklet; all by R Stewart, 2026. No photos.
@@ -1294,204 +1365,10 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     (the night-light figure); 2025 Q1(b)(ii), Q2, Q7(a)(i) and Q7(b)(ii); 2026 Q7(a); the 2024 marking
     instructions. The N5 Electronics course specification v3.1, pp.5–7, is quoted.
     © Qualifications Scotland (SQA), reproduced for educational use.
-- **Higher Physics *Collisions, explosions & impulse*** (added 23 October 2026) — the lesson slide deck
-  `classes/higher/slides/h-odu3-momentum-impulse.pdf` and its `-answers.html` page. Each item is credited on
-  the deck's Credits slide. The trolley, collision, graph and demo drawings are drawn by R Stewart; no photos.
-  - Figures and questions: Higher Physics 2018 Section 2 Q3(c); 2019 Paper 1 Q6; 2020 Paper 1 Q7 and Paper 2 Q3(c); 2023 Paper 1 Q3 and Paper 2 Q3; 2024 Paper 1 Q6 and Paper 2 Q1(b)(ii); 2025 Paper 1 Q6 and Q7 and Paper 2 Q2; 2026 Paper 1 Q4 and Q6. The Higher Physics course specification v4.1 (September 2026), pp.7–8, is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
-- **Higher Physics *Gravitation 1: Satellites in free fall*** (added 6 November 2026) — the lesson slide deck
-  `classes/higher/slides/h-odu4-1-satellites-free-fall.pdf` and its `-answers.html` page. Each item is credited on
-  the deck's Credits slide. The Newton's cannon and orbit drawings are drawn by R Stewart.
-  - Photos: the International Space Station over the Earth (STS106-314-023) and an astronaut floating in the ISS
-    (iss056e032027) — NASA, via the NASA Image and Video Library (not copyrighted).
-  - Newton's cannon figure from Isaac Newton, *A Treatise of the System of the World* (1728) — public domain, via
-    Wikimedia Commons (File:Newton's cannonball cropped.png).
-  - Screenshot of *Gravity and Orbits* — PhET Interactive Simulations, University of Colorado Boulder,
-    https://phet.colorado.edu, CC BY-NC 4.0.
-  - Figures and questions: 2023 Higher Physics Paper 1, Q5; 2026 Higher Physics Paper 1, Q7 and Paper 2, Q1. The Higher Physics course specification v4.1
-    (September 2026), p.8, is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
-- **Higher Physics *Gravitation 2: Newton's law of universal gravitation*** (added 8 November 2026) — the lesson slide
-  deck `classes/higher/slides/h-odu4-2-newtons-law.pdf` and its `-answers.html` page. Each item is credited on the
-  deck's Credits slide. The two-mass, r = R + h, asteroid, satellite, moon and inverse-square drawings are by
-  R Stewart.
-  - Photo: the International Space Station over the Earth (STS106-314-023) — NASA, via the NASA Image and Video
-    Library (not copyrighted).
-  - Figures and questions: 2016 Higher Physics Section 1, Q5; 2018 Higher Physics Section 1, Q5; 2019 Higher Physics
-    Paper 2, Q4; 2023 Higher Physics Paper 1, Q6. The Higher Physics course specification v4.1 (September 2026),
-    p.8, is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
-- **Higher Physics *Gravitation 3: Beyond Higher and exam practice*** (added 10 November 2026) — the lesson slide
-  deck `classes/higher/slides/h-odu4-3-beyond-higher.pdf` and its `-answers.html` page. Each item is credited on the
-  deck's Credits slide. The field-strength, g-against-distance and orbit drawings are by R Stewart.
-  - Photo: the International Space Station over the Earth (STS106-314-023) — NASA, via the NASA Image and Video
-    Library (not copyrighted).
-  - Figures and questions: 2024 Higher Physics Paper 2, Q4; 2025 Higher Physics Paper 2, Q5; the 2024 and 2025 course
-    reports. The Higher Physics course specification v4.1 (September 2026), p.8, is quoted. © Qualifications
-    Scotland (SQA), reproduced for educational use.
-- **Higher Physics *Special relativity 1: Frames and the speed of light*** (added 10 November 2026) — the lesson
-  slide deck `classes/higher/slides/h-odu5-1-frames-speed-of-light.pdf` and its `-answers.html` page. Each item is
-  credited on the deck's Credits slide. The train, walker, spaceship, light, clock and ruler drawings (and their
-  animations) are by R Stewart.
-  - Figures and questions: 2016 Higher Physics Section 2, Q4; 2018 Higher Physics Section 1, Q6; 2021 Higher Physics
-    Paper 1, Q9; 2023 Higher Physics Paper 2, Q4; the 2023 course report. The Higher Physics course specification
-    v4.1 (September 2026), p.8, is quoted. © Qualifications Scotland (SQA), reproduced for educational use. Photo in
-    the 2023 paper: Iscotlanda Photography/shutterstock.com.
-- **Higher Physics *Special relativity 2: Time dilation*** (added 11 November 2026) — the lesson slide deck
-  `classes/higher/slides/h-odu5-2-time-dilation.pdf` and its `-answers.html` page. Each item is credited on the
-  deck's Credits slide. The light clock, spaceship, clock, muon and graph drawings (and their animations) are by
-  R Stewart.
-  - Photos: caesium beam atomic clock — Binarysequence, CC BY-SA 3.0, via Wikimedia Commons
-    (https://commons.wikimedia.org/wiki/File:HP_5061A_Cesium_Beam_Frequency_Standard.JPG); Deep Space Atomic Clock —
-    NASA/JPL-Caltech (https://images.nasa.gov/details/PIA24573); cloud chamber tracks — Cloudylabs, CC BY-SA 3.0, via
-    Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Nuclear_particle_in_a_diffusion_cloud_chamber.png).
-  - Figures and questions: 2016 Higher Physics Section 2, Q4; 2021 Higher Physics Paper 1, Q10; 2023 Higher Physics
-    Paper 1, Q7; 2024 Higher Physics Paper 1, Q7; 2025 Higher Physics Paper 2, Q4; the 2025 course report. The
-    Higher Physics course specification v4.1 (September 2026), p.8–9, is quoted. © Qualifications Scotland (SQA),
-    reproduced for educational use.
-- **Higher Physics *Special relativity 3: Length contraction and the exam*** (added 11 November 2026) — the lesson
-  slide deck `classes/higher/slides/h-odu5-3-length-contraction.pdf` and its `-answers.html` page. Each item is
-  credited on the deck's Credits slide. The spaceship, muon, atmosphere and cosmic-ray shower drawings (and their
-  animations) are by R Stewart.
-  - Photo: classroom cosmic-ray (muon) detector — CusterDome, CC0, via Wikimedia Commons
-    (https://commons.wikimedia.org/wiki/File:Notre_Dame_QuarkNet_Center_classroom_cosmic_ray_detector_setup.jpg).
-  - Figures and questions: 2019 Higher Physics Paper 1, Q8; 2022 Higher Physics Paper 2, Q6; 2023 Higher Physics
-    Paper 2, Q4; 2025 Higher Physics Paper 1, Q8; 2026 Higher Physics Paper 1, Q8; Specimen Higher Physics Paper 1,
-    Q9; Specimen Higher Physics Paper 2, Q4. The Higher Physics course specification v4.1 (September 2026), p.8–9, is
-    quoted. © Qualifications Scotland (SQA), reproduced for educational use.
-- **Higher Physics *Expanding universe 1: The Doppler effect*** (added 20 November 2026) — the lesson slide deck
-  `classes/higher/slides/h-odu6-1-doppler-effect.pdf` and its `-answers.html` page. Each item is credited on the deck's
-  Credits slide. The wavefront, pitch-graph, sign and light-shift drawings (and the wavefront animation) are by R
-  Stewart.
-  - Third-party content in SQA items: Photo in 2017 Higher Physics Section 2, Q1: KieferPix/shutterstock.com (the
-    paper's own acknowledgement).
-  - Figures and questions: 2015 Higher Physics Section 1, Q8; 2016 Higher Physics Section 1, Q6; 2017 Higher Physics
-    Section 2, Q1; 2019 Higher Physics Paper 2, Q5; 2022 Higher Physics Paper 1, Q9; 2022 Higher Physics Paper 2,
-    Q5; 2023 Higher Physics Paper 2, Q5; 2024 Higher Physics Paper 2, Q1; 2025 Higher Physics Paper 2, Q2; 2026
-    Higher Physics Paper 1, Q9; Specimen Higher Physics Section 1, Q8. The Higher Physics course specification v4.1
-    (September 2026), p.9, is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
-- **Higher Physics *Expanding universe 2: Redshift and Hubble's law*** (added 20 November 2026) — the lesson slide
-  deck `classes/higher/slides/h-odu6-2-redshift-hubbles-law.pdf` and its `-answers.html` page. Each item is credited on
-  the deck's Credits slide. The spectrum, expansion, Hubble graph and washers drawings are by R Stewart.
-  - Figures and questions: 2016 Higher Physics Section 2, Q5; 2017 Higher Physics Section 1, Q5; 2018 Higher Physics
-    Section 2, Q5; 2018 Higher Physics Section 2, Q10; 2019 Higher Physics Paper 1, Q9; 2021 Higher Physics Paper 1,
-    Q11; 2024 Higher Physics Paper 2, Q5; 2026 Higher Physics Paper 2, Q3; Specimen Higher Physics Paper 2, Q5. The
-    Higher Physics course specification v4.1 (September 2026), p.9, is quoted. © Qualifications Scotland (SQA),
-    reproduced for educational use.
-- **Higher Physics *Expanding universe 3: Dark matter and dark energy*** (added 20 November 2026) — the lesson slide
-  deck `classes/higher/slides/h-odu6-3-dark-matter-dark-energy.pdf` and its `-answers.html` page. Each item is credited
-  on the deck's Credits slide. The galaxy-orbit, rotation-curve and expansion-rate drawings are by R Stewart.
-  - Figures and questions: 2017 Higher Physics Section 1, Q6; 2017 Higher Physics Section 2, Q5; 2018 Higher Physics
-    Section 2, Q5; 2019 Higher Physics Paper 1, Q10; 2021 Higher Physics Paper 1, Q12; 2022 Higher Physics Paper 1,
-    Q8; 2023 Higher Physics Paper 2, Q10; 2025 Higher Physics Paper 2, Q10; 2026 Higher Physics Paper 1, Q10. The
-    Higher Physics course specification v4.1 (September 2026), p.10, is quoted. © Qualifications Scotland (SQA),
-    reproduced for educational use.
-- **Higher Physics *Expanding universe 4: Stellar temperature and the Big Bang*** (added 20 November 2026) — the
-  lesson slide deck `classes/higher/slides/h-odu6-4-stellar-temperature-big-bang.pdf` and its `-answers.html` page.
-  Each item is credited on the deck's Credits slide. The black-body, star-colour, CMB, Olbers' paradox and hydrogen-
-  helium drawings are by R Stewart.
-  - Third-party content in SQA items: Images in 2021 Higher Physics Paper 2, Q4: Pixabay, Creative Commons; lyrics
-    in 2023 Higher Physics Paper 2, Q6: 'The History of Everything' by Ed Robertson and Steven Page (the papers' own
-    acknowledgements).
-  - Figures and questions: 2015 Higher Physics Section 2, Q5; 2016 Higher Physics Section 1, Q7; 2017 Higher Physics
-    Section 1, Q7; 2018 Higher Physics Section 2, Q5; 2019 Higher Physics Paper 2, Q6; 2021 Higher Physics Paper 2,
-    Q4; 2023 Higher Physics Paper 1, Q9; 2023 Higher Physics Paper 2, Q6; 2024 Higher Physics Paper 1, Q9; 2024
-    Higher Physics Paper 2, Q5; 2025 Higher Physics Paper 1, Q9; 2025 Higher Physics Paper 2, Q5; Specimen Higher
-    Physics Paper 1, Q11. The Higher Physics course specification v4.1 (September 2026), p.10, is quoted. ©
-    Qualifications Scotland (SQA), reproduced for educational use.
-- **Higher Physics *PW 1: Irradiance and the inverse square law*** (added 1 December 2026) — the lesson slide deck
-  `classes/higher/slides/h-pw1-irradiance-inverse-square-law.pdf` and its `-answers.html` page. Each item is credited on
-  the deck's Credits slide. The area, apparatus, point-source-and-laser, solar panel and graph drawings are by R Stewart.
-  - Figures and questions: 2015 Higher Physics Section 2, Q8; 2023 Higher Physics Paper 2, Q8; 2025 Higher Physics
-    Paper 1, Q13; 2025 Higher Physics Paper 2, Q7; 2026 Higher Physics Paper 1, Q15. The Higher Physics course
-    specification v4.1 (September 2026), pp.12–13, is quoted. © Qualifications Scotland (SQA), reproduced for
-    educational use.
-- **Higher Physics *PW 2: Refraction of light*** (added 6 December 2026) — the lesson slide deck
-  `classes/higher/slides/h-pw2-refraction-of-light.pdf` and its `-answers.html` page. Each item is credited on the deck's
-  Credits slide. The boundary, glass-to-air, experiment, critical-angle, optical-fibre and prism drawings are by R Stewart.
-  - Figures and questions: 2019 Higher Physics Paper 2, Q11; 2021 Higher Physics Paper 2, Q12; 2023 Higher Physics Paper 2, Q11; 2024 Higher Physics Paper 1, Q17 and Paper 2, Q12; 2025 Higher Physics Paper 1, Q17; 2026 Higher Physics Paper 2, Q10. The Higher Physics course specification v4.1 (September 2026), p.14, is quoted.
-    © Qualifications Scotland (SQA), reproduced for educational use.
-- **Higher Physics *PW 3: Interference*** (added 13 December 2026) — the lesson slide deck
-  `classes/higher/slides/h-pw3-interference.pdf` and its `-answers.html` page. Each item is credited on the deck's
-  Credits slide. The wave, path-difference, loudspeaker, microwave, grating, lines-per-mm, white-light and experiment drawings are by R Stewart; the prism drawing is from PW 2.
-  - Figures and questions: 2019 Higher Physics Paper 2, Q10; 2021 Higher Physics Paper 2, Q5 (image of merging neutron stars in the paper: Andrey VP/shutterstock.com); 2022 Higher Physics Paper 2, Q10; 2023 Higher Physics Paper 1, Q15; 2024 Higher Physics Paper 2, Q10; 2025 Higher Physics Paper 1, Q16 and Paper 2, Q9; 2026 Higher Physics Paper 2, Q8. The Higher Physics course specification v4.1 (September 2026), p.13, is quoted.
-    © Qualifications Scotland (SQA), reproduced for educational use.
-- **S3 Physics *Space L6: Forces on Rockets*** (added 10 November 2026) — the lesson slide deck
-  `classes/s3-n5-physics/slides/l6-forces-on-rockets.pdf` and its answers page (`-answers.html`). Each item is credited on
-  the deck's Credits slide. The force-arrow and rocket drawings are by R Stewart.
-  - Photos: the Artemis II launch (2026) — NASA/Michael DeMocker; an RS-25 engine on a test stand — NASA.
-  - Figures and questions: N5 Physics 2014 Section 2 Q12; 2023 Section 1 Q8 and Section 2 Q4; 2024 Section 1 Q3
-    and Section 2 Q4(c); 2025 Section 2 Q2(a) and Q4(b)(i); 2026 Section 2 Q4(b); the specimen question paper and marking instructions;
-    the 2023–2025 course reports. The N5 Physics course specification v5.1 (September 2026), pp.6 and 8, is quoted.
-    © Qualifications Scotland (SQA), reproduced for educational use. Photo in the 2025 paper: Hasbul Aerial
-    Stock/Shutterstock; in the 2026 paper: Nerthuz/shutterstock.com. The Moon (2023 Q4) — NASA, Apollo 15.
-- **S3 Physics *Space L9: Light Years*** (added 20 November 2026) — the lesson slide deck
-  `classes/s3-n5-physics/slides/l9-light-years.pdf` and its answers page (`-answers.html`). Each item is credited on
-  the deck's Credits slide. The drawings are by R Stewart.
-  - Photos: Proxima Centauri — ESA/Hubble & NASA; the Whirlpool galaxy — NASA/ESA Hubble Space Telescope;
-    the Andromeda galaxy — NASA/JPL/California Institute of Technology.
-  - Figures and questions: N5 Physics 2019 Paper 2 Q4(b); 2022 Paper 2 Q5(a)(i), Q5(b) and Q5(c)(ii) (MI);
-    2023 Section 2 Q5(c); 2024 Section 2 Q6(b)(ii); 2025 Section 1 Q9; 2026 Section 1 Q7; the 2023–2025
-    course reports. The N5 Physics course specification, p.8, is quoted. © Qualifications Scotland (SQA),
-    reproduced for educational use.
-- **S3 Physics *Space L1: The Solar System and Beyond*** (added 1 December 2026) — the lesson slide deck
-  `classes/s3-n5-physics/slides/l1-the-solar-system-and-beyond.pdf` (one file; the lesson has no answers copy).
-  Each item is credited on the deck's Credits slide. The drawings are by R Stewart.
-  - Photos: asteroid Ida and its moon Dactyl — NASA/JPL (Galileo); the Moon — NASA (Apollo 15); Jupiter —
-    NASA/JPL/Space Science Institute; the Sun — NASA/GSFC/Solar Dynamics Observatory; the Whirlpool galaxy —
-    NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA), CC BY 4.0; the Hubble Ultra
-    Deep Field — NASA, ESA, and S. Beckwith (STScI) and the HUDF Team, CC BY 4.0; the planets picture and the
-    video it links to (not in the file since 24 December 2026) — NASA's Scientific Visualization Studio.
-  - Figures and questions: N5 Physics 2022 Section 2 Q5 (figure); 2023 Section 1 Q7. The N5 Physics course
-    specification is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
-- **S3 Physics *Space L7: The Big Bang Theory*, *L8: Spectra* and *L10: Telescopes*** (added 30 November
-  2026) — the lesson slide decks `classes/s3-n5-physics/slides/l7-the-big-bang-theory.pdf`, `l8-spectra.pdf`,
-  `l10-telescopes.pdf` and their answers pages (`-answers.html`). Each item is credited on the deck's Credits slide.
-  The drawings are by R Stewart.
-  - Photos: the Webb deep field (2022) — NASA, ESA, CSA, STScI; the Hubble Ultra Deep Field — NASA/ESA;
-    the Sun's spectrum — N.A. Sharp/KPNO/NOIRLab/NSO/NSF/AURA; the Crab Nebula in X-rays — NASA; the
-    Pillars of Creation — NASA, ESA/Hubble and the Hubble Heritage Team (CC BY 4.0), and NASA, ESA, CSA,
-    STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI) (CC BY 4.0).
-  - Figures and questions: N5 Physics 2015 Paper 1 Q20; 2016 Paper 1 Q20 and Paper 2 Q12(a); 2017 Paper 1
-    Q20; 2018 Paper 1 Q9, Q10 and Q21; 2019, 2021 and 2022 papers (practice-page pointers); 2021 Section 2
-    Q5; 2022 Paper 2 Q5(c)(i); 2023 Section 2 Q5; 2024 Section 1 Q8 and Section 2 Q6; 2025 Section 1 Q9
-    and Q10; the specimen question paper Section 1 Q15; the 2023–2025 marking instructions; Scotland item
-    means from Centre Data. The N5 Physics course specification v5.1, p.8, is quoted. © Qualifications
-    Scotland (SQA), reproduced for educational use. Photos in the papers: 2021 Q5 drivingcat/shutterstock.com;
-    2022 Q5 ployy/shutterstock.com.
-- **S3 Physics *Radiation*, lessons L1 to L13 and the review** (added 6 January 2027) — the sixteen lesson
-  slide decks `classes/s3-n5-physics/slides/r*.pdf` and `radiation-review.pdf`, with their `-answers.pdf`
-  twins. Each item is credited on the deck's Credits slide. The drawings and the half-life model named in L7
-  are by R Stewart. No screenshots of the model are used on this site.
-  - Dose comparisons (L10): UK Health Security Agency, *Ionising radiation: dose comparisons* (gov.uk).
-    Contains public sector information licensed under the Open Government Licence v3.0.
-  - Figures and questions: N5 Physics 2015 Section 1 Q10 and Q11 and Section 2 Q6(c); 2016 Section 2 Q7(a),
-    Q8(a), Q8(b) and Q13(a); 2017 Section 2 Q6(a), Q6(c), Q7(a) and Q7(c); 2018 Section 1 Q23, Q24 and Q25
-    and Section 2 Q12(a); 2019 Section 1 Q23, Q24 and Q25 and Section 2 Q12(a), Q12(b), Q12(c), Q12(d) and
-    Q13; 2021 Section 1 Q23, Q24 and Q25 and Section 2 Q12(b)(i), Q12(b)(ii), Q13(a), Q13(b) and Q13(c);
-    2022 Section 1 Q22, Q23 and Q25 and Section 2 Q13(a), Q13(b), Q13(c), Q14(a) and Q14(b)(ii); 2023
-    Section 1 Q25 and Section 2 Q9(b), Q11(c)(ii), Q13(a) and Q14(a); 2024 Section 1 Q22, Q23, Q24 and Q25
-    and Section 2 Q14(a), Q14(b)(ii) and Q15(b) and (c); 2025 Section 1 Q23 and Q24 and Section 2 Q14(a),
-    Q14(b)(i), Q14(b)(ii), Q14(c), Q15(a), Q15(b) and Q15(c); 2026 Section 1 Q24 and Q25 and Section 2
-    Q11(a), Q11(b)(i), Q11(b)(ii), Q11(b)(iii) and Q12(b); their marking instructions; the 2023 to 2026
-    course reports; Scotland item mean from Centre Data (2025 Section 2 Q15(b)). The radiation weighting
-    factors are from the 2026 N5 Physics Data Sheet, p.2. The N5 Physics course specification v5.1,
-    pp.13-14, is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
-- **S3 Physics *Electricity 2*, lessons L1 to L8B** (added 13 December 2026, all twelve decks 6 January
-  2027) — the lesson slide decks `classes/s3-n5-physics/slides/e2-l*.pdf` and their `-answers.pdf` twins. Each
-  item is credited on the deck's Credits slide. The drawings are by R Stewart; the class multimeter is the
-  Block 6 Electronics drawing; the breadboards and stripboards are drawn with this site's Stripboard Builder
-  engine.
-  - Kit photographs (L5, L6, L7) and the soldering kit photograph (L8) — © R Stewart.
-  - Simulator named in L3 — NoShockSim V2 by Peter Strain (NoStrainSims), free and open to all. No screenshots
-    are used on this site.
-  - Figures and questions: N5 Physics 2016 Section 1 Q1; 2017 Section 1 Q4; 2018 Section 1 Q13; 2019 Section 1
-    Q9 and Q11; 2021 Section 2 Q6(a) and Q7(b)(i); 2022 Paper 2 Q6(b) and Section 1 Q14; 2023 Section 1 Q11
-    and Q12; 2024 Section 1 Q11 and Section 2 Q7(c) and Q7(d); 2025 Section 1 Q13 and Section 2 Q7(c)(i); 2026
-    Section 1 Q11 and Section 2 Q5(a), Q6(d) and Q8(c); their marking instructions; the 2023 to 2026 course
-    reports; Scotland item means from Centre Data (2023 S1 Q12, 2025 S1 Q13, 2026 S1 Q11). N5 Practical
-    Electronics 2019 Q5(b); 2024 Q1(a), Q5(a) and Q7(c); 2025 Q9(a) and Q9(b)(i); 2026 Q1(a), Q2, Q5(b)(ii)
-    and Q5(b)(iii); the specimen question paper Q6(a), Q7(a) and Q9(a); their marking instructions; the 2024,
-    2025 and 2026 course reports; the Scotland item mean for 2026 Q5(b)(ii). The N5 Physics course
-    specification v5.1, p.9, and the N5 Electronics course specification v3.1, pp.6-7, are quoted. ©
-    Qualifications Scotland (SQA), reproduced for educational use.
+- **National 5 Engineering Science *Practical 4 — The Server-Room Fan*** (added 22 October 2026) —
+  `assets/engineering-science/national-5/04b-programmable-control/practicals/practical-4-server-room-fan.pdf`. The circuit diagrams and
+  flowcharts are drawn by R Stewart; the server-room context is invented. The column headings of the 2026 Assignment worksheets
+  are used. © Qualifications Scotland (SQA), reproduced for educational use.
 - **National 5 Engineering Science *Programmable Control* topic page** (added 11 October 2026; page retired 22 December 2026, files kept) —
   `classes/n5-engineering/programmable-control.html`. The text, programs, flowcharts and wiring drawings are
   by R Stewart (the drawings are cut from the Booklet 4b lesson decks; the breadboards are drawn with the
@@ -1513,71 +1390,6 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     reproduced for educational use.
   - A dimmer switch — Paolomarco, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dimmer_Light_Switch.jpg). Resized.
 
-- **National 5 Engineering Science *Microcontrollers*** (added 8 October 2026) — the lesson slide
-  deck `assets/engineering-science/national-5/04b-programmable-control/slides/l1-microcontrollers.pdf`
-  and its `-answers.html` page. Each item is credited on the deck's Credits slide. The microcontroller
-  wiring diagrams and the street-light circuit are drawn by R Stewart.
-  - Figures and questions: N5 Engineering Science 2023 Q9(d), with marking
-    instruction wording from 2021 Q7(b), 2022 Q14(c), 2023 Q9(d) and 2025 Q8(c) and Q9(b)(c). The
-    N5 Engineering Science course specification v2.0, p.5, is quoted. © Qualifications Scotland
-    (SQA), reproduced for educational use.
-  - Simulator screenshot — NoSyntaxSim V2 by Peter Strain (NoStrainSims), free and open to all.
-  - An Arduino Uno board — JrawX, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Arduino_Uno_board.jpg). Resized to fit.
-  - A washing machine — Fanti Salms, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Front_Load_Washing_Machine.jpg). Resized to fit.
-  - A ticket machine — Infrastorian, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Plandome_LIRR_Station_Ticket_Vending_Machine,_July_3,_2026.jpg). Resized to fit.
-  - A packing line conveyor — SimónK, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:American_boxes.jpg). Resized to fit.
-  - Automatic bus doors — Leif Jørgensen, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Interior_of_autonomous_bus_in_Nordhavn_04.jpg). Resized to fit.
-  - A smart light bulb — Danielrosehill, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Zigbee_E27_Bulb.jpg). Resized to fit.
-
-- **National 5 Engineering Science *Flowcharts*** (added 8 October 2026) — the lesson slide deck
-  `assets/engineering-science/national-5/04b-programmable-control/slides/l2-flowcharts.pdf` and its
-  `-answers.html` page. Each item is credited on the deck's Credits slide. The flowcharts are drawn
-  by R Stewart; the booklet pages shown are R Stewart's Booklet 4b.
-  - The flowchart symbols table from the N4/N5 Engineering Science Data Booklet, p.6; figures and
-    questions from N5 Engineering Science 2022 Q9 and 2024 Q11; marking instruction wording from
-    2021 Q13(b), 2022 Q9(a), 2023 Q8(a) and 2024 Q11(b). The course specification
-    v2.0, p.5, is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
-  - Simulator screenshot — NoSyntaxSim V2 by Peter Strain (NoStrainSims), free and open to all.
-  - An Arduino Uno board — JrawX, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Arduino_Uno_board.jpg). Resized to fit.
-- **National 5 Engineering Science *Reading Programs*** (added 8 October 2026; split into L3a and L3b
-  22 October 2026) — the lesson slide deck
-  `assets/engineering-science/national-5/04b-programmable-control/slides/l3a-reading-programs.pdf` and its
-  `-answers.html` page. Each item is credited on the deck's Credits slide. The program listings and
-  flowcharts are drawn by R Stewart; the booklet pages shown are R Stewart's Booklet 4b.
-  - Figures and questions from N5 Engineering Science 2022 Q9(b)(c), 2023 Q9(c) and 2025 Q2, with
-    marking instructions for all three. The course specification v2.0, p.5, is quoted.
-    © Qualifications Scotland (SQA), reproduced for educational use.
-  - Simulator screenshots — NoSyntaxSim V2 by Peter Strain (NoStrainSims), free and open to all.
-- **National 5 Engineering Science *Writing Arduino C++*** (added 22 October 2026) — the lesson slide deck
-  `assets/engineering-science/national-5/04b-programmable-control/slides/l3b-writing-arduino-cpp.pdf` and its
-  `-answers.html` page. Each item is credited on the deck's Credits slide. The program listings and
-  flowcharts are drawn by R Stewart; the booklet pages shown are R Stewart's Booklet 4b.
-  - The course specification v2.0, p.5, is quoted. © Qualifications Scotland (SQA), reproduced for
-    educational use.
-  - Simulator screenshots — NoSyntaxSim V2 by Peter Strain (NoStrainSims), free and open to all.
-- **National 5 Engineering Science *Build, Test and Fix*** (added 9 October 2026) — the lesson slide deck
-  `assets/engineering-science/national-5/04b-programmable-control/slides/l4-build-test-and-fix.pdf` and its
-  `-answers.html` page. Each item is credited on the deck's Credits slide. The flowcharts, wiring drawings
-  and breadboard drawings are by R Stewart (the breadboards from the site's Stripboard Builder engine);
-  the code and booklet pages shown are R Stewart's Booklet 4b.
-  - The course specification v2.0, pp.5 and 9, is quoted. © Qualifications Scotland (SQA), reproduced
-    for educational use.
-  - Simulator screenshots — NoSyntaxSim V2 by Peter Strain (NoStrainSims), free and open to all.
-  - An Arduino Uno board — JrawX, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Arduino_Uno_board.jpg). Resized to fit.
-  - An Arduino Uno board — JrawX, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Arduino_Uno_board.jpg). Resized to fit.
-- **National 5 Engineering Science *Assignment Practice* and *Practical 4 — The Server-Room Fan*** (added 22
-  October 2026) — the lesson slide deck
-  `assets/engineering-science/national-5/04b-programmable-control/slides/l5-assignment-practice.pdf`, its
-  `-answers.html` page, and the practical sheet `.../practicals/practical-4-server-room-fan.pdf`. Each item is
-  credited on the deck's Credits slide. The circuit diagrams, flowcharts, sub-system diagrams and the
-  hard-copy page are drawn by R Stewart; the arcade and server-room contexts are invented.
-  - The marks and marking points of the N5 Engineering Science Assignment marking instructions 2024 and
-    2025, Task 2, and the column headings of the 2026 Assignment worksheets, are summarised. No brief text
-    or figures are reproduced. © Qualifications Scotland (SQA), reproduced for educational use.
-  - The course specification v2.0, p.5, is quoted. © Qualifications Scotland (SQA), reproduced for
-    educational use.
-  - An Arduino Uno board — JrawX, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Arduino_Uno_board.jpg). Resized to fit.
-
 - **National 5 Engineering Science *Programmable Control — past paper questions and marking instructions*** (added 27
   October 2026) — `assets/engineering-science/national-5/04b-programmable-control/past-papers/programmable-control-past-papers.pdf`.
   Every item is credited on the booklet's Sources and credits page. The cover mark is drawn by R Stewart.
@@ -1595,61 +1407,6 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     2012 Revised Higher Q23(b)(c), Q24; 2013 Revised Higher Q6, Q22(a)(b)(c)(d); 2014 Revised Higher Q3, Q22; 2015 Section 2 Q2; 2016 Section 1 Q4 and Section 2 Q3; 2017 Section 2 Q2; 2018 Section 2 Q3(a)(b)(c); 2019 Paper 1 Q6 and Paper 2 Q1(b); 2020 Paper 1 Q7 and Paper 2 Q3; 2022 Paper 2 Q3(a)(b)(c); 2023 Paper 1 Q3 and Paper 2 Q3; 2024 Paper 1 Q6 and Paper 2 Q1(b)(ii), Q4(b)(ii); 2025 Paper 1 Q6, Q7 and Paper 2 Q2(a)(b)(c); 2026 Paper 1 Q4, Q5, Q6; specimen paper Paper 1 Q5 and Paper 2 Q2(a). © Qualifications Scotland (SQA), reproduced for educational use.
   - The 2015 to 2022 pages are taken from "Higher Physics Past Papers (September 2026 Update)", the past paper finder made by Mr Davie and updated by Mr White, shared freely by its authors.
 
-- **National 5 Engineering Science *Logic and Digital Control*, Lessons 1–5** (added 4 November
-  2026) — the lesson slide decks in `assets/engineering-science/national-5/04a-logic-and-digital-control/slides/`
-  (`L1-digital-signals-and-logic-states`, `L2-and-or-and-not-gates`, `L3-truth-tables-for-combinations`, `L4-boolean-expressions`,
-  `L5-designing-logic-for-engineering-problems`; L4 and L5 added 4 November 2026),
-  each with its `-answers.html` page. Each item is credited on the deck's Credits slide. The gate symbols,
-  logic diagrams, circuits and the logic board (drawn from the UKESF / University of Southampton Logic
-  and Arithmetic kit teacher guide) are drawn by R Stewart.
-  - Figures and questions: N5 Engineering Science 2024 Section 1 Q1, 2025 Section 2 Q11(c), 2026 Section 1
-    Q5, 2023 Section 1 Q3 and 2023 Section 2 Q12(g), with their marking instructions. The N5 Engineering Science course specification v2.0, p.5, is quoted.
-    © Qualifications Scotland (SQA), reproduced for educational use.
-  - A dimmer switch — Paolomarco, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dimmer_Light_Switch.jpg). Resized to fit.
-  - A washing machine — Fanti Salms, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Front_Load_Washing_Machine.jpg). Resized to fit.
-
-- **National 5 Engineering Science *Pneumatics*, Lesson Pn1** (added 6 November 2026) — the lesson slide
-  deck `assets/engineering-science/national-5/06-pneumatics/slides/pn1-pneumatic-systems-and-air-types.pdf`
-  with its `-answers.html` page. Each item is credited on the deck's Credits slide. The pneumatic symbols,
-  system diagram and CP2080 kit drawings are drawn by R Stewart.
-  - Figures and questions: N5 Engineering Science 2026 Section 1 Q1 and the 2026 Section 2 Q14 figure, with
-    their marking instructions. The starter (updated 11 November 2026) is a QR link to the 2026 question paper
-    (Q2, Q14(d)) and its marking instructions; nothing is reproduced. The 2019 Section 1 Q3 marking instructions and
-    the 2025 (assignment Task 5a) and 2026 (Question 1) course reports are quoted on the What Candidates Get Wrong
-    slide. The N5 Engineering Science course specification v2.0, p.6, is quoted.
-    © Qualifications Scotland (SQA), reproduced for educational use.
-  - Bus emergency door release — ZidaneHartono, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:BPSWA_Leyland_Panther_PSUR1A-1R_(Howard_Porter)_1BPS988-Emergency_Door_Release.jpg). Resized to fit.
-  - An automated assembly machine — Wikimachinespeciale, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Assemblage_automatis%C3%A9_valves_m%C3%A9dicales_-_ASM_2012.jpg). Resized to fit.
-  - Air impact wrenches — Fumikas Sagisavas, CC0, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Wind_cannon_~_Impact_wrenches.jpg). Resized to fit.
-
-- **National 5 Engineering Science *Pneumatics*, Lesson Pn2** (added 10 November 2026) — the lesson slide
-  deck `assets/engineering-science/national-5/06-pneumatics/slides/pn2-single-acting-cylinder-and-3-2-valve.pdf`
-  with its `-answers.html` page. Each item is credited on the deck's Credits slides. The pneumatic symbols,
-  circuits and CP2080 kit drawings are drawn by R Stewart; Booklet 6 page images are R Stewart's own.
-  - Figures and questions: N5 Engineering Science 2019 Section 1 Q3, 2021 Section 1 Q3 and 2026 Section 2 Q14 (parts (a)(ii) and (c)) as starters and exam items, 2018 Section 2 Q15(d) and 2024 Section 1 Q3 (the Build It clamp), with their marking instructions; the 2018 Section 1 Q7 marking instructions and the 2025 and 2026 course reports are quoted on the What Candidates Get Wrong slides. The N5 Engineering Science course specification v2.0, p.6, is quoted.
-    © Qualifications Scotland (SQA), reproduced for educational use.
-  - A pneumatic cylinder in a machine — Mixabest, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pneumatic_cylinder_2172.jpg). Resized to fit.
-- **National 5 Engineering Science *Pneumatics*, Lesson Pn3** (added 10 November 2026) — the lesson slide
-  deck `assets/engineering-science/national-5/06-pneumatics/slides/pn3-double-acting-cylinder-5-2-valve-and-pilot-air.pdf`
-  with its `-answers.html` page. Each item is credited on the deck's Credits slides. The pneumatic symbols,
-  circuits and CP2080 kit drawings are drawn by R Stewart; Booklet 6 page images are R Stewart's own.
-  - Figures and questions: N5 Engineering Science 2018 Section 1 Q7, 2024 Section 1 Q1(a) and 2024 Section 2 Q15(d) as starters, 2015 Section 1 Q6 and 2017 Section 2 Q11(a) as exam items, with their marking instructions; the 2022 Section 2 Q15(a) marking instructions and the 2024, 2025 and 2026 course reports are quoted on the What Candidates Get Wrong slides. The N5 Engineering Science course specification v2.0, p.6, is quoted.
-    © Qualifications Scotland (SQA), reproduced for educational use.
-  - A power hacksaw sawing metal — Korrupt, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Metallsaege.jpg). Resized to fit.
-
-- **National 5 Engineering Science *Pneumatics*, Lesson Pn4** (added 10 November 2026) — the lesson slide
-  deck `assets/engineering-science/national-5/06-pneumatics/slides/pn4-controlling-speed-restrictors.pdf`
-  with its `-answers.html` page. Each item is credited on the deck's Credits slides. The pneumatic symbols,
-  circuits and CP2080 kit drawings are drawn by R Stewart; Booklet 6 page images are R Stewart's own.
-  - Figures and questions: N5 Engineering Science 2019 Section 2 Q10(a) and 2023 Section 1 Q6(a) as starters, 2016 Section 2 Q12(b) and 2024 Section 2 Q15(c) as exam items, with their marking instructions; the 2023 and 2025 course reports; the 2019 Section 2 Q10(c) marking instructions —
-    © Qualifications Scotland (SQA), reproduced for educational use.
-  - A train door open button (1996 Stock) — Oxyman, [CC BY 2.5](https://creativecommons.org/licenses/by/2.5), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Open_door_button_1996_Stock.jpg). Resized to fit.
-- **National 5 Engineering Science *Pneumatics*, Lessons Pn5 and Pn6** (added 11 November 2026) — the lesson slide
-  decks `assets/engineering-science/national-5/06-pneumatics/slides/pn5-time-delays-the-reservoir.pdf` and
-  `pn6-and-and-or-control.pdf`, each with its `-answers.html` page. Each item is credited on the deck's Credits slides.
-  The pneumatic symbols, circuits and CP2080 kit drawings are drawn by R Stewart; Booklet 6 page images are R Stewart's own.
-  - Figures and questions, Pn5: N5 Engineering Science 2019 Section 2 Q10(c), 2025 Section 1 Q2(a) and 2026 Section 1 Q5 as starters, 2014 Section 2 Q12(a), 2016 Section 2 Q12(a) and 2018 Section 2 Q15(c) as exam items, with their marking instructions; the 2023 course report and the 2017 Section 2 Q11(b) and 2017 Specimen Section 2 Q16(a) marking instructions. Pn6: 2017 Section 2 Q11(b) and 2023 Section 1 Q3 as starters, 2025 Section 2 Q8(a), 2016 Section 1 Q4(a), 2022 Section 2 Q15(a) and 2019 Section 2 Q10(b) as exam items, with their marking instructions; the 2025 and 2026 course reports and the 2017 Section 1 Q6 marking instructions. The N5 Engineering Science course specification v2.0, p.6, is quoted in both.
-    © Qualifications Scotland (SQA), reproduced for educational use.
 - **N5 Engineering Science *Review Questions* for Booklets 5, 7a and 7b** (added 6 November 2026) —
   eleven PDFs, one per booklet lesson: `assets/engineering-science/national-5/05-mechanisms-and-drive-systems/review-questions/`
   (`d1-` to `d5-review-questions.pdf`) and `assets/engineering-science/national-5/07-structures-and-materials/review-questions/`
@@ -1664,8 +1421,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   - Advanced Higher Physics: Polarisation (`classes/adv/quanta-waves/polarisation.html`), Simple harmonic
     motion (`classes/adv/quanta-waves/simple-harmonic-motion.html`) and General relativity
     (`classes/adv/rotational-astrophysics/general-relativity.html`). Notes and diagrams © R Stewart.
-    Past-paper questions and marking instructions © Qualifications Scotland (SQA). The General relativity
-    slides name Institute of Physics Scotland and Perimeter Institute as authors of material used in class.
+    Past-paper questions and marking instructions © Qualifications Scotland (SQA).
   - Higher Physics Electricity: Monitoring and measuring AC
     (`classes/higher/electricity/monitoring-measuring-ac.html`), Current, p.d., power and resistance
     (`classes/higher/electricity/current-pd-power-resistance.html`), Electrical sources and internal

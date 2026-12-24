@@ -20,6 +20,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 LETTERS = "ABCDE"
+# old deck address -> notes page, written by ../notes/build.py: a page whose deck is in it links to the notes
+NOTES = json.loads((REPO / "_data" / "notes-pages.json").read_text(encoding="utf-8"))
 
 # Course chrome. A page's JSON may carry "course": {...}; Higher is the default, so the Higher
 # pages are unchanged. AH added 23 Nov 2026 (j 3.1b Magnetic Fields).
@@ -85,6 +87,11 @@ def order(items, by_difficulty=False):
     return rated + rest
 
 
+def easy_first(d):
+    """S3 Engineering (24 Dec 2026): "easy_first": true puts each lesson's unrated items in easy-to-hard order."""
+    return bool(d.get("easy_first"))
+
+
 def esc(s):
     return html.escape(s, quote=True)
 
@@ -112,6 +119,8 @@ def img(d, cls="pp-img"):
 
 
 def chip(item):
+    if str(item.get("lead") or "").startswith("Level Up"):    # past the S3 course: a "Core" chip beside it misleads
+        return ""
     if item.get("parts"):
         rated = [p for p in item["parts"] if p.get("facility") is not None]
         if not rated:
@@ -217,12 +226,23 @@ def plural(n, word):
     return f"{n} {word}{'' if n == 1 else 's'}"
 
 
+def slides_link(x):
+    """(href and attributes, pill label, intro note) for a lesson's slides, or its notes page once it has one."""
+    v = x["slides"]
+    if v["href"] in NOTES:
+        name = re.sub(r"^Class slides, (.*?)\. PDF.*$", r"\1", v["aria"])
+        return (f'href="{NOTES[v["href"]]}" aria-label="Lesson notes, {esc(name)}"',
+                v.get("label", x["code"] + " slides (PDF)").replace(" slides (PDF)", " notes"), "notes only")
+    return (f'href="{v["href"]}" target="_blank" rel="noopener" aria-label="{esc(v["aria"])}"',
+            v.get("label", x["code"] + " slides (PDF)"), "slides only (PDF)")
+
+
 def lesson_intro(d):
     """Key area pages (N5 Engineering pare-back, 22 Dec 2026; rule 106): "lessons" in place of "paper2", one
     section per booklet lesson with its own id, so a later split by lesson is a cut. The intro is the way in."""
     rows = "".join(
-        f'<li><a href="{x["slides"]["href"]}" target="_blank" rel="noopener" aria-label="{esc(x["slides"]["aria"])}"><b>{x["code"]}</b> <span>{x["title"]}</span></a>'
-        f'<span class="ll-n">slides only (PDF)</span></li>' if not x["paper2"] else   # no exam question on this lesson yet
+        f'<li><a {slides_link(x)[0]}><b>{x["code"]}</b> <span>{x["title"]}</span></a>'
+        f'<span class="ll-n">{slides_link(x)[2]}</span></li>' if not x["paper2"] else   # no exam question on this lesson yet
         f'<li><a href="#{x["id"]}"><b>{x["code"]}</b> <span>{x["title"]}</span></a>'
         f'<span class="ll-n">{plural(len(x["paper2"]), "question")}, {plural(marks_total(x["paper2"]), "mark")}</span></li>'
         for x in d["lessons"])
@@ -236,9 +256,8 @@ def lesson_sections(d):
     out = []
     for k, x in enumerate(x for x in d["lessons"] if x["paper2"]):
         finder = '<a class="backlink" href="#intro"><span aria-hidden="true">↑</span> Find your lesson</a>'
-        pill = (f'<a class="top-pill" href="{x["slides"]["href"]}" target="_blank" rel="noopener" '
-                f'aria-label="{esc(x["slides"]["aria"])}">{x["slides"].get("label", x["code"] + " slides (PDF)")}</a>' if x.get("slides") else "")
-        items = "\n        ".join(p2(i, n) for n, i in enumerate(order(x["paper2"]), 1))
+        pill = f'<a class="top-pill" {slides_link(x)[0]}>{slides_link(x)[1]}</a>' if x.get("slides") else ""
+        items = "\n        ".join(p2(i, n) for n, i in enumerate(order(x["paper2"], easy_first(d)), 1))
         hint = ('\n      <p class="hint">Answer on paper first. Then open the marking and mark your own answer.</p>'
                 if k == 0 else "")
         listing = f'''<div class="pp-list">
@@ -322,12 +341,8 @@ def credit_text(d, cred):
 
 
 def answers_href(d):
-    """The answers copy is <name>-answers.pdf beside the plain file, or a web page once the deck is in deck-answers/."""
-    return d["deck"]["href"][:-4] + ("-answers.html" if answers_page(d) else "-answers.pdf")
-
-
-def answers_page(d):
-    return (HERE.parent / "deck-answers" / "src" / (Path(d["deck"]["href"]).stem + ".json")).exists()
+    """DECK-RULES 29a: the answers copy is <name>-answers.pdf beside the plain file."""
+    return d["deck"]["href"][:-4] + "-answers.pdf"
 
 
 def label_2021(items):
@@ -351,7 +366,7 @@ def page(d):
     on = audit(d, c)
     p2_title = d.get("p2_title", c["p2_title"])
     warm, mcs = order(d.get("warmup_mc", []), on), order(d.get("mc", []), on)
-    p2s = [i for x in by_lesson for i in order(x["paper2"], on)] if by_lesson else order(d["paper2"], on)
+    p2s = [i for x in by_lesson for i in order(x["paper2"], on or easy_first(d))] if by_lesson else order(d["paper2"], on)
     warm_p2 = order(d.get("warmup_p2", []), on)
     if on:
         warm, mcs, p2s, warm_p2 = map(label_2021, (warm, mcs, p2s, warm_p2))
@@ -393,14 +408,18 @@ def page(d):
     title_plain = strip_tags(d["title"])
     # a lesson with no slides on the site has no deck pills; answers: false = no answers copy (S3 Space L1)
     deck_pills = (f'<a class="top-pill" href="{d["deck"]["href"]}" target="_blank" rel="noopener" aria-label="{esc(d["deck"]["aria"])}">{d["deck"]["label"]}</a>' if d.get("deck") else "")
-    if d.get("deck") and d["deck"].get("answers", True) and answers_page(d):
-        deck_pills += (f'\n        <a class="top-pill" href="{answers_href(d)}" aria-label="{esc(d["deck"]["aria"].replace(". PDF, opens in a new tab", ", answers"))}">{d["deck"]["label"].replace(" slides (PDF)", " answers").replace("Slides (PDF)", "Slides: answers")}</a>')
+    notes = NOTES.get(d["deck"]["href"]) if d.get("deck") else None
+    if notes:
+        name = d["deck"]["label"].replace(" (PDF)", "").replace("slides", "notes").replace("Slides", "Notes")
+        deck_pills = f'<a class="top-pill" href="{notes}">{name}</a>'
     elif d.get("deck") and d["deck"].get("answers", True):
         deck_pills += (f'\n        <a class="top-pill" href="{answers_href(d)}" target="_blank" rel="noopener" aria-label="{esc(d["deck"]["aria"].replace(". PDF", ", with answers. PDF"))}">{d["deck"]["label"].replace(" (PDF)", " with answers (PDF)")}</a>')
+    if d.get("notes") and not d.get("deck"):   # a notes page that never had a deck
+        deck_pills = f'<a class="top-pill" href="{d["notes"]["href"]}">{esc(d["notes"]["label"])}</a>'
     examples = "".join(
         f'\n        <a class="top-pill" href="{d["deck"]["href"]}#page={x["slide"]}" target="_blank" rel="noopener" '
         f'aria-label="Worked example, {esc(x["ref"])}, slide {x["slide"]}. PDF, opens in a new tab">Worked example: slide {x["slide"]}</a>'
-        for x in d.get("examples", []))
+        for x in ([] if notes else d.get("examples", [])))
     first = first_line(d, n_mc, p2s, p2_title) if on else ""
     cloze_hint = '\n        <p class="hint">Choose a word for each gap. Then press Check.</p>' if on else ""
     descr = f'\ndescription: {json.dumps(d["description"], ensure_ascii=False)}' if on else ""

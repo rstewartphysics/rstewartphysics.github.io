@@ -2,15 +2,14 @@
 
 Every course's `classes/<course>/slides.html` lists its decks as `.deck-card`s. **Holds at every
 level of every subject** — Physics (S3, N5, Higher, Advanced Higher), Electronics, Engineering
-Science (S3, N5, Higher) — and on any slides index built later. The deck-side steps are in the
-`deck-ship` skill; cite it, don't restate it.
+Science (S3, N5, Higher) — and on any slides index built later. The deck-side rule this serves is
+`~/claude-work/_deckkit/DECK-RULES.md` rules 29 and 29a; cite those, don't restate them.
 
 **A deck with one PDF** stays as it is: the whole `<a class="deck-card">` is the link, icon + name
 + meta + a trailing `.go` arrow.
 
-**A deck with an answers page** (teacher, 24 December 2026: one PDF per deck, and its answers on a
-generated web page, `tools/generators/deck-answers`; no `-answers.pdf` is published) is **one card
-carrying two named pills**:
+**A deck published as a PAIR** — a deck whose rounds carry answer pills ships two PDFs (rule 29a) —
+is **one card carrying two named pills**:
 
 ```html
 <div class="deck-card has-answers">
@@ -21,8 +20,8 @@ carrying two named pills**:
     <span class="deck-pills">
       <a class="deck-pill" href="…/l2-mass-and-weight.pdf" target="_blank" rel="noopener"
          aria-label="Mass and Weight — notes and questions, PDF, 42 slides. Opens in a new tab">Notes and Questions <span aria-hidden="true">↗</span></a>
-      <a class="deck-pill" href="…/l2-mass-and-weight-answers.html"
-         aria-label="Mass and Weight — answers">Answers</a>
+      <a class="deck-pill" href="…/l2-mass-and-weight-answers.pdf" target="_blank" rel="noopener"
+         aria-label="Mass and Weight — with answers, PDF, 42 slides. Opens in a new tab">With Answers <span aria-hidden="true">↗</span></a>
     </span>
   </span>
 </div>
@@ -32,10 +31,10 @@ carrying two named pills**:
   `<a>` cannot be nested inside another `<a>`, so a card-wide link forces a stretched `::after`
   overlay and leaves one destination unnamed. Two pills need neither. **Drop the card's `.go`
   arrow** — each pill carries its own.
-- **The words are fixed: "Notes and Questions" then "Answers"**, in that order, on every
+- **The words are fixed: "Notes and Questions" then "With Answers"**, in that order, on every
   course. A pupil who learns the pair on one index reads it on all of them.
-- **The answers page sits beside the PDF** as `<name>-answers.html`. `404.html` sends the old
-  `-answers.pdf` addresses on to it, so links pupils already hold go on working.
+- **The plain filename is the questions version**; the answers copy is `<name>-answers.pdf`. Links
+  pupils already hold go on working.
 - **Both pills stay outline-style, never filled.** A list of filled accent pills is the "the accent
   means nothing" problem from the hub-tiles standard above.
 - **One component, per-subject palettes.** The three rules — `.deck-card.has-answers:hover,
@@ -50,14 +49,15 @@ carrying two named pills**:
 
 - Each pill ≥44 px tall and winning `elementFromPoint` at its own centre; the two consecutive in
   tab order; no `a a` in the card.
-- The PDF's real page count (`fitz`) equal to the card's `.deck-meta` and to its `aria-label`.
+- Both PDFs' real page counts (`fitz`) equal to each other, to the card's `.deck-meta` and to both
+  `aria-label`s.
 - Both breakpoints and both appearances, in headless Chrome. **For the narrow width, set the
   viewport with the CDP device-metrics override** (or Playwright's `viewport`): `--window-size`
   alone will not render below ~450 px — it lays out wider and crops the screenshot, which looks
   exactly like horizontal overflow.
 
-**Adopted so far:** S3 Physics (Space L2–L10) and Higher (ODU 1), 24 September 2026. The answers
-pages reached every course on 24 December 2026.
+**Adopted so far:** S3 Physics (Space L2–L10) and Higher (ODU 1), 24 September 2026. Every other
+already-published deck gets its pair, and this card, on its next touch.
 
 ---
 
@@ -73,8 +73,8 @@ three pills, **Practice 1 · 2 · 3** (`practice` as a list).
   `src/<course>.json` between the `<!-- lessons:start -->` / `<!-- lessons:end -->` markers. Edit
   the JSON, never the cards. A shipped deck or practice page is a JSON edit plus a re-run.
 - **One card per topic, one row per deck part.** Each row: part number and name (multi-part
-  topics only), "PDF · n slides", then the pills **Slides · Answers · Practice** (teacher's
-  words for this page; they replace "Notes and Questions / Answers" here). Practice shows only
+  topics only), "PDF · n slides", then the pills **Slides · With answers · Practice** (teacher's
+  words for this page; they replace "Notes and Questions / With Answers" here). Practice shows only
   where a practice page exists; no "coming soon" pill.
 - **Row anchors** `#<topic>-<n>` (`#odu6-2`); a practice page's back link and a deck's
   Independent Practice QR point at its row.

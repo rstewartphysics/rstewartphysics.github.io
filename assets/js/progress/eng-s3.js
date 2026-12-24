@@ -30,7 +30,25 @@
       cond: "Reach the Look back step of the Lesson 1 practical" },
     { id: "eng-pneu-l2", name: "Pneumatics L2 Port Patrol: 4 out of 5 or more", emoji: "📐", section: "S3 Engineering",
       href: "/classes/s3-engineering/pneumatics/lesson-2.html",
-      cond: "Score 4 out of 5 in Port Patrol on Pneumatics Lesson 2" }
+      cond: "Score 4 out of 5 in Port Patrol on Pneumatics Lesson 2" },
+    { id: "eng-s3-contexts-pr", name: "Contexts and Energy: practice done", emoji: "⚡", section: "S3 Engineering", unlock: "page",
+      href: "/classes/s3-engineering/contexts-and-energy-practice.html",
+      cond: "Finish the gap-fill on Contexts and Energy practice" },
+    { id: "eng-s3-pneu-pr", name: "Pneumatics: practice done", emoji: "🎯", section: "S3 Engineering", unlock: "page",
+      href: "/classes/s3-engineering/pneumatics-practice.html",
+      cond: "Finish the gap-fill on Pneumatics practice" },
+    { id: "eng-s3-mech-pr", name: "Mechanisms: practice done", emoji: "⚙️", section: "S3 Engineering", unlock: "page",
+      href: "/classes/s3-engineering/mechanisms-practice.html",
+      cond: "Finish the gap-fill on Mechanisms practice" },
+    { id: "eng-s3-elec-pr", name: "Electronics: practice done", emoji: "💡", section: "S3 Engineering", unlock: "page",
+      href: "/classes/s3-engineering/electronics-practice.html",
+      cond: "Finish the gap-fill on Electronics practice" },
+    { id: "eng-s3-logic-pr", name: "Logic: practice done", emoji: "🔀", section: "S3 Engineering", unlock: "page",
+      href: "/classes/s3-engineering/logic-practice.html",
+      cond: "Finish the gap-fill on Logic practice" },
+    { id: "eng-s3-control-pr", name: "Computer Control: practice done", emoji: "🤖", section: "S3 Engineering", unlock: "page",
+      href: "/classes/s3-engineering/computer-control-practice.html",
+      cond: "Finish the gap-fill on Computer Control practice" }
   ];
 
   var ALL_IDS = TOPIC.map(function (t) { return t.id; });
