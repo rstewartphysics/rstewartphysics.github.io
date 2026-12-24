@@ -394,7 +394,7 @@ def page(d):
     # a lesson with no slides on the site has no deck pills; answers: false = no answers copy (S3 Space L1)
     deck_pills = (f'<a class="top-pill" href="{d["deck"]["href"]}" target="_blank" rel="noopener" aria-label="{esc(d["deck"]["aria"])}">{d["deck"]["label"]}</a>' if d.get("deck") else "")
     if d.get("deck") and d["deck"].get("answers", True) and answers_page(d):
-        deck_pills += (f'\n        <a class="top-pill" href="{answers_href(d)}" aria-label="{esc(d["deck"]["aria"].replace(". PDF, opens in a new tab", ", answers"))}">{d["deck"]["label"].replace(" slides (PDF)", " answers")}</a>')
+        deck_pills += (f'\n        <a class="top-pill" href="{answers_href(d)}" aria-label="{esc(d["deck"]["aria"].replace(". PDF, opens in a new tab", ", answers"))}">{d["deck"]["label"].replace(" slides (PDF)", " answers").replace("Slides (PDF)", "Slides: answers")}</a>')
     elif d.get("deck") and d["deck"].get("answers", True):
         deck_pills += (f'\n        <a class="top-pill" href="{answers_href(d)}" target="_blank" rel="noopener" aria-label="{esc(d["deck"]["aria"].replace(". PDF", ", with answers. PDF"))}">{d["deck"]["label"].replace(" (PDF)", " with answers (PDF)")}</a>')
     examples = "".join(
