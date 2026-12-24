@@ -1338,9 +1338,9 @@
      narrow screen both start folded and open over the board, one at a time.  The choice made on a
      wide screen is remembered in this browser. */
   var dragged = false;
-  var UIKEY = "el-sbd-ui-v1", ui = { pal: true, info: true }, shown = { pal: true, info: true }, wasNarrow = null, beforeAll = null;
+  var UIKEY = "el-sbd-ui-v1", HOWKEY = "el-sbd-how-v1", ui = { pal: true, info: true }, shown = { pal: true, info: true }, wasNarrow = null, beforeAll = null;
   function narrow() { return window.innerWidth < 1100; }
-  function keepUi(k, v) { ui[k] = v; try { localStorage.setItem(UIKEY, JSON.stringify(ui)); } catch (e) { /* private mode: the choice lasts for this visit */ } }
+  function keepUi(k, v) { ui[k] = v; try { localStorage.setItem(UIKEY, JSON.stringify({ pal: ui.pal, info: ui.info, link: ui.link })); } catch (e) { /* private mode: the choice lasts for this visit */ } }
   function paintFolds() {
     ["pal", "info"].forEach(function (k) {
       var b = document.querySelector('.fold[data-fold="' + k + '"]'), nm = k === "pal" ? "Components" : "Details, Checks and Lists";
@@ -1356,6 +1356,7 @@
     paintFolds(); refit(); if (state.model) hint();
   }
   function startFolds() {
+    try { ui.how = localStorage.getItem(HOWKEY) === "1"; } catch (e) { /* private mode: How to use opens on each visit */ }
     try { var u = JSON.parse(localStorage.getItem(UIKEY) || "null"); if (u) { ui.pal = u.pal !== false; ui.info = u.info !== false; if (COLOURS.indexOf(u.link) >= 0) ui.link = state.linkColour = u.link; }
       else if (touch() && window.innerWidth < 1300) ui.info = false;       // a tablet starts with one panel folded, so the holes are big enough for a finger
     } catch (e) { /* keep both open */ }
@@ -1368,13 +1369,13 @@
   function closePop() { if ($("pop").dataset.kind === "rules") return; $("veil").removeAttribute("data-show"); fence(); if (opener) opener.focus(); opener = null; }
   /* While a box is open the page behind it is out of reach, from the keyboard too. */
   function fence() {
-    var on = $("veil").hasAttribute("data-show");
+    var on = $("veil").hasAttribute("data-show") || $("howto").hasAttribute("data-full");
     [].forEach.call(document.querySelectorAll(".top,.main > :not(.veil):not(.howto)"), function (el) { el.inert = on; });
     $("howto").inert = on && !$("howto").hasAttribute("data-show");
   }
   function trap(e) {
     if (e.key !== "Tab" || $("clipbox").open) return;
-    var how = $("howto").hasAttribute("data-show"), box = $("veil").hasAttribute("data-show") ? (how ? $("howto") : $("pop")) : null; if (!box) return;
+    var how = $("howto").hasAttribute("data-show"), box = how && $("howto").hasAttribute("data-full") ? $("howto") : $("veil").hasAttribute("data-show") ? (how ? $("howto") : $("pop")) : null; if (!box) return;
     var all = [].filter.call(box.querySelectorAll("a[href],button,input,select,[tabindex]"), function (x) { return !x.disabled && x.tabIndex >= 0 && x.offsetParent; });
     if (!all.length) { e.preventDefault(); return; }
     var at = document.activeElement, first = all[0], last = all[all.length - 1];
@@ -1600,9 +1601,9 @@
       closePop(); startProject(p);
       if (a === "np-example") { var title = p.title; loadExample(title, true); }
     }
-    else if (a === "rules-how") showHow(true);
-    else if (a === "rules-go") { if (!$("agree").checked) return; $("pop").dataset.kind = ""; if ($("howto").hasAttribute("data-show")) showHow(false); closePop(); toBoard(); }
-    else if (a === "rules-new") { if (!$("agree").checked) return; $("pop").dataset.kind = ""; closePop(); startProject(emptyProject()); toBoard(); }
+    else if (a === "rules-how") showHow(true, !ui.how);
+    else if (a === "rules-go") { if (!$("agree").checked) return; $("pop").dataset.kind = ""; if ($("howto").hasAttribute("data-show")) showHow(false); closePop(); toBoard(); if (!ui.how) showHow(true, true); }
+    else if (a === "rules-new") { if (!$("agree").checked) return; $("pop").dataset.kind = ""; closePop(); startProject(emptyProject()); toBoard(); showHow(true, true); }
     else if (a === "pr-print" || a === "pr-pic") {
       var pn = $("pr-name").value.trim().slice(0, 40);
       if (pn !== (state.proj.name || "")) { state.proj.name = pn; autosave(); tabs(); }
@@ -2061,10 +2062,20 @@
     sheet.addEventListener("blur", overlay);
 
     var howto = $("howto"), hb = $("howtobtn");
-    showHow = function (on) { if (on) howto.setAttribute("data-show", ""); else howto.removeAttribute("data-show"); fence(); hb.setAttribute("aria-expanded", on);
-      (on ? howto.querySelector("button") : $("veil").hasAttribute("data-show") && $("pop").querySelector("[data-p=rules-how]") || hb).focus(); };
+    /* It fills the screen the first time in this browser and for a new pupil, then opens beside the board. */
+    showHow = function (on, full) {
+      full = !!(on && full); var was = howto.hasAttribute("data-full");
+      howto.toggleAttribute("data-show", !!on); howto.toggleAttribute("data-full", full); fence(); hb.setAttribute("aria-expanded", !!on);
+      $("how-size").textContent = full ? "Side panel" : "Full screen";
+      if (full) { howto.scrollTop = 0; ui.how = true; try { localStorage.setItem(HOWKEY, "1"); } catch (e) { /* as above */ } }
+      if (on) $(full ? "how-go" : "how-x").focus();
+      else if ($("veil").hasAttribute("data-show")) $("pop").querySelector("[data-p=rules-how]").focus();
+      else if (was) toBoard(); else hb.focus();
+    };
+    $("how-size").addEventListener("click", function () { showHow(true, !howto.hasAttribute("data-full")); $("how-size").focus(); });
+    $("how-go").addEventListener("click", function () { showHow(false); });
     hb.addEventListener("click", function () { showHow(!howto.hasAttribute("data-show")); });
-    howto.querySelector("header button").addEventListener("click", function () { showHow(false); });
+    $("how-x").addEventListener("click", function () { showHow(false); });
 
     /* The How to use clips.  Nothing is fetched until a clip is picked.  The dialog element keeps the keyboard inside it and gives it back. */
     var cbox = $("clipbox"), cv = $("clip-v");

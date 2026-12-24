@@ -19,7 +19,7 @@ async function profile(keys) {
   if (keys) { const p = await open(); await p.evaluate(k => { localStorage.clear(); for (const [a, b] of Object.entries(k)) localStorage.setItem(a, b); }, keys); await p.close(); }
   return { ctx, open };
 }
-const all = page => page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; });
+const all = page => page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== 'el-sbd-how-v1') o[k] = localStorage.getItem(k); } return o; });
 const store = page => page.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), KEY);
 const hint = page => page.evaluate(() => document.getElementById('hint').innerText.replace(/\s+/g, ' ').trim());
 const pname = page => page.evaluate(() => document.getElementById('pname').textContent);

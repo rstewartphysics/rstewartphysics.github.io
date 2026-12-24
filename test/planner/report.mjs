@@ -215,11 +215,11 @@ async rules() {
   is('W31 Tab stays in the rules box', out, 0); await p.keyboard.press('Escape'); is('W31 Escape does not shut it', await p.locator('#veil').isVisible(), true);
   is('W31 the page behind cannot be used', await p.ev(() => document.querySelector('.top').inert), true);
   await p.ev(() => { document.getElementById('agree').checked = true; window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); }); is('C12 the button follows the tick', await p.ev(() => document.getElementById('rules-go').disabled), false);
-  await p.click('#rules-go'); is('W31 then the page works', await p.ev(() => document.querySelector('.top').inert), false);
+  await p.click('#rules-go'); await p.click('#how-go'); is('W31 then the page works', await p.ev(() => document.querySelector('.top').inert), false);
   for (const [name, btn] of [['My projects', '#projbtn'], ['Save', '#savebtn'], ['Print', '#printbtn'], ['Board', '#boardbtn']]) {
     await p.click(btn); is('C35 ' + name + ' takes the focus', await box(), true); let o = 0; for (let i = 0; i < 30; i++) { await p.keyboard.press('Tab'); if (!await box()) o++; } is('C34 Tab stays in ' + name, o, 0); await p.keyboard.press('Escape'); }
   // C26
-  await p.ev(() => PL.place('Resistor')); await p.hit('C5'); await p.reload(); await p.waitForSelector('body[data-ready]'); await p.check('#agree'); await p.click('#rules-new');
+  await p.ev(() => PL.place('Resistor')); await p.hit('C5'); await p.reload(); await p.waitForSelector('body[data-ready]'); await p.check('#agree'); await p.click('#rules-new'); is('New pupil sees How to use full screen', await p.locator('#howto[data-full]').count(), 1); await p.click('#how-go');
   is('C26 New pupil starts empty and keeps the last project', [(await p.b()).parts.length, (await titles(p)).length], [0, 1]);
   // P27, P14, C23, C33, C37
   is('P27 one h1', await p.ev(() => [...document.querySelectorAll('h1')].map(h => h.textContent)), ['Stripboard Planner']); is('P14 Report opens a new tab', await p.getAttribute('.feedback-btn', 'target'), '_blank');
@@ -233,7 +233,16 @@ async rules() {
     is('C23 Esc closes only the ' + k + ' clip', await p.ev(() => [document.getElementById('clipbox').open, document.getElementById('howto').hasAttribute('data-show'), document.activeElement.dataset.clip]), [false, true, k]);
   }
   await p.emulateMedia({ reducedMotion: 'reduce' }); await p.click('[data-clip=place]'); is('C23 with reduced motion the clip waits for Play', await p.ev(() => new Promise(r => setTimeout(() => r(document.getElementById('clip-v').paused), 300))), true);
-  await p.click('#clip-x'); await p.emulateMedia({ reducedMotion: null }); await p.click('#howto header button');
+  await p.click('#clip-x'); await p.emulateMedia({ reducedMotion: null }); await p.click('#how-x');
+  // How to use fills the screen for a new user, once, and for New pupil
+  const nctx = await p.context().browser().newContext({ viewport: { width: 1180, height: 820 } }), q = await nctx.newPage(), how = () => q.evaluate(() => { const h = document.getElementById('howto'), r = h.getBoundingClientRect(); return [h.hasAttribute('data-show'), r.width === innerWidth && r.height === innerHeight, document.querySelector('.top').inert]; });
+  await q.goto(p.url()); await q.waitForSelector('body[data-ready]'); is('new user: the rules box comes first', await how(), [false, false, true]); await q.check('#agree'); await q.click('#rules-go');
+  is('new user: How to use fills the screen', await how(), [true, true, true]); is('new user: the keyboard starts on Go to my board', await q.evaluate(() => document.activeElement.id), 'how-go');
+  for (let i = 0; i < 30; i++) await q.keyboard.press('Tab'); is('new user: Tab stays in How to use', await q.evaluate(() => !!document.activeElement.closest('#howto')), true);
+  await q.click('#how-size'); is('Side panel puts it beside the board', await how(), [true, false, false]); await q.click('#how-size'); is('Full screen brings it back', await how(), [true, true, true]);
+  await q.click('#how-go'); is('Go to my board closes it', await how(), [false, false, false]); await q.click('#howtobtn'); is('later it opens beside the board', await how(), [true, false, false]); await q.click('#how-x');
+  await q.evaluate(() => PL.place && PL.place('Resistor')); await q.keyboard.press('Escape'); await q.reload(); await q.waitForSelector('body[data-ready]'); await q.check('#agree'); await q.click('#rules-go'); is('second open: straight to the board', await how(), [false, false, false]);
+  await nctx.close();
   await p.keyboard.press('Tab'); await p.focus('#projbtn'); is('C33 the ring on the top bar is white', await p.ev(() => getComputedStyle(document.activeElement).outlineColor), 'rgb(255, 255, 255)');
   await p.addStyleTag({ content: 'html{font-size:200%}' }); is('C37 Check my board stays on the page with larger text', await p.ev(() => { const r = document.getElementById('checkbtn').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), true);
   await ctx.close();

@@ -30,7 +30,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME || '/
 async function record(name) {
   const clip = CLIPS[name], dir = path.join(tmp, name); fs.mkdirSync(dir);
   const page = await browser.newPage({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1.5, colorScheme: 'light' }); page.setDefaultTimeout(8000);
-  await page.goto(url); await page.waitForSelector('body[data-ready]'); await page.check('#agree'); await page.click('#rules-go');
+  await page.goto(url); await page.waitForSelector('body[data-ready]'); await page.check('#agree'); await page.click('#rules-go'); await page.click('#how-go');
   await page.evaluate(([p, b]) => { PL.setProject(p); PL.openBoard(b); PL.fold('info', true); if (document.activeElement) document.activeElement.blur(); }, [clip.start, clip.board || 1]);
   await page.evaluate(() => { const d = document.createElement('div'); d.id = 'clip-pointer'; d.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;pointer-events:none';
     d.innerHTML = '<i style="position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:rgba(255,140,0,.45);border:2px solid #b45309;box-sizing:border-box;opacity:0"></i><svg width="30" height="36" viewBox="0 0 20 24" style="position:absolute;left:0;top:0"><path d="M1 1v18l4.7-4.4L8.7 22l3.4-1.4-3-7.2H16z" fill="#10223a" stroke="#fff" stroke-width="1.6"/></svg>'; document.body.appendChild(d); });
