@@ -1186,8 +1186,8 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     means from Centre Data. The N5 Physics course specification v5.1, p.8, is quoted. © Qualifications
     Scotland (SQA), reproduced for educational use. Photos in the papers: 2021 Q5 drivingcat/shutterstock.com;
     2022 Q5 ployy/shutterstock.com.
-- **S3 Physics *Electricity 2*, lessons L1 to L8B** (added 13 December 2026, all twelve decks 22 December
-  2026) — the lesson slide decks `classes/s3-n5-physics/slides/e2-l*.pdf` and their `-answers.pdf` twins. Each
+- **S3 Physics *Electricity 2*, lessons L1 to L8B** (added 13 December 2026, all twelve decks 6 January
+  2027) — the lesson slide decks `classes/s3-n5-physics/slides/e2-l*.pdf` and their `-answers.pdf` twins. Each
   item is credited on the deck's Credits slide. The drawings are by R Stewart; the class multimeter is the
   Block 6 Electronics drawing; the breadboards and stripboards are drawn with this site's Stripboard Builder
   engine.
