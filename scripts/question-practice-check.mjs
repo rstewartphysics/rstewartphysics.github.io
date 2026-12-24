@@ -164,7 +164,10 @@ async function findChecks(course, data, url, bad, steps) {
   await same(Q, "no filter");
   if (await page.evaluate(() => document.scrollingElement.scrollWidth > innerWidth + 1)) bad("find: the page scrolls sideways");
   for (const sel of ["#qpWords", "#qpTop", "#qpShare", "#qpPrintBtn", ".qp-row"]) await inside(sel, "find a question");
-  await level(".qp-filters", ".qp-list", "find a question");
+  if (await page.isVisible("#qpMoreBody")) bad("find a question: the second row of filters is open before it is asked for");
+  await page.click("#qpMore");
+  if (!(await page.isVisible("#qpMoreBody"))) bad("find a question: More filters does not open the second row");
+  for (const sel of ["#qpSelFrom", "#qpTop", ".qp-row"]) await inside(sel, "find a question, more filters");
 
   /* each filter on its own, from its own control, then together */
   const sel = async (id, v) => { await page.selectOption(id, v); };
@@ -490,6 +493,8 @@ for (const course of courses) {
     const trophy = defs.ach.find((id) => /-mistakes$/.test(id));
     if (!trophy) bad("the course's progress config has no practice trophies on this page (add Progress.practiceTrophies(...) to its ach list)");
     await noSideways("start screen");
+    const rep = await page.$eval(".feedback-btn", (a) => ({ words: a.textContent.trim(), h: a.getBoundingClientRect().height, about: a.href.includes("?about="), tab: a.target, flag: !!a.querySelector("svg") }));
+    if (rep.words !== "Report a problem" || rep.h < 44 || !rep.about || rep.tab !== "_blank" || !rep.flag) bad(`the Report a problem button is not the shared one: ${JSON.stringify(rep)}`);
     for (const sel of ["#qpGoRandom", "#qpGoFind", "#qpMap", "#qpAsk", "#qpBackup"]) {
       if (!(await page.$(sel))) bad(`start screen: ${sel} is missing`);
       else await inView(sel, "start screen");
@@ -702,18 +707,18 @@ for (const course of courses) {
       await v.page.click("#qpGoFind");
       await wide("find a question");
       if (view.name === "phone") {
-        if (await v.page.isVisible("#qpFiltBody")) bad("[phone] the filters are open before they are asked for");
-        await v.page.click("#qpFiltBtn");
-        if (!(await v.page.isVisible("#qpFiltBody"))) bad("[phone] the Filters button does not open the filters");
+        if (await v.page.isVisible("#qpMoreBody")) bad("[phone] the second row of filters is open before it is asked for");
+        await v.page.click("#qpMore");
+        if (!(await v.page.isVisible("#qpMoreBody"))) bad("[phone] More filters does not open the second row");
         await wide("find a question, filters open");
-        await v.page.click("#qpFiltBtn");
-        const small = await v.page.$$eval(".qp-row, .qp-listhead .qp-btn, #qpFiltBtn", (ns) => ns.filter((n) => n.getBoundingClientRect().height < 44).length);
+        await v.page.click("#qpMore");
+        const small = await v.page.$$eval(".qp-row, .qp-listhead .qp-btn, .qp-filters button, .qp-filters select", (ns) => ns.filter((n) => n.getBoundingClientRect().height < 44).length);
         if (small) bad(`[phone] ${small} button(s) in the list are under 44 px high`);
       }
       await v.page.click(".qp-row");
       await wide("a question from the list");
       await v.page.click("#qpList");
-      await v.page.click("#qpFilters .qp-findtop .qp-btn");
+      await v.page.click("#qpFindBack");
       await v.page.click("#qpGoRandom");
       await v.page.click('[data-size="10"]');
       if (await v.page.isVisible("#qpShow")) await v.page.click("#qpShow");
