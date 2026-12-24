@@ -959,7 +959,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
 
 - **Higher Physics *Forces* and *Energy & Power*** (added 7 October 2026) — the two lesson slide
   decks `classes/higher/slides/h-odu2a-forces.pdf` and `h-odu2b-energy-power.pdf`, each with its
-  `-answers.pdf` twin. Each item is credited on the deck's Credits slide. The lift, slope,
+  `-answers.html` page. Each item is credited on the deck's Credits slide. The lift, slope,
   connected-object, terminal-velocity and energy drawings and graphs are drawn by R Stewart.
   - Figures and questions: Higher Physics 2015 Section 1 Q4 and Q5; 2016 Section 2 Q2; 2017
     Section 1 Q3; 2022 Paper 1 Q3, Q5 and Q6; 2023 Paper 1 Q4 and Paper 2 Q2; 2024 Paper 1 Q3
@@ -1025,11 +1025,11 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     instructions. The N5 Electronics course specification v3.1, pp.5–7, is quoted.
     © Qualifications Scotland (SQA), reproduced for educational use.
 - **Higher Physics *Collisions, explosions & impulse*** (added 23 October 2026) — the lesson slide deck
-  `classes/higher/slides/h-odu3-momentum-impulse.pdf` and its `-answers.pdf` twin. Each item is credited on
+  `classes/higher/slides/h-odu3-momentum-impulse.pdf` and its `-answers.html` page. Each item is credited on
   the deck's Credits slide. The trolley, collision, graph and demo drawings are drawn by R Stewart; no photos.
   - Figures and questions: Higher Physics 2018 Section 2 Q3(c); 2019 Paper 1 Q6; 2020 Paper 1 Q7 and Paper 2 Q3(c); 2023 Paper 1 Q3 and Paper 2 Q3; 2024 Paper 1 Q6 and Paper 2 Q1(b)(ii); 2025 Paper 1 Q6 and Q7 and Paper 2 Q2; 2026 Paper 1 Q4 and Q6. The Higher Physics course specification v4.1 (September 2026), pp.7–8, is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
 - **Higher Physics *Gravitation 1: Satellites in free fall*** (added 6 November 2026) — the lesson slide deck
-  `classes/higher/slides/h-odu4-1-satellites-free-fall.pdf` and its `-answers.pdf` twin. Each item is credited on
+  `classes/higher/slides/h-odu4-1-satellites-free-fall.pdf` and its `-answers.html` page. Each item is credited on
   the deck's Credits slide. The Newton's cannon and orbit drawings are drawn by R Stewart.
   - Photos: the International Space Station over the Earth (STS106-314-023) and an astronaut floating in the ISS
     (iss056e032027) — NASA, via the NASA Image and Video Library (not copyrighted).
@@ -1040,7 +1040,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   - Figures and questions: 2023 Higher Physics Paper 1, Q5; 2026 Higher Physics Paper 1, Q7 and Paper 2, Q1. The Higher Physics course specification v4.1
     (September 2026), p.8, is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
 - **Higher Physics *Gravitation 2: Newton's law of universal gravitation*** (added 8 November 2026) — the lesson slide
-  deck `classes/higher/slides/h-odu4-2-newtons-law.pdf` and its `-answers.pdf` twin. Each item is credited on the
+  deck `classes/higher/slides/h-odu4-2-newtons-law.pdf` and its `-answers.html` page. Each item is credited on the
   deck's Credits slide. The two-mass, r = R + h, asteroid, satellite, moon and inverse-square drawings are by
   R Stewart.
   - Photo: the International Space Station over the Earth (STS106-314-023) — NASA, via the NASA Image and Video
@@ -1049,7 +1049,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     Paper 2, Q4; 2023 Higher Physics Paper 1, Q6. The Higher Physics course specification v4.1 (September 2026),
     p.8, is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
 - **Higher Physics *Gravitation 3: Beyond Higher and exam practice*** (added 10 November 2026) — the lesson slide
-  deck `classes/higher/slides/h-odu4-3-beyond-higher.pdf` and its `-answers.pdf` twin. Each item is credited on the
+  deck `classes/higher/slides/h-odu4-3-beyond-higher.pdf` and its `-answers.html` page. Each item is credited on the
   deck's Credits slide. The field-strength, g-against-distance and orbit drawings are by R Stewart.
   - Photo: the International Space Station over the Earth (STS106-314-023) — NASA, via the NASA Image and Video
     Library (not copyrighted).
@@ -1057,7 +1057,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     reports. The Higher Physics course specification v4.1 (September 2026), p.8, is quoted. © Qualifications
     Scotland (SQA), reproduced for educational use.
 - **Higher Physics *Special relativity 1: Frames and the speed of light*** (added 10 November 2026) — the lesson
-  slide deck `classes/higher/slides/h-odu5-1-frames-speed-of-light.pdf` and its `-answers.pdf` twin. Each item is
+  slide deck `classes/higher/slides/h-odu5-1-frames-speed-of-light.pdf` and its `-answers.html` page. Each item is
   credited on the deck's Credits slide. The train, walker, spaceship, light, clock and ruler drawings (and their
   animations) are by R Stewart.
   - Figures and questions: 2016 Higher Physics Section 2, Q4; 2018 Higher Physics Section 1, Q6; 2021 Higher Physics
@@ -1065,7 +1065,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     v4.1 (September 2026), p.8, is quoted. © Qualifications Scotland (SQA), reproduced for educational use. Photo in
     the 2023 paper: Iscotlanda Photography/shutterstock.com.
 - **Higher Physics *Special relativity 2: Time dilation*** (added 11 November 2026) — the lesson slide deck
-  `classes/higher/slides/h-odu5-2-time-dilation.pdf` and its `-answers.pdf` twin. Each item is credited on the
+  `classes/higher/slides/h-odu5-2-time-dilation.pdf` and its `-answers.html` page. Each item is credited on the
   deck's Credits slide. The light clock, spaceship, clock, muon and graph drawings (and their animations) are by
   R Stewart.
   - Photos: caesium beam atomic clock — Binarysequence, CC BY-SA 3.0, via Wikimedia Commons
@@ -1077,7 +1077,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     Higher Physics course specification v4.1 (September 2026), p.8–9, is quoted. © Qualifications Scotland (SQA),
     reproduced for educational use.
 - **Higher Physics *Special relativity 3: Length contraction and the exam*** (added 11 November 2026) — the lesson
-  slide deck `classes/higher/slides/h-odu5-3-length-contraction.pdf` and its `-answers.pdf` twin. Each item is
+  slide deck `classes/higher/slides/h-odu5-3-length-contraction.pdf` and its `-answers.html` page. Each item is
   credited on the deck's Credits slide. The spaceship, muon, atmosphere and cosmic-ray shower drawings (and their
   animations) are by R Stewart.
   - Photo: classroom cosmic-ray (muon) detector — CusterDome, CC0, via Wikimedia Commons
@@ -1087,7 +1087,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     Q9; Specimen Higher Physics Paper 2, Q4. The Higher Physics course specification v4.1 (September 2026), p.8–9, is
     quoted. © Qualifications Scotland (SQA), reproduced for educational use.
 - **Higher Physics *Expanding universe 1: The Doppler effect*** (added 20 November 2026) — the lesson slide deck
-  `classes/higher/slides/h-odu6-1-doppler-effect.pdf` and its `-answers.pdf` twin. Each item is credited on the deck's
+  `classes/higher/slides/h-odu6-1-doppler-effect.pdf` and its `-answers.html` page. Each item is credited on the deck's
   Credits slide. The wavefront, pitch-graph, sign and light-shift drawings (and the wavefront animation) are by R
   Stewart.
   - Third-party content in SQA items: Photo in 2017 Higher Physics Section 2, Q1: KieferPix/shutterstock.com (the
@@ -1098,7 +1098,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     Higher Physics Paper 1, Q9; Specimen Higher Physics Section 1, Q8. The Higher Physics course specification v4.1
     (September 2026), p.9, is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
 - **Higher Physics *Expanding universe 2: Redshift and Hubble's law*** (added 20 November 2026) — the lesson slide
-  deck `classes/higher/slides/h-odu6-2-redshift-hubbles-law.pdf` and its `-answers.pdf` twin. Each item is credited on
+  deck `classes/higher/slides/h-odu6-2-redshift-hubbles-law.pdf` and its `-answers.html` page. Each item is credited on
   the deck's Credits slide. The spectrum, expansion, Hubble graph and washers drawings are by R Stewart.
   - Figures and questions: 2016 Higher Physics Section 2, Q5; 2017 Higher Physics Section 1, Q5; 2018 Higher Physics
     Section 2, Q5; 2018 Higher Physics Section 2, Q10; 2019 Higher Physics Paper 1, Q9; 2021 Higher Physics Paper 1,
@@ -1106,7 +1106,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     Higher Physics course specification v4.1 (September 2026), p.9, is quoted. © Qualifications Scotland (SQA),
     reproduced for educational use.
 - **Higher Physics *Expanding universe 3: Dark matter and dark energy*** (added 20 November 2026) — the lesson slide
-  deck `classes/higher/slides/h-odu6-3-dark-matter-dark-energy.pdf` and its `-answers.pdf` twin. Each item is credited
+  deck `classes/higher/slides/h-odu6-3-dark-matter-dark-energy.pdf` and its `-answers.html` page. Each item is credited
   on the deck's Credits slide. The galaxy-orbit, rotation-curve and expansion-rate drawings are by R Stewart.
   - Figures and questions: 2017 Higher Physics Section 1, Q6; 2017 Higher Physics Section 2, Q5; 2018 Higher Physics
     Section 2, Q5; 2019 Higher Physics Paper 1, Q10; 2021 Higher Physics Paper 1, Q12; 2022 Higher Physics Paper 1,
@@ -1114,7 +1114,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     Higher Physics course specification v4.1 (September 2026), p.10, is quoted. © Qualifications Scotland (SQA),
     reproduced for educational use.
 - **Higher Physics *Expanding universe 4: Stellar temperature and the Big Bang*** (added 20 November 2026) — the
-  lesson slide deck `classes/higher/slides/h-odu6-4-stellar-temperature-big-bang.pdf` and its `-answers.pdf` twin.
+  lesson slide deck `classes/higher/slides/h-odu6-4-stellar-temperature-big-bang.pdf` and its `-answers.html` page.
   Each item is credited on the deck's Credits slide. The black-body, star-colour, CMB, Olbers' paradox and hydrogen-
   helium drawings are by R Stewart.
   - Third-party content in SQA items: Images in 2021 Higher Physics Paper 2, Q4: Pixabay, Creative Commons; lyrics
@@ -1127,19 +1127,19 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     Physics Paper 1, Q11. The Higher Physics course specification v4.1 (September 2026), p.10, is quoted. ©
     Qualifications Scotland (SQA), reproduced for educational use.
 - **Higher Physics *PW 1: Irradiance and the inverse square law*** (added 1 December 2026) — the lesson slide deck
-  `classes/higher/slides/h-pw1-irradiance-inverse-square-law.pdf` and its `-answers.pdf` twin. Each item is credited on
+  `classes/higher/slides/h-pw1-irradiance-inverse-square-law.pdf` and its `-answers.html` page. Each item is credited on
   the deck's Credits slide. The area, apparatus, point-source-and-laser, solar panel and graph drawings are by R Stewart.
   - Figures and questions: 2015 Higher Physics Section 2, Q8; 2023 Higher Physics Paper 2, Q8; 2025 Higher Physics
     Paper 1, Q13; 2025 Higher Physics Paper 2, Q7; 2026 Higher Physics Paper 1, Q15. The Higher Physics course
     specification v4.1 (September 2026), pp.12–13, is quoted. © Qualifications Scotland (SQA), reproduced for
     educational use.
 - **Higher Physics *PW 2: Refraction of light*** (added 6 December 2026) — the lesson slide deck
-  `classes/higher/slides/h-pw2-refraction-of-light.pdf` and its `-answers.pdf` twin. Each item is credited on the deck's
+  `classes/higher/slides/h-pw2-refraction-of-light.pdf` and its `-answers.html` page. Each item is credited on the deck's
   Credits slide. The boundary, glass-to-air, experiment, critical-angle, optical-fibre and prism drawings are by R Stewart.
   - Figures and questions: 2019 Higher Physics Paper 2, Q11; 2021 Higher Physics Paper 2, Q12; 2023 Higher Physics Paper 2, Q11; 2024 Higher Physics Paper 1, Q17 and Paper 2, Q12; 2025 Higher Physics Paper 1, Q17; 2026 Higher Physics Paper 2, Q10. The Higher Physics course specification v4.1 (September 2026), p.14, is quoted.
     © Qualifications Scotland (SQA), reproduced for educational use.
 - **Higher Physics *PW 3: Interference*** (added 13 December 2026) — the lesson slide deck
-  `classes/higher/slides/h-pw3-interference.pdf` and its `-answers.pdf` twin. Each item is credited on the deck's
+  `classes/higher/slides/h-pw3-interference.pdf` and its `-answers.html` page. Each item is credited on the deck's
   Credits slide. The wave, path-difference, loudspeaker, microwave, grating, lines-per-mm, white-light and experiment drawings are by R Stewart; the prism drawing is from PW 2.
   - Figures and questions: 2019 Higher Physics Paper 2, Q10; 2021 Higher Physics Paper 2, Q5 (image of merging neutron stars in the paper: Andrey VP/shutterstock.com); 2022 Higher Physics Paper 2, Q10; 2023 Higher Physics Paper 1, Q15; 2024 Higher Physics Paper 2, Q10; 2025 Higher Physics Paper 1, Q16 and Paper 2, Q9; 2026 Higher Physics Paper 2, Q8. The Higher Physics course specification v4.1 (September 2026), p.13, is quoted.
     © Qualifications Scotland (SQA), reproduced for educational use.
