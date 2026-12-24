@@ -29,8 +29,8 @@ COURSE = {
     "lessons": "/classes/higher/slides.html",
     "theme_dark": "#0a0f1f",
 }
-CSS_V = "qp-20261224a"
-JS_V = "qp-20261224a"
+CSS_V = "qp-20261224b"
+JS_V = "qp-20261224b"
 
 
 def esc(s):
@@ -97,6 +97,7 @@ search_keywords: {json.dumps(keywords, ensure_ascii=False)}
 
 <body class="{body_class}">
   {{% include site-menu.html %}}
+  {{% include question-tool-icons.html %}}
 
   {banner}
 
@@ -104,6 +105,7 @@ search_keywords: {json.dumps(keywords, ensure_ascii=False)}
     <div class="qp-top">
       <a class="qp-back" href="{back["href"]}"><span aria-hidden="true">←</span> {esc(back["label"])}</a>
       <h1 class="qp-title">Question practice</h1>
+      <button type="button" class="qp-btn qp-howbtn" id="qpHow" aria-haspopup="dialog" hidden><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic-qp-how"/></svg>How to use</button>
       {{% include feedback-button.html about="{esc(name)} question practice" %}}
     </div>
 

@@ -143,7 +143,17 @@ async function findChecks(course, data, url, bad, steps) {
     const b = await (await page.$(sel))?.boundingBox();
     if (!b || b.y < 0 || b.y + b.height > 760.5 || b.x < 0 || b.x + b.width > 1180.5) bad(`${where}: ${sel} is not in view at 1180 x 760`);
   };
+  /* the two boxes side by side end on the same lines (teacher, 24 Dec 2026) */
+  const level = async (a, b, where) => {
+    const [x, y] = [await (await page.$(a))?.boundingBox(), await (await page.$(b))?.boundingBox()];
+    if (!x || !y || Math.abs(x.y - y.y) > 1 || Math.abs(x.height - y.height) > 1) bad(`${where}: ${a} and ${b} are not the same height`);
+  };
   const find = async (hash) => { await page.evaluate((h) => { location.hash = h; }, "#find" + (hash ? "?" + hash : "")); await page.waitForTimeout(30); };
+
+  await page.click("#qpHow");
+  if (!(await page.$(".qp-pop .qp-steps li"))) bad("How to use does not open");
+  await page.keyboard.press("Escape");
+  if (await page.$(".qp-pop") || (await page.evaluate(() => document.activeElement.id)) !== "qpHow") bad("Escape does not close How to use and go back to its button");
 
   /* a set is left unfinished first: nothing done here may lose it */
   await page.click("#qpGoRandom");
@@ -154,6 +164,7 @@ async function findChecks(course, data, url, bad, steps) {
   await same(Q, "no filter");
   if (await page.evaluate(() => document.scrollingElement.scrollWidth > innerWidth + 1)) bad("find: the page scrolls sideways");
   for (const sel of ["#qpWords", "#qpTop", "#qpShare", "#qpPrintBtn", ".qp-row"]) await inside(sel, "find a question");
+  await level(".qp-filters", ".qp-list", "find a question");
 
   /* each filter on its own, from its own control, then together */
   const sel = async (id, v) => { await page.selectOption(id, v); };
@@ -195,6 +206,7 @@ async function findChecks(course, data, url, bad, steps) {
     await find(`ka=${encodeURIComponent(ka)}`);
     await page.click(`.qp-row[data-q="${q.id}"]`);
     if ((await page.getAttribute(".qp-stage", "data-qp-item")) !== q.ids.join(" ")) bad(`${q.id}: the whole question did not open`);
+    await level(".qp-frame", ".qp-side", q.id);
     if ((await page.$$(".qp-item")).length !== q.ids.length) bad(`${q.id}: ${q.ids.length} parts are held but not all are shown`);
     if ((await page.$$(".qp-item.is-hit")).length !== on.length) bad(`${q.id}: the part on the topic is not marked`);
     if (!new RegExp(`on this topic: ${on.reduce((s, i) => s + items[i].marks, 0)} mark`).test(await page.textContent("#qpTopic"))) bad(`${q.id}: the topic line is wrong: ${await page.textContent("#qpTopic")}`);
