@@ -288,7 +288,10 @@ async function findChecks(course, data, url, bad, steps) {
   await page.check("#qpPrLog");
   await page.click("#qpPrintGo");
   await page.waitForFunction(() => window.printed, null, { timeout: 15000 }).catch(() => bad("print never opened"));
-  const pr = await page.evaluate(() => window.printed), np = Math.max(1, before.length - (before.length > 1 ? 1 : 0));
+  const pr = await page.evaluate(() => window.printed), had = new Set();
+  /* a question the SQA used in two papers prints once: all but its first is left unticked */
+  const once = before.map((id) => { const ids = Q.find((q) => q.id === id).ids, fresh = ids.some((i) => !had.has(i)); ids.forEach((i) => had.add(i)); return fresh; });
+  const np = Math.max(1, once.filter((fresh, n) => fresh && (n > 0 || before.length === 1)).length);
   if (pr) {
     if (pr.secs.length !== 3 || !/revision log/.test(pr.secs[0]) || !/^Marking/.test(pr.secs[2])) bad(`print made the wrong pages: ${pr.secs.join(" | ")}`);
     if (pr.qs !== np * 2) bad(`print holds ${pr.qs / 2} questions, ${np} were chosen`);
