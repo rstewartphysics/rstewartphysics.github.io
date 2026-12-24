@@ -33,8 +33,9 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
 
 - **J Keegan** — National 5 Practical Electronics past-paper-style questions (2025), and the
   *National 5 Practical Electronics Past Papers* compilation (November 2025), used to locate the
-  block-diagram questions in `classes/electronics/block-diagram-builder.html`. Questions and
-  marking instructions © Qualifications Scotland (SQA).
+  block-diagram questions in `classes/electronics/block-diagram-builder.html`. The PDF left the site on
+  6 January 2027, replaced by the Electronics question tool. Questions and marking instructions
+  © Qualifications Scotland (SQA).
 - **S Woodhouse** — Block 3 practice questions and answers (2026).
 - **R Stewart & S Woodhouse** — Electricity Block 3 booklet (2026).
 - **Mr Davie** (September 2026 update by **Mr White**) — the Advanced Higher, Higher and National 5
