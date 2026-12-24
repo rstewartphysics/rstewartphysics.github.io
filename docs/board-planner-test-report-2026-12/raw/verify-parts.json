@@ -1,0 +1,100 @@
+{
+ "verdicts": [
+  {
+   "id": "parts-01",
+   "verdict": "confirmed",
+   "severity": "wrong",
+   "note": "Repeated twice on the live page (bp-20261222d), Chromium PC 1366x768. 7408 AND at B6: check says \"IC1 has no power. Pin 14 (+V) is not joined to +V.\" After typing 74HC08 in Value the Details heading and Lists > Components both read \"7400 NAND\" and Check my board says \"No problems found\". Same with the value \"AND gate\". The chip drawn on the board is itself printed SN74HC08N, so a pupil copying the marking is a realistic route. Nothing in How to use or the commit log suggests this is intended. Evidence: /home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/verify-parts/parts-01-check.jpg",
+   "cause_checked": "Confirmed: tools/generators/stripboard/engine/sbd-project.js:54-57 chipOf() uses /(74\\d\\d|555|741)/ so 74HC08 gives null; sbd-project-checks.js:100-103 chipInfo() returns null when part.chip is empty; assets/js/board-planner.js:255-275 defFor() then scores only on footprint and socket, so the first dip-14 row (7400 NAND) wins."
+  },
+  {
+   "id": "parts-02",
+   "verdict": "confirmed",
+   "severity": "wrong",
+   "note": "Repeated twice. Electrolytic at C10 (legs + C10, - D10). Value 470 µF: heading becomes \"Part\", Lists > Components shows \"ecap\", legs now + C11, - E11, no message (hint just says \"Use the bar beside it...\"). Value back to 10 µF: footprint stays ecap-3 and heading stays \"Part\". Moving the legs silently changes which tracks the capacitor joins (the - leg goes from track D to track E), which is why I keep it at 'wrong'. Evidence: /home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/verify-parts/parts-02-part.jpg",
+   "cause_checked": "Confirmed: assets/js/board-planner-parts.js:78 lists only fp ecap-2; board-planner.js:1124-1128 swaps to ecap-3 only while d.def.ecap is found, and defFor (255-275) finds no row for ecap-3 afterwards, so heading falls to \"Part\" (939) and the shrink branch never runs. Leg shift: ecap-3 in sbd-engine.js:308-311 has body cells at dr -1 while 'at' is unchanged."
+  },
+  {
+   "id": "parts-03",
+   "verdict": "confirmed",
+   "severity": "confusing",
+   "note": "Repeated twice with real mouse down / move / up from a search-result Resistor tile and from the Recently used LED tile to hole D10: nothing placed, no tool started, hint unchanged. No tile is marked draggable. How to use step 1 does say \"Or drag it on.\" Touch not tried (no handler exists, so it cannot work there either).",
+   "cause_checked": "Confirmed: assets/js/board-planner.js:99-101 palette listens for click only; text at classes/electronics/board-planner-beta.html:131."
+  },
+  {
+   "id": "parts-04",
+   "verdict": "confirmed",
+   "severity": "wrong",
+   "note": "Repeated twice. Relay at C10, press R: it moves to C6 turned a quarter; pins 5, 2, 1 sit in track C and 6, 9, 10 in track E, the two red cut marks are now both in track D under the body where they separate nothing. Check lists only the missing diode. Push switch (board) turned a quarter: Details shows all four pins on \"Net 1\" (switch permanently closed) and Check says \"No problems found\". Electronics re-derived: on stripboard a track joins every hole along it, so the turned relay has coil pin 2 joined to contacts 1 and 5 - a real fault. The hint while placing does say \"Key R turns it\" for the relay. Fuse clips not re-run by me. Evidence: /home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/verify-parts/parts-04-relay.jpg",
+   "cause_checked": "Confirmed: no use of fixedRot anywhere in assets/js/board-planner.js (rotate() at 467-484, key R at 1773-1775), although sbd-engine.js marks npn-can, button-4, button-s4, led-rgb-sq, relay-g5v1 and fuse-clips fixedRot (lines 186-282) and the engine's own tests.js:1917 says such parts \"must not turn on a stripboard\"."
+  },
+  {
+   "id": "parts-05",
+   "verdict": "partly",
+   "severity": "wrong",
+   "note": "Cases A and B repeated twice exactly as described. A: resistor turned along track C (legs C7 and C10, both \"Net 1\") gives \"No problems found\". B: bench supply + on B1, - on H1, 7408 at B10 with no cuts gives only four \"no pull-down resistor\" messages (pins 2, 5, 10, 13); nothing about the uncut tracks. Electronics re-derived for B: with no cuts pin 1 is joined to pin 14 (+V), pin 7 to pin 8, so output pin 8 is tied to 0 V and outputs 3, 6, 11 are tied to inputs 12, 9, 4 - the pull-down advice sends the pupil in the wrong direction. Case C needs a correction: the square RGB LED fits only one way round, and in that position its footprint always puts red + common in one track and green + blue in another, so the pupil has to cut between them (the relay gets such cuts automatically, this part does not). So C is a missing warning/automatic cut for that part rather than a pupil error, but the check is still silent while the LED is shorted. One wording correction: How to use rule 2 calls the missing cut under a chip \"the most common fault\"; I did not see the same claim made there for two legs in one track. Evidence: /home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/verify-parts/parts-05-resistor.jpg and parts-05-chip.jpg",
+   "cause_checked": "Confirmed: sbd-project-checks.js:29-90 WORDS has codes C1-C11, C15, C16, C20-C22 only; none for two pins of one part on one connection or for uncut tracks between a chip's rows. A lone part across two tracks does get C9 (seen: \"R2's top leg is on track B ... nothing else is joined to it\"), but not when both legs share the track. Square RGB: sbd-engine.js:259-262 has no 'cuts' entry, unlike relay-g5v1 at 269."
+  },
+  {
+   "id": "parts-06",
+   "verdict": "confirmed",
+   "severity": "confusing",
+   "note": "Repeated twice. Large LDR at C10 then resistors at C9 and B11: both accepted and drawn across the LDR face. BFY51 at C10 then resistor at B9: drawn inside the can. Buzzer (on the board) at C18 then resistors at C17 and C19: both drawn on the buzzer. No message, and Check does not mention it. Contrast confirmed: LED at D17 refused with \"LED1 sits in E17, under R2. You could not solder that\". Evidence: /home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/verify-parts/parts-06-ldr.jpg and parts-06-can-buzzer.jpg",
+   "cause_checked": "Confirmed: sbd-engine.js:165 ldr-4 = axial(4) (body = the two holes between the legs), :223-225 buzzer-2 body two holes, :183-186 npn-can body two holes; the drawings are about five holes across."
+  },
+  {
+   "id": "parts-07",
+   "verdict": "confirmed",
+   "severity": "confusing",
+   "note": "Repeated twice. Battery on A1 / I1: hint reads \"Use the bar beside it, or the Details on the right.\" and the bar is hidden; dragging the A1 lead, R and arrow keys change nothing; Details' \"Pick a new hole\" is the only way. Test point at B12 with \"5 V\": bar has Delete only; drag to D12 and Arrow Down leave it at B12. I only ran the battery, not each of the other off-board parts the tester lists, but the code path is the same for all of them. Evidence: /home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/verify-parts/parts-07-offboard.jpg",
+   "cause_checked": "Confirmed: board-planner.js:712 one hint for any selection; :755 rings (no box) for off-board parts so :772 hides the bar; :1725 drag only for hit.t === \"part\"; :782 Move only for parts; :1779 arrow nudge only for sel.t === \"part\"."
+  },
+  {
+   "id": "parts-08",
+   "verdict": "confirmed",
+   "severity": "confusing",
+   "note": "Every query repeated once on PC 1366x768 (deterministic text match, so not run twice): chip 0; IC 8 (six logic chips + Capacitor + Electrolytic capacitor, no 555 or 741); op amp 0; opamp 0; op-amp 1; power 0; heat 0; 0v 0; \"0 V\" 1; switch 3 (Slide, Push switch board, Toggle - not the two panel push switches). The / key does move focus to the search box. \"heat\" finding nothing is fair, as the planner has no heat sink or heat part to find; I would drop that word from the list.",
+   "cause_checked": "Confirmed: board-planner.js:82 plain substring match on name + other names; GROUPS at :23-36."
+  },
+  {
+   "id": "parts-09",
+   "verdict": "partly",
+   "severity": "confusing",
+   "note": "Real and repeated twice, with one size correction: the bar for a resistor measured 431 x 48 px at the opening zoom (hole pitch 25 px), i.e. about 17 holes wide and 2 tracks high, not about 20. With LED at B14 and resistor then placed at D10, the bar lies over tracks B-C from about hole 10 to hole 26 and hides the LED completely; a real mouse click on the LED's hole leaves R1 picked, and a drag from B14 moves nothing. Esc or a click elsewhere clears it. Parts with no Legs control get a narrower bar (290 px, about 11 holes). On touch a pupil would hit the same thing (the bar is plain buttons), but I did not run it on an emulated tablet. Evidence: /home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/verify-parts/parts-09-bar.jpg",
+   "cause_checked": "Confirmed: board-planner.js:785-788 (top = box top - 54 px, left aligned with the box, inside #pl-box); :1722 pointerdown returns when the press is on a button."
+  },
+  {
+   "id": "parts-10",
+   "verdict": "confirmed",
+   "severity": "polish",
+   "note": "Repeated twice with a real mouse click on the bar's Rotate button: Arrow Down / Arrow Right then do nothing, focus is still on the Rotate button; key R still turns the part. After Legs + the bar is rebuilt, focus drops to the page body and the arrows work again. Inconsistent, as stated.",
+   "cause_checked": "Confirmed: board-planner.js:1779 nudges only when focus is on the sheet or body; :784 keeps the bar's buttons when its HTML is unchanged."
+  },
+  {
+   "id": "parts-11",
+   "verdict": "partly",
+   "severity": "polish",
+   "note": "Checked item by item, each twice. (1) Confirmed: push switch and square RGB Details read \"pin 1 C10, Net 1\". (2) Confirmed for the turned relay (\"10\" is unreadable behind the pin dot, see parts-04-relay.jpg); unturned, pin numbers 1 and 2 sit under the pin dots too. (3) Confirmed: \"On the Board 1\" under each check message. (4) Confirmed: a click on the grey stage below the board leaves the part picked; a click on the board's own margin clears it. (5) Confirmed, with a correction: with value BC109 the Type buttons show \"BFY51 (metal can)\" as picked, but the drawing stays the small can (see the unconfirmed item). Cause is the value match at board-planner.js:265 (the tester's :264 is the type-text line; npn types carry no type text). (6) Confirmed: 52 arrow-key nudges, then Undo could be pressed exactly 50 times and the resistor could not be un-placed. For a pupil this loses the ability to undo earlier work, so I would rate this one item 'confusing' rather than polish. (7) Confirmed: \"Placing a push switch, board.\" (8) Confirmed: resistor at A2, four presses of R end at D4, not A2, with no message. Evidence: /home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/verify-parts/parts-11-bc109-type.jpg",
+   "cause_checked": "Confirmed: board-planner.js:984 (net.name), :1055 with bword() at :1009, :1737 (pointerup ignores presses that did not start on the board), :265 value match in defFor, :11 UNDO_MAX = 50 with :464 one apply per nudge, :722 article(). Relay label code not traced."
+  }
+ ],
+ "extra_findings": [
+  {
+   "id": "verify-parts-01",
+   "title": "Clicking a part's name label on the board picks the track under the label, not the part",
+   "severity": "polish",
+   "area": "Picking parts on the board",
+   "who": "pupil",
+   "devices": "Chromium PC 1366x768, mouse, run twice (same result both times). Not tried on touch or other sizes. This is the tester's fourth 'unconfirmed' item, now reproduced.",
+   "steps": [
+    "Start a new empty project.",
+    "Components > Resistor > pick hole D10. Press Esc so nothing is picked.",
+    "Click the middle of the label \"R1 10 kΩ\" drawn beside the resistor."
+   ],
+   "actual": "The track under the label is picked instead (selection is track F12; hint: \"Track picked. The Details on the right show what it joins.\"). The resistor is not picked.",
+   "expected": "A click on a part's own label picks that part, as a pupil would expect; or at least does nothing surprising.",
+   "cause": "assets/js/board-planner.js:1723 and :1738: a press is turned into the nearest hole (holeAt) and looked up in hits(); the label text is not part of the part's hit area, so the empty hole under it is treated as a track pick. Not traced further.",
+   "screenshots": []
+  }
+ ]
+}

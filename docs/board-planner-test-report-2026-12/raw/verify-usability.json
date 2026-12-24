@@ -1,0 +1,180 @@
+{
+ "verdicts": [
+  {
+   "id": "usability-01",
+   "verdict": "confirmed",
+   "severity": "wrong",
+   "cause_checked": "tools/generators/stripboard/engine/sbd-project-checks.js:14-15 and 23-24 (the header says the placement, link and cut checks C12, C14, C17-C19 'stay with the one-board engine until stage 5'). The old wording 'has no cuts under it' exists only in sbd-engine.js:905 / assets/js/stripboard.js:910, which the beta's Check my board (board-planner.js:1043, SBD.project.check) does not call.",
+   "note": "Repeated twice on PC 1366x768 in fresh sessions: bench supply A1/I1, 7408 at C12, no cuts, link A16-C16. Check my board gave 5 items: pins 2, 5, 10 and 13 'no pull-down resistor' and one link-colour tidy-up. Nothing about cuts. Electronics re-derived: with the chip upright each track C to I carries a facing pair of pins (1+14, 2+13 ... 7+8), so pin 1 (an input) is tied to +5 V and output pins 3, 6 share tracks with inputs 12 and 9; here pin 7 (0 V) and pin 8 (an output) sit on the 0 V track I, so an output is shorted to 0 V and that is not reported either. The fault is real and unreported; the pull-down messages point the pupil at the wrong cure. The hint after placing the chip is the generic 'Use the bar beside it, or the Details on the right.' Old planner: I confirmed the message in its engine source, not by running it live. Evidence: docs/board-planner-test-report-2026-12/img/verify-usability/usability-01-chip-no-cuts-not-flagged.jpg"
+  },
+  {
+   "id": "usability-02",
+   "verdict": "partly",
+   "severity": "confusing",
+   "cause_checked": "assets/js/board-planner.js:99-101 (Components has a click handler only), :1725 (grab only when pointerType is not touch); text at classes/electronics/board-planner-beta.html:131.",
+   "note": "PC half confirmed twice with a real mouse press, drag and release from Resistor in Recently used to hole E8: no part, no tool armed, hint unchanged. 'Or drag it on' is therefore untrue for a new part on any device. Tablet half is by design, and I could only test it with emulated touch (Chromium, CDP touch events; not Safari): a finger drag on a placed part did not move it, which matches the code, where a finger drag deliberately scrolls the board and the Move button is the touch route. So on a tablet it is a wording gap (How to use does not say 'use Move'), not a broken feature."
+  },
+  {
+   "id": "usability-03",
+   "verdict": "confirmed",
+   "severity": "confusing",
+   "cause_checked": "assets/js/board-planner.js:78-83 (one indexOf of the whole query against name + also-known-as); also-known-as lists at :23-38.",
+   "note": "Same results twice on PC 1366x768: 'chip' 0 found, 'and gate' 0 found, 'IC' 8 found (six logic chips plus Capacitor and Electrolytic capacitor through 'ceramic'/'electrolytic'; 555 and 741 missing), 'wire' only Wire pad. Also seen: 'power', 'link' and 'cut' find nothing, and 'battery' finds Battery but 'supply' does not. 'gate', 'logic', 'pot', 'bulb', 'switch', 'transistor' work. I did not repeat it on the iPad profile; the search code has no device branch. Evidence: img/verify-usability/usability-03-search-chip.jpg"
+  },
+  {
+   "id": "usability-04",
+   "verdict": "partly",
+   "severity": "confusing",
+   "cause_checked": "assets/js/board-planner.js:11 (ZOPEN_MIN = 0.85, ZOPEN_MAX = 1.5) and :690 zoomFit; nearest-hole picking at :810 holeAt.",
+   "note": "Emulated iPad landscape 1180x820 (Chromium touch, not Safari), twice: board opens at 85%, 20.4 px hole to hole, board 549x221 px in a 586x567 px area. Tap 10 px diagonally off F12 still picks F12; 11 px off picks G13. That is simply half the pitch, so the measured fact is right. Corrections: after adding a 9 V battery and pressing Fit I got 81% (19.3 px), not 73%/17 px; the figure depends on which supply is added. Real fingers on a real iPad land more accurately than 'pad width' suggests and Safari's touch point is the centroid, so whether pupils really miss holes needs a hands-on trial; the small opening size with both panels open and no on-screen prompt to fold them is real."
+  },
+  {
+   "id": "usability-05",
+   "verdict": "confirmed",
+   "severity": "confusing",
+   "cause_checked": "assets/js/board-planner.js:722 (' Key R turns it.' always added) and :738 (Esc key cap always shown). CSS lines 311 and 240-241 not opened; computed style confirmed the effect (#flipbtn span and .feedback-btn .txt both display:none at 1180 wide; at 1366 Copper side has its words and the flag does not).",
+   "note": "Emulated iPad 1180x820, twice: after tapping Resistor the hint reads 'Placing a resistor. Pick a hole on the board. Key R turns it.' with 'Stop Esc'. The third bottom-row button is an unlabelled icon and the flag top right has no words (both visible in my screenshots). An iPad with a keyboard case does have an R key, so the hint is not wrong for every tablet, but most pupils will have no keyboard. Stop still works by tapping."
+  },
+  {
+   "id": "usability-06",
+   "verdict": "confirmed",
+   "severity": "polish",
+   "cause_checked": "assets/js/board-planner.js:705-739 hint(): text, type chooser and Stop button are written into one flowing #hint block with no reserved height.",
+   "note": "Emulated iPad 1180x820, twice, board not empty: board top at y=202 idle (hint 36 px high), y=266 with 7408 AND armed (hint 100 px), y=292 with Battery armed (hint 126 px, three type buttons then Stop on a third row). So 64 px and 90 px jumps, as reported. A pupil aiming at a hole as the part is picked will find the hole has moved about three to four rows. I would rate this nearer 'confusing' on a tablet, but it does no harm beyond a mis-tap that Undo cures. Evidence: img/verify-usability/usability-06-ipad-board-pushed-down-battery.jpg"
+  },
+  {
+   "id": "usability-07",
+   "verdict": "partly",
+   "severity": "confusing",
+   "cause_checked": "assets/js/board-planner.js:1192 refit() exists and is not called after an ordinary edit (zoom stayed 105% / 85% after the supply was added). Bar positioning in overlay() from :741; I did not trace the exact line that places the bar.",
+   "note": "Real, but the numbers differ. PC 1366x768, twice: board right edge 980 px on opening (visible area ends 1002), 1010 px after a 9 V battery at A1/I1, zoom still 105%; chip at B21 gives a bar from 724 to 1015 px so 'Delete' is clipped (reads 'Delete' with the edge cut, not 'Delet'). Fit gives 88%. So with a battery about 8 px (the last column's edge) is hidden, not holes 22-25. With a Bench supply the shift is much larger: my screenshot verify-usability-01-both-legs-one-track.jpg shows holes 21-25 off screen at 105%, and the bar of a resistor at hole 12 was cut off too. The off-board box also runs below the visible area. Emulated iPad: board right 860 vs 852, bar 574-864 clipped. Tester's 1087/921 figures were not matched with a battery. Evidence: img/verify-usability/usability-07-pc-bar-cut-off-after-battery.jpg"
+  },
+  {
+   "id": "usability-08",
+   "verdict": "confirmed",
+   "severity": "confusing",
+   "cause_checked": "classes/electronics/board-planner-beta.html:132, 134, 136, 138, 141.",
+   "note": "PC 1366x768, twice: five .clip boxes, each 283x159 px at this width (tester measured 247x139 on the narrower iPad panel), each holding only a play icon and text, no video, image or link; a real mouse click on one did nothing. 'Clip: placing a resistor (recorded from the finished planner)' is shown to pupils. Panel is about 5,100 px tall and about 900 words. Evidence: img/verify-usability/usability-08-clip-placeholder.jpg"
+  },
+  {
+   "id": "usability-09",
+   "verdict": "confirmed",
+   "severity": "confusing",
+   "cause_checked": "assets/js/board-planner.js:1388 fileName() (title only); Save box at :1323-1329.",
+   "note": "PC, twice, downloads captured: 'Untitled project - Board Planner.json' and 'Night light with a long title here - Board Planner.json'. The name 'Aisha K' is inside the file; the file's keys are app, v, title, name, boardType, supply, boards, strips, wires, netNames, with no date. The Save box does show the file name before saving, and says the name goes in the file. A new project started the Save box with an empty name, so the name is retyped per project. The teacher can still tell files apart once opened (name shows in the top bar), so this is an inconvenience for a class set rather than a loss."
+  },
+  {
+   "id": "usability-10",
+   "verdict": "confirmed",
+   "severity": "confusing",
+   "cause_checked": "assets/js/board-planner.js:1251 MAX_PROJ = 10 (tester said :1250); :1362 refuses Open a file when full; :1298-1310 projectsHtml builds rows without proj.name.",
+   "note": "PC 1366x768, twice, real file chooser: with two projects of my own I opened the same pupil file 8 times, each becoming a new project with the hint 'Opened Untitled project from a file. It is a new project in My projects.' At 10 of 10, Open a file shows 'You have 10 projects. Delete one first.' in red. Eight rows read identically 'Untitled project / 1 board. From a file. Changed today.' with no pupil name and no warning for the duplicate. No delete-all. The top bar does show the pupil's name once a file is open. Evidence: img/verify-usability/usability-10-ten-files-no-names.jpg"
+  },
+  {
+   "id": "usability-11",
+   "verdict": "confirmed",
+   "severity": "polish",
+   "cause_checked": "Computed max-width of #pname is 240px (15rem) with content 314 px wide; text built at assets/js/board-planner.js:572-573. CSS line 234 not opened.",
+   "note": "PC 1366x768, twice: top bar shows 'Night light with a long title here, A...' and the element has no title attribute, so no tooltip. With a file opened it reads 'Untitled project, Aisha K, saved (o...'. With a short title the name fits. Evidence: img/verify-usability/usability-11-name-cut-off.jpg"
+  },
+  {
+   "id": "usability-12",
+   "verdict": "partly",
+   "severity": "confusing",
+   "cause_checked": "assets/js/board-planner.js:1251 (one key, el-sbd-proj-v1); :1273 sets saved=false when the store is full. No clear-all action found in the My projects box.",
+   "note": "Confirmed twice: a second page in the same browser profile opens, after the rules box, straight into the last project with the earlier pupil's name in the top bar ('Untitled project, Aisha K, saved (opened from a file)'), and every stored project can be opened, renamed or deleted. The rules box says nothing about it. Not checked: the claim that a new pupil's work is 'not saved at all' when the list is full. At 10 of 10 New project and Open a file are both refused, so the next pupil can only carry on in an existing project (which does save, over the earlier pupil's work) and I did not find a by-hand route to the unsaved state. This is normal behaviour for a browser-storage tool; the missing pieces are a warning and a quick 'start fresh'."
+  },
+  {
+   "id": "usability-13",
+   "verdict": "confirmed",
+   "severity": "confusing",
+   "cause_checked": "assets/js/board-planner.js:1055 ('On the ' + board name); How to use text at classes/electronics/board-planner-beta.html:131-161. stripboard-project.js:310 and tidy() at :131 not opened.",
+   "note": "Seen twice on PC: Details for a resistor reads 'right leg C8, Net 1 / left leg C5, Net 1'; Lists > Connections reads 'Net 1 ... R1 pin 1, R1 pin 2' and, in the example, 'D1 pin k', 'VR1 pin w', 'S1 pin c', 'F1 pin a1'; Details for an LED says 'anode (+)' and 'cathode (-)'. Every check row ends 'On the Board 1'. Placing a chip on a link end gave exactly 'the link E20-E22 and IC1 are both in E20. Two things cannot go in one hole' (lower-case start, no full stop). File name says 'Board Planner' while the page says 'Stripboard Planner'. The How to use wording points (part/component, chip/IC, footprint, item ID, wiring schedule, verifiers' reports) are as quoted in the page source. Reading-age judgements are the tester's opinion; I agree the mix of names is avoidable."
+  },
+  {
+   "id": "usability-14",
+   "verdict": "partly",
+   "severity": "polish",
+   "cause_checked": "(a) assets/js/board-planner.js:712 against :709; (c) :39 and :88; (d) :1041-1046 problems(); (e) not traced; (g) :1554 'Every board page' against :1611 'Every print', and printLists (:1586-1594) adds no watermark.",
+   "note": "Item by item, each tried twice on PC 1366x768. (a) Confirmed: Details folded, part picked, hint still says 'Use the bar beside it, or the Details on the right.'; for a track it correctly offers 'Show what it joins'. (b) Confirmed: the bar is drawn above the part and covers the track above (see usability-07 screenshot). (c) Confirmed: first visit shows 'Recently used' over six starter parts. (d) Partly: fixed rows do stay until Check my board is pressed again, but they are listed after the live ones (order was three live then three Fixed), so they do not push live problems down; this is the intended design (How to use step 6: 'A fixed problem gets a tick'). (e) Partly: with one board the Print box fits and the name field is fully visible; with the four-board example the box is 806 px tall in a 732 px space and the 'Your name' field sits behind the fixed button row until scrolled. (f) Refuted: the bar is under the dimmer like the rest of the page and is dimmed with it. (g) Confirmed: the board page carries the 'Planning copy, not for hand-in' watermark; the 'Lists and checks' page has none and no such text, while the rules say 'Every print'. Evidence: img/verify-usability/usability-14-print-name-hidden.jpg"
+  },
+  {
+   "id": "usability-15",
+   "verdict": "partly",
+   "severity": "confusing",
+   "cause_checked": "assets/js/board-planner.js:14-38 (the Components groups: npn transistor only, no input/output terminal parts, 'Preset'). board-planner-parts.js:42-76 not opened.",
+   "note": "Checked by reading, not by a side-by-side working session. The live old planner page text contains PNP, 2N2905, BC557, 'input terminal', 'output terminal', 'Check my layout', 'Track cut', 'What is joined to what', 'Renumber', 'Reset', 'Testing table', 'potentiometer', Q1, SW1, FS1, 'off-board' and 'real shape'; the beta's Components list has none of the PNP or terminal parts and uses TR1, S1, F1 (seen in the example's Connections) and 'Preset', 'Cut a track', 'Check my board'. So the list of differences is accurate where I checked. Whether they are faults is a teacher decision: several (My projects, Lists, Print box) are deliberate redesigns. The one with real consequences is the missing chip-cut check (usability-01); I did not check the relay/fuse on-board difference or the per-part tips."
+  },
+  {
+   "id": "usability-16",
+   "verdict": "partly",
+   "severity": "polish",
+   "cause_checked": "assets/js/board-planner.js:1606 comment 'the rules box, on every open (D23)'; classes/electronics/board-planner-beta.html:71 (feedback link has no target).",
+   "note": "Behaviour confirmed twice: the Before you start box returns after every reload, and the Report a problem link has no target so it leaves the planner in the same tab. But the box on every open is a recorded, deliberate decision, so that half is intended, not a fault. Only the same-tab link is a small improvement point (work is auto-saved, so nothing is lost). I did not check the contact page's counter or form."
+  },
+  {
+   "id": "usability-17",
+   "verdict": "confirmed",
+   "severity": "polish",
+   "cause_checked": "assets/js/board-planner.js:1619-1620 loadExample fetches /assets/boards/planner/light-alarm.json; the loaded project has no test point on any of its four boards (checked in the running page, not in the JSON file).",
+   "note": "PC, twice: My projects > New project > Open the example gives 'Light alarm (example)'; Lists > Testing says 'No test points yet.'; Connections lists '+5 V', '0 V', 'Supply side of F1' and then 'Net 1', 'Net 2', 'Net 3' and so on. Check my board on the example says 'No problems found' on all 4 boards. Note the page itself does not call the example 'a finished project' anywhere I saw; the button just says 'Open the example'."
+  }
+ ],
+ "extra_findings": [
+  {
+   "id": "verify-usability-01",
+   "title": "Check my board never says a part has both legs in one track; a resistor shorted by its own track is reported only as 'LED1 has no resistor in series', or not at all",
+   "severity": "wrong",
+   "area": "Check my board",
+   "who": "pupil",
+   "devices": "PC 1366x768 Chromium, twice in fresh sessions. Logic, not device dependent.",
+   "steps": [
+    "Start planning. Search 'bench', pick Bench supply, pick hole A1 then I1.",
+    "Pick LED, pick hole B5 (anode on track B, cathode on track C).",
+    "Link wire: A3 to B3.",
+    "Pick Resistor, press R once so it lies along the board, pick hole C12 (it sits with both legs on track C, at C9 and C12).",
+    "Link wire: C16 to I16.",
+    "Pick Check my board. Also try the resistor on its own along track C with nothing else joined, and check again."
+   ],
+   "actual": "Details shows 'right leg C12, 0 V; left leg C9, 0 V' and Connections lists 'R1 pin 1, R1 pin 2' on the same connection, with no warning. Check my board says 'LED1 has no resistor in series. Too much current will flow and it will burn out.' plus two link-colour tidy-ups. It never mentions R1. A pupil sees a resistor next to the LED and is told there is none. With the resistor alone along a track, the check says nothing about it at all.",
+   "expected": "A plain message such as 'Both legs of R1 are in track C, so R1 is shorted out. Turn it so its legs are on different tracks.' The page's own How to use lists 'both legs of a component in one track' among the faults verifiers flag every year, and the older one-board engine has this message.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:14-15 and 23-24: the project checker has codes C1-C11, C15, C16, C20-C22 only; placement checks 'stay with the one-board engine until stage 5'. The wording exists in sbd-engine.js:1255 ('Both legs of ... are in track ... is shorted out') but the beta calls only SBD.project.check (assets/js/board-planner.js:1043).",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/verify-usability/verify-usability-01-both-legs-one-track.jpg"
+   ]
+  },
+  {
+   "id": "verify-usability-02",
+   "title": "Arrow keys stop moving the picked part after any button has been clicked with the mouse (for example the Components or Details fold strips)",
+   "severity": "polish",
+   "area": "Keyboard: moving a part",
+   "who": "both",
+   "devices": "PC 1366x768 Chromium, twice. Chrome and Edge leave focus on a clicked button; Safari on a Mac does not, so it may not show there. Not relevant to touch.",
+   "steps": [
+    "Place a diode at B3 and leave it picked (the bar is showing).",
+    "Click the Components fold strip, then the Details fold strip, with the mouse.",
+    "Press the right arrow key."
+   ],
+   "actual": "The part does not move. It is still picked and the bar still shows. Keyboard focus is sitting on the fold strip. Clicking the board and picking the part again restores the arrow keys.",
+   "expected": "Arrow keys move the picked part whenever a part is picked and the pupil is not typing in a box.",
+   "cause": "assets/js/board-planner.js:1777-1778: the nudge runs only when document.activeElement is the board sheet or the body, so focus left on any clicked button blocks it."
+  },
+  {
+   "id": "verify-usability-03",
+   "title": "After Undo nothing is picked, so pressing Delete straight afterwards does nothing",
+   "severity": "polish",
+   "area": "Undo / keyboard",
+   "who": "pupil",
+   "devices": "PC 1366x768 Chromium, twice.",
+   "steps": [
+    "Place a diode at B3; it stays picked.",
+    "Press the right arrow key (it moves to B4).",
+    "Press Ctrl+Z (it goes back to B3).",
+    "Press Delete."
+   ],
+   "actual": "After Undo the part is no longer picked and its bar has gone. Delete does nothing and no message appears. The pupil must pick the part again.",
+   "expected": "Keep the same part picked after Undo where it still exists, or accept this as normal and say nothing; it is a small surprise, not a loss.",
+   "cause": "not traced (the undo step rebuilds the project and clears state.sel; step() is called at assets/js/board-planner.js:1767)."
+  }
+ ]
+}

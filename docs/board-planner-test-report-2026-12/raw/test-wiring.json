@@ -1,0 +1,362 @@
+{
+ "findings": [
+  {
+   "id": "wiring-01",
+   "title": "A refusal message pushes the board down one row, so a second click in the same place cuts the wrong track",
+   "severity": "wrong",
+   "area": "Cut a track / hint line above the board",
+   "who": "both",
+   "devices": "Seen at PC 1366x768 (Chromium, mouse), both side panels open, small 9 x 25 board. NOT seen at 1440x900 or 1920x1080, where the message fits on fewer lines and the board moves only about 2 px.",
+   "steps": [
+    "Open the planner at 1366x768 with a new empty project.",
+    "Place a resistor with its top leg in D15 (pick Resistor, pick hole D15), then press Esc.",
+    "Pick 'Cut a track' (the board drops about 15 px as the hint gets longer).",
+    "Click the leg hole D15. The message 'A leg or a wire is in that hole...' appears.",
+    "Without moving the mouse, click again."
+   ],
+   "actual": "The three-line message makes the hint line 23 px taller, which is almost one hole spacing (25 px). The board slides down under the pointer, so the second click lands on C15 and a cut is added on track C, a track the pupil never aimed at. The message then disappears and the board jumps back up.",
+   "expected": "The board should stay still when a message appears (keep a fixed space for the hint line, or show the message without changing the layout), so that the same spot on screen is always the same hole.",
+   "cause": "assets/css/board-planner.css:113 and :485 - .hint has only a min-height of 36px and is allowed to wrap (flex-wrap), and it sits in the grid row above the board, so every extra line of text moves the board. The message is set in assets/js/board-planner.js:403 (say(...)) and drawn by hint() at :705. Measured: board top moves 246 -> 262 -> 285 px.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/wiring/wiring-01-board-jumps-under-pointer.jpg"
+   ]
+  },
+  {
+   "id": "wiring-02",
+   "title": "Deleting a board leaves its wires' pads behind on the other boards, still labelled 'Wire 1', and Check my board says nothing",
+   "severity": "wrong",
+   "area": "Board settings > Delete this board / Wire to another board",
+   "who": "both",
+   "devices": "PC 1366x768 Chromium. Not viewport dependent (data fault).",
+   "steps": [
+    "New project. Add a second board with the + tab.",
+    "On Board 1 press W, pick B22, pick the Board 2 tab, pick B3. Repeat with D22 to D3. Two wires now join the boards.",
+    "Open Board 2, pick the 'Board: 9 x 25' button, pick 'Delete this board' twice.",
+    "Look at Board 1, then pick 'Check my board'."
+   ],
+   "actual": "Both wires are removed from the project, but their pads P1 and P3 stay on Board 1 with a coloured lead running off the board edge and the labels 'P1 Wire 1' and 'P3 Wire 2'. They have no number ring and go nowhere. Details shows them as a plain 'Wire pad'. Check my board reports 'No problems found'. (By contrast, deleting a single wire removes both of its pads.) Undo does bring the board and wires back correctly.",
+   "expected": "Deleting a board should also remove the far-end pads of its wires (as deleting a wire does), or the check should flag a wire pad with no wire.",
+   "cause": "assets/js/board-planner.js:1231-1236 - on delete the code filters p.wires for any wire touching the board's parts and then splices the board out, but never removes the matching term-1 pads on the other boards. removePart (line 501) does this for a single wire.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/wiring/wiring-02-pads-left-after-board-deleted.jpg"
+   ]
+  },
+  {
+   "id": "wiring-03",
+   "title": "'Renumber parts' renumbers the wires but leaves the old number in the pad label (ring says 2, label says 'Wire 3')",
+   "severity": "wrong",
+   "area": "Board settings > Renumber parts / wire labels",
+   "who": "both",
+   "devices": "PC 1366x768 Chromium. Not viewport dependent.",
+   "steps": [
+    "New project, add a second board.",
+    "Make three wires from Board 1 to Board 2 (C22 to B3, E22 to D3, G22 to F3).",
+    "On Board 1 pick the pad at E22 and press Delete (wire 2 goes).",
+    "Pick the 'Board: 9 x 25' button, then 'Renumber parts'."
+   ],
+   "actual": "The remaining wires become 1 and 2, the Wires list says 'Carries: Wire 2', and the ring on the board shows 2, but the label beside it on both boards still reads 'P2 Wire 3' / 'P4 Wire 3'. Details heads it 'Wire 2' with Label 'Wire 3'.",
+   "expected": "The pad labels should follow the new wire number when the label is still the automatic 'Wire n'.",
+   "cause": "assets/js/board-planner.js:552 - renumber() updates w.n and w.signal ('Wire n') but not the value field of the two wire pads, which is what the board draws as the label (set at wireTo, line 433).",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/wiring/wiring-03-renumber-leaves-old-wire-label.jpg"
+   ]
+  },
+  {
+   "id": "wiring-04",
+   "title": "All boards view: the wire numbers cannot be read because each wire is drawn over its own number ring",
+   "severity": "confusing",
+   "area": "All boards view",
+   "who": "both",
+   "devices": "PC 1366x768, 1440x900 and 1920x1080 Chromium, at opening zoom and at Fit. Seen with the built-in example and with my own two-board project.",
+   "steps": [
+    "Start a new project and pick 'Open the example'.",
+    "Pick the 'All boards' tab.",
+    "Look at the rings at the ends of the wires on the Power board."
+   ],
+   "actual": "Every ring is empty or has a wire end drawn through it; none of the numbers 1 to 9 can be read. On the single-board view the same rings show their numbers clearly. Wires heading for later boards also pass straight through other wires' rings.",
+   "expected": "The number should be readable in each ring in this view too (draw the rings and numbers on top of the wires, or stop each wire at the edge of its ring).",
+   "cause": "assets/js/stripboard-project.js:2473 - the strip is assembled as cards + inner (the boards, including rings and numbers) + out (the wires), so the wires are painted last, and each wire path starts at the ring centre (ends(), lines 2428-2435, and curve/lane at 2407-2424).",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/wiring/wiring-04-all-boards-wire-numbers-hidden.jpg"
+   ]
+  },
+  {
+   "id": "wiring-05",
+   "title": "All boards view: a wire whose pad is near the far edge is drawn straight across its own board, along a track, hiding the row letter",
+   "severity": "confusing",
+   "area": "All boards view",
+   "who": "both",
+   "devices": "PC 1366x768 Chromium. Geometry fault, not viewport dependent. Not seen in the built-in example, whose pads are all placed on the edge nearest the next board.",
+   "steps": [
+    "New project, add a second board.",
+    "Wire Board 1 C22 to Board 2 B3, and Board 1 G22 to Board 2 F3.",
+    "On Board 2 place a Battery (leads at A10 and I10) so Board 2 comes first in signal order.",
+    "Pick 'All boards'."
+   ],
+   "actual": "On Board 2 the pads are near the left edge, so their leads and rings leave the board on the left, and the wire is then drawn from that ring right across the whole board to the terminal strip on the right. It lies along tracks B and F like a long link wire and covers the row letters B and F. The same happens coming into Board 1. A pupil could read it as a link soldered along the track.",
+   "expected": "The lead should leave by the edge that faces the board it goes to, or the wire should be routed round the board rather than over it.",
+   "cause": "assets/js/stripboard-project.js:2400-2401 and 2428-2435 - each board is drawn on its own with the pad lead going to its nearest edge (board(), ring data-wire at :2309), and strip() then joins ring to terminal strip with a simple curve (curve(), :2407) without checking which side the ring is on.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/wiring/wiring-05-all-boards-wire-drawn-across-board.jpg"
+   ]
+  },
+  {
+   "id": "wiring-06",
+   "title": "After deleting a middle board and adding a new one, two tabs are both called 'Board 3'",
+   "severity": "confusing",
+   "area": "Board tabs / adding and deleting boards",
+   "who": "both",
+   "devices": "PC 1366x768 Chromium. Not viewport dependent.",
+   "steps": [
+    "New project. Pick the + tab twice (Board 1, Board 2, Board 3).",
+    "Open Board 2, open board settings, pick 'Delete this board' twice.",
+    "Pick the + tab again."
+   ],
+   "actual": "The tabs read 'Board 1', 'Board 3', 'Board 3'. The tooltips say 'Board 2: Board 3' and 'Board 3: Board 3', and the All boards view is titled the same way. Wire details then say things like 'to hole B3 on the Board 3' for either board. Renaming a board to a name already in use is also accepted without comment.",
+   "expected": "A board that still has its automatic name should be renamed to match its new position, or the new board should get a name not already in use.",
+   "cause": "assets/js/board-planner.js:122 and :592-596 - newBoard(n) always names the board 'Board ' + (number of boards + 1), and deleting a board (line 1235) never renames the ones after it.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/wiring/wiring-06-two-tabs-called-board-3.jpg"
+   ]
+  },
+  {
+   "id": "wiring-07",
+   "title": "Wire and test point numbers are left with gaps after a delete (1, 3, 4, 5); the only fix is hidden under 'Renumber parts'",
+   "severity": "polish",
+   "area": "Wire to another board / test points numbering",
+   "who": "pupil",
+   "devices": "PC 1366x768 Chromium. Not viewport dependent.",
+   "steps": [
+    "Make four wires between boards. Delete wire 2 (pick its pad, press Delete). Add another wire.",
+    "Or: add test points TP1 to TP4, delete TP3, add another."
+   ],
+   "actual": "The new wire is 'Wire 5' and the list reads 1, 3, 4, 5. The new test point is TP5 and the Testing list reads TP1, TP2, TP4, TP5. The numbers only close up if the pupil finds 'Renumber parts' in board settings, whose name does not mention wires or test points (and see wiring-03 for what it then does to the labels). Deleting the last one and adding again does reuse the number.",
+   "expected": "Either reuse the lowest free number, or say in the How to use text that Renumber parts also renumbers wires and test points.",
+   "cause": "assets/js/board-planner.js:428 (wire number = highest + 1) and :393-394 (test point number = highest + 1).",
+   "screenshots": []
+  },
+  {
+   "id": "wiring-08",
+   "title": "Making a board smaller with a link wire outside the new size gives the wrong reason: 'lands in a hole whose copper has been cut away'",
+   "severity": "wrong",
+   "area": "Board settings > size",
+   "who": "both",
+   "devices": "PC 1366x768 Chromium. Not viewport dependent.",
+   "steps": [
+    "New 9 x 25 board with no cuts. Press L and make a link from B20 to E24. Press Esc.",
+    "Open board settings, pick 'My own size', set Holes to 22, pick Save.",
+    "Separately: put a test point at I25, then set Tracks to 8 and Save. Separately: put a resistor at A25 and set Holes to 20."
+   ],
+   "actual": "Link: 'The board cannot be that small yet. the link B20-E24 lands in a hole whose copper has been cut away Move or delete it first.' There is no cut on the board; the real reason is that E24 would be off the board. Test point: 'Test point TP1 would be off the board. Move or delete it first. Move or delete it first.' (sentence twice). Part: 'R1 falls off the board at C25 Move or delete it first.' (no full stop). The size change itself is correctly refused in all three cases and nothing is lost.",
+   "expected": "'The link B20-E24 would be off the board. Move or delete it first.', with each message a proper sentence said once.",
+   "cause": "assets/js/stripboard.js:560-563 (source tools/generators/stripboard/engine/sbd-engine.js:556-558) - a link end with no copper node is always reported as 'link-in-cut', although a hole off the board also has no node. The doubled sentence: assets/js/board-planner.js:181 already ends 'Move or delete it first.' and :1250 adds it again; :1250 also joins the engine text with no capital letter or full stop.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/wiring/wiring-08-shrink-message-blames-a-cut.jpg"
+   ]
+  },
+  {
+   "id": "wiring-09",
+   "title": "A track cut outside the new board size is kept out of sight and comes back if the board is made bigger again",
+   "severity": "polish",
+   "area": "Board settings > size",
+   "who": "pupil",
+   "devices": "PC 1366x768 Chromium. Not viewport dependent.",
+   "steps": [
+    "On a 9 x 25 board cut the track at H25.",
+    "In board settings set Holes to 22 and Save (accepted with no message).",
+    "Set Holes back to 25 and Save."
+   ],
+   "actual": "The shrink is accepted although parts, links and test points outside the new size are refused. The cut at H25 stays in the project, unseen, and reappears when the board grows.",
+   "expected": "Either drop cuts that fall off the board (Undo would bring them back) or refuse like the other items.",
+   "cause": "assets/js/board-planner.js:1249 - the size is saved if the engine reports no new error; the engine does not treat a cut outside the board as an error and tpClash (:169) only checks test points.",
+   "screenshots": []
+  },
+  {
+   "id": "wiring-10",
+   "title": "Board tabs keep their dashed 'pick me' outline after the wire tool is stopped with Esc",
+   "severity": "polish",
+   "area": "Wire to another board / board tabs",
+   "who": "pupil",
+   "devices": "PC 1366x768 Chromium (seen in three separate runs). Not viewport dependent.",
+   "steps": [
+    "Project with two or more boards. On Board 1 press W and pick a hole (step 2: the other tabs get a dashed orange outline).",
+    "Press Esc (or pick Stop)."
+   ],
+   "actual": "The hint goes back to normal and the tool is off, but the other board tabs stay outlined as if a wire were still waiting for a board. The outline only clears at the next action that redraws the tabs (for example picking a tab).",
+   "expected": "The outline should go when the tool stops.",
+   "cause": "assets/js/board-planner.js:280-283 - setTool(null) redraws the hint, overlay and panel but does not call tabs(), which is what adds or removes data-pick (line 565).",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/wiring/wiring-10-board-tabs-stay-marked-after-stop.jpg"
+   ]
+  },
+  {
+   "id": "wiring-11",
+   "title": "Wording: 'to hole D4 on the Board 2' and 'Wire 1, to the Board 2' when a board has its automatic name",
+   "severity": "polish",
+   "area": "Details panel for wires and tracks",
+   "who": "pupil",
+   "devices": "PC, all viewports (text).",
+   "steps": [
+    "Two boards with their automatic names. Make a wire between them and pick one of its pads, or pick an empty hole on its track."
+   ],
+   "actual": "Details reads 'From hole B22 here to hole D4 on the Board 2, through TB1 way 1.' and 'Wire 1, to the Board 2'. Check results say 'On the Board 1'. With a renamed board it reads correctly: 'on the Sensor board'.",
+   "expected": "'on Board 2' / 'to Board 2' when the name already contains the word board.",
+   "cause": "assets/js/board-planner.js:1009 - bword() returns the bare name when it contains 'board', but every caller puts 'the ' in front (for example line 1022).",
+   "screenshots": []
+  },
+  {
+   "id": "wiring-12",
+   "title": "A test point cannot be moved: no Move button, dragging and the arrow keys do nothing",
+   "severity": "confusing",
+   "area": "Test points",
+   "who": "pupil",
+   "devices": "PC 1366x768 Chromium, mouse and keyboard.",
+   "steps": [
+    "Add a test point at E12 and write a reading for it.",
+    "Pick it. Try to drag it to E16, then press the right arrow key."
+   ],
+   "actual": "The bar beside a test point has only 'Delete'. Dragging it and the arrow keys leave it where it is, with no message. To shift it one hole the pupil must delete it, add it again and retype the 'Should read' text. Every other item on the board (parts, wire pads) can be moved all three ways.",
+   "expected": "Test points should move like a wire pad (Move button, drag, arrow keys), keeping their number and reading.",
+   "cause": "assets/js/board-planner.js:450-466 - selPart(), moveTo() and nudge() only handle selections of type 'part' or 'off'; a test point selection (type 'tp') is handled only in remove() (line 496).",
+   "screenshots": []
+  },
+  {
+   "id": "wiring-13",
+   "title": "'Add a test point' in Lists > Testing does nothing while All boards is showing, and an old wire message is left in the hint line",
+   "severity": "confusing",
+   "area": "All boards view / Lists > Testing",
+   "who": "both",
+   "devices": "PC 1366x768 Chromium.",
+   "steps": [
+    "Project with two boards. Pick 'All boards'.",
+    "Open the Details panel with ] and pick Lists > Testing > 'Add a test point'.",
+    "Separately: on Board 1 press W, pick a hole, pick the Board 1 tab (message 'Pick a different board...'), then pick 'All boards'."
+   ],
+   "actual": "The button is shown but nothing happens and nothing is said. In the second case the wire tool is cancelled but the hint line in All boards still shows 'Pick a different board for the other end of the wire.' in place of the normal All boards hint.",
+   "expected": "Either open a board and start the tool, or tell the pupil to open a board first; clear the old message when changing view.",
+   "cause": "assets/js/board-planner.js:285 - startPlace() returns silently when state.view is not 'board'. Stale message: openBoard('all') at :577-580 clears the tool but not state.msg (the board branch clears it at :589).",
+   "screenshots": []
+  },
+  {
+   "id": "wiring-14",
+   "title": "The floating Colour/Move/Delete bar covers nearby holes; a click meant for a hole under it presses Delete on the picked item",
+   "severity": "polish",
+   "area": "Action bar beside a picked link, wire pad or test point",
+   "who": "pupil",
+   "devices": "PC 1366x768 Chromium. Likely at every size as the bar is placed relative to the picked item.",
+   "steps": [
+    "Add a test point at E12, click away, add a second at G12 (it stays picked, with its Delete bar two rows above it).",
+    "Click the hole of the first test point (E12)."
+   ],
+   "actual": "The bar for TP2 sits exactly over TP1's hole, so the click lands on 'Delete' and TP2 is removed. With a link picked in row B the bar covers holes A3 to A10 and the column numbers 5 and 10. The pupil has to click somewhere else first to get at those holes. Undo recovers the deleted item.",
+   "expected": "Place the bar clear of the board's holes where there is room (for example in the margin), or at least not over another item.",
+   "cause": "assets/js/board-planner.js:742 onward (overlay() positions #actbar from the picked item's box; observed style left/top set there).",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/wiring/wiring-14-bar-covers-holes.jpg"
+   ]
+  },
+  {
+   "id": "wiring-15",
+   "title": "On the copper side at 1366 wide the bottom toolbar is too long: 'Check my board' runs 9 px over the Details strip",
+   "severity": "polish",
+   "area": "Copper side / bottom toolbar",
+   "who": "both",
+   "devices": "PC 1366x768 Chromium with both panels open (button right edge 1011 px, stage right edge 1002 px). NOT at 1440x900 or 1920x1080.",
+   "steps": [
+    "At 1366x768 with both side panels open, pick 'Copper side'."
+   ],
+   "actual": "The button label changes to the longer 'Component side', which pushes Save file, Print and Check my board to the right; the Check button overlaps the edge of the folded-strip marked Details. Everything still works.",
+   "expected": "The toolbar should fit (shorter label, or let the buttons shrink).",
+   "cause": "assets/css/board-planner.css:117 and :310 - .tools is a single flex row and .tools .btn has flex:none, so the row cannot shrink when the label set at assets/js/board-planner.js:700 gets longer.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/wiring/wiring-15-copper-side-button-runs-over-edge.jpg"
+   ]
+  },
+  {
+   "id": "wiring-16",
+   "title": "Copper side: the joints for wires to other boards and for off-board leads have no name or number",
+   "severity": "polish",
+   "area": "Copper side",
+   "who": "pupil",
+   "devices": "PC 1366x768 Chromium, example project, Output board.",
+   "steps": [
+    "Open the example, pick the Output board, pick 'Copper side'."
+   ],
+   "actual": "Six parts show as named shadows (R1, RLY1, TR1, D1, LED1, R2). The joints at E2, G2 and I2 (wires 5, 6 and 9) and at D21 and G21 (terminal strip TB6) are plain joints with no label, so the pupil cannot tell from this side which wire is soldered where.",
+   "expected": "A small wire number or part name beside those joints, as for the parts.",
+   "cause": "assets/js/board-planner.js:644 and :646-647 - the shadows and name labels skip every part with footprint 'term-1' (wire pads), and off-board leads are added to the joints (line 627) but never labelled.",
+   "screenshots": []
+  },
+  {
+   "id": "wiring-17",
+   "title": "The link colour the pupil picked goes back to blue after the page is reloaded",
+   "severity": "polish",
+   "area": "Link wire colour",
+   "who": "pupil",
+   "devices": "PC 1366x768 Chromium.",
+   "steps": [
+    "Press L, pick the Colour button in the hint line and choose green. Make a link.",
+    "Reload the page and press L."
+   ],
+   "actual": "The hint reads 'Colour: blue' again. Within one visit the picked colour is kept correctly for every new link, including after changing the colour of an existing link.",
+   "expected": "Minor: remember the last link colour with the project or in the browser.",
+   "cause": "assets/js/board-planner.js:15 - linkColour lives only in the page's state (default 'blue') and is not saved with the project or the UI settings.",
+   "screenshots": []
+  },
+  {
+   "id": "wiring-18",
+   "title": "The terminal strips the planner adds for wires (TB1, TB2...) are named in Details and drawn in All boards but are missing from Lists > Components",
+   "severity": "confusing",
+   "area": "Lists > Components",
+   "who": "both",
+   "devices": "PC 1366x768 Chromium, example project and my own projects.",
+   "steps": [
+    "Open the example and pick Lists > Components.",
+    "Compare with the All boards view, or pick any wire pad and read Details ('through TB1 way 1')."
+   ],
+   "actual": "The Components list has 16 rows, including TB6 (a terminal strip the pupil placed), but not TB1 to TB5, the five terminal strips that carry the nine wires between boards. They are also not in the Wires list, which gives only the boards, signal and colour. A pupil using the list as a parts list would be five terminal strips short.",
+   "expected": "List the wire terminal strips (ID, 'Terminal strip', ways) in Components, or show 'through TB1 way 1' in the Wires list.",
+   "cause": "assets/js/board-planner.js:1077-1081 - the Components table is built only from each board's parts and offBoard items; state.proj.strips (made by strips(), line 212) is never listed.",
+   "screenshots": []
+  }
+ ],
+ "passed": [
+  "Link wire, PC 1366x768: L key and button start the tool; first-then-second hole in either order, diagonal, corner-to-corner (A1 to I25) and same-track links are all stored as picked; picking the same hole twice cancels the first end and makes no zero-length link",
+  "Link wire, PC 1366x768: a link end is refused on a component leg, another link's end, a cut, a test point and a wire pad, each with a clear message, and nothing is added",
+  "Link colour, PC 1366x768: colour changed from the hint-line button, from the bar beside a picked link and from Details; every new link keeps the picked colour, also after recolouring an existing link",
+  "Link delete, PC 1366x768: Delete key, bar Delete and 'Delete this link' in Details all work; undo and redo restore it; a link can be picked by its line or by either end hole",
+  "Cut a track, PC 1366x768: add, pick again to mend, cuts at board edges (A1, A25, I25), cut under a resistor body and under a chip body accepted; cut on a leg hole, link end or test point refused with a message; picking a cut shows 'Mend this cut'; a part leg is refused on a cut hole",
+  "Keyboard only, PC 1366x768: link, cut, mend, pick and delete all work with arrow keys plus Enter or Space on the board",
+  "Wire to another board, PC 1366x768: refused with a message on a one-board project; three steps work via the tabs or the board buttons in the hint; wires numbered 1, 2, 3, 4 in order with a pad at each end; own-board tab in step 2 gives a clear message; a second wire cannot go into a used pad",
+  "Wire colour and navigation, PC 1366x768: colour changes both ends together from Details, the bar and the Wires list; 'Go to the other end' and the Wires list number button open the right board with the right pad picked; clicking a wire's number ring picks the wire",
+  "Wire delete, PC 1366x768: Delete key and 'Delete wire n' remove the wire and both pads; undo restores both; pads can be moved by Move button, drag and arrow keys and the wire follows",
+  "Board tabs and settings, PC 1366x768: up to 4 boards then + is disabled; rename (14 character limit, blank goes back to the default, HTML characters shown as text, Enter saves, Esc closes); Small, Large and own size; limits 4-40 by 10-64 enforced with a message; shrinking is refused when a part, link or test point would be off the board and nothing is lost; Clear and Delete ask twice and Undo brings everything back",
+  "Pick an empty hole, PC 1366x768: the whole joined track lights up, stops correctly at a cut and follows a link to the second track; Details lists the right pins and wires; the dot appears on the other board's tab only when the connection goes there; with Details folded the hint offers a 'Show what it joins' button",
+  "Rename a connection, PC 1366x768: name saved with Enter or Save, shown on every track and board of that connection, in Lists > Connections and in the Testing list; blank name goes back to the automatic one",
+  "Copper side, PC 1366x768 (example, all four boards): hole 1 is on the right, row letters unchanged; joints checked hole by hole on the Output board are in the correct mirrored holes; cuts match the component side (including the relay's built-in cuts); every part has a named shadow and links show as dashed lines",
+  "Copper side editing, PC 1366x768: clicks, drags, Delete, arrows and R change nothing on the copper side; L, C, W and picking a component flip back to the component side and start the tool; undo and redo work and the copper view updates; changing tab keeps the side; the button is disabled in All boards",
+  "All boards, PC 1366x768, 1440x900, 1920x1080: boards in signal order starting from the supply board; Fit shows all four; drag pans; clicking a board opens it; + - 0 keys, buttons and Ctrl+wheel zoom (10% to 200%); panels fold away on entry and return on leaving",
+  "Zoom and click accuracy, PC 1366x768, 1440x900 and 1920x1080 on a 24 x 37 board: at 40%, 50%, Fit, 85%, 100%, 121% and 200%, at scroll 0, mid-scroll and scrolled to the end, every test click (located from the row and column labels, not the page's own helper) cut exactly the intended hole; Ctrl+wheel keeps the hole under the pointer within 4 px; plain wheel and Shift+wheel scroll; dragging empty board pans without picking anything",
+  "Folding panels, PC 1366x768: [ and ] and the two strips fold and unfold; the board refits and clicks still land correctly; the choice is remembered after reload; the keys do not fire while typing in a field or with a dialog open; Check my board reopens Details",
+  "Lists, PC 1366x768: Components, Connections, Wires and Testing matched the project data after placing, deleting, undoing, renaming, recolouring and renumbering, including when the Lists tab was showing during a Delete and an Undo",
+  "Test points, PC 1366x768: added from Components (search 'test') and from Lists > Testing; refused on a used hole; a part, link or cut is refused on a test point's hole; 'Should read' text saved from Details and from the Testing table (40 characters, shortcut keys do not fire while typing); test points on a second board listed with the board name; Renumber parts closes gaps and keeps each reading with its point",
+  "Spot checks at 1440x900 and 1920x1080: link, cut, wire between boards, track pick with Details, copper side mirror positions and All boards with Fit all behaved as at 1366x768; no console errors in any run"
+ ],
+ "not_tested": [
+  "Touch, pinch and tablet behaviour: outside this area (PC mouse and keyboard only)",
+  "Safari/WebKit and Firefox: only Chromium is available here",
+  "Printed output of links, cuts, wires and the copper side: belongs to the print tester; not opened",
+  "Saving to a file and reopening a project with wires, cuts and test points: only the in-browser autosave across a reload was exercised",
+  "Narrow windows under 1100 px wide, where the panels open over the board: not a PC profile in this brief",
+  "Whether every one of the 65 joints on the example's Logic board is in the right mirrored hole: counts and cuts were compared for all four boards, but hole-by-hole checking was done only on the Output board and on three joints of the Sensor board",
+  "Clicking a board title in All boards to open it: my one attempt aimed off screen, so only clicking the board body was confirmed"
+ ],
+ "unconfirmed": [
+  "Check my board reported one red wire three times ('red lead on pad IN', 'red lead on pad P2', 'red wire 1 is not on +V'). Seen once at 1366x768 after colouring wire 1 red on a project with no supply; not repeated, and it belongs to the Checks area.",
+  "A link wire with both ends on the same track (H2 to H8) is accepted and Check my board said nothing about it in the one run where I looked. It may be intended, but such a link does nothing.",
+  "After undoing a board resize the zoom is not refitted, so the board can open larger than the view until Fit is pressed. Seen once indirectly (a later click landed off the board); not isolated.",
+  "In All boards, opening the Details panel with ] put the sideways scroll back to the start, and coming back to All boards resets the zoom from Fit to the opening zoom. Each seen once; minor.",
+  "Picking an off-board part from the Details list while on the copper side lets it be deleted with the Delete key, although the hint says nothing can be moved on this side. Seen once; parts are another tester's area.",
+  "The zoom + and - buttons are not greyed out at 200% and 40%. Seen once; cosmetic."
+ ]
+}

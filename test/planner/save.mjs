@@ -19,12 +19,13 @@ async function profile(keys) {
   if (keys) { const p = await open(); await p.evaluate(k => { localStorage.clear(); for (const [a, b] of Object.entries(k)) localStorage.setItem(a, b); }, keys); await p.close(); }
   return { ctx, open };
 }
-const all = page => page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; });
+const all = page => page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== 'el-sbd-how-v1') o[k] = localStorage.getItem(k); } return o; });
 const store = page => page.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), KEY);
 const hint = page => page.evaluate(() => document.getElementById('hint').innerText.replace(/\s+/g, ' ').trim());
 const pname = page => page.evaluate(() => document.getElementById('pname').textContent);
 const click = async (page, r) => { const q = await page.evaluate(r => PL.xy(r), r); await page.mouse.move(q.x, q.y); await page.mouse.click(q.x, q.y); };
 const place = async (page, name, r) => { await page.evaluate(nm => PL.place(nm), name); await click(page, r); };
+const day = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
 const parts = page => page.evaluate(() => PL.state.proj.boards.map(b => b.parts.map(x => [x.id, x.footprint, x.at].join(' ')).join('; ')).join(' | '));
 const rows = page => page.evaluate(() => [...document.querySelectorAll('#pop .proj')].map(r => r.querySelector('b').textContent + (r.hasAttribute('data-now') ? '*' : '')).join(', '));
 
@@ -54,7 +55,7 @@ await page.click('#pop [data-p=new]'); await page.fill('#np-title', 'Flasher'); 
 is('New project: a large board with its title', await page.evaluate(() => PL.state.proj.title + ' ' + PL.state.proj.boards[0].size.tracks + 'x' + PL.state.proj.boards[0].size.holes + ' ' + PL.state.proj.boards[0].parts.length), 'Flasher 24x37 0');
 is('a titled project is saved at once', (await store(page)).projects.length, 2);
 await page.click('#projbtn'); await page.click('#pop [data-p=new]'); await page.check('[name=np-size][value=own]'); await page.fill('#np-t', '3'); await page.click('#pop [data-p=np-start]');
-is('a size out of range is refused', await page.evaluate(() => document.getElementById('np-err').textContent), 'Tracks go from 4 to 40. Holes go from 10 to 64.');
+is('a size out of range is refused', await page.evaluate(() => document.getElementById('np-err').textContent), 'Tracks go from 4 to 26. Holes go from 10 to 64.');
 await page.fill('#np-t', '12'); await page.fill('#np-h', '30'); await page.keyboard.press('Enter');
 is('my own size, started with Enter', await page.evaluate(() => PL.state.proj.boards[0].size.tracks + 'x' + PL.state.proj.boards[0].size.holes), '12x30');
 is('an empty project with no title is not saved', (await store(page)).projects.length + ' ' + (await store(page)).open, '2 null');
@@ -100,17 +101,17 @@ await page.click('#info [data-a=example]'); await page.waitForFunction(() => PL.
 await page.evaluate(() => PL.openBoard(2)); await page.evaluate(() => PL.place('Test point'));
 const free = await page.evaluate(() => { const b = PL.state.model.boards[1], used = PL.hits(); for (let r = 0; r < b.rows; r++) for (let c = 1; c <= b.cols; c++) { const h = SBD.ref({ r, c }); if (!used[SBD.hid({ r, c })] && PL.state.model.netAt(2, h)) return h; } return null; });
 await click(page, free);
-is('a test point went in before saving', await page.evaluate(() => PL.state.proj.boards[1].testpoints.length), 1);
+is('a test point went in before saving', await page.evaluate(() => PL.state.proj.boards[1].testpoints.length), 2);      // the example has one of its own
 await page.click('#savebtn'); await page.fill('#sf-name', 'A Pupil');
 const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#pop [data-p=sf-save]')]);
 const tmp = path.join(os.tmpdir(), 'planner-save-test-' + process.pid + '.json'); await dl.saveAs(tmp);
 const title = await page.evaluate(() => PL.state.proj.title);
-is('the file name', dl.suggestedFilename(), title.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() + ' - Board Planner.json');
+is('the file name', dl.suggestedFilename(), title.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() + ' - A Pupil - ' + day() + ' - Stripboard Planner.json');
 const fileText = fs.readFileSync(tmp, 'utf8'), file = JSON.parse(fileText);
 is('the file is a board-planner file, version 1, with the name', file.app + ' ' + file.v + ' ' + file.name + ' ' + file.boards.length, 'board-planner 1 A Pupil 4');
 is('the file is readable (one thing to a line)', fileText.split('\n').length > 50, true);
 is('the name line shows the name', await pname(page), title + ', A Pupil, saved');
-is('the page says where the file went', await hint(page), /^File saved: .* - Board Planner\.json\. Look in your downloads\.$/);
+is('the page says where the file went', await hint(page), /^File saved: .* - Stripboard Planner\.json\. Look in your downloads\.$/);
 const savedProj = await page.evaluate(() => JSON.stringify(PL.state.proj)), savedNets = await page.evaluate(() => JSON.stringify(SBD.project.netList(PL.state.model)));
 await page.close(); await pf.ctx.close();
 // another pupil's machine, or the teacher's: Open a file, through the file picker
@@ -127,7 +128,7 @@ is('it is a new project: the one before is kept', (await store(page)).projects.m
 is('the name line says whose it is and where it came from', await pname(page), title + ', A Pupil, saved (opened from a file)');
 is('the page says so', await hint(page), 'Opened ' + title + ' from a file. It is a new project in My projects.');
 await page.click('#projbtn');
-is('My projects says it came from a file', await page.evaluate(() => document.querySelector('#pop .proj[data-now] small').textContent), '4 boards. From a file. Changed today.');
+is('My projects says it came from a file', await page.evaluate(() => document.querySelector('#pop .proj[data-now] small').textContent), 'A Pupil. 4 boards. From a file. Changed today.');
 await page.keyboard.press('Escape');
 // dropped onto the page
 await page.evaluate(t => { const dt = new DataTransfer(); dt.items.add(new File([t], 'x.json', { type: 'application/json' })); document.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); }, fileText);
@@ -178,7 +179,7 @@ is('it can be worked on', await page.evaluate(() => PL.state.proj.boards[0].part
 await page.evaluate(k => { const real = Storage.prototype.setItem; Storage.prototype.setItem = function (a, b) { if (a === k) throw new Error('full'); return real.call(this, a, b); }; }, KEY);
 await place(page, 'Diode 1N4001', 'F6');
 is('a browser that cannot save: the name line says so', await pname(page), /, not saved/);
-is('and the page says what to do', await hint(page), 'This browser could not save your project. Use Save file to keep it.');
+is('and the page says what to do', await hint(page), 'This browser cannot save your project. Use Save file to keep it.');
 fs.unlinkSync(tmp); await page.close(); await pf.ctx.close();
 // a store that is damaged does not stop the page
 pf = await profile({ [KEY]: '{"v":1,"projects":[{"id":"p1"' }); page = await pf.open();
@@ -193,6 +194,8 @@ const OTHER = { 'el-sbd-prog-plan': '["q1","q2"]', 'el-blk-done': '{"a":1}', 'tb
 for (const name of ['empty', 'small', 'full']) {
   const keys = { ...JSON.parse(fs.readFileSync(path.join(here, 'old', name + '.json'), 'utf8')), ...OTHER };
   const old = JSON.parse(keys['el-sbd-v1']).work.__free, a = old.a;
+  // a motor, buzzer, lamp and so on was a 2-way block named for the part: here it is the part itself, off the board, with a lead in each of the two holes
+  const OFF = ['mot', 'sol', 'buz', 'lp', 'spk', 'fuse'], keyOf = id => (old.comps.find(c => c.id === id) || {}).key, isOff = q => q.footprint === 'term-2' && OFF.includes(keyOf(q.id)), offs = a.placements.filter(isOff).length;
   const same = async (what, page) => { const now = await all(page); delete now[KEY]; is(name + ': ' + what + ': every old key is byte for byte as it was', JSON.stringify(now, Object.keys(now).sort()), JSON.stringify(keys, Object.keys(keys).sort())); };
   // Open my old board
   pf = await profile(keys); page = await pf.open();
@@ -207,10 +210,11 @@ for (const name of ['empty', 'small', 'full']) {
   await page.click('#banner [data-ob=open]');
   const sizes = { '34-0410': '9x25', '34-0411': '24x37' };
   is(name + ': Open copies it into a 1-board project', await page.evaluate(() => { const p = PL.state.proj, b = p.boards[0]; return [p.boards.length, b.size.tracks + 'x' + b.size.holes, b.parts.length + b.offBoard.reduce((n, o) => n + o.leads.length, 0), b.links.length, b.cuts.length, b.testpoints.length, p.title].join(' '); }),
-    [1, sizes[old.board], a.placements.length, a.links.length, a.cuts.length, a.testpoints.length, old.title || 'My old board'].join(' '));
+    [1, sizes[old.board], a.placements.length + offs, a.links.length, a.cuts.length, a.testpoints.length, old.title || 'My old board'].join(' '));
   is(name + ': every part is in its old holes', await page.evaluate(() => { const b = PL.state.proj.boards[0];   // the first + and 0 V terminals are now the supply's two leads
       return b.parts.map(x => x.footprint + ' ' + x.at + (x.footprint === 'term-1' ? '' : ' ' + (x.rot || 0))).concat(b.offBoard.flatMap(o => o.leads.map(l => 'term-1 ' + l.at))).sort().join('; '); }),
-    a.placements.map(q => q.footprint + ' ' + q.at + (q.footprint === 'term-1' ? '' : ' ' + (q.rot || 0))).sort().join('; '));
+    a.placements.flatMap(q => isOff(q) ? [q.at, String.fromCharCode(q.at.charCodeAt(0) + 2) + q.at.slice(1)].map(h => 'term-1 ' + h)      // turned a quarter turn: two tracks apart
+      : [q.footprint + ' ' + q.at + (q.footprint === 'term-1' ? '' : ' ' + (q.rot || 0))]).sort().join('; '));
   is(name + ': links and cuts are where they were', await page.evaluate(() => { const b = PL.state.proj.boards[0]; return b.links.map(l => l.a + '-' + l.b).join() + ' | ' + b.cuts.join(); }), a.links.map(l => l.a + '-' + l.b).join() + ' | ' + a.cuts.join());
   is(name + ': the engine builds it with nothing wrong', await page.evaluate(() => PL.state.model.errors.map(e => e.msg).join('; ')), '');
   // the old engine and the new one agree on which legs share copper
@@ -235,7 +239,7 @@ for (const name of ['empty', 'small', 'full']) {
   await same('opened and worked on', page);
   await page.close(); page = await pf.open();
   is(name + ': the banner stays hidden next time', await page.locator('#banner').isHidden(), true);
-  is(name + ': the copied project is open, with the new part', await page.evaluate(() => { const b = PL.state.proj.boards[0]; return b.parts.length + b.offBoard.reduce((n, o) => n + o.leads.length, 0); }), a.placements.length + 1);
+  is(name + ': the copied project is open, with the new part', await page.evaluate(() => { const b = PL.state.proj.boards[0]; return b.parts.length + b.offBoard.reduce((n, o) => n + o.leads.length, 0); }), a.placements.length + offs + 1);
   await same('page opened again', page);
   await page.close(); await pf.ctx.close();
   // Start new

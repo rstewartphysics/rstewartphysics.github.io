@@ -178,3 +178,15 @@ these. **Delete this file, and its pointer in `CLAUDE.md`, once every box is tic
      2025 Q16.
    - N5 2024 Section 2 Q15: the passage calls the decay of plutonium-238 "a nuclear fission reaction".
    - Engineering skills pages: the "errors" and gap-fill lines, written from the marking instructions and course reports.
+9. **DONE 24 Dec** (branch `planner-fixes`, not merged: nothing goes live before 6 January 2027). All
+   100 findings dealt with, tests in `test/planner/report.mjs` and `engine/project-tests.js`. RS still
+   to do: the real iPad checklist, and the merge from 6 January.
+   Same pull request, 24 Dec: nine How to use clips (made by `tools/generators/planner-clips/record.mjs`)
+   and the Beta launch (search, Board tools link, What's new).
+   **Fix the new Stripboard Planner** (cloud test, 23 Dec 2026). Read
+   **`docs/board-planner-test-report-2026-12.md`**: 100 findings (2 blocks, 31 wrong, 39 confusing,
+   28 polish), each with steps, cause and file. Nothing on the site was changed. Start with "Must fix
+   before the new planner replaces the old". Engine fixes go in `tools/generators/stripboard/engine/`,
+   then rebuild the bundle. Decided by RS, 23 Dec: the name
+   stays "Stripboard Planner" (change "Board Planner" on prints, pictures and saved files to match),
+   refuse diagonal links, and no PNP transistors. The report ends with a checklist for a real iPad.
