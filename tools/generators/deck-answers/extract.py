@@ -115,7 +115,7 @@ def content_box(sl):
 def words(sl):
     """Every word on the slide below its title, in reading order: the description of a whole-slide picture."""
     top, foot, _ = head_foot(sl)
-    b = [x for x in sl.shapes if has_text(x) and not x.name.startswith("CHROME") and top - 12 <= box(x)[1] < foot - 4]
+    b = [x for x in sl.shapes if has_text(x) and "………" not in x.text_frame.text and not x.name.startswith("CHROME") and top - 12 <= box(x)[1] < foot - 4]
     b.sort(key=lambda x: (round(box(x)[1] / 14), box(x)[0]))
     return ". ".join(re.sub(r"\s+", " ", x.text_frame.text).strip().rstrip(".") for x in b)
 
