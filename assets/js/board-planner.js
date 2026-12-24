@@ -1885,12 +1885,12 @@
   /* ---------- the rules box, on every open (D23).  No password screen: teacher, 20 Dec 2026 (T16). ---------- */
   function rulesBox() {
     var last = state.pid && entry(state.pid);
-    showPop("rules", null, '<h2 id="pop-h">Before you start <span class="betatag">Test version</span></h2><ol>' +
+    showPop("rules", null, '<h2 id="pop-h">Before you start <span class="betatag">Beta</span></h2><ol>' +
       "<li>This planner helps you plan. It is not your hand-in.</li>" +
       '<li class="keyrule"><b>Your Qualifications Scotland practical activity:</b> you must draw your final stripboard layout by hand. A print from this planner can\'t be handed in.</li>' +
       '<li>Every print says "' + MARK + '".</li>' +
       "<li><b>Check my board</b> finds wiring that could damage parts or will not work. It does not tell you if your circuit is the right one.</li></ol>" +
-      '<p class="note">This is a test version. Use <b>Report a problem</b> to tell me what goes wrong.</p>' +
+      '<p class="note">This planner is still being tested. Use <b>Report a problem</b> to tell me what goes wrong.</p>' +
       '<label class="agree"><input type="checkbox" id="agree" autocomplete="off"> I understand these rules.</label>' +
       (last ? '<p class="note" id="rules-last">The last project here is <b>' + esc(last.proj.title || "Untitled project") + "</b>" + (last.proj.name ? ", by <b>" + esc(last.proj.name) + "</b>" : "") + '. If it is not yours, pick <b>New pupil</b>. That starts an empty project and keeps theirs.</p>' : "") +
       '<div class="row"><button type="button" class="linkbtn" data-p="rules-how">How to use the planner</button>' + (last ? '<button type="button" class="btn" id="rules-new" data-p="rules-new" disabled>New pupil</button>' : "") + '<button type="button" class="btn primary" id="rules-go" data-p="rules-go" disabled>Start planning</button></div>', "#agree");
@@ -2025,12 +2025,13 @@
     };
     sheet.addEventListener("wheel", function (e) { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX, e.clientY); }, { passive: false });
     var spread = function (e) { var a = e.touches[0], b = e.touches[1]; return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 }; };
-    sheet.addEventListener("touchstart", function (e) { if (e.touches.length === 2) { pinch = spread(e); down = null; } }, { passive: true });
+    sheet.addEventListener("touchstart", function (e) { if (e.touches.length === 2) { pinch = spread(e); pinch.d0 = pinch.d; pinch.z0 = state.view === "all" ? state.zoomAll : state.zoom; down = null; } }, { passive: true });
     sheet.addEventListener("touchmove", function (e) {
       if (!pinch || e.touches.length !== 2) return;
-      e.preventDefault(); var n = spread(e);
+      e.preventDefault(); var n = spread(e); n.d0 = pinch.d0; n.z0 = pinch.z0;
       sheet.scrollLeft -= n.x - pinch.x; sheet.scrollTop -= n.y - pinch.y;      // two fingers move the board as well as zoom it
-      if (Math.abs(n.d - pinch.d) >= 4) zoomAt(n.d / pinch.d, n.x, n.y); else n.d = pinch.d;
+      /* from where the pinch began: step by step, the zoom limit swallowed one way and not the other, and the board crept smaller */
+      if (Math.abs(n.d - pinch.d) >= 4) zoomAt(n.z0 * n.d / n.d0 / (state.view === "all" ? state.zoomAll : state.zoom), n.x, n.y); else n.d = pinch.d;
       pinch = n;
     }, { passive: false });
     sheet.addEventListener("touchend", function () { pinch = null; });
