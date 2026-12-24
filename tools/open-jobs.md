@@ -150,8 +150,8 @@ these. **Delete this file, and its pointer in `CLAUDE.md`, once every box is tic
    (job 6) comes first. Needs a teacher decision on the hub's course order.
 
 8. **Practice pages job: leftovers** (cloud session, 23 Dec 2026; pull request #372).
-   - [x] **Mac: `copyright-provenance-checklist.csv`** (24 Dec 2026): one row for each of the 1,875 new crops, 1,795 from
-     pull request #372 and 80 from #373.
+   - [x] **Mac: `copyright-provenance-checklist.csv`** (24 Dec 2026): one row for each new crop in pull requests
+     #372 and #373.
    - [ ] **Site size.** The built site is about 945 MB; the Pages limit is 1000 MB. PDFs are 729 MB of it (answer decks
      212 MB). Decide what happens to the PDFs before any more pictures are added (teacher is dealing with this).
    - [ ] **Pictures with no acknowledgement in the paper.** N5 2024 Section 2 Q15 (Voyager), 2025 Section 2 Q11 (wave park);
