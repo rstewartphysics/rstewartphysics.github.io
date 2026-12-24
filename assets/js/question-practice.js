@@ -634,7 +634,8 @@
       sitting ? clockBox() : null,
       el("h2", { "class": "qp-ref", id: "qpHead", tabindex: "-1" }, [sc.ref + " ", el("span", { "class": "qp-marks", text: "(" + plural(marks, "mark") + ")" })]),
       sitting ? null : kas.length === 1 ? el("p", { "class": "qp-ka" }, [kaName(it.ka) + ". ",
-        el("a", { href: it.page, target: "_blank", rel: "noopener", "aria-label": "This question on its practice page (opens in a new tab)" }, ["On its practice page"])])
+        it.page.indexOf("#") > 0 ? el("a", { href: it.page, target: "_blank", rel: "noopener", "aria-label": "This question on its practice page (opens in a new tab)" }, ["On its practice page"])
+          : el("a", { href: it.page, target: "_blank", rel: "noopener", "aria-label": "More practice on this topic (opens in a new tab)" }, ["More practice"])])
         : el("p", { "class": "qp-ka qp-kas" }, ["Practice pages: "].concat(kas.map(function (x) {
           return el("a", { href: x.page, target: "_blank", rel: "noopener", "aria-label": kaName(x.ka) + " practice page (opens in a new tab)" }, [kaName(x.ka)]);
         })))

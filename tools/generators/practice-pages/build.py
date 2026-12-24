@@ -863,11 +863,16 @@ def tool_data(key, cfg, specs):
             items[pid] = e
     extra_file = TOOL_ITEMS / f"{key}.json"
     for i in json.loads(extra_file.read_text(encoding="utf-8"))["items"] if extra_file.exists() else []:
-        if i["id"] in items or i["ka"] not in kas or i["unit"] != kas[i["ka"]]["unit"]:
+        # an experiment question with no key area says which skills page it goes with ("page"), as on the skills pages
+        skill_only = not i["ka"] and not i["unit"] and i["skills"] and i.get("page")
+        if i["id"] in items or not skill_only and (i["ka"] not in kas or i["unit"] != kas[i["ka"]]["unit"]):
             errs.append(f'tool-items/{key}.json: {i["id"]} has an id already used, or a key area and unit with no page')
             continue
         e = {**{k: i[k] for k in ("id", "type", "ref", "year", "marks", "unit", "ka")}, "skills": list(i["skills"]),
-             "a": i["a"], "page": kas[i["ka"]]["page"], "q": pic(i)}
+             "a": i["a"], "page": i["page"] if skill_only else kas[i["ka"]]["page"], "q": pic(i)}
+        for k in ("lead", "mi_note"):
+            if i.get(k):
+                e[k] = i[k]
         if i.get("replaces"):
             old = [i["replaces"]] if isinstance(i["replaces"], str) else i["replaces"]
             if any(x not in items for x in old):
