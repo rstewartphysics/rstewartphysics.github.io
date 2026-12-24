@@ -250,13 +250,40 @@ async page() {
   await p.ev(() => { PL.printOpt.side = 'copper'; }); is('C13 the picture follows the side', [await p.ev(() => PL.pictureName()), (await p.ev(() => PL.pictureText())).length > 500], [await p.ev(() => PL.pictureName()), true]); is('C13 and says so in its name', await p.ev(() => PL.pictureName()), /copper side - Stripboard Planner\.svg$/);
   await ctx.close();
 },
+async polish() {
+  const { ctx, open } = await ctxOf(), p = await open();
+  is('P13 a first visit does not say Recently used', await p.ev(() => /Recently used/i.test(document.getElementById('palpanel').innerText)), false);
+  is('P28 contrast of the search words and the row letters', await p.ev(() => { const lum = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(x => (x /= 255) <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }, ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+    const i = document.getElementById('pl-search'), bg = getComputedStyle(i).backgroundColor, box = getComputedStyle(i.closest('.search')).backgroundColor, on = /, 0\)$/.test(bg) ? box : bg; const t = [...document.querySelectorAll('#pl-board text')].find(t => t.textContent === 'A'); return [ratio(getComputedStyle(i, '::placeholder').color, on) >= 4.5, ratio(getComputedStyle(t).fill, 'rgb(251,253,252)') >= 4.5]; }), [true, true]);
+  // P13: folded panels, and a cap on the ticks
+  await p.load(blank([R('R1', 'C5')])); await p.ev(() => { PL.fold('info', false); PL.pick('C5'); }); is('P13 the hint does not point at a folded panel', /on the right/.test(await p.hint()), false); await p.ev(() => PL.fold('info', true));
+  const many = Array.from({ length: 8 }, (_, i) => R('R' + (i + 1), 'A' + (i * 2 + 2))); many.forEach((x, i) => { x.at = 'ABCDE'[i % 5] + (i * 2 + 2); }); await p.load(blank(many)); await p.click('#checkbtn'); await p.ev(() => { PL.state.proj.boards[0].parts = []; const c = PL.state.checked; PL.setProject(PL.state.proj); PL.state.checked = c; PL.state.ptab = 'checks'; PL.fold('info', true); document.querySelector('#ptabs [data-ptab=checks]').click(); });
+  is('P13 at most five ticks are shown', await p.ev(() => document.querySelectorAll('#info .prob.fixed').length <= 5), true);
+  // P2
+  await p.load({ ...blank([R('R1', 'C5')]) }); await p.click('#checkbtn'); is('P2 no "the Board 1"', /the Board \d|all 2 boards/.test(await p.ev(() => document.getElementById('info').innerText)), false);
+  // P25
+  await p.emulateMedia({ forcedColors: 'active' }); await p.load(blank([], { links: [{ a: 'A5', b: 'C5', colour: 'red' }] })); await p.ev(() => PL.pick('B5')); await p.ev(() => PL.pick('A5')); const c = p.locator('#info [data-f=colour], #info .colbtn, #actbar .colbtn').first(); if (await c.count()) await c.click();
+  is('P25 colour names show in high contrast', await p.ev(() => { const e = [...document.querySelectorAll('.sw em')].filter(x => x.offsetParent); return e.length >= 10 && e.every(x => getComputedStyle(x).display !== 'none' && x.textContent); }), true); await p.keyboard.press('Escape'); await p.emulateMedia({ forcedColors: 'none' });
+  // P26
+  await p.ev(() => { const h = [...document.querySelectorAll('#palpanel button')].find(b => /^Connectors/.test(b.textContent.trim())); h.click(); });
+  is('P26 no words overlap in Connectors', await p.ev(() => [...document.querySelectorAll('#palpanel .grp li button')].filter(b => b.offsetParent).every(b => { const r = [...b.children].filter(x => x.tagName === 'SPAN' && x.textContent.trim()).map(x => x.getBoundingClientRect()); return r.every((a, i) => r.every((q, j) => i >= j || a.right <= q.left + 1 || q.right <= a.left + 1 || a.bottom <= q.top + 1 || q.bottom <= a.top + 1)); })), true);
+  // C18
+  await p.load(blank([R('R1', 'C5')])); await p.ev(() => PL.place('Battery')); await p.hit('A2').catch(() => {}); await p.ev(() => PL.pick('I2')); await p.ev(() => PL.tool(null)); is('C18 the last hole is in view after a supply is added', await p.ev(() => { const q = PL.xy('I25'), r = document.getElementById('pl-sheet').getBoundingClientRect(); return q.x < r.right && q.x > r.left; }), true);
+  await ctx.close();
+},
 async touch() {
   const { ctx, open } = await ctxOf({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true }), p = await open();
   is('C21 one panel starts folded on a tablet', await p.ev(() => PL.shown().info), false);
   is('C21 holes are at least 20 px apart', await p.ev(() => PL.xy('A2').x - PL.xy('A1').x >= 20), true);
-  await p.ev(() => PL.place('Resistor')); is('C22 no key names on a tablet', /\bEsc\b|Key R/.test(await p.hint()), false);
+  await p.ev(() => PL.place('Resistor')); const cdp = await ctx.newCDPSession(p), sc = () => p.ev(() => { const s = document.getElementById('pl-sheet'); return [s.scrollLeft, s.scrollTop, PL.state.zoom]; }); await p.ev(() => PL.tool(null)); for (let i = 0; i < 6; i++) await p.click('#zoom [data-z="1"]'); await p.ev(() => { const s = document.getElementById('pl-sheet'); s.scrollLeft = s.scrollTop = 0; });
+  const touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x === null ? [] : [{ x, y: 400, id: 1 }, { x: x + 120, y: 400, id: 2 }] }), z0 = await sc();
+  await touch('touchStart', 620); for (let x = 600; x >= 460; x -= 20) await touch('touchMove', x); await touch('touchEnd', null); const z1 = await sc(); is('P9 two fingers move the board', [z1[0] > z0[0] + 80, Math.abs(z1[2] / z0[2] - 1) < 0.08], [true, true]);
+  await p.setViewportSize({ width: 1024, height: 768 }); await p.click('#printbtn'); is('P10 the Print box fits, or its foot shade shows there is more', await p.ev(() => { const b = document.getElementById('pop'); return b.scrollHeight <= b.clientHeight + 1 || /gradient/.test(getComputedStyle(b).backgroundImage); }), true); await p.keyboard.press('Escape'); await p.setViewportSize({ width: 1180, height: 820 }); await p.ev(() => PL.place('Resistor'));
+  is('C22 no key names on a tablet', /\bEsc\b|Key R/.test(await p.hint()), false);
   is('C22 Copper side and Report have words', await p.ev(() => ['#flipbtn', '.feedback-btn'].map(q => [...document.querySelectorAll(q + ' span')].some(s => s.offsetParent && s.textContent.trim()))), [true, true]); await ctx.close();
   const u = await ctxOf({ viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true }), q = await u.open(); is('C22 and upright', await q.ev(() => ['#flipbtn', '.feedback-btn'].map(x => [...document.querySelectorAll(x + ' span')].some(s => s.offsetParent && s.textContent.trim()))), [true, true]);
+  await q.load(A0); await q.click('#pl-tab-all'); const two = await q.ev(() => { const y = [...document.querySelectorAll('#pl-strip rect[data-board]')].map(r => Math.round(r.getBoundingClientRect().y)); return [new Set(y).size, PL.state.zoomAll]; });
+  is('P11 All boards is two rows on an upright iPad', [two[0], two[1] > 0.4], [2, true]); await q.setViewportSize({ width: 1180, height: 820 }); await q.waitForFunction(() => new Set([...document.querySelectorAll('#pl-strip rect[data-board]')].map(r => Math.round(r.getBoundingClientRect().y))).size === 1); is('P11 and one row when it is turned', 1, 1); await q.setViewportSize({ width: 820, height: 1180 });
   is('nothing runs off an upright iPad', await q.ev(() => document.documentElement.scrollWidth <= innerWidth), true); await u.ctx.close();
 } };
 await Promise.all(Object.keys(T).filter(k => !only || k === only).map(async k => { try { await T[k](); } catch (e) { bad++; n++; console.log('FAIL ' + k + ' stopped: ' + e.stack.split('\n').slice(0, 6).join('\n')); } }));

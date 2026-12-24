@@ -148,7 +148,10 @@ these. **Delete this file, and its pointer in `CLAUDE.md`, once every box is tic
    content gaps such as LED series resistors and E12), the learning path (which simulator and
    practice tool belongs in each section), a simulator plan and the order of work. Block 6
    (job 6) comes first. Needs a teacher decision on the hub's course order.
-8. **Fix the new Stripboard Planner** (cloud test, 23 Dec 2026). Read
+8. **DONE 24 Dec** (branch `planner-fixes`, not merged: nothing goes live before 6 January 2027). All
+   100 findings dealt with, tests in `test/planner/report.mjs` and `engine/project-tests.js`. RS still
+   to do: the real iPad checklist, and the merge from 6 January.
+   **Fix the new Stripboard Planner** (cloud test, 23 Dec 2026). Read
    **`docs/board-planner-test-report-2026-12.md`**: 100 findings (2 blocks, 31 wrong, 39 confusing,
    28 polish), each with steps, cause and file. Nothing on the site was changed. Start with "Must fix
    before the new planner replaces the old". Engine fixes go in `tools/generators/stripboard/engine/`,

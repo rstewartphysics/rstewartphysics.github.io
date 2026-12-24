@@ -143,7 +143,7 @@ is('the shadows are faint and under the copper marks', (cu.faint < 0.5) + '|' + 
 is('the IDs read the right way round', Object.keys(cu.ids).every(k => cu.ids[k].text === k), true);
 const ids = Object.keys(tops).sort((a, b) => tops[a] - tops[b]);
 is('the parts are mirrored left to right', ids.length < 2 || cu.ids[ids[0]].x > cu.ids[ids[ids.length - 1]].x, true);
-is('the label says so', cu.label, /copper side, seen from below\. \d+ solder joints, \d+ track cuts\. Each part shows through as a faint shadow with its ID\.$/);
+is('the label says so', cu.label, /copper side, seen from below\. \d+ solder joints, \d+ track cuts\. Each component shows through as a faint shadow with its ID\.$/);
 const before = await page.evaluate(() => JSON.stringify(PL.state.proj)); const j = await mid('#pl-board [data-joint]'); await page.mouse.click(j.x, j.y);
 is('nothing can be picked or changed on the copper side', await page.evaluate(b => (JSON.stringify(PL.state.proj) === b) + '|' + PL.state.sel, before), 'true|null');
 await page.click('#flipbtn');

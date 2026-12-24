@@ -595,7 +595,7 @@
     to = String(to).trim().replace(/[^A-Za-z0-9]/g, "").slice(0, 8);
     if (!to || to === id) return false;
     var strip = state.proj.strips.some(function (x) { return x.id === to; });      // the planner renames its own strips to make room
-    if (!strip && allIds(state.proj).indexOf(to) >= 0) { say("There is already a part called " + to + "."); return false; }
+    if (!strip && allIds(state.proj).indexOf(to) >= 0) { say("There is already a component called " + to + "."); return false; }
     var ok = apply(function (p) { renameIn(p, id, to); });
     if (ok) {
       (state.checked || []).forEach(function (c) { if (c.m.part === id) { c.key = c.key.replace("|" + id + "|", "|" + to + "|"); c.m.part = to; } });
@@ -700,7 +700,7 @@
     if (keep) setZoom(state.zoom); else { openZoom(); $("pl-sheet").scrollTo(0, 0); }
   }
   /* The copper side is the same board turned over left to right: what the pupil sees when soldering.  A view only.
-     Each part shows through as a faint mirrored shadow in its real place, with its ID, and each link as a faint
+     Each component shows through as a faint mirrored shadow in its real place, with its ID, and each link as a faint
      line, so a joint can be matched to its part (teacher, 22 Dec 2026).  Copper, cuts and joints are drawn on top. */
   function copperDraw(bi) {
     var m = state.model, b = m.boards[bi], pbd = state.proj.boards[bi], rows = b.rows, cols = b.cols, X = function (c) { return (cols - c) * P; }, o = [], top = [], joints = {}, cuts = {};
@@ -748,7 +748,7 @@
   function drawCopper(keep) {
     var b = B(), r = copperDraw(state.board - 1), host = $("pl-board");
     state.w = r.w; state.h = r.h; host.innerHTML = r.svg;
-    host.setAttribute("aria-label", "Board " + state.board + ": " + b.name + ", copper side, seen from below. " + r.joints + " solder joints, " + r.cuts + " track cuts. Each part shows through as a faint shadow with its ID.");
+    host.setAttribute("aria-label", "Board " + state.board + ": " + b.name + ", copper side, seen from below. " + r.joints + " solder joints, " + r.cuts + " track cuts. Each component shows through as a faint shadow with its ID.");
     if (keep) setZoom(state.zoom); else { openZoom(); $("pl-sheet").scrollTo(0, 0); }
   }
   function flip() {
@@ -767,8 +767,10 @@
     svg.style.setProperty("--tf", Math.min(52, Math.max(20, 15 / state.zoomAll)).toFixed(1) + "px");      // board names stay readable when zoomed out
     $("zout").textContent = Math.round(state.zoomAll * 100) + "%";
   }
+  function allRows() { var sh = $("pl-sheet"); return sh.clientHeight > sh.clientWidth * 1.05 ? 2 : 1; }      // an upright tablet: two rows, twice the size
   function drawAll(keep) {
-    var m = state.model, r = SBD.projectRender.strip(m, { scale: 1 });
+    var m = state.model, rows = allRows(), r = SBD.projectRender.strip(m, { scale: 1, rows: rows });
+    if (state.arows !== rows) { state.arows = rows; keep = false; }
     state.aw = r.w; state.ah = r.h;
     $("under").innerHTML = '<div id="pl-strip" role="img" aria-label="All boards, left to right in signal order: ' + esc(r.order.map(function (k) { return m.boards[k - 1].name; }).join(", ")) +
       '. Use the board tabs to open one.">' + r.svg + "</div>";
@@ -798,7 +800,7 @@
   function hint() {
     var t = state.tool, s, stop = false, extra = "";
     if (state.view === "all") s = "All boards, in signal order. Drag to move along. Pick a board to open it.";
-    else if (state.side === "copper") s = "Copper side, seen from below. The faint shapes are the parts. Nothing can be moved on this side.";
+    else if (state.side === "copper") s = "Copper side, seen from below. The faint shapes are the components. Nothing can be moved on this side.";
     else if (!t && state.sel && state.sel.t === "track") { s = shown.info ? "Track picked. The Details on the right show what it joins." : "Track picked.";
       if (!shown.info) extra = '<button type="button" class="btn" data-openinfo>Show what it joins</button>'; }
     else if (state.look && !t && !state.sel) { s = "You are only looking at this file. It is not saved here."; extra = '<button type="button" class="btn" data-keepfile>Keep it</button>'; }
@@ -1346,7 +1348,7 @@
       b.setAttribute("aria-expanded", shown[k]); b.title = (shown[k] ? "Fold " + nm + " away" : "Show " + nm) + " (key " + (k === "pal" ? "[" : "]") + ")"; b.setAttribute("aria-label", b.title);
     });
   }
-  function refit() { if (!state.model) return; if (state.view === "board") openZoom(); else setAllZoom(state.zoomAll); }
+  function refit() { if (!state.model) return; if (state.view === "board") openZoom(); else if (allRows() !== state.arows) drawAll(false); else setAllZoom(state.zoomAll); }
   function setFold(k, open, passing) {
     shown[k] = open;
     if (open && narrow()) shown[k === "pal" ? "info" : "pal"] = false;
@@ -1387,7 +1389,7 @@
       '<div class="ownsize"' + (small || large ? " hidden" : "") + '><div><b>Tracks</b>' + stepper("bs-t", "Tracks", 4, Math.max(MAX_TRACKS, sz.tracks), sz.tracks) + "</div><div><b>Holes</b>" + stepper("bs-h", "Holes", 10, 64, sz.holes) + "</div></div>" +
       '<p class="err" id="bs-err" role="alert" hidden></p>' +
       '<div class="row end"><button type="button" class="btn" data-b="cancel">Cancel</button><button type="button" class="btn primary" data-b="save">Save</button></div>' +
-      '<h3 class="sub3">Whole board</h3><div class="row"><button type="button" class="btn" data-b="renumber">Renumber parts</button><button type="button" class="btn" data-b="clear">Clear this board</button>' +
+      '<h3 class="sub3">Whole board</h3><div class="row"><button type="button" class="btn" data-b="renumber">Renumber components</button><button type="button" class="btn" data-b="clear">Clear this board</button>' +
       (state.proj.boards.length > 1 ? '<button type="button" class="btn danger" data-b="del">Delete this board</button>' : "") + "</div>" +
       '<p class="note">Undo brings back anything you clear or delete.</p>';
     $("veil").setAttribute("data-show", ""); fence(); $("bs-name").focus();
@@ -1421,7 +1423,7 @@
       var out = pb().cuts.filter(function (c) { var q = parse(c); return q.r >= t || q.c > h; });
       var shrink = function (p) { var bd = p.boards[bi]; bd.name = name; bd.size = { tracks: t, holes: h }; bd.cuts = bd.cuts.filter(function (c) { return out.indexOf(c) < 0; }); };
       var r2 = tryEdit(shrink);
-      if (!r2.ok) return fail("The board cannot be that small yet. " + (r2.msg || "A part is in the way.") + " Move or delete it first.");
+      if (!r2.ok) return fail("The board cannot be that small yet. " + (r2.msg || "A component is in the way.") + " Move or delete it first.");
       if (out.length && btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.textContent = "Save and lose " + (out.length === 1 ? "that cut" : "those cuts"); return fail((out.length === 1 ? "The track cut at " : "The track cuts at ") + out.join(", ") + " would be off the board."); }
       commit(r2); closePop(); render(false);
     }
@@ -1839,7 +1841,7 @@
     var rule = scale && k === 1 ? '<div class="pp-rule"><svg width="54mm" height="6mm" viewBox="0 0 54 6" aria-hidden="true"><path d="M2 3h50M2 .5v5M52 .5v5M27 1.5v3" fill="none" stroke="#000" stroke-width=".3"/></svg>' +
       "<span>Check line: 50 mm. If it measures something else, print again with the scale at 100%.</span></div>" : "";
     return '<section class="pp pp-board" data-k="' + k.toFixed(4) + '" data-side="' + side + '" data-size="' + printOpt.size + '"' + (turn ? " data-turn" : "") + '><p class="pp-head"><b>' + esc(state.proj.title || "Untitled project") + "</b> Board " + (i + 1) + " of " + m.boards.length + ": " + esc(b.name) +
-      ". " + b.rows + " tracks by " + b.cols + " holes. " + (side === "copper" ? "Copper side, seen from below. The faint shapes are the parts on the other side. " : "Component side. ") + sizeWords +
+      ". " + b.rows + " tracks by " + b.cols + " holes. " + (side === "copper" ? "Copper side, seen from below. The faint shapes are the components on the other side. " : "Component side. ") + sizeWords +
       (turn ? " Turned on its side to fit the page." : "") + '</p><div class="pp-body"><div class="pp-draw" style="width:' + mm(turn ? h : w) + ";height:" + mm(turn ? w : h) + '">' + svg + "</div>" + rule +
       '<svg class="pp-wm" aria-hidden="true">' + markTexts(0, 0, 720, 920, 22) + '</svg></div><p class="pp-foot">' + foot + "</p></section>";
   }

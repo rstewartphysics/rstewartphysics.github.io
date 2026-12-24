@@ -33,7 +33,7 @@
   var n = function (v) { return String(Math.round(v * 100) / 100); };
   var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
 
-  var INK = "#1d2a24", TRACK = "#d7ded9", HOLE = "#fbfdfc", HOLELINE = "#b9c4bd", LAB = "#6b7a72",
+  var INK = "#1d2a24", TRACK = "#d7ded9", HOLE = "#fbfdfc", HOLELINE = "#b9c4bd", LAB = "#55635c",
       POS = "#c0392b", CUT = "#c0392b", BLACK = "#26292b", METAL = "#c9ced2", BLUE = "#2f6db5",
       PLASTIC = "#3d4144", PRESET = "#3a6fb5";
   var WIRE = { red: "#c0392b", black: "#2b2b2b", yellow: "#d3a017", blue: "#2668b8", green: "#1d8a4e",
@@ -1589,15 +1589,24 @@
     for (i = 1; i <= N; i++) order.push(i);
     order.sort(function (a, b) { return (depth[a] === undefined ? 99 : depth[a]) - (depth[b] === undefined ? 99 : depth[b]) || a - b; });
     var col = {}; order.forEach(function (k, j) { col[k] = j; });
-    var D = {}, x = PADX, up = 0, down = 0;
+    /* opts.rows 2: for a tall screen.  The first half of the boards on top, the rest under them. */
+    var per = opts.rows === 2 && N > 2 ? Math.ceil(N / 2) : N, rowOf = function (k) { return Math.floor(col[k] / per); };
+    var rowsOf = [], ri; for (ri = 0; ri < Math.ceil(N / per); ri++) rowsOf.push({ up: 0, down: 0, lanes: 0 });
+    var D = {}, W = 0;
     order.forEach(function (k, j) {
       var r = board(model, k, { scale: 1, shortPads: true, padNames: false, offSide: N > 1 && j === 0 ? "left" : N > 1 && j === N - 1 ? "right" : null });
-      D[k] = r; up = Math.max(up, -r.vb[1]); down = Math.max(down, r.vb[1] + r.vb[3]);
+      var row = rowsOf[rowOf(k)]; D[k] = r; r.row = row; row.up = Math.max(row.up, -r.vb[1]); row.down = Math.max(row.down, r.vb[1] + r.vb[3]);
     });
-    var Y0 = TOP + up;                       // track A of every board on one line
-    order.forEach(function (k) { var r = D[k]; r.X = x; r.Y = Y0 + r.vb[1]; x += r.vb[2] + GAP; });
-    var W = x - GAP + PADX, laneY = Y0 + down + 26, lanes = 0;
-    var at = function (k, q) { return { x: D[k].X + q.x - D[k].vb[0], y: Y0 + q.y, dir: q.dir }; };
+    var top0 = 0, lanes = 0;
+    rowsOf.forEach(function (row, j) {
+      var x = PADX + (j ? GAP + 90 : 0);          // a lower row starts with the gap its first terminal strip sits in
+      row.top = top0; row.Y0 = top0 + TOP + row.up;                       // track A of every board in a row on one line
+      order.forEach(function (k) { var r = D[k]; if (r.row !== row) return; r.X = x; r.Y = row.Y0 + r.vb[1]; x += r.vb[2] + GAP; });
+      row.laneY = row.Y0 + row.down + 26; W = Math.max(W, x - GAP + PADX);
+      top0 = row.laneY + wires.length * 12 + 14;                          // room for every wire to run between the rows
+    });
+    var at = function (k, q) { return { x: D[k].X + q.x - D[k].vb[0], y: D[k].row.Y0 + q.y, dir: q.dir }; };
+    var next = function (a, b) { return col[b] - col[a] === 1 && D[a].row === D[b].row; };
     var out = [], top = [];
     var curve = function (a, b, colour, n) {            // ring or strip end to ring or strip end
       var v = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }, k = Math.max(40, Math.min(110, Math.abs(b.x - a.x) / 2));
@@ -1610,7 +1619,7 @@
                '<path data-stripwire="' + num + '" d="' + d + '" fill="none" stroke="' + wireCol(colour) + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>');
     };
     var lane = function (a, xEnd, yEnd, colour, num) {  // round a board that lies between: out, down, along under the boards, up, in
-      var ly = laneY + lanes * 12, x1 = D[a.k].X + D[a.k].vb[2] + 22 + lanes * 12, x2 = xEnd - 34 - lanes * 12, r = 10;
+      var ly = D[a.k].row.laneY + D[a.k].row.lanes++ * 12, x1 = D[a.k].X + D[a.k].vb[2] + 22 + lanes * 12, x2 = xEnd - 34 - lanes * 12, r = 10;
       lanes++;
       var pts = [[a.x, a.y], [x1, a.y], [x1, ly], [x2, ly], [x2, yEnd], [xEnd, yEnd]], d = "M " + n(pts[0][0]) + " " + n(pts[0][1]);
       for (var j = 1; j < pts.length - 1; j++) {
@@ -1623,7 +1632,7 @@
     /* A lead that leaves its board on the far side goes round the board, never across it: out, down past the bottom
        edge, along, up and in.  Each such wire has its own lane. */
     var round = function (a, b, colour, num) {
-      var out1 = 22 + lanes * 12, ly = laneY + lanes * 12;
+      var row = D[a.k || b.k].row, out1 = 22 + lanes * 12, ly = row.laneY + row.lanes++ * 12;
       var clear = function (p) {
         if (!p.k) return p.x + (p.dir === "left" ? -34 : 34);                       // an end on a terminal strip
         return p.dir === "left" ? D[p.k].X - out1 : D[p.k].X + D[p.k].vb[2] + out1;
@@ -1651,13 +1660,18 @@
       var pa = at(a.k, ra), pb2 = at(b.k, rb); pa.k = a.k; pb2.k = b.k;
       return { w: w, a: pa, b: pb2 };
     };
-    var art = new Canvas(), done = {};
+    var art = new Canvas(), done = {}, taken = {};
     (model.proj.strips || []).forEach(function (t) {
       var ws = wires.filter(function (w) { return w.via && w.via.split(".")[0] === t.id; }).map(function (w) { done[w.n] = 1; return ends(w); }).filter(Boolean);
       if (!ws.length) return;
-      var a0 = ws[0].a.k, b0 = ws[0].b.k, near = col[b0] - col[a0] === 1, sa = stripArt(art, t.ways, 1.0), sx = D[b0].X - GAP / 2 - sa.h / 2;
+      var a0 = ws[0].a.k, b0 = ws[0].b.k, near = next(a0, b0), sa = stripArt(art, t.ways, 1.0), sx = D[b0].X - GAP / 2 - sa.h / 2;
       var cy = near ? (mean(ws.map(function (e) { return e.a.y; })) + mean(ws.map(function (e) { return e.b.y; }))) / 2 : mean(ws.map(function (e) { return e.b.y; }));
-      var sy = Math.max(TOP + 18, cy - sa.w / 2);
+      var sy = Math.max(D[b0].row.top + TOP + 18, cy - sa.w / 2), below = (taken[b0] || []).filter(function (q) { return sy < q[1] + 30 && sy + sa.w + 30 > q[0]; });
+      if (below.length) {                   // two strips in one gap: the second goes above the first if there is room, or under it
+        var hi = Math.min.apply(null, taken[b0].map(function (q) { return q[0]; })) - sa.w - 30;
+        sy = hi >= D[b0].row.top + TOP + 18 ? hi : Math.max.apply(null, taken[b0].map(function (q) { return q[1]; })) + 30;
+      }
+      (taken[b0] = taken[b0] || []).push([sy, sy + sa.w]);
       top.push('<g data-strip="' + esc(t.id) + '" transform="matrix(0 1 1 0 ' + n(sx) + " " + n(sy) + ')">' + sa.svg + "</g>" +
                '<text x="' + n(sx + sa.h / 2) + '" y="' + n(sy - 9) + '" font-family="' + SANS + '" font-size="13" font-weight="800" text-anchor="middle" fill="' + INK + '">' + esc(t.id + (t.value ? " (" + t.value + ")" : "")) + "</text>");
       ws.forEach(function (e) {
@@ -1675,19 +1689,19 @@
       var e = ends(w); if (!e) return;
       ringOn(e.a, w); ringOn(e.b, w);
       if (e.a.dir === "left" || e.b.dir === "right") round(e.a, e.b, w.colour, w.n);
-      else if (col[e.b.k] - col[e.a.k] === 1) curve(e.a, e.b, w.colour, w.n); else lane(e.a, e.b.x, e.b.y, w.colour, w.n);
+      else if (next(e.a.k, e.b.k)) curve(e.a, e.b, w.colour, w.n); else lane(e.a, e.b.x, e.b.y, w.colour, w.n);
     });
-    var H = laneY + (lanes ? lanes * 12 + 14 : 0) + 8, cards = "", inner = "", boards = [];
+    var last = rowsOf[rowsOf.length - 1], H = last.laneY + (last.lanes ? last.lanes * 12 + 14 : 0) + 8, cards = "", inner = "", boards = [];
     order.forEach(function (k) {
       var r = D[k], B = model.boards[k - 1];
-      cards += '<rect data-board="' + k + '" x="' + n(r.X - 6) + '" y="' + n(r.Y - 72) + '" width="' + n(r.vb[2] + 12) + '" height="' + n(Y0 + down - r.Y + 78) + '" rx="8" fill="#fbfdfc" stroke="#c9d1db" stroke-width="1.5"/>' +
+      cards += '<rect data-board="' + k + '" x="' + n(r.X - 6) + '" y="' + n(r.Y - 72) + '" width="' + n(r.vb[2] + 12) + '" height="' + n(r.row.Y0 + r.row.down - r.Y + 78) + '" rx="8" fill="#fbfdfc" stroke="#c9d1db" stroke-width="1.5"/>' +
         '<text class="sbd-striptitle" data-board="' + k + '" x="' + n(r.X + 2) + '" y="' + n(r.Y - 14) + '" font-family="' + SANS + '" font-size="20" font-weight="800" fill="' + INK + '">Board ' + k + ": " + esc(B.name) +
         '<tspan font-weight="500" fill="' + LAB + '" dx="10">' + B.rows + " x " + B.cols + "</tspan></text>";
       inner += r.svg.replace("<svg ", '<svg x="' + n(r.X) + '" y="' + n(r.Y) + '" ').replace(/ width="[^"]*" height="[^"]*"/, ' width="' + n(r.vb[2]) + '" height="' + n(r.vb[3]) + '"');
       boards.push({ index: k, x: r.X, y: r.Y, w: r.vb[2], h: r.vb[3] });
     });
     var sc = opts.scale || 1;
-    return { w: W * sc, h: H * sc, order: order, boards: boards,
+    return { w: W * sc, h: H * sc, order: order, boards: boards, rows: rowsOf.length,
       svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + n(W * sc) + '" height="' + n(H * sc) + '" viewBox="0 0 ' + n(W) + " " + n(H) + '" data-strip-view="1"><defs>' + art.defs.join("") + "</defs>" +
            cards + inner + out.join("") + top.join("") + "</svg>" };
   }

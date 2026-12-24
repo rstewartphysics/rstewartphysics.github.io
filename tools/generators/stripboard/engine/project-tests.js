@@ -335,6 +335,15 @@
     ok(Object.keys(nums).length === f.wires.length, "every wire drawn: " + Object.keys(nums).length + " of " + f.wires.length);
     ok((r.svg.match(/<svg [^>]*data-board="/g) || []).length === f.boards.length, "one nested drawing for each board");
     ok(r.w > 0 && r.h > 0 && /data-strip-view="1"/.test(r.svg), "sized and marked as the strip");
+    var t = SBD.projectRender.strip(m, { scale: 1, rows: 2 }), n2 = {}; (t.svg.match(/data-stripwire="\d+"/g) || []).forEach(function (x) { n2[x] = 1; });
+    var apart = t.boards.every(function (a, i) { return t.boards.every(function (b, j) { return i >= j || a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y; }); });
+    ok(t.rows === 2 && t.w < r.w && t.h > r.h && apart, "two rows on a tall screen: narrower, taller, no board over another");
+    ok(Object.keys(n2).length === f.wires.length, "two rows: every wire drawn");
+    [r, t].forEach(function (q) {
+      var b = (q.svg.match(/<g data-strip="[^"]*" transform="matrix\(0 1 1 0 [-\d.]+ [-\d.]+\)/g) || []).map(function (x) { var v = /data-strip="([^"]*)".* ([-\d.]+) ([-\d.]+)\)$/.exec(x); return { id: v[1], x: +v[2], y: +v[3] }; });
+      ok(b.length === f.strips.length && b.every(function (a, i) { return b.every(function (c, j) { return i >= j || Math.abs(a.x - c.x) > 80 || Math.abs(a.y - c.y) > 60; }); }), "terminal strips in one gap sit apart: " + JSON.stringify(b));
+    });
+    ok(SBD.projectRender.strip(m, { scale: 1, rows: 1 }).svg.replace(/id="[^"]*"|url\([^)]*\)/g, "").length === r.svg.replace(/id="[^"]*"|url\([^)]*\)/g, "").length, "one row is as it was");
     var one = SBD.projectRender.board(m, 1, { scale: 1 });
     ok(/data-body="C1"/.test(one.svg), "a part body carries its ID");
     ok(/data-wire="1" data-wirepad="P1"/.test(one.svg), "a wire number carries its wire and pad");

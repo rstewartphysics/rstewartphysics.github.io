@@ -210,13 +210,13 @@ const cb = await ev(() => { let i = PL.state.proj.boards.findIndex(b => b.cuts.l
 const topCount = await ev(() => document.querySelectorAll('#pl-board svg *').length);
 await page.click('#flipbtn');
 is('Copper side: the button flips to Component side', await ev(() => { const b = document.getElementById('flipbtn'); return b.textContent.trim() + ' ' + b.getAttribute('aria-pressed') + ' ' + b.getAttribute('aria-label'); }), 'Component side true Flip back to the component side');
-is('the board says it is the copper side', await ev(() => document.getElementById('pl-board').getAttribute('aria-label')), new RegExp('copper side, seen from below\\. \\d+ solder joints, ' + cb.cuts.length + ' track cuts\\. Each part shows through as a faint shadow with its ID\\.$'));
+is('the board says it is the copper side', await ev(() => document.getElementById('pl-board').getAttribute('aria-label')), new RegExp('copper side, seen from below\\. \\d+ solder joints, ' + cb.cuts.length + ' track cuts\\. Each component shows through as a faint shadow with its ID\\.$'));
 is('a solder joint for every leg, lead, link end and test point', await ev(() => { const b = PL.state.proj.boards[PL.state.board - 1], s = new Set(); const m = PL.state.model;
   Object.values(m.pins).forEach(q => { if (q.board === PL.state.board && q.ref) s.add(q.ref); }); b.links.forEach(l => { s.add(l.a); s.add(l.b); });
   return s.size + ' ' + document.querySelectorAll('#pl-board svg circle[r="7"]').length; }), /^(\d+) \1$/);
 is('one cut mark for every cut', await ev(() => document.querySelectorAll('#pl-board svg path[stroke="#c0392b"]').length), cb.cuts.length);
 is('it is turned over: hole 1 is at the right', await ev(() => { const t = [...document.querySelectorAll('#pl-board svg text.cl')].filter(t => /^\d+$/.test(t.textContent)); const x = v => +t.find(e => e.textContent === String(v)).getAttribute('x'); return x(1) > x(5); }), true);
-is('the hint says parts cannot be moved', await hint(), /Copper side, seen from below\. The faint shapes are the parts\. Nothing can be moved on this side\./);
+is('the hint says parts cannot be moved', await hint(), /Copper side, seen from below\. The faint shapes are the components\. Nothing can be moved on this side\./);
 const pj = await ev(() => JSON.stringify(PL.state.proj));
 const mid = await ev(() => { const r = document.querySelector('#pl-board svg').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
 await page.mouse.click(mid.x, mid.y); await page.keyboard.press('Delete');

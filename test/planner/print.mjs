@@ -167,7 +167,7 @@ console.log('     enlarged: ' + f.boards.map(b => b.k + ' x, ' + b.w.toFixed(0) 
 is('enlarged fills the page: bigger than real size, inside the page', f.boards.every(b => b.k > 1.2 && b.w <= 186.01 && b.h <= 236.01) && f.boards.some(b => b.w > 180 || b.h > 230), true);
 is('both sides are the same size, so one can be laid on the other', f.boards[0].k, f.boards[1].k);
 is('enlarged heading says the size', f.boards[0].head, /Component side\. Enlarged: \d(\.\d)? times real size, \d+\.\d mm from hole to hole\./);
-is('copper heading', f.boards[1].head, /Copper side, seen from below\. The faint shapes are the parts on the other side\. Enlarged: /);
+is('copper heading', f.boards[1].head, /Copper side, seen from below\. The faint shapes are the components on the other side\. Enlarged: /);
 is('enlarged pages keep the mark', f.boards.every(b => b.marks > 5 && b.wmCovers), true);
 const pdfE = path.join(out, 'enlarged-both.pdf'); await page.pdf({ path: pdfE, preferCSSPageSize: true }); pg = measure(pdfE);
 near('enlarged PDF: hole pitch is 2.54 mm times the scale', pg[0].pitch, 2.54 * f.boards[0].k, 0.03);
