@@ -3,9 +3,9 @@
     python3 tools/generators/notes/build.py                every src/*.json
     python3 tools/generators/notes/build.py s3-space-l2    one page
 
-A notes page keeps the teaching only: learning intention, success criteria, copied notes, key
-diagrams, equations and one example per skill. Wording is the deck's. What the lesson's practice
-page holds is not repeated. Never edit the page. Standard library only (CI re-runs it).
+A notes page keeps the teaching (learning intention, success criteria, copied notes, key diagrams,
+equations, one example per skill) and the deck's questions, each opening to its answer (teacher,
+24 Dec 2026). Wording is the deck's. What the lesson's practice page holds is not repeated. Never edit the page. Standard library only (CI re-runs it).
 
 "practice" names the lesson's spec in ../practice-pages/src: its course chrome (banner, body class,
 subject sheet) is used here, so the two pages always match. A lesson with none gives its own "course".
@@ -23,7 +23,7 @@ sys.path.insert(0, str(HERE.parent / "practice-pages"))
 sys.dont_write_bytecode = True
 import build as practice  # noqa: E402  (course defaults and the banner)
 
-CSS_V = "np-20261224"
+CSS_V = "np-20261224c"
 
 
 def esc(s):
@@ -87,7 +87,26 @@ def b_example(b):
             f'{info}</div><div>{rows}</div></div></article>')
 
 
-KINDS = {"points": b_points, "note": b_note, "figure": b_figure, "dual": b_dual, "equation": b_equation,
+def b_questions(b):
+    """Each question is a row that opens to its answer. One with no answer in the deck is plain text."""
+    rows = []
+    for n, x in enumerate(b["questions"], 1):
+        opts = "".join(f'<span class="np-opt"><b>{L}</b> {t}</span>' for L, t in zip("ABCDE", x.get("options", [])))
+        q = f'<span class="np-qt"><span class="np-n">{n}.</span> {x["q"]}{opts}</span>'
+        if x.get("a"):
+            a = "".join(f"<p>{maths(t)}</p>" for t in (x["a"] if isinstance(x["a"], list) else [x["a"]]))
+            cls = "np-answer np-maths" if isinstance(x["a"], list) else "np-answer"   # a list is lines of working
+            rows.append(f'<details class="np-ask"><summary>{q}</summary><div class="{cls}">{a}</div></details>')
+        else:
+            rows.append(f'<p class="np-ask">{q}</p>')
+    return (f'<div class="np-group"><h3>{b["title"]}</h3>' + "\n        ".join(rows) + "</div>")
+
+
+def b_hint(b):
+    return f'<p class="np-hint">{b["hint"]}</p>'
+
+
+KINDS = {"questions": b_questions, "hint": b_hint, "points": b_points, "note": b_note, "figure": b_figure, "dual": b_dual, "equation": b_equation,
          "table": b_table, "example": b_example}
 
 
