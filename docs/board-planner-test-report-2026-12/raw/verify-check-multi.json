@@ -1,0 +1,118 @@
+{
+ "verdicts": [
+  {
+   "id": "check-multi-01",
+   "verdict": "confirmed",
+   "severity": "wrong",
+   "cause_checked": "tools/generators/stripboard/engine/sbd-project-checks.js:406-435 confirmed. Correction to the second half of the cause: assets/js/board-planner.js:322 (autoColour) returns no colour while the supply is shorted, so the new wire's two pads both stay 'Wire 7'; that, not 'labelled from one end', is why the 'crossed' shortcut at 419-422 never fires.",
+   "note": "Repeated twice on PC 1440x900 with my own script and real mouse clicks. Wire 7 from board 1 A20 to board 3 I20: the only message blames wire 2 (P3 to P4), the good 0 V wire. Wire 7 from board 2 A20 to board 3 I20: wire 1 (the good +5 V wire) is blamed. Picking the message opens board 1 with nothing selected and the hint 'Pick a part on the board to change it.' Wire 7 is never named. Screenshot looked at. The electronics are as the tester says: wire 7 is the only thing joining the rails. Tablets not tried (engine rule)."
+  },
+  {
+   "id": "check-multi-02",
+   "verdict": "confirmed",
+   "severity": "wrong",
+   "cause_checked": "tools/generators/stripboard/engine/sbd-project-checks.js:194-204, line 200 (k === \"pad\"). The comment at 192-193 shows this is a deliberate simplification ('a lead from another board' counts as a source), so it is a design choice with a wrong result rather than a slip.",
+   "note": "Repeated twice. Followed the steps: R3 ends up on board 2 with legs in C4 and H4, the path is gate pin 3 - R3 - wire - link C18-F18 - base, and the check still says 'TR1's base has no resistor'. The resistor is truly in series, so the message is false. LED case re-built my own way (R2 removed from board 3, a resistor A15-D15 on board 1, wire from board 1 D20 to board 3 D1): 'LED1 has no resistor in series' appears although the resistor is in series on board 1. The one-board against two-board difference also holds: the same LDR divider joined straight to a base gives no base message on one board and 'TR1's base has no resistor' when the base is on a second board."
+  },
+  {
+   "id": "check-multi-03",
+   "verdict": "confirmed",
+   "severity": "wrong",
+   "cause_checked": "sbd-project-checks.js:183-190, 225-229, 344, 361-366, 372 and assets/js/board-planner.js:1229-1234 all as stated. There is no rule for a board, LED or transistor without supply.",
+   "note": "Repeated twice. After deleting the two supply pads on board 3 (wires 3 and 4 and their far pads go) and placing a +V supply lead at A1 and a 0 V supply lead at I1, the planner names them '+5 V' and '0 V' and the check says 'No problems found. The wiring is safe and joined up on all 3 boards.' The model shows track A of board 3 as an ordinary connection ('Net 3'), not +5 V. Case (b), with no pads: only two lone-leg messages and one link colour note, nothing about supply. Case (a), board 3 deleted: pads P5 '+5 V', P7 '0 V' and P11 'Wire 6' stay on board 2 with no wires, and the check says no problems 'on all 2 boards'. Screenshot looked at."
+  },
+  {
+   "id": "check-multi-04",
+   "verdict": "confirmed",
+   "severity": "wrong",
+   "cause_checked": "sbd-project-checks.js:167-174 and 368-398 confirmed; board-planner.js:438-443 confirmed (the new pads are named and coloured from the rail they touch, so wire 7 reads '+5 V' red even though it lands on board 2's 0 V track).",
+   "note": "Repeated twice. Case 1: 16 messages, the first 'IC1 is the wrong way round. Pin 14 is on 0 V and pin 7 is on +5 V. Turn it round', then 15 Tidy up colour notes. One correction to the tester's wording: turning the chip would put its two supply pins on the right rails, but every signal pin would then be in the wrong place, so the advice is still wrong; the real fault is the two crossed wires, which are never named. Case 2 (only the wires to board 3 crossed): a single Tidy up, 'The black link G14-I14 (board 3) is not on 0 V', or with a blue link 'is on +5 V, so it has to be red'. A reversed supply to the LED and transistor board is therefore only a colour note; it should be at least 'Will not work'."
+  },
+  {
+   "id": "check-multi-05",
+   "verdict": "confirmed",
+   "severity": "wrong",
+   "cause_checked": "sbd-project-checks.js:155-164 and assets/js/board-planner.js:1041-1046 confirmed.",
+   "note": "Repeated twice. Blue-link project: 10 problems. Adding the shorting wire (board 2 A20 to board 3 I20) without fixing anything: badge 1, the short at the top, then all 10 link notes with a green tick and 'Fixed'. Undoing the wire brings the 10 back as open problems (and the short is then shown as 'Fixed', which is right). Screenshot looked at. The How to use box says 'A fixed problem gets a tick', so a pupil will read these ticks as real."
+  },
+  {
+   "id": "check-multi-06",
+   "verdict": "confirmed",
+   "severity": "confusing",
+   "cause_checked": "assets/js/board-planner.js:1041-1048 confirmed.",
+   "note": "Repeated twice. Resistor at D15 on board 1: 2 problems. Down arrow once, then rename R4 to R9: 2 open problems (R9 on E and H) and 4 'Fixed' ticks (R4 on D and G, R4 on E and H). Deleting the part: 'No problems found' above 6 ticks. I did not repeat the board-deleted and red-instead-of-black variants; they follow from the same line of code. Moving a part along the same track does not add ticks (the wording does not change)."
+  },
+  {
+   "id": "check-multi-07",
+   "verdict": "confirmed",
+   "severity": "wrong",
+   "cause_checked": "sbd-project-checks.js:14-15 (cut checks not built for projects), 372-378 and 428-432 confirmed. The page's own How to use (classes/electronics/board-planner-beta.html:150) calls a missing cut under a chip the most common fault.",
+   "note": "Repeated twice. Mending A12 only: three Tidy up notes (pads P9 and P10 and wire 5 'on +5 V, so it has to be red'), nothing about the cut. Electronics checked: pin 1 is then tied to pin 14, so the sensor signal is stuck at +5 V. All seven cuts mended: one message blaming the correct link B8-A15 for a short. Worse than reported, see extra finding verify-check-multi-01: mending only D12 or only G12 gives 'No problems found' at all. Mending only B12 gives the short blamed on link B8-A15. Screenshot looked at."
+  },
+  {
+   "id": "check-multi-08",
+   "verdict": "confirmed",
+   "severity": "wrong",
+   "cause_checked": "sbd-project-checks.js:338-349 and 304-306 confirmed; no rule for a part with both legs on one track and no LED direction rule.",
+   "note": "Repeated twice. LED2 turned so both legs are in track D (D19, D20) and R4 turned so both legs are in track A (A7, A10): no warning when turning (hint just says 'Use the bar beside it'), and the check says 'No problems found ... on all 3 boards'. Separate test: LED1 turned twice and moved down one, anode in E8 (collector track) and cathode in D8 (resistor track), so it is backwards between +5 V and the transistor: also 'No problems found'. Screenshot looked at. The reversed LED is the more serious of the two for pupils, since an LED the wrong way round is a very common build fault."
+  },
+  {
+   "id": "check-multi-09",
+   "verdict": "confirmed",
+   "severity": "confusing",
+   "cause_checked": "sbd-project-checks.js:158 and 392 (part is null) and assets/js/board-planner.js:1064-1068 (showProblem selects only a part id) confirmed.",
+   "note": "Repeated twice. Picking 'The blue link B16-I16 (board 2) ...' from board 1 opens board 2 and shades the row, but nothing on the board is lit or selected and the hint reads 'Pick a part on the board to change it.' Same for the F10-I10 link on board 1 and for the short-circuit message in check-multi-01. Screenshot looked at: eight identical blue links, none marked."
+  },
+  {
+   "id": "check-multi-10",
+   "verdict": "confirmed",
+   "severity": "confusing",
+   "cause_checked": "assets/js/board-planner.js:1031-1037 confirmed (no test against other names); 1024 keeps the real +V and 0 V fixed.",
+   "note": "Repeated twice. All four names were accepted with no message. The Connections list then shows two 'Sensor' connections, two '0 V' (the real one with 14 legs and the 2-leg LED track) and a 'Net 1' that is the LED-to-collector track, not the old Net 1. The check result is unaffected (still no problems). For the tester's unconfirmed item, naming a connection 'R1.1' did not attach the name to a second connection; the list was correct."
+  },
+  {
+   "id": "check-multi-11",
+   "verdict": "confirmed",
+   "severity": "confusing",
+   "cause_checked": "assets/js/board-planner.js:1060-1061 and 1591 confirmed.",
+   "note": "Repeated twice on a brand-new project. One empty board: green tick, 'No problems found. The wiring is safe and joined up on this board.' and the bold 'This does not mean it is the right circuit'; hint 'Checked. No problems found.' Three empty boards: '...on all 3 boards.' The bold caution is there and is good; the fault is only that 'safe and joined up' is said of nothing at all."
+  },
+  {
+   "id": "check-multi-12",
+   "verdict": "confirmed",
+   "severity": "confusing",
+   "cause_checked": "sbd-project-checks.js:153 and 225-227 confirmed.",
+   "note": "Repeated twice. After clearing board 1 (supply goes, project supply becomes none) the one message is 'IC1 has no power. Pin 14 (+V) is not joined to +V. Check the wire that brings +V from board 1.' Board 1 is empty. Nothing about board 3, and the pads on board 2 still read '+5 V' and '0 V'. The same sentence appears for a 7408 placed on board 2 of a new project with no supply."
+  },
+  {
+   "id": "check-multi-13",
+   "verdict": "confirmed",
+   "severity": "polish",
+   "cause_checked": "assets/js/board-planner.js:1009, 1055, 1060, 1062 and 1102-1104; message texts with '(board n)' at sbd-project-checks.js:33-78. All confirmed.",
+   "note": "All four points seen twice: (1) 'On the Board 1'; (2) with board 2 renamed Process, the tag reads 'On the Process board' while the sentence says '(board 2)'; (3) '...joined up on all 2 boards'; (4) a correct three-board circuit with default blue links gives '10 problems found' and a badge of 10, all Tidy up. Point (4) is more than polish in a classroom: a pupil with a correct board is told it has 10 problems; I would rate that part 'confusing'."
+  }
+ ],
+ "extra_findings": [
+  {
+   "id": "verify-check-multi-01",
+   "title": "A gate output joined straight to 0 V by a missing cut passes with 'No problems found'",
+   "severity": "wrong",
+   "area": "Check my board - track cuts under a chip, chip outputs",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium, component side, seen twice. Not tried on tablet profiles (engine rule).",
+   "steps": [
+    "Build the clean three-board project of check-multi-01 (7408 at A10 on board 2, cuts A12 to G12, links coloured red and black) and confirm Check my board finds no problems.",
+    "On board 2 pick Cut a track and pick D12 to mend that one cut. Pin 4 (joined to 0 V by the link D7-I7) is now joined to pin 11, a gate output.",
+    "Pick Check my board.",
+    "Undo, then mend only G12 instead (pin 7, 0 V, joined to pin 8, a gate output) and check again.",
+    "Undo, then mend only C12 (pin 3, the output in use, joined to pin 12 which is on 0 V) and check again."
+   ],
+   "actual": "D12 or G12 mended: 'No problems found. The wiring is safe and joined up on all 3 boards.' C12 mended: three Tidy up notes only ('The pink wire 6 is on 0 V, so it has to be black' and the same for its two pads); the circuit's output signal is shorted to 0 V and the pupil is told to change a wire colour.",
+   "expected": "A message naming the uncut track under the chip, or at least 'IC1 pin 11 is an output joined straight to 0 V'. A chip output tied to a supply rail is a fault that can overheat the chip.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:14-15: the cut checks (C12, C14, C17-C19) are not built for projects. There is also no rule for an output on a supply rail: C11 (line 268-269) only fires when an output is joined to nothing, and the colour rule (372-378) is the only thing that notices wire 6 is now on 0 V.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/verify-check-multi/check-multi-07-missing-cut-colour-only.jpg"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,365 @@
+{
+ "findings": [
+  {
+   "id": "a11y-01",
+   "title": "The start-up rules box can be skipped from the keyboard without ticking 'I understand these rules'",
+   "severity": "wrong",
+   "area": "Rules dialog / keyboard",
+   "who": "pupil",
+   "devices": "PC 1366x768, light and dark (run twice). Needs a keyboard, so also an iPad with a keyboard attached (not tested). Not reachable by mouse or touch, because the grey veil covers the page.",
+   "steps": [
+    "Open the planner in a fresh browser (the 'Before you start' box appears).",
+    "Without touching the mouse, press Tab six times. Focus leaves the box and lands on 'My projects' in the top bar behind it.",
+    "Press Enter. The rules box is replaced by 'My projects'.",
+    "Press Escape. The planner is now open and fully usable; the tick box was never ticked."
+   ],
+   "actual": "The rules box is gone and parts can be placed (LED1 placed at A1 in my run). 'Start planning' was never enabled or pressed. Any other button behind the box can also be pressed with Tab + Enter while the box is showing (for example a component in the palette becomes the active tool).",
+   "expected": "Focus stays inside the rules box until the pupil ticks the box and picks Start planning; nothing behind the box can be operated.",
+   "cause": "assets/js/board-planner.js:1295 showPop() overwrites #pop's data-kind, and closePop() at :1207 only refuses to close while data-kind is still 'rules'. Nothing traps Tab inside #pop and the page behind is not made inert, although classes/electronics/board-planner-beta.html:117 declares aria-modal=\"true\". The click handler on #projbtn (:1655) runs whatever is showing.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/a11y/a11y-02-rules-bypassed.jpg"
+   ]
+  },
+  {
+   "id": "a11y-02",
+   "title": "A PC user who zooms the browser to about 160% or more gets 'Not made for phones' instead of the planner",
+   "severity": "blocks",
+   "area": "Zoom / low vision",
+   "who": "both",
+   "devices": "PC. Seen at viewports 683x384 (1366x768 at 200%), 342x192 (400%), 1280x480, and 1027x470 (a 1366x625 browser window at 133%). NOT seen at 911x512 (150% of 1366x768), 1093x614, 1138x521, 1280x500. iPad 1180x820 at 200% (590x410) also shows it.",
+   "steps": [
+    "On a PC at 1366x768, open the planner.",
+    "Press Ctrl and + until the browser zoom reads 200% (175% is enough; on a laptop where the browser's toolbars leave about 625px of height, 133% is enough)."
+   ],
+   "actual": "The whole tool is replaced by 'Not made for phones. The Stripboard Planner needs a bigger screen... Use a tablet or a computer instead.' with only a link back to Board tools. A low-vision pupil on a computer cannot use the planner at all at the zoom they need, and the message tells them wrongly that they are on a phone.",
+   "expected": "Zooming in on a computer keeps the planner usable (panels fold away, the board pans), or at the least the message explains that zooming out will bring it back. WCAG 1.4.4 asks for 200% zoom without loss of function.",
+   "cause": "assets/css/board-planner.css:213 '@media (max-width:699px), (max-height:480px)' hides everything except .nophone. Browser zoom shrinks the CSS viewport, so the rule cannot tell a zoomed PC from a phone; the max-height:480px half is reached very early on short laptop screens.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/a11y/a11y-03-zoom200-not-for-phones.jpg"
+   ]
+  },
+  {
+   "id": "a11y-03",
+   "title": "Keyboard focus ring cannot be seen on the dark top bar in the light appearance (1.18:1)",
+   "severity": "confusing",
+   "area": "Focus rings",
+   "who": "both",
+   "devices": "PC 1366x768 and iPad 1180x820 emulated, LIGHT appearance. Not a problem in dark appearance (ring #7fd8e4 on #24303d = 8.2:1). Rings elsewhere on the page pass (7.2:1 to 7.7:1 light, 10:1+ dark).",
+   "steps": [
+    "Light appearance. Open the planner and start.",
+    "Press Tab until focus is in the top bar: Board tools, the board tabs, Add a board (+), My projects, How to use, the flag (Report a problem).",
+    "Look for the focus ring."
+   ],
+   "actual": "The ring is 3px solid #0b5a73 drawn on the #3a4a5c bar: measured contrast 1.18:1. In the screenshot 'My projects' has focus and no ring can be made out. Six controls are affected. The same ring colour against the dark fill of 'Check my board', 'Save' and a selected option is also 1.18:1, but those sit on a white card so the ring still shows against the outside (7.7:1).",
+   "expected": "Focus ring at least 3:1 against what it is drawn on (site rule: focus rings never removed, at least 3px, visible). A white or pale ring inside the top bar would do it.",
+   "cause": "assets/css/board-planner.css:10 sets --focus:3px solid #0b5a73 for the light appearance and :29 applies it to every :focus-visible; the top bar (.top, :40) uses --theme #3a4a5c and has no ring colour of its own.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/a11y/a11y-01-focus-ring-header.jpg"
+   ]
+  },
+  {
+   "id": "a11y-04",
+   "title": "No dialog keeps keyboard focus inside it; Tab walks into the page behind",
+   "severity": "confusing",
+   "area": "Dialogs / keyboard",
+   "who": "both",
+   "devices": "PC 1366x768, light and dark. Same code on iPad (keyboard not tested there).",
+   "steps": [
+    "Open Board settings (the 'Board: 9 x 25' button), My projects, Save file or Print.",
+    "Press Tab repeatedly."
+   ],
+   "actual": "After the last button in the box, focus goes to 'Board tools', the board tabs, the search box and the palette behind the grey veil, where the focus ring is hidden or dimmed and Enter still works those controls. Counts: Board settings leaves after 7 stops, My projects after 2, Save file after 2, the rules box after 1. The colour pop-up (12 swatches) also lets Tab leave while it stays open. The box is marked aria-modal=\"true\", so a screen reader is told the rest of the page is unavailable when it is not. Escape closes every box and returns focus to the button that opened it (that part is right).",
+   "expected": "Tab and Shift+Tab cycle inside the open box; the page behind is inert.",
+   "cause": "assets/js/board-planner.js:1295 showPop() and :1210 boardSettings() show the box and set focus but there is no Tab handling anywhere in the file (the only #pop keydown handler, :1650, deals with Enter) and nothing sets inert on the page. classes/electronics/board-planner-beta.html:117 claims aria-modal=\"true\".",
+   "screenshots": []
+  },
+  {
+   "id": "a11y-05",
+   "title": "Print box opens without taking focus; a keyboard user is left on the page behind it",
+   "severity": "confusing",
+   "area": "Dialogs / keyboard",
+   "who": "both",
+   "devices": "PC 1366x768 (run three times). The other boxes do take focus.",
+   "steps": [
+    "Tab to Print in the bottom bar and press Enter.",
+    "The 'Print planning copy' box opens. Press Tab once."
+   ],
+   "actual": "Focus stays on the Print button behind the veil. The next Tab goes to 'Check my board', then the Details strip and the three panel tabs (all hidden behind the veil) and only on the sixth Tab reaches 'To scale' inside the box. A screen-reader user is not told a box has opened.",
+   "expected": "Focus moves into the box when it opens (the code intends the 'Your name' field).",
+   "cause": "assets/js/board-planner.js:1657 registers printPop directly as the click handler, so the click event arrives as the 'keep' argument of printPop(keep) (:1537). Line 1556 passes 'keep ? null : \"#pr-name\"' as the focus target, so with a truthy event object nothing is focused.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/a11y/a11y-10-print-dialog-focus-behind.jpg"
+   ]
+  },
+  {
+   "id": "a11y-06",
+   "title": "Keyboard focus is thrown away after Delete, Move, picking a problem, and Enter in a text box",
+   "severity": "confusing",
+   "area": "Keyboard / focus",
+   "who": "both",
+   "devices": "PC 1366x768, light (each run at least twice).",
+   "steps": [
+    "Place an LED with the keyboard (press /, type LED, Tab, Enter, Tab to the board, Enter).",
+    "Case A: Tab to the action bar's Delete and press Enter (or press the Delete key while focus is in the action bar).",
+    "Case B: Tab to the action bar's Move and press Enter.",
+    "Case C: run Check my board, Tab to a problem in the list, press Enter.",
+    "Case D: pick the part, click in the Name box in Details, type, press Enter."
+   ],
+   "actual": "In all four cases focus drops to the page body (nothing focused). In case B the hint says 'Moving LED1. Pick the new hole' but the arrow keys do nothing because the board no longer has focus; the user must press Tab about 24 times from the top of the page to get back to the board. In case C the pupil has just been sent 'to the board' but focus is nowhere. After case A, Ctrl+Z still works, but the next Tab starts again from 'Board tools'.",
+   "expected": "After Delete and Move, focus goes to the board (#pl-sheet). After picking a problem, focus stays on that problem or moves to the board. After Enter in a field, focus stays in the field or moves to the board.",
+   "cause": "The action bar and the Details/Checks panel are rebuilt with innerHTML on each change, which destroys the focused button: action() assets/js/board-planner.js:1157-1163 (move at :1162 calls setTool, delete calls remove() at :491), showProblem() :1065-1071 calls panel(). Enter in an input is handled at :1766 with e.target.blur(). None of these put focus anywhere afterwards. (Rotate and the panel tabs do restore focus, so the pattern exists.)",
+   "screenshots": []
+  },
+  {
+   "id": "a11y-07",
+   "title": "Picking a problem does not bring the faulty part into view when the board is zoomed in",
+   "severity": "confusing",
+   "area": "Check my board",
+   "who": "both",
+   "devices": "PC 1366x768, light (twice: zoom 200% with the part at A11 and at A16). Not seen when the whole board fits.",
+   "steps": [
+    "Open the example. On the Power board place an LED with its legs at A16/B16 (nothing else joined).",
+    "Press + five times so the zoom reads 200%, and scroll the board back to the top-left.",
+    "Pick Check my board, then pick the 'Will not work: LED2's anode...' row."
+   ],
+   "actual": "LED2 is selected (Details would show it) but the board does not scroll: the part is at x=1358px, outside the visible board area (280 to 1002px). The hint still says 'Pick a problem to find it on the board'. The pupil sees the fuse and nothing highlighted.",
+   "expected": "The board scrolls (or zooms out) so the part or track named in the problem is on screen.",
+   "cause": "assets/js/board-planner.js:1065-1071 showProblem() sets state.sel and redraws the overlay but never scrolls #pl-sheet; the only scroll calls are scrollTo(0,0) on opening a board (:617, :664, :696).",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/a11y/a11y-06-jump-to-problem-offscreen.jpg"
+   ]
+  },
+  {
+   "id": "a11y-08",
+   "title": "With a larger default text size, 'Check my board' slides under the Details panel and is cut off",
+   "severity": "confusing",
+   "area": "Text zoom / layout",
+   "who": "both",
+   "devices": "PC 1366x768 with the page's base text size raised to 125%, 150% and 200% (emulates the browser 'Large'/'Very large' font setting; emulated by setting the root font size). At 100% on PC the button fits; on iPad 1180 emulated it already overhangs the stage by 4px (673-856 against a stage edge of 852), and on PC copper side by 9px.",
+   "steps": [
+    "In Chrome settings set Font size to Large (20px) or Very large, then open the planner at 1366x768.",
+    "Look at the bottom bar under the board."
+   ],
+   "actual": "At 125% the bottom bar no longer fits: 'Check my board' runs from the stage across the Details strip into the Details panel (right edge 1105px against a stage edge of 1002px). At 150% its right edge is 1235px; at 200% the button is cut off at the window edge reading 'Check my' and the page cannot be scrolled to reach the rest. At 200% the palette tiles also break words ('Resis tor', 'Diod e').",
+   "expected": "The bottom bar wraps or drops button labels to icons when it runs out of room, as the top toolbar already does.",
+   "cause": "assets/css/board-planner.css:117 .tools is a single-line flex row with no flex-wrap, and :310 '.tools .btn{flex:none}' stops the buttons shrinking; body has overflow:hidden (:27) so the overflow cannot be scrolled. The one narrowing rule (:311) only hides the Copper side label below 1250px of window width, not when text is larger.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/a11y/a11y-04-text125-check-button.jpg"
+   ]
+  },
+  {
+   "id": "a11y-09",
+   "title": "How to use shows five empty 'Clip:' boxes with a play icon, one captioned '(recorded from the finished planner)'",
+   "severity": "confusing",
+   "area": "How to use panel / site rules",
+   "who": "pupil",
+   "devices": "PC 1366x768 and iPad 1180x820 emulated, both appearances.",
+   "steps": [
+    "Pick How to use in the top bar.",
+    "Scroll to Steps 1, 2, 3, 4 and 6."
+   ],
+   "actual": "Each of those steps has a large grey 16:9 box with a play symbol and text such as 'Clip: placing a resistor (recorded from the finished planner)'. Nothing plays; they are placeholders for videos that do not exist. They look like broken video players and push the real instructions down the panel. The wording is a note to the builder, not to pupils.",
+   "expected": "No placeholder on a pupil page (site rule: no teacher-only notes or internal references on pupil pages); either the clips or nothing.",
+   "cause": "classes/electronics/board-planner-beta.html:132, 134, 136, 138, 141 (div.clip placeholders); styled at assets/css/board-planner.css:190. The six SVG icons in this panel (close button and play symbols, lines 120 and 132-141) are also the only icons on the page without aria-hidden=\"true\".",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/a11y/a11y-07-howto-clip-placeholder.jpg"
+   ]
+  },
+  {
+   "id": "a11y-10",
+   "title": "The rules box says 'Use Report a problem', but below 1500px wide that button is an unlabelled flag icon",
+   "severity": "confusing",
+   "area": "Feedback button / site rules",
+   "who": "both",
+   "devices": "PC 1366x768 and iPad 1180x820 emulated (any window under 1500px wide). At 1500px and over the words show.",
+   "steps": [
+    "Open the planner. Read the note in the rules box: 'This is a test version. Use Report a problem to tell me what goes wrong.'",
+    "Start planning and look for 'Report a problem'."
+   ],
+   "actual": "The words 'Report a problem' appear nowhere on screen. The link is the small flag at the far right of the top bar (44x48px, tooltip only on mouse hover; no tooltip on an iPad). The site rule for a beta tool (orange Beta tag and one line) is met only inside the rules box; once the pupil starts, nothing on the page says it is a test version. The link itself is correct: exactly one .feedback-btn, 44px wide by 48px high, href /classes/contact.html?about=Stripboard%20Planner, accessible name 'Report a problem or request a feature'. It is hand-written rather than the shared feedback-button include.",
+   "expected": "The words visible beside the flag at the sizes pupils actually use, or the rules box describing the flag.",
+   "cause": "assets/css/board-planner.css:240-241 '.top .opt{display:none}' until min-width:1500px; classes/electronics/board-planner-beta.html:71 gives the text the class 'txt opt'.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/a11y/a11y-01-focus-ring-header.jpg"
+   ]
+  },
+  {
+   "id": "a11y-11",
+   "title": "A blind or screen-reader user cannot tell where they are on the board or what was placed",
+   "severity": "confusing",
+   "area": "Accessibility tree / board",
+   "who": "both",
+   "devices": "PC 1366x768 (accessibility tree read through Chrome DevTools protocol). Same markup on iPad.",
+   "steps": [
+    "Open the example. Tab to the board and press the arrow keys ten times, then Enter.",
+    "Read what the accessibility tree and live regions say."
+   ],
+   "actual": "The board is one image named 'Board 1: Power, 12 tracks by 18 holes, component side' (copper side adds joint and cut counts). Moving the hole cursor with the arrow keys changes nothing a screen reader can read: the hint line did not change once in ten moves and the cursor hole (for example 'C4') is never announced. Parts, links and cuts inside the picture have no names. After Enter the hint says only 'Use the bar beside it, or the Details on the right'. A sighted keyboard-only user is fine: the green cursor ring and the ghost of the part are clear. The Lists tab (Components, Connections, Wires, Testing tables) and the Details panel do give the board's contents as real text, so the information exists, but placing by ear is not possible. 'All boards' view has no keyboard action at all (the picture's label says to use the board tabs, which works).",
+   "expected": "The current hole and what is in it announced as the cursor moves (for example 'C4, track C, empty' or 'C4, leg of R1'), through the hint line or an aria-live region.",
+   "cause": "assets/js/board-planner.js:1779-1784 moves state.cur and redraws the overlay only; say() (:166) is not called. Board label set at :616 and :663. classes/electronics/board-planner-beta.html:92 (#pl-board role=\"img\").",
+   "screenshots": []
+  },
+  {
+   "id": "a11y-12",
+   "title": "Details / Checks / Lists tabs and the Lists sub-tabs are marked as tabs but do not behave like them",
+   "severity": "polish",
+   "area": "Accessibility tree / tabs",
+   "who": "both",
+   "devices": "PC 1366x768. Markup is the same everywhere.",
+   "steps": [
+    "Tab to 'Details' in the right-hand panel and press the Right arrow.",
+    "Open Lists, focus 'Components', press the Right arrow.",
+    "Compare with the board tabs in the top bar (focus 'Power', press Right arrow)."
+   ],
+   "actual": "Panel tabs and Lists sub-tabs: arrow keys do nothing; every tab is its own Tab stop; both tablists have no name; there is no role=tabpanel and no aria-controls, so the content is not tied to its tab. aria-selected does update correctly. Board tabs: arrows work and wrap, one Tab stop, named 'Boards' (good), but Home/End do nothing, there is no tabpanel, and the 'Add a board' button sits inside the tablist. Option rows (Type, Size, Which side) are role=radiogroup with arrow keys working, but every option is a separate Tab stop (11 stops for a colour row). The two-press confirms ('Clear it? Pick again', 'Delete? Pick again') change the button's words with no live announcement.",
+   "expected": "One consistent tab pattern: arrow keys, one Tab stop per group, named tablists, tabpanels.",
+   "cause": "assets/js/board-planner.js:1104 (panel tabs) and :1075-1076 (Lists tabs) emit role=tab with no tabindex or key handling; classes/electronics/board-planner-beta.html:113 tablist has no aria-label. Board-tab keys at :1632-1635 handle only Left/Right. Radio buttons at :880-881 carry no roving tabindex.",
+   "screenshots": []
+  },
+  {
+   "id": "a11y-13",
+   "title": "Link colours cannot be told apart by a red-green colour-blind pupil, and nothing on the board names them",
+   "severity": "confusing",
+   "area": "Colour / links",
+   "who": "pupil",
+   "devices": "PC 1366x768 light, Chrome's deuteranopia, protanopia and achromatopsia emulation. Board colours are the same in dark appearance (the board is always a light sheet).",
+   "steps": [
+    "Draw eleven links, one in each colour (red, black, blue, green, yellow, orange, purple, pink, brown, grey, white).",
+    "View with red-green colour blindness emulated (DevTools > Rendering > Emulate vision deficiencies > Deuteranopia)."
+   ],
+   "actual": "Red, green and brown links all come out the same olive-brown; yellow and orange match; blue and purple match; pink, grey and white all read as grey. Measured lightness contrast between red and green is 1.24:1 and red and blue 1.03:1, so there is no brightness cue either. The tool teaches 'Red is for +V. Black is for 0 V' (black stays distinct at 10:1). The colour IS given in words once a link is picked (Details shows 'Colour red'; the Link tool shows 'Colour: blue'; swatches have names), so it is not colour alone everywhere, but on the board, and so on a print, colour is the only cue. Also measured on the board: yellow link 1.74:1 and pink 2.44:1 against the track, white 1.37:1 (drawn grey, close to the grey link); the orange cut-in-palette and track highlight are fine (teal highlight plus fill). Problem severities are safe: each has an icon and words ('Will not work', 'Could damage parts', 'Fixed'), not colour alone.",
+   "expected": "A non-colour cue for links on the board, for example a small colour letter or number at one end, or the colour in the Lists tables.",
+   "cause": "Link colours at assets/js/board-planner.js:870 (HEX table) are drawn as plain strokes by the engine with no label; not traced further into the generated bundle.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/a11y/a11y-08-links-deuteranopia.jpg"
+   ]
+  },
+  {
+   "id": "a11y-14",
+   "title": "In Windows high-contrast (forced colours) every colour swatch is an empty circle and selected tabs lose their underline",
+   "severity": "confusing",
+   "area": "Forced colours",
+   "who": "both",
+   "devices": "PC 1366x768 with forcedColors: active, light and dark. Rest of the page holds up well: text, borders, buttons, the board picture, the part outline and pressed tools all stay visible.",
+   "steps": [
+    "Turn on a Windows contrast theme (or emulate forced colours).",
+    "Draw a link and pick it; look at the Colour row in Details and the Colour button on the action bar.",
+    "Look at the board tabs and the Details / Checks / Lists tabs."
+   ],
+   "actual": "All eleven swatches are identical empty circles; only the ticked one can be identified, from the word after 'Colour'. The names exist only as tooltips and screen-reader labels. The 'Colour' button on the action bar and 'Colour: blue' in the hint also show an empty circle. Every tab shows an underline (the transparent borders become solid), so the selected tab differs only by bold text.",
+   "expected": "Swatches keep their colour (forced-color-adjust:none on the dot) or show the colour name; only the selected tab underlined.",
+   "cause": "assets/css/board-planner.css:456 and :477 paint the swatch with background:var(--c), which forced colours removes; :51 and :270 use 'border-bottom:3px solid transparent' for unselected tabs. The stylesheet has no forced-colors rules at all.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/a11y/a11y-05-forced-colours-swatches.jpg"
+   ]
+  },
+  {
+   "id": "a11y-15",
+   "title": "Palette labels overlap: 'Screw terminal' is printed over by '2-way, 3-way', 'Terminal strip' by '1 to 12 ways'",
+   "severity": "polish",
+   "area": "Components palette",
+   "who": "both",
+   "devices": "iPad 1180x820 emulated (palette 222px) and PC 1366x768 (palette 236px), both appearances. Seen with this test machine's fallback font (no Trebuchet MS installed); the exact overlap may differ slightly with the real font.",
+   "steps": [
+    "Open the Connectors group at the bottom of Components.",
+    "Read the first and third rows."
+   ],
+   "actual": "The grey type note on the right ('2-way, 3-way', '1 to 12 ways') is drawn on top of the wrapped component name. Name text spans 85-147px, the note starts at 116px (iPad) or 130px (PC).",
+   "expected": "The note wraps under the name or is dropped when there is no room.",
+   "cause": "assets/css/board-planner.css:83 '.types{white-space:nowrap; margin-left:auto}' beside a name span that is allowed to shrink to nothing (:334 'flex:1; min-width:0'), so the name is squeezed to 22-36px and its text spills under the note.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/a11y/a11y-09-palette-labels-overlap.jpg"
+   ]
+  },
+  {
+   "id": "a11y-16",
+   "title": "Site rules: no site menu, footer or banner include, and no h1 while the tool is in use",
+   "severity": "polish",
+   "area": "Site rules (CLAUDE.md)",
+   "who": "teacher",
+   "devices": "All profiles (page source and live DOM).",
+   "steps": [
+    "View the live page and its source."
+   ],
+   "actual": "(1) The page does not include site-menu.html, band-banner.html (tool=1) or site-footer.html, which the rules say every page carries; the sister tool classes/electronics/block-diagram-builder.html has all three. This looks deliberate for a full-screen app, and there IS a way back: 'Board tools' at top left (and on the phone screen). There is no route to Home, About & Contact or the copyright line except through that hub. (2) The only <h1> is 'Not made for phones' (hidden in normal use); in use the page has no h1, the title 'Stripboard Planner' is a <b>. Exactly one h1 is never exceeded. (3) Credits line is present but only at the very bottom of the How to use panel. (4) The page uses its own slate colours (theme-color #3a4a5c / #24303d) rather than the Electronics palette in the colour table; both theme-color metas and the color-scheme meta are present and match the top bar. (5) The feedback link is hand-written, not the feedback-button include (it does meet the checks). Met: id=\"mainContent\" on <main>; no emojis; no alert/confirm/prompt in the scripts and no browser dialog fired during clear board, delete project, delete board, save or print; lang en-GB; reduced-motion block present; title 'Stripboard Planner (test version)'.",
+   "expected": "Either the shared includes, or a recorded decision that this page is exempt; an h1 for the tool name.",
+   "cause": "classes/electronics/board-planner-beta.html:58 (only h1), :64-73 (own header, no includes), :66 (title as <b>), :171 (credit line inside #howto).",
+   "screenshots": []
+  },
+  {
+   "id": "a11y-17",
+   "title": "Holes are about 20px apart at the opening zoom on iPad, well under the 44px tap size",
+   "severity": "confusing",
+   "area": "Tap targets",
+   "who": "pupil",
+   "devices": "iPad 1180x820 and 1180x760 emulated: hole pitch 20.4px at the opening zoom (85%) for both small and large boards. PC 1366x768: 25.3px small board, 20.4px large board (mouse, so less of a concern).",
+   "steps": [
+    "On an iPad open the planner and look at the board at the zoom it opens with (85%).",
+    "Measure the distance between neighbouring holes."
+   ],
+   "actual": "Each hole is a tap target about 20px across with no gap, so a finger covers four holes. The pupil must zoom to about 185% before a hole reaches 44px. With a large board (24 x 37) 'Fit' stays at 85% and still does not show the whole board (board picture 794x527px in a 586x507px area), so the title 'Show the whole board' is not true there. Every HTML control passes: all buttons, links, tabs, swatches and steppers measured at 44px or more in both profiles and both appearances; the one exception is the 'I understand' tick box itself at 28x28px, but its whole 48px-high label row is tappable.",
+   "expected": "Either an opening zoom on touch screens that gives bigger holes, or a snap/magnifier; 'Fit' that fits or says it cannot.",
+   "cause": "Not traced in detail: zoom floor and openZoom()/zoomFit() in assets/js/board-planner.js near :601-617. Tick box size at assets/css/board-planner.css:207.",
+   "screenshots": []
+  },
+  {
+   "id": "a11y-18",
+   "title": "Smaller contrast and announcement points",
+   "severity": "polish",
+   "area": "Contrast / live regions",
+   "who": "both",
+   "devices": "PC and iPad emulated, light and dark as stated.",
+   "steps": [
+    "Measure the items listed with a contrast checker; watch the live regions while editing."
+   ],
+   "actual": "(1) Search box placeholder 'Search components' #757575: 4.29:1 on #f4f7fa (light) and 4.04:1 on #0d131c (dark), under 4.5:1. (2) Board row letters and hole numbers #6b7a72 at 11px: 4.42:1 on the sheet (4.51:1 where they sit on a white patch). (3) Disabled controls (exempt from WCAG but faint): 'Start planning' before ticking 3.62:1 light / 3.01:1 dark; disabled Undo/Redo icon 3.19:1 light; disabled 'Copper side' in All boards 3.21:1; disabled Add a board 3.64:1. (4) Button and input outlines (--rule) are 1.4-1.5:1 light and 1.5-1.7:1 dark against their surroundings, so buttons rely on their text; tracks against the sheet are 1.34:1 and hole edges 1.31:1 (low-vision pupils may not see individual holes). (5) The 'pressed' and focus-in-How-to orange (#c46f00) is 3.47-3.74:1 light, a pass. (6) The project name line under the title is an aria-live region that rewrites ', saved' after every change (2 updates for one part placed, 1 for just picking a track), so a screen reader repeats the project name constantly. (7) Check result with problems is announced only as 'Pick a problem to find it on the board'; the count ('2 problems found') is not in a live region, and pressing Check again with the same result announces nothing. (8) Problem rows read 'On the Board 1' when a board keeps its default name. (9) Searching 'resistor' lists LDR first, so Tab + Enter from the search box picks an LDR, not a Resistor. (10) At 1366px the Board settings button wraps to a second toolbar row.",
+   "expected": "Text and placeholder at 4.5:1; outlines of controls at 3:1; the 'saved' note not live, or polite and unchanged; the check count announced.",
+   "cause": "Placeholder is the browser default colour (no ::placeholder rule in assets/css/board-planner.css). Label colour .sbd-lab #6b7a72 from the engine style. Disabled styling :241 area (opacity .5). --rule at :7 and :15. #pname aria-live at classes/electronics/board-planner-beta.html:66, written by tabs() assets/js/board-planner.js:572. Check hint at :1051. 'On the ' at :1055.",
+   "screenshots": []
+  }
+ ],
+ "passed": [
+  "PC light: whole plan done with the keyboard only - / to search, Tab + Enter to choose a part, arrow keys + Enter to place it on the board, R to rotate, arrows to nudge, Delete, L link (two holes), C cut, Esc to stop a tool, Ctrl+Z undo, Check my board, Save file (file downloaded), Print (print called once)",
+  "PC: tab order is logical - top bar, search, palette, Components strip, Links and cuts, Board settings, board, action bar (when a part is picked), zoom, bottom bar, Details strip, panel tabs, panel",
+  "PC: single-key shortcuts (L, C, W, R, [, ], +, -, 0, Delete, Backspace) do NOT fire while typing in the search box, a Name field or any dialog field; they are also off while a dialog or How to use is open",
+  "PC: Escape closes Board settings, My projects, Save file, Print, the colour pop-up and How to use, and returns focus to the button that opened each; Escape does not close the rules box",
+  "PC: rules box - focus starts on the tick box, Space ticks it, Start planning enables, focus then lands on the board; 'How to use the planner' link opens the panel and Escape returns to the link",
+  "PC + iPad emulated, light + dark: all visible HTML text (rules, palette, hint line, tab labels, problem list, Lists tables, Details, every dialog, How to use, copper side, All boards) measured at 4.5:1 or better apart from the disabled buttons and placeholder listed in the findings",
+  "PC light + dark: focus ring is 3px solid on every focusable control checked (about 60 kinds); 7.2:1-7.7:1 outside the top bar in light, 8.2:1-11.4:1 everywhere in dark",
+  "PC + iPad emulated, light + dark: every HTML button, link, tab, swatch, stepper and input is at least 44x44 CSS px (only the 28px tick box inside its 48px label row is smaller)",
+  "Accessibility tree (PC): every button, link and input has a name; no unnamed controls in any state checked; sprite and button icons are aria-hidden (except six in How to use)",
+  "PC: aria-pressed updates on Link / Cut / Wire tools, palette items and Copper side; aria-expanded updates on the Components / Details strips, palette groups and How to use; aria-selected updates on all three tab sets; aria-checked updates on option rows and swatches",
+  "PC: board tabs are a named tablist with one Tab stop and Left/Right arrow keys",
+  "PC: dialogs are named by their heading (aria-labelledby) and How to use has its own label; error lines use role=alert",
+  "PC: hint line is aria-live polite and is not spammed (0 updates for 10 cursor moves, 1 per action); zoom readout announces once per step (5 for 5 presses); 'Checked. No problems found.' is announced",
+  "PC + iPad emulated: problem severities use an icon and words ('Will not work', 'Fixed') as well as colour; link colour is given in words in Details, the hint and swatch labels",
+  "PC reduced motion: the one transition (palette chevron, 0.15s) is switched off; no animations, no SMIL, nothing over 5 seconds with or without reduced motion",
+  "PC 150% browser zoom (911x512) and 125% (1093x614), and 1024x768: planner still loads, side panels fold away by themselves, board and bottom bar stay on screen",
+  "One-screen rule at 1180x760 (iPad emulated): problem line, palette, small board and all buttons visible at once with no page scroll",
+  "No alert(), confirm() or prompt() in the scripts; no browser dialog fired during clear board, delete project (two-press confirm), save or print on PC or iPad emulated",
+  "Console and network: no errors, warnings, failed requests or 404s in full sessions on PC light, PC dark, iPad light, iPad dark (example opened, check run, lists, copper side, all boards, every dialog)",
+  "Site rules met: one .feedback-btn with ?about=Stripboard%20Planner at 44x48px; credit line present; id=mainContent; color-scheme and both theme-color metas; no emojis; title 'Stripboard Planner (test version)'; way back to the site via 'Board tools'",
+  "Forced colours (PC, light and dark): text, borders, pressed tools, the part outline and the board picture all remain visible",
+  "Dark appearance (PC + iPad emulated): board stays a light sheet as designed; panels, dialogs and How to use all readable"
+ ],
+ "not_tested": [
+  "Real Safari on iPad and real Android: only Chromium is available, so iPad results are emulated (viewport, touch, user agent); VoiceOver, TalkBack, NVDA and JAWS were not run - screen-reader findings come from the accessibility tree and live-region changes, not from listening",
+  "Switch access and voice control",
+  "Keyboard attached to a real iPad",
+  "True browser zoom and the browser's own font-size setting: emulated by shrinking the viewport (683x384, 342x192 and others) and by raising the root font size, which is what those settings do to the page",
+  "Windows High Contrast themes themselves: emulated with Chromium's forcedColors only",
+  "Trebuchet MS rendering: the test machine has no Trebuchet, so widths of labels (toolbar wrapping, palette overlap, bottom-bar overflow) may differ by a few pixels on school devices",
+  "Printed output contrast and the print preview (window.print was stubbed to confirm it is called once)",
+  "Opening a file from My projects by keyboard (native file chooser) and drag-and-drop of a file",
+  "Wire to another board done end to end by keyboard (the tool was started and its hint and contrast checked, but a wire between two boards was not completed with keys alone)",
+  "Contrast of every part drawing and of copper-side shadows was judged by eye from screenshots only (part names on the copper side have a white halo and read clearly); pixel-level measurement of the faint part shadows against copper was not done",
+  "Portrait iPad and widths below 1100px beyond the zoom checks"
+ ],
+ "unconfirmed": [
+  "iPad 1180x820 emulated, dark: with LED2 picked near the right of the Power board the action bar ran off the right edge of the board area and 'Delete' was cut to 'Del'. Seen in one screenshot (/tmp/claude-0/s/121891707462/scratchpad/a11y/checks-ipad-dark.png); not re-run or traced.",
+  "PC 1366x768: on the action bar the focus ring of the Legs '+' button covers the last letter of the word 'Legs' (seen in one screenshot, cosmetic).",
+  "With a part picked, the action bar covers rows A and B of the board near the part (seen in screenshots; likely another tester's area).",
+  "A white link is drawn mid-grey and may be mistaken for the grey link; judged by eye only.",
+  "The rules box's tick is not remembered between visits (rules shown again after reload) - this may be intended."
+ ]
+}
