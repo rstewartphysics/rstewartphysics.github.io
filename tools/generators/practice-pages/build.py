@@ -20,6 +20,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 LETTERS = "ABCDE"
+# old deck address -> notes page, written by ../notes/build.py: a page whose deck is in it links to the notes
+NOTES = json.loads((REPO / "_data" / "notes-pages.json").read_text(encoding="utf-8"))
 
 # Course chrome. A page's JSON may carry "course": {...}; Higher is the default, so the Higher
 # pages are unchanged. AH added 23 Nov 2026 (j 3.1b Magnetic Fields).
@@ -389,12 +391,16 @@ def page(d):
     title_plain = strip_tags(d["title"])
     # a lesson with no slides on the site has no deck pills; answers: false = no answers copy (S3 Space L1)
     deck_pills = (f'<a class="top-pill" href="{d["deck"]["href"]}" target="_blank" rel="noopener" aria-label="{esc(d["deck"]["aria"])}">{d["deck"]["label"]}</a>' if d.get("deck") else "")
-    if d.get("deck") and d["deck"].get("answers", True):
+    notes = NOTES.get(d["deck"]["href"]) if d.get("deck") else None
+    if notes:
+        name = d["deck"]["label"].replace(" (PDF)", "").replace("slides", "notes").replace("Slides", "Notes")
+        deck_pills = f'<a class="top-pill" href="{notes}">{name}</a>'
+    elif d.get("deck") and d["deck"].get("answers", True):
         deck_pills += (f'\n        <a class="top-pill" href="{answers_href(d)}" target="_blank" rel="noopener" aria-label="{esc(d["deck"]["aria"].replace(". PDF", ", with answers. PDF"))}">{d["deck"]["label"].replace(" (PDF)", " with answers (PDF)")}</a>')
     examples = "".join(
         f'\n        <a class="top-pill" href="{d["deck"]["href"]}#page={x["slide"]}" target="_blank" rel="noopener" '
         f'aria-label="Worked example, {esc(x["ref"])}, slide {x["slide"]}. PDF, opens in a new tab">Worked example: slide {x["slide"]}</a>'
-        for x in d.get("examples", []))
+        for x in ([] if notes else d.get("examples", [])))
     first = first_line(d, n_mc, p2s, p2_title) if on else ""
     cloze_hint = '\n        <p class="hint">Choose a word for each gap. Then press Check.</p>' if on else ""
     descr = f'\ndescription: {json.dumps(d["description"], ensure_ascii=False)}' if on else ""

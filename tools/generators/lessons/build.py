@@ -18,6 +18,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 START, END = "<!-- lessons:start -->", "<!-- lessons:end -->"
 NEW_TAB = "Opens in a new tab"
+# old deck address -> notes page, written by ../notes/build.py: a lesson in it links to its notes, not the PDFs
+NOTES = json.loads((REPO / "_data" / "notes-pages.json").read_text(encoding="utf-8"))
 
 
 def plain(s):
@@ -317,6 +319,20 @@ def s3_card(base, l):
     n = f'{l["count"]} slides'
     ic = f'<svg class="deck-ic" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#{l["icon"]}"/></svg>'
     href = base + l["deck"] + ".pdf"
+    if href in NOTES:
+        pills = [f'<a class="deck-pill" href="{NOTES[href]}" aria-label="{who} — notes page">Notes</a>']
+        if l.get("practice"):
+            pills.append(f'<a class="deck-pill" href="{l["practice"]["href"]}" aria-label="{who} — practice page">Practice</a>')
+        links = "\n              ".join(pills)
+        return f'''<div class="deck-card" id="{l["id"]}">
+          {ic}
+          <span class="deck-txt">
+            <span class="deck-name">L{l["n"]} — {who}</span>
+            <span class="deck-pills">
+              {links}
+            </span>
+          </span>
+        </div>'''
     if not l["answers"] and not l.get("practice"):
         return f'''<a class="deck-card" id="{l["id"]}" href="{href}" target="_blank" rel="noopener"
            aria-label="{who} lesson slides — PDF, {n}. {NEW_TAB}">
@@ -379,7 +395,7 @@ def s3_area(c, a):
         head = "" if b["title"] == a["title"] else f'\n      <h3 id="{b["id"]}">{b["title"]}</h3>'
         note = f'\n      <p class="unit-note">{b["note"]}</p>' if b.get("note") and head else ""
         cards = "\n\n        ".join(s3_card(c["base"], l) for l in b["lessons"])
-        blocks.append(f'{head}{note}\n\n      <div class="deck-list" aria-label="{b["title"]} lesson slides">\n        {cards}\n      </div>')
+        blocks.append(f'{head}{note}\n\n      <div class="deck-list" aria-label="{b["title"]} lessons">\n        {cards}\n      </div>')
     if more:
         blocks.append(f'\n      <h3 id="{a["id"]}-practice">More practice pages</h3>\n\n'
                       f'      <div class="deck-list" aria-label="More {a["title"]} practice pages">\n        {more}\n      </div>')

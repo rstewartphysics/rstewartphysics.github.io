@@ -20,8 +20,8 @@ PT = os.path.join(GEN, "practice-tests")
 
 # (folder, script, args) — the table in README.md
 RUNS = [
+    ("notes", "build.py", []),  # first: the next ones read its _data/notes-pages.json
     ("practice-pages", "build.py", []),
-    ("notes", "build.py", []),
     ("lessons", "build.py", []),
     ("stripboard/page", "build.py", []),
     ("practice-tests/n5-physics/electricity1", "build.py", []),

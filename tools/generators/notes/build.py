@@ -12,7 +12,8 @@ notes page), which 404.html, the Lessons and practice generators and the unit hu
 spec re-points every link by itself.
 
 "practice" names the lesson's spec in ../practice-pages/src: its course chrome (banner, body class,
-subject sheet) is used here, so the two pages always match. A lesson with none gives its own "course".
+subject sheet) is used here, so the two pages always match. A lesson with none names a
+sister lesson in "chrome" for the look, and gives its own "kicker" and "lessons_anchor".
 Section "blocks" are drawn by the b_* functions below. Figures are figures/<name>.svg, inlined.
 """
 import html
@@ -157,8 +158,11 @@ def page(d):
     p = {}
     if d.get("practice"):
         p = json.loads((HERE.parent / "practice-pages" / "src" / f'{d["practice"]}.json').read_text(encoding="utf-8"))
-    c = {**practice.COURSE, **p.get("course", {}), **d.get("course", {})}
-    kicker, theme, anchor = (d.get(k) or p[k] for k in ("kicker", "theme_color", "lessons_anchor"))
+    look = p
+    if not p and d.get("chrome"):   # no practice page: borrow a sister lesson's course chrome
+        look = json.loads((HERE.parent / "practice-pages" / "src" / f'{d["chrome"]}.json').read_text(encoding="utf-8"))
+    c = {**practice.COURSE, **look.get("course", {}), **d.get("course", {})}
+    kicker, theme, anchor = (d.get(k) or look[k] for k in ("kicker", "theme_color", "lessons_anchor"))
     href = d.get("practice_href") or (f'/{p["out"]}' if p else None)
     title_plain = re.sub(r"<[^>]+>", "", d["title"])
     criteria = "".join(f"<li>{x}</li>" for x in d["criteria"])
