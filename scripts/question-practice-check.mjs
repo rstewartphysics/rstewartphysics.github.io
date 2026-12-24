@@ -170,7 +170,8 @@ async function findChecks(course, data, url, bad, steps) {
   for (const sel of ["#qpSelFrom", "#qpTop", ".qp-row"]) await inside(sel, "find a question, more filters");
 
   /* each filter on its own, from its own control, then together */
-  const sel = async (id, v) => { await page.selectOption(id, v); };
+  /* a filter in the second row is reached as a pupil reaches it: More filters first */
+  const sel = async (id, v) => { if (!(await page.isVisible(id))) await page.click("#qpMore"); await page.selectOption(id, v); };
   for (const k of data.key_areas) {
     const want = Q.filter((q) => all(q).some((i) => i.ka === k.id));
     if (!want.length) continue;
@@ -711,9 +712,9 @@ for (const course of courses) {
         await v.page.click("#qpMore");
         if (!(await v.page.isVisible("#qpMoreBody"))) bad("[phone] More filters does not open the second row");
         await wide("find a question, filters open");
-        await v.page.click("#qpMore");
-        const small = await v.page.$$eval(".qp-row, .qp-listhead .qp-btn, .qp-filters button, .qp-filters select", (ns) => ns.filter((n) => n.getBoundingClientRect().height < 44).length);
+        const small = await v.page.$$eval(".qp-row, .qp-listhead .qp-btn, .qp-filters button, .qp-filters select", (ns) => ns.filter((n) => n.offsetParent && n.getBoundingClientRect().height < 44).length);
         if (small) bad(`[phone] ${small} button(s) in the list are under 44 px high`);
+        await v.page.click("#qpMore");
       }
       await v.page.click(".qp-row");
       await wide("a question from the list");
