@@ -34,6 +34,9 @@ No links left = no block (PX-5). On a page without body.ui the block carries "ui
 {%- endfor -%}
 {%- if include.end -%}
   {%- for r in xb_data.course -%}
+{%- if r.source == "site" -%}
+<div class="ruled-row"><a class="rc-link rc-tool" href="{{ r.url }}"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#{{ r.icon }}"/></svg><span>{{ r.name }}</span></a><p class="rc-line">{{ r.title | escape }}</p><span class="rc-role">{{ r.use }}</span></div>
+{%- continue -%}{%- endif -%}
 <div class="ruled-row"><a class="rc-link rc-tool" href="{{ r.url }}" target="_blank" rel="noopener" aria-label="{{ r.name | escape }}: {{ r.title | escape }}. {{ r.use }}. External site, opens in a new tab"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#{{ r.icon }}"/></svg><span>{{ r.name }}<span class="ext-mark" aria-hidden="true">↗</span></span></a><p class="rc-line">{% if include.mark %}<b>External site.</b> {% endif %}{{ r.title | escape }}{% if include.mark and r.by %}. By {{ r.by | escape }}.{% endif %}</p><span class="rc-role">{{ r.use }}</span></div>
   {%- endfor -%}
 {%- endif -%}

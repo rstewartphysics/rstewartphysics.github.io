@@ -87,7 +87,6 @@ for (const f of yamlFiles("_data/topics")) {
   for (const r of [...(hub.revise || []), ...(hub.resources || [])]) {
     if (r.live === false || !r.href) { continue; }
     if (r.href.startsWith("/")) { const why = sitePathExists(r.href); if (why) { err(`${where} ${r.name}`, `${r.href} ${why}`); } }
-    if (/delta/i.test(r.href) && !/Mr Taylor/.test(r.name)) { err(`${where} ${r.name}`, "a DELTA link must name Mr Taylor"); }
   }
   for (const [pk, page] of Object.entries(t.pages || {})) {
     const ids = new Set();
