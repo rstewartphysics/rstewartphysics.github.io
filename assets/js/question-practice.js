@@ -1880,7 +1880,7 @@
   window.addEventListener("orientationchange", fitStage);
   /* a sheet or picture that arrives late moves the panels: measure again when it does */
   window.addEventListener("load", fitStage);
-  if (window.ResizeObserver) { new ResizeObserver(fitStage).observe(app.parentNode); }
+  if (window.ResizeObserver) { new ResizeObserver(function () { window.requestAnimationFrame(fitStage); }).observe(app.parentNode); }
   window.addEventListener("pagehide", function () { if (run && run.mode === "paper" && run.stage === "sit" && !run.over) { saveRun(); } });
   window.addEventListener("hashchange", function () {
     if (D && readHash()) { if (run && run.mode === "paper" && !run.over) { leavePaper(); } finder(); }
