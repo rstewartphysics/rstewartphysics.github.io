@@ -3,6 +3,7 @@
 //
 //   npm run qtool                 check _site (after `jekyll build`)
 //   npm run qtool -- path/to/site
+//   npm run qtool -- _site higher-physics n5-physics     only these courses
 //
 // A course has a tool when the practice-page generator has written its data file,
 // assets/data/question-practice/<course>.json, and a page carrying data-qp-course="<course>".
@@ -22,11 +23,23 @@
 //     marks on a question that has already earned add no more points
 //   - the backup file holds the tool's record and the course's progress key
 //   - the strengths map, the ask-my-teacher list and the sheets panel (where the course has sheets) open
+// then Find a question:
+//   - the list for each filter, for all of them together and for a word search is worked out again here
+//     from the data file and compared, question for question, in exam order
+//   - a question opens whole: every part's crop and a row of marks for every part, with the part on the
+//     chosen topic marked; Next, Previous and Back to the list keep their place; the list is coloured by the marks
+//   - a set left unfinished is still there after a list has been worked through
+//   - the shared link opens the same list, a link with nonsense in it still works, the QR code is drawn
+//   - print makes the pages asked for, and only those, with every picture loaded
+//   - every paper called whole adds up to its marks and only those have a timer. A paper is sat: no feedback,
+//     answers can change, the clock pauses, hides, comes back paused after a reload and stops at 0;
+//     then the multiple choice marks itself, the written questions come round, and the total is out of the paper's marks
 // and, dark and at a phone's width (390), that the page loads, a question shows and nothing
 // scrolls sideways, and on the phone that a swipe on the question scrolls the page. With no course switched on it says so and passes.
 //
 // QP_CHROMIUM=/path/to/chrome uses that browser (a machine whose Playwright browser is another build).
 
+import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -39,7 +52,8 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": 
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
   ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".pdf": "application/pdf" };
 
-const courses = existsSync(DATA_DIR) ? readdirSync(DATA_DIR).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort() : [];
+const only = process.argv.slice(3);
+const courses = existsSync(DATA_DIR) ? readdirSync(DATA_DIR).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).filter((c) => !only.length || only.includes(c)).sort() : [];
 if (!courses.length) {
   console.log("question-practice-check: no course has a question tool yet (no assets/data/question-practice/*.json). Nothing to check.");
   process.exit(0);
@@ -80,7 +94,7 @@ const browser = await chromium.launch(process.env.QP_CHROMIUM ? { executablePath
 const failures = [];
 const report = [];
 
-async function open(url, view, errors) {
+async function open(url, view, errors, reloads = false) {
   const ctx = await browser.newContext({ viewport: { width: view.width, height: view.height },
     colorScheme: view.dark ? "dark" : "light", reducedMotion: "reduce", hasTouch: view.width < 800 });
   const page = await ctx.newPage();
@@ -89,11 +103,301 @@ async function open(url, view, errors) {
     if (m.type() !== "error" || /Failed to load resource/.test(m.text())) return;
     errors.push(`console error: ${m.text()}`);
   });
-  page.on("requestfailed", (r) => { if (r.url().startsWith(BASE)) errors.push(`did not load: ${r.url().slice(BASE.length)}`); });
+  page.on("requestfailed", (r) => { if (r.url().startsWith(BASE)) errors.push(`did not load: ${r.url().slice(BASE.length)}${reloads && r.failure()?.errorText === "net::ERR_ABORTED" ? " [dropped by a reload]" : ""}`); });
   page.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(BASE)) errors.push(`${r.status()}: ${r.url().slice(BASE.length)}`); });
   await page.goto(BASE + url, { waitUntil: "load" });
   await page.waitForSelector("#qpApp[data-qp-ready]", { timeout: 10000 }).catch(() => {});
   return { ctx, page };
+}
+
+/* ---- Find a question ---- */
+async function findChecks(course, data, url, bad, steps) {
+  const items = Object.fromEntries(data.items.map((i) => [i.id, i])), papers = Object.fromEntries(data.papers.map((p) => [p.id, p]));
+  const Q = data.questions, KA = Object.fromEntries(data.key_areas.map((k) => [k.id, k.name])), UN = Object.fromEntries(data.units.map((u) => [u.id, u.name]));
+  const all = (q) => [...q.ids, ...(q.also || [])].map((i) => items[i]);
+  const marks = (q) => q.ids.reduce((s, i) => s + items[i].marks, 0);
+
+  /* the data itself */
+  const held = new Set(Q.flatMap((q) => [...q.ids, ...(q.also || [])]));
+  for (const i of data.items) if (!held.has(i.id)) bad(`find: ${i.id} is in no question, so it cannot be found`);
+  for (const p of data.papers) {
+    const total = Q.filter((q) => q.p === p.id).reduce((s, q) => s + marks(q), 0);
+    if (p.full !== (total === p.marks)) bad(`find: ${p.name} is ${p.full ? "" : "not "}called whole, but its questions add up to ${total} of ${p.marks} marks`);
+    if (p.full && !p.minutes) bad(`find: ${p.name} is whole but has no time`);
+  }
+
+  const errors = [];
+  const { ctx, page } = await open(url, { width: 1180, height: 760 }, errors, true);
+  const rows = () => page.$$eval(".qp-row", (rs) => rs.map((r) => r.dataset.q));
+  const key = `qp-${course}-v1`;
+  const record = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || "{}"), key);
+  const same = async (want, what) => {
+    const got = await rows();
+    if (got.join() !== want.map((q) => q.id).join()) bad(`find: ${what} lists ${got.length} questions, expected ${want.length}${got.length === want.length ? " (another order or other questions)" : ""}`);
+    if (want.length) {
+      const head = await page.textContent("#qpFound"), m = want.reduce((s, q) => s + marks(q), 0);
+      if (!head.startsWith(`${plural(want.length)}, ${m} mark`)) bad(`find: ${what} says "${head}", expected ${want.length} questions, ${m} marks`);
+    }
+  };
+  const inside = async (sel, where) => {
+    const b = await (await page.$(sel))?.boundingBox();
+    if (!b || b.y < 0 || b.y + b.height > 760.5 || b.x < 0 || b.x + b.width > 1180.5) bad(`${where}: ${sel} is not in view at 1180 x 760`);
+  };
+  const find = async (hash) => { await page.evaluate((h) => { location.hash = h; }, "#find" + (hash ? "?" + hash : "")); await page.waitForTimeout(30); };
+
+  /* a set is left unfinished first: nothing done here may lose it */
+  await page.click("#qpGoRandom");
+  await page.click('[data-size="20"]');
+  const left = JSON.stringify((await record()).cur.ids);
+  await page.reload(); await page.waitForSelector("#qpApp[data-qp-ready]");
+  await page.click("#qpGoFind");
+  await same(Q, "no filter");
+  if (await page.evaluate(() => document.scrollingElement.scrollWidth > innerWidth + 1)) bad("find: the page scrolls sideways");
+  for (const sel of ["#qpWords", "#qpTop", "#qpShare", "#qpPrintBtn", ".qp-row"]) await inside(sel, "find a question");
+
+  /* each filter on its own, from its own control, then together */
+  const sel = async (id, v) => { await page.selectOption(id, v); };
+  for (const k of data.key_areas) {
+    const want = Q.filter((q) => all(q).some((i) => i.ka === k.id));
+    if (!want.length) continue;
+    await find(`ka=${encodeURIComponent(k.id)}`);
+    await same(want, `key area ${k.name}`);
+  }
+  await find("");
+  const u = data.units.find((x) => data.items.some((i) => i.unit === x.id));
+  if (await page.$("#qpSelUnit")) { await sel("#qpSelUnit", u.id); await same(Q.filter((q) => all(q).some((i) => i.unit === u.id)), `unit ${u.name}`); await page.click("#qpClear"); }
+  for (const p of data.papers) { await sel("#qpSelPaper", p.id); await same(Q.filter((q) => q.p === p.id), `paper ${p.name}`); if (!!(await page.$("#qpSit")) !== p.full) bad(`find: ${p.name}: the timer is ${p.full ? "missing" : "offered, but the paper is not whole"}`); }
+  await page.click("#qpClear");
+  const year = (q) => papers[q.p].year || items[q.ids[0]].year || 0;
+  const ys = [...new Set(Q.map(year).filter(Boolean))].sort(), y1 = ys[1], y2 = ys[ys.length - 2];
+  await sel("#qpSelFrom", String(y1)); await sel("#qpSelTo", String(y2));
+  await same(Q.filter((q) => year(q) >= y1 && year(q) <= y2), `${y1} to ${y2}`);
+  await page.click("#qpClear");
+  if (await page.$("#qpSelType")) { await sel("#qpSelType", "mc"); await same(Q.filter((q) => all(q).some((i) => i.type === "mc")), "multiple choice"); await page.click("#qpClear"); }
+  if (await page.$("#qpSelSkill")) { const s = data.skills.find((x) => data.items.some((i) => i.skills.includes(x.id))); await sel("#qpSelSkill", s.id); await same(Q.filter((q) => all(q).some((i) => i.skills.includes(s.id))), `skill ${s.name}`); await page.click("#qpClear"); }
+  if (await page.$("#qpFindA")) { await page.check("#qpFindA"); await same(Q.filter((q) => all(q).some((i) => i.a)), "A-type"); await page.click("#qpClear"); }
+  /* a word search: every word, from the start of a word, whatever the capitals and apostrophes */
+  const word = (() => { const n = {}; for (const q of Q) for (const w of new Set(all(q).map((i) => i.q.alt || "").join(" ").toLowerCase().match(/\b[a-z]{6,9}[^s\W]\b/g) || [])) n[w] = (n[w] || 0) + 1; return Object.keys(n).filter((w) => n[w] >= 3 && n[w] <= 12).sort((a, b) => n[b] - n[a] || (a < b ? -1 : 1))[0]; })();
+  await page.fill("#qpWords", word.toUpperCase()); await page.waitForTimeout(300);
+  const text = (q) => " " + [q.ref, ...all(q).map((i) => `${KA[i.ka]} ${UN[i.unit]} ${i.q.alt || ""}`)].join(" ").toLowerCase().replace(/[^a-z0-9]+/g, " ");
+  const hits = Q.filter((q) => text(q).includes(" " + word));
+  await same(hits, `the word "${word}"`);
+  await page.fill("#qpWords", word + " zzqx"); await page.waitForTimeout(300);
+  if ((await rows()).length || !/No questions match/.test(await page.textContent("#qpFound"))) bad("find: a word in no question does not say that nothing matches");
+  await page.click("#qpClear");
+  steps.push(`find: ${Q.length} questions, every filter and "${word}" (${hits.length}) list the right ones`);
+
+  /* a whole question, opened by a topic that only some of it is on */
+  const mixed = Q.map((q) => ({ q, on: q.ids.filter((i) => items[i].ka === items[q.ids[0]].ka) })).find(({ q, on }) => on.length < q.ids.length && Q.filter((x) => all(x).some((i) => i.ka === items[q.ids[0]].ka)).length > 2);
+  if (mixed) {
+    const { q, on } = mixed, ka = items[q.ids[0]].ka;
+    const list = Q.filter((x) => all(x).some((i) => i.ka === ka)), at = list.indexOf(q);
+    await find(`ka=${encodeURIComponent(ka)}`);
+    await page.click(`.qp-row[data-q="${q.id}"]`);
+    if ((await page.getAttribute(".qp-stage", "data-qp-item")) !== q.ids.join(" ")) bad(`${q.id}: the whole question did not open`);
+    if ((await page.$$(".qp-item")).length !== q.ids.length) bad(`${q.id}: ${q.ids.length} parts are held but not all are shown`);
+    if ((await page.$$(".qp-item.is-hit")).length !== on.length) bad(`${q.id}: the part on the topic is not marked`);
+    if (!new RegExp(`on this topic: ${on.reduce((s, i) => s + items[i].marks, 0)} mark`).test(await page.textContent("#qpTopic"))) bad(`${q.id}: the topic line is wrong: ${await page.textContent("#qpTopic")}`);
+    await inside("#qpShow", "a question from the list"); await inside("#qpList", "a question from the list");
+    await page.click("#qpShow");
+    const groups = await page.$$(".qp-mks"), parts = q.ids.reduce((s, i) => s + items[i].parts.length, 0);
+    if (groups.length !== parts) bad(`${q.id}: ${groups.length} mark rows for ${parts} parts`);
+    const labels = await page.$$eval(".qp-partlab", (ns) => ns.map((n) => n.textContent.split(":")[0]));
+    if (new Set(labels).size !== labels.length || labels.includes("Whole question")) bad(`${q.id}: the parts are not each named: ${labels.join(", ")}`);
+    for (const id of q.ids) if (items[id].mi && !(await page.$(`.qp-mi img[src="${(items[id].mi.pieces || [items[id].mi])[0].img}"]`))) bad(`${id}: its marking is not shown`);
+    for (const g of groups) { const bs = await g.$$(".qp-mk"); await bs[bs.length - 1].click(); }
+    if (!new RegExp(`${marks(q)} of ${marks(q)}\\b`).test(await page.textContent("#qpStatus"))) bad(`${q.id}: the saved line does not read ${marks(q)} of ${marks(q)}`);
+    const r = await record();
+    for (const id of q.ids) if (!r.q[id] || r.q[id].got !== items[id].marks) bad(`${id}: its marks were not saved from the whole question`);
+    if (JSON.stringify((r.cur || {}).ids) !== left) bad("working through a list lost the unfinished set");
+    /* next, previous, back: the place is kept */
+    if (at < list.length - 1) {
+      await page.click("#qpNext");
+      if ((await page.getAttribute(".qp-stage", "data-qp-item")) !== list[at + 1].ids.join(" ")) bad("Next in the list does not follow the list");
+      await page.click("#qpPrev");
+      if (!new RegExp(`${marks(q)} of ${marks(q)}`).test(await page.textContent("#qpStatus"))) bad("Previous lost the marks just given");
+    }
+    await page.click("#qpList");
+    await same(list, "back to the list");
+    const row = await page.$eval(`.qp-row[data-q="${q.id}"]`, (n) => { const b = n.getBoundingClientRect(); return { cls: n.className, got: n.textContent, focus: document.activeElement === n, seen: b.top >= 0 && b.bottom <= innerHeight }; });
+    if (!row.focus || !row.seen) bad("Back to the list does not come back to the question just left");
+    if (!/qp-band-top/.test(row.cls) || !row.got.includes(`${marks(q)} of ${marks(q)}`)) bad("the list does not show the marks just given");
+    await sel("#qpSelShow", "new");
+    if ((await rows()).includes(q.id)) bad("Not tried yet still lists a question that has been marked");
+    await sel("#qpSelShow", "");
+    steps.push(`whole question ${q.ref}: ${parts} parts marked, topic part shown, place kept`);
+  } else await find("");
+
+  /* colours: under 50, 50 to 69, 70 and over */
+  const three = Q.filter((q) => q.ids.length === 1 && !q.also).slice(0, 4);
+  await page.evaluate(([k, ids]) => { const r = JSON.parse(localStorage.getItem(k)); [[49, 100], [50, 100], [69, 100], [70, 100]].forEach(([got, max], n) => { r.q[ids[n]] = { n: 1, got, max, at: "2026-01-01" }; }); localStorage.setItem(k, JSON.stringify(r)); }, [key, three.map((q) => q.ids[0])]);
+  await page.evaluate(() => history.replaceState(null, "", location.pathname + "#find")); await page.reload(); await page.waitForSelector(".qp-row");
+  const bands = await page.evaluate((ids) => ids.map((i) => /qp-band-(\w+)/.exec(document.querySelector(`.qp-row[data-q="${i}"]`).className)[1]), three.map((q) => q.id));
+  if (bands.join() !== "under,low,low,top") bad(`find: 49, 50, 69 and 70% are coloured ${bands.join(", ")}`);
+  await sel("#qpSelShow", "lost");
+  if (!(await rows()).includes(three[0].id)) bad("Marks dropped does not list a question with marks dropped");
+  await page.click("#qpClear");
+
+  /* share: the link opens the same list; nonsense is left out */
+  await sel("#qpSelFrom", String(y1)); await page.fill("#qpWords", word); await page.waitForTimeout(300);
+  const before = await rows();
+  await page.click("#qpShare");
+  const link = await page.inputValue("#qpLink");
+  if (!(await page.waitForSelector("#qpQr svg path", { timeout: 5000 }).catch(() => null))) bad("the QR code was not drawn");
+  /* the code for this address was read back correctly by a separate QR reader when it was stored */
+  const qr = await page.evaluate(() => (/ d="([^"]+)"/.exec(window.QRCode.svg("https://mrstewartphysics.co.uk/classes/higher/question-practice.html#find?paper=2025-p2", "x")) || [])[1] || "");
+  if (createHash("sha256").update(qr).digest("hex").slice(0, 16) !== "ebf0f6ef960d0ed5") bad("the QR code encoder has changed: decode a code with a QR reader, then store its new hash here");
+  await inside("#qpCopy", "share");
+  await page.keyboard.press("Escape");
+  if (await page.$(".qp-pop")) bad("Escape did not close the share window");
+  if (!(await page.evaluate(() => document.activeElement.id === "qpShare"))) bad("closing the share window loses the place");
+  const other = await ctx.newPage();
+  await other.goto(link); await other.waitForSelector("#qpFound");
+  if ((await other.$$eval(".qp-row", (rs) => rs.map((r) => r.dataset.q))).join() !== before.join()) bad("the shared link opens another list");
+  await other.goto("about:blank");
+  await other.goto(BASE + url + "#find?unit=nope&paper=%E0%A4%A&from=abc&show=x&junk&q=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E"); await other.waitForSelector("#qpFound");
+  if (await other.$("#qpApp img[src='x']")) bad("a link can put markup on the page");
+  await other.goto("about:blank");
+  await other.goto(BASE + url + "#find?unit=nope&ka=nope&paper=nope&from=1999"); await other.waitForSelector("#qpFound");
+  if ((await other.$$(".qp-row")).length !== Q.length) bad("a link with unknown filters does not show every question");
+  await other.close();
+  steps.push("shared link and QR code open the same list");
+
+  /* print: the pages asked for */
+  await page.evaluate(() => { window.prints = 0; window.print = () => { window.prints++; setTimeout(() => { const o = document.getElementById("qpPrint"); window.printed = { secs: [...o.querySelectorAll(".qpp-sec > h1")].map((h) => h.textContent), qs: o.querySelectorAll(".qpp-sec:not(.qpp-log) .qpp-q").length, broken: [...o.querySelectorAll("img")].filter((i) => !i.naturalWidth).length, boxes: o.querySelectorAll(".qpp-box").length, on: document.body.classList.contains("qp-printing") }; }, 200); }; });      /* print() returns before an iPad draws the pages */
+  await page.click("#qpPrintBtn");
+  if (before.length > 1) { await page.click(".qp-choose summary"); await page.uncheck("#qpPr0"); }
+  await page.check("#qpPrLog");
+  await page.click("#qpPrintGo");
+  await page.waitForFunction(() => window.printed, null, { timeout: 15000 }).catch(() => bad("print never opened"));
+  const pr = await page.evaluate(() => window.printed), np = Math.max(1, before.length - (before.length > 1 ? 1 : 0));
+  if (pr) {
+    if (pr.secs.length !== 3 || !/revision log/.test(pr.secs[0]) || !/^Marking/.test(pr.secs[2])) bad(`print made the wrong pages: ${pr.secs.join(" | ")}`);
+    if (pr.qs !== np * 2) bad(`print holds ${pr.qs / 2} questions, ${np} were chosen`);
+    if (pr.broken) bad(`print: ${pr.broken} pictures did not load`);
+    if (pr.boxes < np) bad("the revision log leaves questions out");
+    if (!pr.on) bad("the page left its printed form as soon as print() returned: an iPad would print the wrong thing");
+    await page.emulateMedia({ media: "print" });
+    if (!(await page.isVisible("#qpPrint")) || (await page.isVisible("#qpApp"))) bad("the printed page is not the questions alone");
+    await page.emulateMedia({ media: "screen" });
+    steps.push(`print: ${np} questions, marking and revision log`);
+  }
+  await page.keyboard.press("Escape");
+  if (await page.evaluate(() => document.body.classList.contains("qp-printing"))) bad("closing the Print window leaves the page in its printed form");
+  /* closed while the pictures load: nothing prints */
+  await page.click("#qpPrintBtn");
+  const late = await page.evaluate(async () => {
+    const n = window.prints, d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "complete");
+    Object.defineProperty(HTMLImageElement.prototype, "complete", { configurable: true, get: () => false });
+    document.getElementById("qpPrintGo").click(); document.getElementById("qpPopClose").click();
+    Object.defineProperty(HTMLImageElement.prototype, "complete", d);
+    document.querySelectorAll("#qpPrint img").forEach((i) => i.dispatchEvent(new Event("load")));
+    await new Promise((r) => setTimeout(r, 100));
+    return window.prints - n;
+  });
+  if (late) bad("Print opens after its window was closed");
+
+  /* the word search: a word and a filter one straight after the other, and Back straight after a word */
+  await find("");
+  await page.evaluate((w) => { const i = document.getElementById("qpWords"); i.value = w; i.dispatchEvent(new Event("input")); const y = document.getElementById("qpSelShow"); y.value = "new"; y.dispatchEvent(new Event("change")); }, word);
+  await page.waitForTimeout(300);
+  if ((await page.inputValue("#qpWords")) !== word || !(await page.evaluate(() => location.hash)).includes("q=")) bad("a filter changed just after a word is typed loses the word");
+  await page.evaluate(() => { const i = document.getElementById("qpWords"); i.value = "zz"; i.dispatchEvent(new Event("input")); document.querySelector('[aria-label="Back to the start"]').click(); });
+  await page.waitForTimeout(300);
+  if (await page.evaluate(() => location.hash)) bad("a word typed just before Back changes the start screen's address");
+
+  /* a written question left with a part untapped: the marks given are kept, the rest count as 0 */
+  const some = Q.find((q) => q.ids.length === 1 && items[q.ids[0]].type !== "mc" && (items[q.ids[0]].parts || []).length > 1);
+  if (some) {
+    await find(`paper=${some.p}`); await page.click(`.qp-row[data-q="${some.id}"]`); await page.click("#qpShow");
+    const first = await (await page.$(".qp-mks")).$$(".qp-mk"); await first[first.length - 1].click();
+    if (!/No mark yet for .*0 when you move on/.test(await page.textContent("#qpStatus"))) bad("a part with no mark is not pointed out");
+    await page.click("#qpList");
+    const r = (await record()).q[some.ids[0]] || {}, m = items[some.ids[0]];
+    if (r.got !== m.parts[0].marks || r.max !== m.marks) bad(`${some.id}: marks given are lost when one part is left untapped`);
+    steps.push("a part left untapped counts as 0");
+  }
+
+  /* a whole paper, the shortest there is of each kind the course has: with and without multiple choice */
+  const full = data.papers.filter((p) => p.full).map((p) => ({ p, qs: Q.filter((q) => q.p === p.id) }));
+  const kinds = [full.filter((x) => x.qs.some((q) => items[q.ids[0]].type === "mc")), full.filter((x) => x.qs.some((q) => items[q.ids[0]].type !== "mc"))]
+    .map((xs) => xs.sort((a, b) => a.qs.length - b.qs.length)[0]).filter((x, n, xs) => x && xs.indexOf(x) === n);
+  for (const { p, qs } of kinds) {
+    const clock = async () => { const [h, m, s] = (await page.textContent("#qpClock")).split(":").map(Number); return h * 3600 + m * 60 + s; };
+    await find(`paper=${p.id}`);
+    const was = JSON.stringify((await record()).q);
+    await page.click("#qpSit"); await page.click("#qpSitGo");
+    await inside("#qpClock", "a paper"); await inside("#qpEnd", "a paper"); await inside("#qpNext", "a paper");
+    if (Math.abs((await clock()) - p.minutes * 60) > 3) bad(`${p.name}: the clock starts at ${await clock()} s, not ${p.minutes} minutes`);
+    if (await page.$("#qpShow, .qp-ka a, #qpAskBtn")) bad(`${p.name}: marking or a practice-page link can be reached while the paper is being sat`);
+    let mcMarks = 0;
+    for (let n = 0; n < qs.length; n++) {
+      if ((await page.getAttribute(".qp-stage", "data-qp-item")) !== qs[n].ids.join(" ")) { bad(`${p.name}: question ${n + 1} is out of order`); break; }
+      const it = items[qs[n].ids[0]];
+      if (it.type === "mc") {
+        /* right, wrong, or left out, in turn; each right one is changed to from a wrong pick */
+        if (n % 3 !== 2) {
+          await page.click(`.qp-opt[data-l="${it.key === "A" ? "B" : "A"}"]`);
+          if (n % 3 === 0) { await page.click(`.qp-opt[data-l="${it.key}"]`); mcMarks += it.marks; }
+        }
+        if (await page.$("#qpFb, .qp-opt.is-right, .qp-opt.is-wrong")) bad(`${p.name}: a pick says whether it is right while the paper is being sat`);
+      }
+      if (n < qs.length - 1) await page.click("#qpNext");
+    }
+    if (JSON.stringify((await record()).q) !== was) bad(`${p.name}: an answer went on the record before the paper was finished`);
+    /* pause, reload: paused, at the same question, with the same time left */
+    await page.click("#qpPause");
+    const t = await clock(); await page.waitForTimeout(1300);
+    if ((await clock()) !== t) bad(`${p.name}: Pause does not stop the clock`);
+    await page.click("#qpPause"); await page.waitForTimeout(1600);
+    if ((await clock()) >= t) bad(`${p.name}: the clock does not start again`);
+    await page.click("#qpHide"); if (await page.isVisible("#qpClock")) bad(`${p.name}: Hide the clock does not hide it`); await page.click("#qpHide");
+    const t2 = await clock();
+    await page.reload();
+    if (!(await page.waitForSelector("#qpExam", { timeout: 5000 }).catch(() => null))) { bad(`${p.name}: a reload during the paper does not offer to carry on`); continue; }
+    if (JSON.stringify(((await record()).cur || {}).ids) !== left) bad("sitting a paper lost the unfinished set");
+    await page.click("#qpExam");
+    if (Math.abs((await clock()) - t2) > 2 || !/Start the clock/.test(await page.textContent("#qpPause"))) bad(`${p.name}: after a reload the clock is not paused where it was`);
+    if ((await page.getAttribute(".qp-stage", "data-qp-item")) !== qs[qs.length - 1].ids.join(" ")) bad(`${p.name}: a reload lost the place`);
+    await page.click("#qpAll");
+    if ((await page.$$(".qp-cell")).length !== qs.length) bad(`${p.name}: All questions does not show every question`);
+    await page.click(".qp-cell");
+    if ((await page.getAttribute(".qp-stage", "data-qp-item")) !== qs[0].ids.join(" ")) bad(`${p.name}: All questions does not go to the question`);
+    /* the end of the time: put the saved clock at one second and come back */
+    await page.click("#qpAll"); await page.click("#qpLeave");
+    await page.evaluate((k) => { const r = JSON.parse(localStorage.getItem(k)); r.exam.clock.left = 1; localStorage.setItem(k, JSON.stringify(r)); }, key);
+    await page.reload(); await page.waitForSelector("#qpExam"); await page.click("#qpExam"); await page.click("#qpPause");
+    if (!(await page.waitForSelector("#qpUpMark", { timeout: 5000 }).catch(() => null))) { bad(`${p.name}: nothing happens when the time is up`); continue; }
+    await page.reload(); await page.waitForSelector("#qpExam"); await page.click("#qpExam");
+    if (!(await page.$("#qpUpMark"))) { bad(`${p.name}: a reload at "Time is up" leaves a dead clock`); continue; }
+    await page.click("#qpUpGo");
+    if (await page.$("#qpClock")) bad(`${p.name}: Carry on without the clock keeps the clock`);
+    await page.click("#qpEnd"); await page.click("#qpFinishYes");
+    /* marking: the written questions, marking open; full marks for all but the first part */
+    let want = mcMarks;
+    const wr = qs.filter((q) => items[q.ids[0]].type !== "mc");
+    for (let n = 0; n < wr.length; n++) {
+      if (!(await page.isVisible("#qpMi")) || (await page.getAttribute(".qp-stage", "data-qp-item")) !== wr[n].ids.join(" ")) { bad(`${p.name}: marking does not go through the written questions in order`); break; }
+      const groups = await page.$$(".qp-mks");
+      for (let g = 0; g < groups.length; g++) { if (n === 1 && g === 1) continue;      /* one part left untapped: 0 */
+        const bs = await groups[g].$$(".qp-mk"); const k = n === 0 && g === 0 ? 0 : bs.length - 1; await bs[k].click(); want += k; }
+      await page.click("#qpNext");
+    }
+    const line = (await page.textContent("#qpScore")).trim();
+    if (!line.startsWith(`${want} of ${p.marks} marks`)) bad(`${p.name}: the result reads "${line}", expected ${want} of ${p.marks} marks`);
+    if ((await page.$$(".qp-res")).length !== qs.length) bad(`${p.name}: the results do not list every question`);
+    await page.click(".qp-res .qp-btn");
+    if ((await page.getAttribute(".qp-stage", "data-qp-item")) !== qs[0].ids.join(" ")) bad(`${p.name}: Review opens another question`);
+    await page.click("#qpBackResults");
+    await page.click("#qpHome");
+    if (await page.$("#qpExam")) bad(`${p.name}: a finished paper is still offered to carry on`);
+    steps.push(`sat ${p.name}: ${qs.length} questions, ${line}`);
+  }
+  if (!(await page.$("#qpResume")) || JSON.stringify(((await record()).cur || {}).ids) !== left) bad("the set left unfinished at the start is gone");
+  /* this part reloads the page on purpose: a picture still on its way then is dropped by the browser, not missing
+     (a file that is not there answers 404, which open() reports separately) */
+  for (const msg of [...new Set(errors)].filter((m) => !m.endsWith("[dropped by a reload]"))) bad(`find: ${msg}`);
+  await ctx.close();
 }
 
 for (const course of courses) {
@@ -127,6 +431,9 @@ for (const course of courses) {
       bad(`${where}: ${sel} is not in view at 1180 x 760 without scrolling (top ${Math.round(r.top)}, bottom ${Math.round(r.bottom)})`);
   };
   const current = async () => byId[await page.getAttribute(".qp-stage", "data-qp-item")];
+  /* the random and set buttons are one tap in from the start screen */
+  const toRandom = async () => { if (await page.$("#qpGoRandom")) await page.click("#qpGoRandom"); };
+  const toStart = async () => { if (!(await page.$("#qpGoRandom"))) await page.click(".qp-subhead .qp-btn"); };
   const chooseType = async (t) => { if (hasMc && hasWr) await page.click(`.qp-segbtn[data-type="${t}"]`); };
   /* answer the question on screen: right (the key, or full marks), wrong (another letter, or 0),
      or "redo" (the key, but 0 again for a written question) */
@@ -168,8 +475,14 @@ for (const course of courses) {
     const trophy = defs.ach.find((id) => /-mistakes$/.test(id));
     if (!trophy) bad("the course's progress config has no practice trophies on this page (add Progress.practiceTrophies(...) to its ach list)");
     await noSideways("start screen");
-    for (const sel of ['[data-size="10"]', "#qpRandom", "#qpMap", "#qpAsk", "#qpBackup"]) {
+    for (const sel of ["#qpGoRandom", "#qpGoFind", "#qpMap", "#qpAsk", "#qpBackup"]) {
       if (!(await page.$(sel))) bad(`start screen: ${sel} is missing`);
+      else await inView(sel, "start screen");
+    }
+    await toRandom();
+    await noSideways("random questions");
+    for (const sel of ['[data-size="10"]', "#qpRandom"]) {
+      if (!(await page.$(sel))) bad(`random questions: ${sel} is missing`);
     }
     if (!hasMc && (await page.$(".qp-segbtn[data-type]"))) bad("the question-type filter shows though the course has one type only");
     if (!data.items.some((i) => i.a) && (await page.$("#qpA"))) bad("the A-type filter shows though no question is A-type");
@@ -177,6 +490,7 @@ for (const course of courses) {
     /* ---- a set of about 10 marks is sized by marks; ended early, twice, it earns no badge ---- */
     const poolMarks = data.items.reduce((s, i) => s + i.marks, 0);
     for (let n = 0; n < 2 && data.items.length >= 6; n++) {
+      await toRandom();
       await page.click('[data-size="10"]');
       const ids = ((await record()).cur || {}).ids || [];
       const set = ids.map((id) => byId[id]).filter(Boolean);
@@ -195,6 +509,7 @@ for (const course of courses) {
     /* ---- random questions: no repeat while there are questions not yet shown ---- */
     {
       const draws = Math.min(data.items.length, 25);
+      await toRandom();
       await page.click("#qpRandom");
       const seen = [(await current()).id];
       for (let n = 1; n < draws; n++) { await page.click("#qpNext"); seen.push((await current()).id); }
@@ -205,6 +520,7 @@ for (const course of courses) {
 
     /* ---- multiple choice: right adds points, wrong adds none and ends the streak ---- */
     if (hasMc) {
+      await toRandom();
       await chooseType("mc");
       await page.click('[data-size="10"]');
       await noSideways("multiple choice question");
@@ -235,6 +551,7 @@ for (const course of courses) {
 
     /* ---- written: marking shown, marks tapped part by part, the attempt earns and the marks do not ---- */
     if (hasWr) {
+      await toRandom();
       await chooseType("written");
       await page.click('[data-size="10"]');
       const it = await current();
@@ -309,7 +626,8 @@ for (const course of courses) {
     }
 
     /* ---- the other views ---- */
-    if (!(await page.$("#qpMap")) && (await page.$("#qpHome"))) await page.click("#qpHome");
+    if (await page.$("#qpHome")) await page.click("#qpHome");
+    await toStart();
     await page.click("#qpMap");
     const tiles = await page.$$eval(".qp-tile", (ts) => ts.map((t) => t.textContent));
     if (!tiles.length) bad("the strengths map has no key areas");
@@ -352,6 +670,9 @@ for (const course of courses) {
   for (const msg of [...new Set(errors)]) bad(msg);
   await ctx.close();
 
+  try { await findChecks(course, data, url, bad, steps); }
+  catch (e) { bad(`find a question: ${e.message.split("\n")[0]}`); }
+
   /* dark, and a phone: loads, a question shows, nothing scrolls sideways */
   for (const view of [{ name: "dark", width: 1180, height: 760, dark: true }, { name: "phone", width: 390, height: 844 }]) {
     const errs = [];
@@ -363,6 +684,22 @@ for (const course of courses) {
         if (w > view.width + 1) bad(`[${view.name}] ${where}: the page scrolls sideways (${w} px wide)`);
       };
       await wide("start screen");
+      await v.page.click("#qpGoFind");
+      await wide("find a question");
+      if (view.name === "phone") {
+        if (await v.page.isVisible("#qpFiltBody")) bad("[phone] the filters are open before they are asked for");
+        await v.page.click("#qpFiltBtn");
+        if (!(await v.page.isVisible("#qpFiltBody"))) bad("[phone] the Filters button does not open the filters");
+        await wide("find a question, filters open");
+        await v.page.click("#qpFiltBtn");
+        const small = await v.page.$$eval(".qp-row, .qp-listhead .qp-btn, #qpFiltBtn", (ns) => ns.filter((n) => n.getBoundingClientRect().height < 44).length);
+        if (small) bad(`[phone] ${small} button(s) in the list are under 44 px high`);
+      }
+      await v.page.click(".qp-row");
+      await wide("a question from the list");
+      await v.page.click("#qpList");
+      await v.page.click("#qpFilters .qp-findtop .qp-btn");
+      await v.page.click("#qpGoRandom");
       await v.page.click('[data-size="10"]');
       if (await v.page.isVisible("#qpShow")) await v.page.click("#qpShow");
       await wide("question");
@@ -398,6 +735,19 @@ for (const course of courses) {
         await v.page.click("#qpAskBtn");
         const kept = await v.page.evaluate(([k, i]) => ((JSON.parse(localStorage.getItem(k)).q || {})[i] || {}).n, [key, id]);
         if (kept !== 7) bad("an answer saved in a second tab is overwritten by the first");
+        /* a set begun in one tab outlives a paper being sat in the other; a paper finished in one does not come back from the other */
+        const whole = data.papers.find((p) => p.full), base = v.page.url().split("#")[0];
+        const A = await v.ctx.newPage(), B = await v.ctx.newPage(), rec = () => B.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
+        await A.goto(base + `#find?paper=${whole.id}`); await A.click("#qpSit"); await A.click("#qpSitGo");
+        await B.goto(base); await B.waitForSelector("#qpExam");
+        await B.evaluate(([k, i]) => { const r = JSON.parse(localStorage.getItem(k)); r.cur = { mode: "set", ids: [i], i: 0, ans: {}, target: 10 }; localStorage.setItem(k, JSON.stringify(r)); }, [key, id]);
+        await A.waitForTimeout(150); await A.click("#qpHide");
+        if (!(await rec()).cur) bad("a set begun in a second tab is lost while a paper is sat in the first");
+        await B.reload(); await B.click("#qpExam"); await B.click("#qpEnd"); await B.click("#qpFinishYes");
+        await A.waitForTimeout(150);
+        if (await A.$("#qpClock")) bad("a paper finished in one tab is still being sat in the other");
+        if (((await rec()).exam || { stage: "mark" }).stage !== "mark") bad("a paper finished in one tab comes back unfinished from the other");
+        await A.close(); await B.close();
       }
       await v.page.click((await v.page.$("#qpEnd")) ? "#qpEnd" : "#qpNext");
       if (await v.page.$("#qpMap")) await v.page.click("#qpMap");

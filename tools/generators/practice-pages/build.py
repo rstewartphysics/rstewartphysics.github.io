@@ -518,7 +518,11 @@ search_keywords: {json.dumps(d["search_keywords"], ensure_ascii=False)}{descr}
 # are never edited. A new spec names its course and key area (or skill) itself, in "tool".
 # With "on": true the full run writes assets/data/question-practice/<course key>.json and the tool page.
 # The data file holds what the page already shows and nothing else: no boxes, no bank columns.
+# tool-items/<course key>.json: past-paper questions that are in the question tool only, on no practice page
+# (same fields as a page's items, plus "type", "unit" and "ka"). "replaces" names a page's item that is only
+# part of this one: the tool then shows the whole question in its place, linked to that item's page.
 TOOL_DIR = HERE / "tool"
+TOOL_ITEMS = HERE / "tool-items"
 DATA_DIR = "assets/data/question-practice"
 ITEM_LISTS = ("warmup_mc", "mc", "warmup_p2", "paper2")
 
@@ -638,6 +642,150 @@ def pic(x):
     return out
 
 
+LABEL = re.compile(r"\(([a-zA-Z]+)\)")
+ROMAN = ("i", "ii", "iii", "iv", "v", "vi", "vii", "viii")
+
+
+def part_keys(e):
+    """The parts an item covers, as tuples: "(b)(ii)(A)" -> ("b", "ii", "A"). [()] is the whole question."""
+    tail = re.sub(r"\(also .*", "", re.split(r"Question \d+", e["ref"], maxsplit=1)[-1])
+    lead = [tuple(LABEL.findall(x)) for x in re.findall(r"(?:\([a-zA-Z]+\))+", tail)]
+    out = [tuple(LABEL.findall(p["label"])) for p in e["parts"]]
+    if out == [()]:
+        return lead or [()]
+    # a page that labels its parts "(i)" under "Question 14(c)"
+    if len(lead) == 1 and all(k and k[0] in ROMAN for k in out) and lead[0][0] not in ROMAN:
+        out = [lead[0] + k for k in out]
+    return out
+
+
+def part_order(k):
+    return tuple(ROMAN.index(x) if x in ROMAN else ord(x[0]) for x in k)
+
+
+def overlap(a, b):
+    return any(x[:len(y)] == y or y[:len(x)] == x for x in a for y in b)
+
+
+SENTENCE = re.compile(r"(?<=[.:!?])\s+(?=[A-Z<])")
+
+
+def bracket(k):
+    return "".join(f"({x})" for x in k)
+
+
+def join_parts(keys):
+    x = [bracket(k) for k in keys if k]
+    return x[0] if len(x) == 1 else ", ".join(x[:-1]) + " and " + x[-1] if x else ""
+
+
+def whole_lead(lead, held):
+    """An item's lead note, for when its question is shown whole: a sentence that says which parts are on
+    the page, or gives the answer to a part that is now on the screen, comes out."""
+    out, cut = [], False
+    for t in SENTENCE.split(lead):
+        plain = strip_tags(t)
+        named = set(re.findall(r"\(([a-h])\)", plain))
+        if re.search(r"\b[Pp]arts?\b", plain) or (named and re.search(r"\bis |\bare ", plain)):
+            cut = named <= held or bool(re.search(r"\bpages?\b|left out|in class|\bonly\b|practice|in S3|other parts?", plain))
+        elif re.search(r"\bThis page\b|\bpractice page\b|Booklet|worksheets|[Dd]iagrams? belongs?|You (do not|only) need|^The stem", plain):
+            cut = True
+        elif not (cut and re.match(r"(It|They|Use|Do) ", plain)):
+            cut = False
+        if not cut:
+            out.append(t)
+    return " ".join(out).strip()
+
+
+def tool_lead(lead):
+    """A page's lead note as the tool shows it: "this page" means nothing there, and an open-ended question's
+    hint that the answer is in "the ideas on this page" gives nothing."""
+    lead = re.sub(r"\bThis page (?:uses|shows) (parts?)\b", lambda m: ("These are " if m.group(1) == "parts" else "This is ") + m.group(1), lead)
+    lead = lead.replace("not on this page", "not shown here")
+    out = [t for t in SENTENCE.split(lead) if not re.search(r"\b[Tt]his page\b|^Do that part first", t)]
+    return " ".join(out).strip()
+
+
+def sit_lead(lead):
+    """What is left of a note while a whole paper is being sat: only what a screen cannot give (a drawing's
+    true size, paper to draw on), never the working."""
+    out = [re.sub(r": \d+ × [^.]*|, so [^.]*| \d+ × [^=]*= [^.]*\.", "", t) for t in SENTENCE.split(lead)
+           if re.search(r"true size|measures (about )?\d|graph paper|jotter to the scale", t)]
+    return " ".join(out).strip()
+
+
+def exam_questions(key, cfg, items):
+    """Find a question: the pool put back into exam questions, and those into papers. A question held
+    only in parts is its parts in exam order; where one part is held twice (alone, and inside a longer
+    item) the set that covers the most marks is used. A paper is "full" when its questions add up to the paper's marks."""
+    papers, found, errs = cfg.get("papers", []), {}, []
+    starts = sorted(((m, p["id"], n) for p in papers for n, m in enumerate(p["match"])), key=lambda x: -len(x[0]))
+    for e in items:
+        m = re.match(r"(.*?),? *(?:Question (\d+)|Task (\d+))", e["ref"])
+        hit = m and next(((p, n) for start, p, n in starts if m.group(1).rstrip(", ") == start), None)
+        if not hit:
+            errs.append(f'{e["id"]}: "{e["ref"]}" is in no paper of tool/{key}.json "papers"')
+            continue
+        num = int(m.group(2) or m.group(3))
+        name = e["ref"] if m.group(3) else f"{m.group(1).rstrip(', ')}, Question {num}"
+        sect = 0 if m.group(1).endswith("Paper 1") else hit[1]
+        k = (hit[0], sect, e["year"] if m.group(3) else 0, num)
+        found.setdefault(k, {"ref": name, "items": []})["items"].append(e)
+    order = {p["id"]: n for n, p in enumerate(papers)}
+    questions, held = [], {}
+    for k in sorted(found, key=lambda k: (order[k[0]], k[1], -k[2], k[3])):
+        its = found[k]["items"]
+        keys = {e["id"]: part_keys(e) for e in its}
+        best = []
+        def pick(rest, chosen):
+            nonlocal best
+            if not rest:
+                mk = lambda c: (sum(e["marks"] for e in c), -len(c))
+                if mk(chosen) > mk(best):
+                    best = chosen
+                return
+            e, rest = rest[0], rest[1:]
+            if not any(overlap(keys[e["id"]], keys[c["id"]]) for c in chosen):
+                pick(rest, chosen + [e])
+            pick(rest, chosen)
+        pick(sorted(its, key=lambda e: -e["marks"]), [])
+        best.sort(key=lambda e: part_order(min(keys[e["id"]], key=part_order)))
+        name = found[k]["ref"]
+        said = {e["id"]: join_parts(keys[e["id"]]) for e in its}
+        q = {"id": "-".join([k[0], f"s{k[1] + 1}"] + ([str(k[2])] if k[2] else []) + [f"q{k[3]}"]), "p": k[0],
+             "ref": best[0]["ref"] if len(best) == 1 else name, "ids": [e["id"] for e in best]}
+        if len(best) > 1:
+            if any(e["type"] == "mc" for e in best):
+                errs.append(f'{q["id"]}: a multiple choice question cannot be shown in parts ({q["ids"]})')
+            # the marks buttons need the full label when several parts are on one screen: "(c)(i)", not "(i)" or "whole question"
+            q["labels"] = {e["id"]: [bracket(x) for x in keys[e["id"]]] if len(keys[e["id"]]) == len(e["parts"]) else [said[e["id"]]]
+                           for e in best}
+            if any(sum(1 for _ in q["labels"][e["id"]]) != len(e["parts"]) for e in best):
+                errs.append(f'{q["id"]}: the part labels do not fit the marks ({q["labels"]})')
+            q["leads"] = {e["id"]: whole_lead(e.get("lead", ""), {x[0] for e2 in best for x in keys[e2["id"]] if x}) for e in best}
+            q["leads"] = {i: t for i, t in q["leads"].items() if t}
+        sit = {e["id"]: sit_lead(e.get("lead", "")) for e in best}
+        if any(sit.values()):
+            q["sit"] = {i: t for i, t in sit.items() if t}
+        q["at"] = {i: t for i, t in said.items() if t}
+        other = [e["id"] for e in its if e not in best]
+        if other:
+            q["also"] = other                # the same marks held another way: filters look at these too
+        questions.append(q)
+        held[k[0]] = held.get(k[0], 0) + sum(e["marks"] for e in best)
+    out = []
+    for p in papers:
+        if p["id"] not in held:
+            continue
+        x = {f: p[f] for f in ("id", "name", "year", "marks", "minutes") if f in p}
+        x["held"] = held[p["id"]]
+        if x.get("marks") and x["held"] > x["marks"]:
+            errs.append(f'tool/{key}.json: paper {p["id"]} holds {x["held"]} marks of {x["marks"]}')
+        x["full"] = bool(x.get("marks")) and x["held"] == x["marks"]
+        out.append(x)
+    return out, questions, errs
+
+
 def tool_data(key, cfg, specs):
     """The course's pool: every official item on its practice and skills pages, once each. The key-area
     page's copy wins (it gives the page and the key area); a skills page adds its skill."""
@@ -697,6 +845,29 @@ def tool_data(key, cfg, specs):
                 e["mi_note"] = i["mi_note"]
             e["parts"] = [{"label": x["label"], "marks": x["marks"]} for x in parts]
             items[pid] = e
+    extra_file = TOOL_ITEMS / f"{key}.json"
+    for i in json.loads(extra_file.read_text(encoding="utf-8"))["items"] if extra_file.exists() else []:
+        if i["id"] in items or i["ka"] not in kas or i["unit"] != kas[i["ka"]]["unit"]:
+            errs.append(f'tool-items/{key}.json: {i["id"]} has an id already used, or a key area and unit with no page')
+            continue
+        e = {**{k: i[k] for k in ("id", "type", "ref", "year", "marks", "unit", "ka")}, "skills": list(i["skills"]),
+             "a": i["a"], "page": kas[i["ka"]]["page"], "q": pic(i)}
+        if i.get("replaces"):
+            if i["replaces"] not in items:
+                errs.append(f'tool-items/{key}.json: {i["id"]} replaces "{i["replaces"]}", which is on no page')
+                continue
+            e["page"] = items.pop(i["replaces"])["page"]
+        if i["type"] == "mc":
+            fb = i.get("fb") or []
+            if len(fb) != 5 or i.get("key") not in tuple(LETTERS) or not strip_tags(fb[LETTERS.index(i["key"])]).startswith("Right."):
+                errs.append(f'tool-items/{key}.json: {i["id"]} needs a key and five feedback lines, the key\'s starting "Right."')
+            e["key"], e["fb"] = i["key"], fb
+        else:
+            e["mi"] = pic(i["mi"])
+        e["parts"] = i.get("parts") or [{"label": "whole question", "marks": i["marks"]}]
+        if sum(x["marks"] for x in e["parts"]) != i["marks"]:
+            errs.append(f'tool-items/{key}.json: the parts of {i["id"]} do not add up to {i["marks"]} marks')
+        items[i["id"]] = e
     # key areas in course order: "ka_order" where the config gives one, then unit by unit as first met
     given = cfg.get("ka_order", [])
     met = list(kas)
@@ -709,11 +880,18 @@ def tool_data(key, cfg, specs):
             errs.append(f'{e["id"]}: key area "{e["ka"]}" has no key-area page in {key}')
         e["skills"] = sorted(set(e["skills"]), key=lambda x: (skill_ids.index(x) if x in skill_ids else len(skill_ids), x))
     pool = sorted(items.values(), key=lambda e: (place.get(e["ka"], len(place)), e["type"], e["id"]))
+    for e in pool:
+        if e.get("lead"):
+            e["lead"] = tool_lead(e["lead"])
+            if not e["lead"]:
+                del e["lead"]
+    papers, questions, more = exam_questions(key, cfg, pool)
+    errs += more
     data = {"course": key, "name": cfg["name"], "ns": cfg["ns"], "badge": cfg["badge"],
             "units": [{"id": u["id"], "name": u["name"]} for u in cfg.get("units", [])],
             "key_areas": ka_list,
             "skills": [{"id": x["id"], "name": x["name"]} for x in cfg.get("skills", [])],
-            "sheets": cfg.get("sheets", []), "items": pool}
+            "sheets": cfg.get("sheets", []), "papers": papers, "questions": questions, "items": pool}
     if unsplit:                               # not in the data file: for the person switching the course on
         print(f'tool/{key}.json: {len(unsplit)} written question(s) of more than 1 mark have no parts in their spec or in '
               f'"items", so the tool marks each as a whole question: {", ".join(unsplit)}', file=sys.stderr)
