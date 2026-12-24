@@ -63,90 +63,14 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
 - **Pagefind** (© Pagefind) — the site search index and the search code it serves, used under
   the [MIT licence](https://github.com/Pagefind/pagefind/blob/main/LICENSE) (added 12 October 2026).
   <https://pagefind.app>
-- **Photographs under open licences** (added 16 September 2026) — the Advanced Higher Physics
-  *Stellar Physics* slides (`classes/adv/slides/ah-g-stellar-physics.pdf`), each credited on the
-  slide it appears on. Resized to fit; not otherwise changed.
-  - Hertzsprung–Russell diagram — ESO, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), via [eso.org](https://www.eso.org/public/images/eso0728c/).
-  - Orion constellation — Giuseppe Donatiello, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Orion_-_Flickr_-_gjdonatiello.jpg).
-- **Photographs under open licences** (added 23 September 2026) — the Advanced Higher Physics
-  *General Relativity* slides (`classes/adv/slides/ah-f-general-relativity.pdf`), each credited on
-  the slide it appears on. Resized to fit; not otherwise changed.
-  - M87*, the first direct image of a black hole — Event Horizon Telescope Collaboration, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87.jpg).
-  - Gravitational lens SDSS J1038+4849 — NASA/ESA Hubble, via [NASA Image and Video Library](https://images.nasa.gov/details/GSFC_20171208_Archive_e000791).
-  - GPS Block IIF satellite (an artist's impression, not a photograph) — USAF, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Navstar-2F.jpg).
-- **Photographs under open licences** (added 4 October 2026) — the Advanced Higher Physics
-  *Interference 1: Division of Wavefront* slides
-  (`classes/adv/slides/ah-n-interference-1-division-of-wavefront.pdf`), credited on the deck's
-  Credits slide. Resized or cropped to fit; not otherwise changed.
-  - Interfering surface waves on a lake — Markus Pössel, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Interfering_surface_waves_on_a_lake.jpg).
-  - Young's own two-source sketch (1803) — Thomas Young, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Young_Diffraction.png).
-  - Thomas Young, engraving by Henry Adlard after Thomas Lawrence (Smithsonian Libraries) — Henry Adlard, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Young_Thomas_Dibner_collection_Smithsonian_SIL14-Y001-01a.jpg).
-  - A real Young's slits pattern — Graham Beards, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Young%27s_slits.jpg).
-  - The Very Large Array radio telescope — Dameon Hudson, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:National_Radio_Astronomy_Observatory_Very_Large_Array_Telescope_(VLA)_-_panoramio.jpg).
-- **Photographs under open licences** (added 6 November 2026) — the Advanced Higher Physics
-  *Electric Fields 1: Point Charges* slides
-  (`classes/adv/slides/ah-i-electric-fields-1-point-charges.pdf`), credited on the deck's
-  Credits slide. Resized or cropped to fit; not otherwise changed. The deck's past-paper items
-  (AH Physics 2016-2019 and 2023-2025, questions and marking instructions) are
-  © Qualifications Scotland (SQA), reproduced for educational use and credited on the Credits slide.
-  - Two charged balloons pushing apart — MikeRun, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Repulsive-electric-force-between-balloons.jpg).
-  - Lightning from a storm cloud — US Air Force, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lightning3.jpg).
-  - Birds sitting on a high-voltage line — Vanja Kovac, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Birds_on_a_power_line.jpg).
-- **Photographs under open licences** (added 11 November 2026) — the Advanced Higher Physics
-  *Magnetic Fields* slides
-  (`classes/adv/slides/ah-j-magnetic-fields.pdf`), credited on the deck's
-  Credits slide. Resized or cropped to fit; not otherwise changed. The deck's past-paper items
-  (AH Physics 2016-2026, questions and marking instructions) and course specification pages are
-  © Qualifications Scotland (SQA), reproduced for educational use and credited on the Credits slide.
-  - An electron beam bent into a circle in a fine-beam tube — Treguel, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Electron_charge-mass_relation_experiment.jpg).
-  - Updated 23 November 2026: the lean deck (82 slides) no longer carries the compass photo, the 2024 Q15 crop or the homework slide; they moved to the Magnetic Fields practice pages below.
-- **Photographs under open licences** (added 10 December 2026) — the Advanced Higher Physics
-  *Circuits 2: Inductors* slides
-  (`classes/adv/slides/ah-l-circuits-2-inductors.pdf`), credited on the deck's
-  Credits slide. Resized to fit; not otherwise changed. The deck's past-paper items
-  (AH Physics 2017, 2021 resource paper, 2022, 2023 and 2025, questions and marking instructions) and course
-  specification pages are © Qualifications Scotland (SQA), reproduced for educational use and credited on the Credits slide.
-  - A toroidal inductor — Peripitus, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Toroidal_inductor.jpg).
-  - A car ignition coil — Nick Ares, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ignition_coil.jpg).
-- **Photographs under open licences** (added 8 November 2026) — the Advanced Higher Physics
-  *Electric Fields 2: Uniform Fields* slides
-  (`classes/adv/slides/ah-i-electric-fields-2-uniform-fields.pdf`), credited on the deck's
-  Credits slide. Resized or cropped to fit; not otherwise changed. The deck's past-paper items
-  (AH Physics 2021-2026, questions, marking instructions and 2026 Q14 Figure 14A) are
-  © Qualifications Scotland (SQA), reproduced for educational use and credited on the Credits slide.
-  - An electron gun from an old TV tube — Mister rf, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:31LK3b_electron_gun.jpg).
-  - A sine wave on an analogue oscilloscope — Pittigrilli, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sine_wave_10_kHz_displayed_on_analog_oscilloscope.jpg).
-  - Millikan's oil drop apparatus, about 1916 — Daderot, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Millikan%27s_Oil_Drop_apparatus,_c._1916,_used_by_Robert_Millikan_and_Harvey_Fletcher_in_several_experiments_to_measure_an_electron%27s_charge_-_Museum_of_Science_and_Industry_(Chicago)_-_DSC06505.JPG).
-- **Photographs under open licences** (added 4 October 2026) — the Advanced Higher Physics
-  *Interference 2: Division of Amplitude* slides
-  (`classes/adv/slides/ah-n-interference-2-division-of-amplitude.pdf`), credited on the deck's
-  Credits slide. Resized or cropped to fit; not otherwise changed.
-  - A metal crystal with a thin oxide layer (bismuth) — Maxim Bilovitskiy, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bismuth_Crystals.JPG).
-  - Oil film on a wet road — Aniskov, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Maslo%D0%BC%D0%B0%D1%81%D0%BB%D1%8F%D0%BD%D0%BE%D0%B5_%D0%BF%D1%8F%D1%82%D0%BD%D0%BE_%D0%BD%D0%B0_%D0%B0%D1%81%D1%84%D0%B0%D0%BB%D1%8C%D1%82%D0%B52.jpg).
-  - A soap film draining — KarlGaff, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Soap_Film.jpg).
-  - Thin-film colours on a soap bubble — Pksois23, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Thin_Film_Interference_Soap_Bubble.jpg).
-  - Petrol on water in 589 nm light — Zaereth, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Thin_film_interference_gasoline_on_water_%40_589nm.jpg).
-  - Uncoated and coated spectacle lenses — Maximilian Schönherr, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Reflective_and_anti-reflective_lens.jpg).
-  - A spectacle lens, half coated — Mattes, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Vergleich_Entspiegeltes_und_nicht-entspiegeltes_Brillenglas.JPG).
-  - Newton's rings — Ulfbastel, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Newton_rings.jpg).
-  - Isaac Newton, portrait by Godfrey Kneller (1689) — Godfrey Kneller, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Portrait_of_Sir_Isaac_Newton%2C_1689.jpg).
-  - Newton's prism experiment, rebuilt — Sascha Grusche, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Newton%27s_Experimentum_Crucis_%28Grusche_2015%29.jpg).
-- **Institute of Physics Scotland** and the **Perimeter Institute for Theoretical Physics**
-  (added 23 September 2026) — 41 slides on the equivalence principle, used **in class only**, with
-  their own branding left intact. They are **not published**: the public PDF at
-  `classes/adv/slides/ah-f-general-relativity.pdf` has those 41 pages removed and replaced with a
-  placeholder page that names them, so the only mentions of either organisation in the published
-  file are the placeholder, the section divider and the Credits pages — names, not reproduced
-  material.
 - **Qualifications Scotland (SQA)** — course specifications, past-paper and assessment material
   reproduced for educational use. © Qualifications Scotland. This includes the Higher Physics
   past-paper archive at `classes/higher/past-papers/` — question papers 2006–2015 (Higher and
   Revised Higher), the Revised Higher specimen paper, and the corresponding marking instructions,
   reproduced in support of SQA qualifications on a non-commercial basis.
-  It also covers the Higher Physics lesson-slide PDFs at `classes/higher/slides/`, the Advanced
-  Higher ones at `classes/adv/slides/`, the National 5 Engineering Science ones at
+  It also covers the lesson notes pages, the National 5 Engineering Science lesson-slide PDFs at
   `assets/engineering-science/national-5/*/slides/`, and the National 5 Electronics ones at
-  `classes/electronics/slides/`: the decks are written by the site owner, but the past-paper
+  `classes/electronics/slides/`: the notes and decks are written by the site owner, but the past-paper
   questions, extracted figures, quoted marking-instruction wording and marking-instruction links
   they carry are © Qualifications Scotland, reproduced for educational use.
 
@@ -261,11 +185,11 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   external verification reports, © Qualifications Scotland (SQA), reproduced for educational
   use. Circuits, diagrams and code are original to this site (© R Stewart, 2026).
 - **SCHOLAR, Heriot-Watt University** — the Advanced Higher Physics study guides and online course.
-  Not reproduced here: the Advanced Higher lesson slides direct pupils to Scholar for notes and
-  end-of-topic tests, and the topic notes in those decks follow Scholar's treatment. © Heriot-Watt
+  Not reproduced here: the Advanced Higher practice pages link to Scholar, and the notes
+  pages follow Scholar's treatment. © Heriot-Watt
   University. <https://scholar.hw.ac.uk>
-- **BrightRed Publishing** — *Advanced Higher Physics Study Guide*. Not reproduced: the lesson
-  slides cite its page numbers for reading.
+- **BrightRed Publishing** — *Advanced Higher Physics Study Guide*. Not reproduced: the practice
+  pages give its page numbers for reading.
 - **Embedded videos** — "The Other Mr Stewart" (YouTube [@mrstewartphysics](https://www.youtube.com/@mrstewartphysics))
   and Mr Bell – Practical Electronics. Videos remain © their respective creators and are embedded
   via YouTube; each clip is credited where it appears.
@@ -438,14 +362,12 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   reproduced for educational use. The page-foot credit paragraphs on these pages, the *Hubble simulation*, the calculation
   checklist and the Higher practice pages moved here (each already credited in its own entry); each foot keeps the
   Sources & credits link and the ownership line.
-- **Advanced Higher Physics *Capacitors: practice*, *Inductors: practice* and slides** (added 6 December 2026) —
+- **Advanced Higher Physics *Capacitors: practice*, *Inductors: practice*** (added 6 December 2026) —
   `classes/adv/electromagnetism/circuits-practice-1.html` and `circuits-practice-2.html`, generated by
-  `tools/generators/practice-pages/`, and the slides PDFs `classes/adv/slides/ah-l-circuits-1-capacitors.pdf`,
-  `ah-l-circuits-2-inductors.pdf` and their `-answers.pdf` copies. Answer feedback, the gap-fills, the errors lists and the
+  `tools/generators/practice-pages/`. Answer feedback, the gap-fills, the errors lists and the
   drawings © R Stewart, 2026. The past-paper questions and marking instructions shown as images in `assets/adv/` are from
   2026 Advanced Higher Physics, Q16; 2026 Advanced Higher Physics specimen question paper, Q12; 2025 Advanced Higher Physics, Q10(c) and Q15; 2024 Advanced Higher Physics, Q16; 2023 Advanced Higher Physics, Q15; 2022 Advanced Higher Physics, Q16; 2021 Advanced Higher Physics resource paper, Q15; 2019 Advanced Higher Physics, Q16; 2018 Advanced Higher Physics, Q15; 2017 Advanced Higher Physics, Q13 and Q14. Two crops carry the paper's own photograph, credited as the paper credits it — 2017 Q13: Vasca/shutterstock.com;
-  2018 Q15: Luciano Cosmo/shutterstock.com. All © Qualifications Scotland (SQA), reproduced for educational use; the slides
-  also quote the AH Physics course specification v3.1, pages 19–20. Links (does not copy) Isaac Science (University of
+  2018 Q15: Luciano Cosmo/shutterstock.com. All © Qualifications Scotland (SQA), reproduced for educational use. Links (does not copy) Isaac Science (University of
   Cambridge); SCHOLAR (Heriot-Watt University) is linked, not copied.
 
 - **Advanced Higher Physics lab sheets *Line Spectra and the Bohr Model* and *Planck's Constant from LEDs*** (added 20 December 2026) —
@@ -455,34 +377,29 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   2026 Advanced Higher Physics, Q7 (also on Quantum 1); 2024 Higher Physics Paper 2, Q11 (line spectra); 2023 Higher Physics
   Paper 2, Q5 and 2026 Higher Physics Paper 2, Q7 (LEDs). All © Qualifications Scotland (SQA), reproduced for educational use.
 
-- **Advanced Higher Physics *Quantum 1: light and atoms practice*, *Quantum 2: waves and particles practice*, *Quantum 3: uncertainty and tunnelling practice* and slides** (added 19 December 2026) —
+- **Advanced Higher Physics *Quantum 1: light and atoms practice*, *Quantum 2: waves and particles practice*, *Quantum 3: uncertainty and tunnelling practice*** (added 19 December 2026) —
   `classes/adv/quanta-waves/quantum-practice-1.html`, `quantum-practice-2.html` and `quantum-practice-3.html`, generated by
-  `tools/generators/practice-pages/`, and the slides PDFs `classes/adv/slides/ah-p-quantum.pdf` and `-answers.pdf`. Answer
+  `tools/generators/practice-pages/`. Answer
   feedback, the gap-fill, the errors lists and the drawings © R Stewart, 2026. The past-paper questions and marking
   instructions shown as images in `assets/adv/` are from 2026 Advanced Higher Physics, Q7 and Q13; 2025 Advanced Higher Physics, Q6; 2023 Advanced Higher Physics, Q8; 2022 Advanced Higher Physics, Q7; 2026 Advanced Higher Physics specimen question paper, Q6 and Q7; 2016 Advanced Higher Physics, Q7 (page 1); 2026 Advanced Higher Physics, Q7 and Q8; 2025 Advanced Higher Physics, Q6; 2024 Advanced Higher Physics, Q7; 2023 Advanced Higher Physics, Q8; 2022 Advanced Higher Physics, Q8; 2021 Advanced Higher Physics, Q7; 2016 Advanced Higher Physics, Q6 (page 2); 2025 Advanced Higher Physics, Q7 and Q8; 2023 Advanced Higher Physics, Q7; 2022 Advanced Higher Physics, Q6; 2021 Advanced Higher Physics, Q8; 2019 Advanced Higher Physics, Q8 and Q9; 2018 Advanced Higher Physics, Q7; 2017 Advanced Higher Physics, Q7; 2016 Advanced Higher Physics, Q8; 2026 Advanced Higher Physics specimen question paper, Q6 (page 3). All © Qualifications Scotland (SQA), reproduced
-  for educational use; the slides also quote the AH Physics course specification v3.1, pages 13–14. Links (does not copy)
+  for educational use. Links (does not copy)
   Isaac Science (University of Cambridge) boards and PhET Interactive Simulations (University of Colorado Boulder);
   SCHOLAR (Heriot-Watt University) is linked, not copied.
 
-- **Advanced Higher Physics *Waves 1: travelling waves practice*, *Waves 2: stationary waves practice* and slides** (added 11 December 2026) —
-  `classes/adv/quanta-waves/waves-practice-1.html` and `waves-practice-2.html`, generated by `tools/generators/practice-pages/`,
-  and the slides PDFs `classes/adv/slides/ah-m-waves.pdf` and `-answers.pdf`. Answer feedback, the gap-fill and the
+- **Advanced Higher Physics *Waves 1: travelling waves practice*, *Waves 2: stationary waves practice*** (added 11 December 2026) —
+  `classes/adv/quanta-waves/waves-practice-1.html` and `waves-practice-2.html`, generated by `tools/generators/practice-pages/`. Answer feedback, the gap-fill and the
   drawings © R Stewart, 2026. The past-paper questions and marking instructions shown as images in `assets/adv/` are from
   2025 Advanced Higher Physics, Q10; 2024 Advanced Higher Physics, Q10; 2023 Advanced Higher Physics, Q10; 2022 Advanced Higher Physics, Q11; 2021 Advanced Higher Physics, Q10; 2018 Advanced Higher Physics, Q10; 2017 Advanced Higher Physics, Q9; 2016 Advanced Higher Physics, Q11 (page 1) and 2026 Advanced Higher Physics specimen question paper, Q8; 2019 Advanced Higher Physics, Q12; 2017 Advanced Higher Physics, Q9 (page 2). The 2024 Q10 crop carries the paper's own image, credited as the paper
-  credits it — Aastels/shutterstock.com. All © Qualifications Scotland (SQA), reproduced for educational use; the slides
-  also quote the AH Physics course specification v3.1, pages 14–16. Links (does not copy) Isaac Science (University of
+  credits it — Aastels/shutterstock.com. All © Qualifications Scotland (SQA), reproduced for educational use. Links (does not copy) Isaac Science (University of
   Cambridge); SCHOLAR (Heriot-Watt University) is linked, not copied. The resonance tube lab page
   (`classes/adv/quanta-waves/lab-m-resonance-tube.html`) is R Stewart's own text and drawings; it links the 2019 paper and
   marking instructions on scotpapers.com.
 
-- **Advanced Higher Physics *Particles from space: practice* and slides** (added 3 December 2026) —
-  `classes/adv/quanta-waves/particles-from-space-practice.html`, generated by `tools/generators/practice-pages/`, and the
-  slides PDFs `classes/adv/slides/ah-k-particles-from-space.pdf` and `-answers.pdf`. Answer feedback, the gap-fill, the
+- **Advanced Higher Physics *Particles from space: practice*** (added 3 December 2026) —
+  `classes/adv/quanta-waves/particles-from-space-practice.html`, generated by `tools/generators/practice-pages/`. Answer feedback, the gap-fill, the
   errors list and the drawings © R Stewart, 2026. The past-paper questions and marking instructions shown as images in
   `assets/adv/` are from 2026 Advanced Higher Physics specimen question paper, Q5; 2025 Advanced Higher Physics, Q7; 2024 Advanced Higher Physics, Q8; 2023 Advanced Higher Physics, Q9; 2022 Advanced Higher Physics, Q9; 2019 Advanced Higher Physics, Q10; 2018 Advanced Higher Physics, Q8; 2017 Advanced Higher Physics, Q12; 2016 Advanced Higher Physics, Q9. The 2019 Q10 crop carries the paper's own photograph, credited as the paper credits it —
-  Pyty/shutterstock.com. All © Qualifications Scotland (SQA), reproduced for educational use; the slides also quote the
-  AH Physics course specification v2.0, page 14. Photo in the slides: aurora from the International Space Station
-  (iss066e146457) — NASA, via the NASA Image and Video Library (not copyrighted). Links (does not copy) Isaac Science
+  Pyty/shutterstock.com. All © Qualifications Scotland (SQA), reproduced for educational use. Links (does not copy) Isaac Science
   (University of Cambridge); SCHOLAR (Heriot-Watt University) is linked, not copied.
 
 - **Advanced Higher Physics *Magnetism and field patterns: practice*** (added 23 November 2026) —
@@ -996,6 +913,45 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   - Refraction of light: Questions and figure: 2026 Higher Physics Paper 2, Question 10(a)(ii) and (iii) and 2024 Higher Physics Paper 2, Question 12(b), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/higher/notes/sqa-2026-p2-q10a-prism-figure.png`.
   - Interference: Questions and figures: 2022 Higher Physics Paper 2, Question 10(c) and 2026 Higher Physics Paper 2, Question 8(a)(iii), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/higher/notes/sqa-2022-p2-q10-sound-figure.png`, `assets/higher/notes/sqa-2026-p2-q8-grating-figure.png`.
 
+- **Advanced Higher Physics Rotational Motion and Astrophysics notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/adv/rotational-astrophysics/gravitation-notes.html`, `classes/adv/rotational-astrophysics/general-relativity-notes.html` and `classes/adv/rotational-astrophysics/stellar-physics-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Gravitation: Questions: 2018 Advanced Higher Physics, Question 4(a)(i), (a)(ii) and (b) and 2019 Advanced Higher Physics, Question 5(b) and (c), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - General relativity: M87*, the first direct image of a black hole. Event Horizon Telescope Collaboration, CC BY 4.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87.jpg> Files: `assets/adv/notes/m87-black-hole.jpg`.
+  - General relativity: Gravitational lens SDSS J1038+4849. NASA/ESA Hubble, via the NASA Image and Video Library. Resized to fit. <https://images.nasa.gov/details/GSFC_20171208_Archive_e000791> Files: `assets/adv/notes/gravitational-lens.jpg`.
+  - General relativity: Question: 2018 Advanced Higher Physics, Question 5(b)(i), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Stellar physics: Questions and figures: 2023 Advanced Higher Physics, Question 6(c), (d) and (e) with Figure 6C and 2024 Advanced Higher Physics, Question 6(b) with Figure 6A, with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/adv/notes/sqa-2023-q6e-hr-diagram-figure.png`, `assets/adv/notes/sqa-2024-q6b-pp-chain-figure.png`.
+
+- **Advanced Higher Physics Quanta and Waves notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/adv/quanta-waves/quantum-notes.html`, `classes/adv/quanta-waves/particles-from-space-notes.html`, `classes/adv/quanta-waves/simple-harmonic-motion-notes.html`, `classes/adv/quanta-waves/waves-notes.html`, `classes/adv/quanta-waves/interference-1-notes.html`, `classes/adv/quanta-waves/interference-2-notes.html` and `classes/adv/quanta-waves/polarisation-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Introduction to quantum theory: Questions: 2026 Advanced Higher Physics specimen question paper, Question 6(c), 2024 Advanced Higher Physics, Question 7(b) and 2023 Advanced Higher Physics, Question 7(a)(i), (ii) and (iii), with their marking instructions; the definition of tunnelling follows the 2021 Advanced Higher Physics marking instructions, Question 8(a), and the momentum relationship is quoted from 2026 Advanced Higher Physics, Question 8. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Particles from space: Aurora seen from the International Space Station, iss066e146457. NASA (Johnson Space Center). Resized to fit. <https://images.nasa.gov/details/iss066e146457> Files: `assets/adv/notes/aurora-from-space-station.jpg`.
+  - Particles from space: Questions: 2019 Advanced Higher Physics, Question 10(a)(i) and 2024 Advanced Higher Physics, Question 8(a)(ii), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Simple harmonic motion: Questions: 2018 Advanced Higher Physics, Question 9(a) and 2019 Advanced Higher Physics, Question 11(a) and (b), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Waves: Questions and figures: 2022 Advanced Higher Physics, Question 11(a) and (b) with Figure 11A, 2023 Advanced Higher Physics, Question 10(d) and (e) and 2026 Advanced Higher Physics specimen question paper, Question 8(c) and (d) with Figure 8B, with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/adv/notes/sqa-2022-q11b-figure-11a.png`, `assets/adv/notes/sqa-2026-sqp-q8c-melted-spots.png`.
+  - Division of wavefront: Interfering surface waves on a lake. Markus Pössel, CC BY 4.0, via Wikimedia Commons. Resized or cropped to fit. <https://commons.wikimedia.org/wiki/File:Interfering_surface_waves_on_a_lake.jpg> Files: `assets/adv/notes/interfering-waves-on-a-lake.jpg`.
+  - Division of wavefront: A real Young’s slits pattern. Graham Beards, CC BY-SA 4.0, via Wikimedia Commons. Resized or cropped to fit. <https://commons.wikimedia.org/wiki/File:Young%27s_slits.jpg> Files: `assets/adv/notes/youngs-slits-pattern.jpg`.
+  - Division of wavefront: The Very Large Array radio telescope. Dameon Hudson, CC BY 3.0, via Wikimedia Commons. Resized or cropped to fit. <https://commons.wikimedia.org/wiki/File:National_Radio_Astronomy_Observatory_Very_Large_Array_Telescope_(VLA)_-_panoramio.jpg> Files: `assets/adv/notes/very-large-array.jpg`.
+  - Division of amplitude: A soap film draining. KarlGaff, CC BY 4.0, via Wikimedia Commons. Resized or cropped to fit. <https://commons.wikimedia.org/wiki/File:Soap_Film.jpg> Files: `assets/adv/notes/n2-soap-film.jpg`.
+  - Division of amplitude: Thin-film colours on a soap bubble. Pksois23, CC BY-SA 4.0, via Wikimedia Commons. Resized or cropped to fit. <https://commons.wikimedia.org/wiki/File:Thin_Film_Interference_Soap_Bubble.jpg> Files: `assets/adv/notes/n2-white-light.jpg`.
+  - Division of amplitude: Petrol on water in 589 nm light. Zaereth, CC BY-SA 4.0, via Wikimedia Commons. Resized or cropped to fit. <https://commons.wikimedia.org/wiki/File:Thin_film_interference_gasoline_on_water_%40_589nm.jpg> Files: `assets/adv/notes/n2-one-wavelength.jpg`.
+  - Division of amplitude: Uncoated and coated spectacle lenses. Maximilian Schönherr, CC0, via Wikimedia Commons. Resized or cropped to fit. <https://commons.wikimedia.org/wiki/File:Reflective_and_anti-reflective_lens.jpg> Files: `assets/adv/notes/n2-coated-lenses.jpg`.
+  - Division of amplitude: A spectacle lens, half coated. Mattes, CC BY-SA 3.0, via Wikimedia Commons. Resized or cropped to fit. <https://commons.wikimedia.org/wiki/File:Vergleich_Entspiegeltes_und_nicht-entspiegeltes_Brillenglas.JPG> Files: `assets/adv/notes/n2-half-coated.jpg`.
+  - Polarisation: Question: Advanced Higher Physics specimen question paper, Question 10(b)(i), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+
+- **Advanced Higher Physics Electromagnetism notes pages** (R Stewart - January 2027) — generated by `tools/generators/notes/`:
+  `classes/adv/electromagnetism/electric-fields-1-notes.html`, `classes/adv/electromagnetism/electric-fields-2-notes.html`, `classes/adv/electromagnetism/magnetic-fields-notes.html`, `classes/adv/electromagnetism/circuits-1-notes.html` and `classes/adv/electromagnetism/inductors-notes.html`.
+  Text, examples, questions, answers and drawings © R Stewart, 2026, except as listed.
+  - Point charges: Question: 2023 Advanced Higher Physics, Question 13(b), with its marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Uniform electric fields: The Millikan apparatus drawing is redrawn from 2026 Advanced Higher Physics, Question 14, Figure 14A. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Magnetic fields: An electron beam bent into a circle in a fine-beam tube. Treguel, CC BY-SA 4.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:Electron_charge-mass_relation_experiment.jpg> Files: `assets/adv/notes/fine-beam-tube.jpg`.
+  - Magnetic fields: Questions and figures: 2021 Advanced Higher Physics resource paper, Question 14(a), (b) and (c) with Figure 14A; 2022 Advanced Higher Physics, Question 15(a)(i) and (ii) with Figure 15A; 2023 Advanced Higher Physics, Question 14(a) with Figure 14A; 2024 Advanced Higher Physics, Question 14(a) and (b) with Figures 14A and 14B; 2025 Advanced Higher Physics, Question 14(a)(i) to (iii) and (c) with Figures 14A and 14B; 2026 Advanced Higher Physics, Question 15(a)(i) and (iii) with Figure 15A; with their marking instructions and the 2024 field sketch from them. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/adv/notes/sqa-2021-q14-cyclotron-figure.png`, `assets/adv/notes/sqa-2022-q15a-cables-figure.png`, `assets/adv/notes/sqa-2023-q14a-sensor-figure.png`, `assets/adv/notes/sqa-2024-q14a-solenoid-field-mi.png`, `assets/adv/notes/sqa-2024-q14a-solenoid-figure.png`, `assets/adv/notes/sqa-2024-q14b-short-solenoid-figure.png`, `assets/adv/notes/sqa-2025-q14-mass-spectrometer-figure.png`, `assets/adv/notes/sqa-2025-q14-velocity-selector-figure.png`, `assets/adv/notes/sqa-2026-q15a-motor-figure.png`.
+  - Capacitors: Questions: 2024 Advanced Higher Physics, Question 16(a)(ii) and (c)(ii), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use.
+  - Inductors: A toroidal inductor. Peripitus, CC BY-SA 4.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:Toroidal_inductor.jpg> Files: `assets/adv/notes/toroidal-inductor.jpg`.
+  - Inductors: A car ignition coil. Nick Ares, CC BY-SA 2.0, via Wikimedia Commons. Resized to fit. <https://commons.wikimedia.org/wiki/File:Ignition_coil.jpg> Files: `assets/adv/notes/ignition-coil.jpg`.
+  - Inductors: Questions and figures: 2025 Advanced Higher Physics, Question 15(a)(ii) with Figures 15A and 15B and 2017 Advanced Higher Physics, Question 14(b), with their marking instructions. © Qualifications Scotland (SQA), reproduced for educational use. Files: `assets/adv/notes/sqa-2025-q15-current-graph-figure.png`, `assets/adv/notes/sqa-2025-q15-inductor-circuit-figure.png`.
+
 - **National 5 Engineering Science *Voltage Dividers & Sensors* slides** (added 15 September 2026,
   `assets/engineering-science/national-5/03-electronics-and-analogue-control/slides/l5-voltage-dividers-and-sensors.pdf`).
   Each item is credited on the slide it appears on.
@@ -1445,8 +1401,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   - Advanced Higher Physics: Polarisation (`classes/adv/quanta-waves/polarisation.html`), Simple harmonic
     motion (`classes/adv/quanta-waves/simple-harmonic-motion.html`) and General relativity
     (`classes/adv/rotational-astrophysics/general-relativity.html`). Notes and diagrams © R Stewart.
-    Past-paper questions and marking instructions © Qualifications Scotland (SQA). The General relativity
-    slides name Institute of Physics Scotland and Perimeter Institute as authors of material used in class.
+    Past-paper questions and marking instructions © Qualifications Scotland (SQA).
   - Higher Physics Electricity: Monitoring and measuring AC
     (`classes/higher/electricity/monitoring-measuring-ac.html`), Current, p.d., power and resistance
     (`classes/higher/electricity/current-pd-power-resistance.html`), Electrical sources and internal
