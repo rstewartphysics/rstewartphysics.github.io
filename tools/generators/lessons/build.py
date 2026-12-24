@@ -329,6 +329,7 @@ def ui_unit(c, u):
 
 def s3_card(base, l):
     who = l["name"]
+    num = f'L{l["n"]} — ' if l["n"] else ""        # a unit's review deck has no lesson number
     n = f'{l["count"]} slides'
     ic = f'<svg class="deck-ic" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#{l["icon"]}"/></svg>'
     href = base + l["deck"] + ".pdf"
@@ -350,7 +351,7 @@ def s3_card(base, l):
         return f'''<a class="deck-card" id="{l["id"]}" href="{href}" target="_blank" rel="noopener"
            aria-label="{who} lesson slides — PDF, {n}. {NEW_TAB}">
           {ic}
-          <span class="deck-txt"><span class="deck-name">L{l["n"]} — {who}</span><span class="deck-meta">PDF · {n}</span></span>
+          <span class="deck-txt"><span class="deck-name">{num}{who}</span><span class="deck-meta">PDF · {n}</span></span>
           <span class="go" aria-hidden="true">↗</span>
         </a>'''
     pills = [pill(href, "Notes and Questions", f"{who} — notes and questions, PDF, {n}. {NEW_TAB}")]
@@ -363,7 +364,7 @@ def s3_card(base, l):
     return f'''<div class="{cls}" id="{l["id"]}">
           {ic}
           <span class="deck-txt">
-            <span class="deck-name">L{l["n"]} — {who}</span>
+            <span class="deck-name">{num}{who}</span>
             <span class="deck-meta">PDF · {n}</span>
             <span class="deck-pills">
               {pl}
