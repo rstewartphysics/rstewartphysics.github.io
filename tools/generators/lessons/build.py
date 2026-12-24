@@ -31,6 +31,13 @@ def pill(href, text, label, new_tab=True):
             f'                   aria-label="{label}">{text} <span aria-hidden="true">{arrow}</span></a>')
 
 
+def answers_link(base, who, count):
+    """(href, spoken label, new tab): a web page once the deck is in deck-answers/, else the answers PDF."""
+    if (HERE.parent / "deck-answers" / "src" / (base.split("/")[-1] + ".json")).exists():
+        return base + "-answers.html", f"{who} — answers page", False
+    return base + "-answers.pdf", f"{who} — slides with answers, PDF, {count}. {NEW_TAB}", True
+
+
 def part_row(c, t, p, n, multi):
     base = c["base"] + p["file"]
     who = t.get("say") or plain(t["name"])
@@ -39,7 +46,8 @@ def part_row(c, t, p, n, multi):
     slides = f'{p["count"]} slides'
     pills = [pill(base + ".pdf", "Slides", f"{who} — slides, PDF, {slides}. {NEW_TAB}")]
     if p.get("answers"):
-        pills.append(pill(base + "-answers.pdf", "With answers", f"{who} — slides with answers, PDF, {slides}. {NEW_TAB}"))
+        href, spoken, new = answers_link(base, who, slides)
+        pills.append(pill(href, "With answers" if new else "Answers", spoken, new_tab=new))
     pr = p.get("practice")
     if isinstance(pr, list):        # one deck in several parts: a Practice pill per part (AH j)
         pills += [pill(x["href"], x["label"], f'{who} — {x["say"]} practice page', new_tab=False) for x in pr]
@@ -175,8 +183,8 @@ def ui_deck_cells(c, who, p):
     base = c["base"] + p["file"]
     n = f'{p["count"]} slides'
     out = [cell(base + ".pdf", "Slides", f"{who} — slides, PDF, {n}. {NEW_TAB}")]
-    out.append(cell(base + "-answers.pdf", "Answers", f"{who} — slides with answers, PDF, {n}. {NEW_TAB}")
-               if p.get("answers") else NONE)
+    href, spoken, new = answers_link(base, who, n)
+    out.append(cell(href, "Answers", spoken, new_tab=new) if p.get("answers") else NONE)
     return out
 
 
@@ -231,8 +239,8 @@ def ui_topic(c, t, practice_only=False):
         txt = str(n) if multi else ""          # numbers, as Practice: the column head says what they are
         slides.append((base + ".pdf", txt or "Slides", f"{who} — slides, PDF, {cnt}. {NEW_TAB}", True, "rc-link"))
         if p.get("answers"):
-            answers.append((base + "-answers.pdf", txt or "Answers",
-                            f"{who} — slides with answers, PDF, {cnt}. {NEW_TAB}", True, "rc-link"))
+            href, spoken, new = answers_link(base, who, cnt)
+            answers.append((href, txt or "Answers", spoken, new, "rc-link"))
         if multi:
             anchors.append(f"{tid}-{n}")
         pr = p.get("practice")
@@ -325,7 +333,9 @@ def s3_card(base, l):
           <span class="go" aria-hidden="true">↗</span>
         </a>'''
     pills = [pill(href, "Notes and Questions", f"{who} — notes and questions, PDF, {n}. {NEW_TAB}")]
-    if l["answers"]:
+    if l["answers"] == "page":  # one deck, answers on a web page (tools/generators/deck-answers/)
+        pills.append(pill(base + l["deck"] + "-answers.html", "Answers", f"{who} — answers page", new_tab=False).replace(' <span aria-hidden="true">→</span>', ""))
+    elif l["answers"]:
         pills.append(pill(base + l["deck"] + "-answers.pdf", "With Answers", f"{who} — with answers, PDF, {n}. {NEW_TAB}"))
     if l.get("practice"):
         pills.append(pill(l["practice"]["href"], "Practice", f"{who} — practice page", new_tab=False).replace(' <span aria-hidden="true">→</span>', ""))
