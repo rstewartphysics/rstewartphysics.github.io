@@ -401,7 +401,7 @@ def s3_area(c, a):
     more = s3_practice(c, a["id"], linked)
     if a["status"] != "live" and more:
         return (f'<section class="panel" id="{a["id"]}" aria-labelledby="{a["id"]}-title">\n'
-                f'      <h2 id="{a["id"]}-title">{a["title"]}</h2>\n      <p class="unit-note">{a["outline"]} Coming soon: slides.</p>\n\n'
+                f'      <h2 id="{a["id"]}-title">{a["title"]}</h2>\n      <p class="unit-note">{a["outline"]} Coming soon: notes.</p>\n\n'
                 f'      <div class="deck-list" aria-label="{a["title"]} practice pages">\n        {more}\n      </div>\n    </section>')
     if a["status"] != "live":
         return (f'<section class="panel soon" id="{a["id"]}" aria-labelledby="{a["id"]}-title">\n'
