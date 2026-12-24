@@ -302,7 +302,9 @@ def s3_card(base, l):
           <span class="go" aria-hidden="true">↗</span>
         </a>'''
     pills = [pill(href, "Notes and Questions", f"{who} — notes and questions, PDF, {n}. {NEW_TAB}")]
-    if l["answers"]:
+    if l["answers"] == "page":  # one deck, answers on a web page (tools/generators/deck-answers/)
+        pills.append(pill(base + l["deck"] + "-answers.html", "Answers", f"{who} — answers page", new_tab=False).replace(' <span aria-hidden="true">→</span>', ""))
+    elif l["answers"]:
         pills.append(pill(base + l["deck"] + "-answers.pdf", "With Answers", f"{who} — with answers, PDF, {n}. {NEW_TAB}"))
     if l.get("practice"):
         pills.append(pill(l["practice"]["href"], "Practice", f"{who} — practice page", new_tab=False).replace(' <span aria-hidden="true">→</span>', ""))

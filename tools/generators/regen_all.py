@@ -22,6 +22,7 @@ PT = os.path.join(GEN, "practice-tests")
 RUNS = [
     ("practice-pages", "build.py", []),
     ("lessons", "build.py", []),
+    ("deck-answers", "build.py", []),
     ("stripboard/page", "build.py", []),
     ("practice-tests/n5-physics/electricity1", "build.py", []),
     ("practice-tests/n5-physics/electricity1", "build_b.py", []),

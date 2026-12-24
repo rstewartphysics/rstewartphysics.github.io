@@ -306,8 +306,8 @@ def credit_text(d, cred):
 
 
 def answers_href(d):
-    """DECK-RULES 29a: the answers copy is <name>-answers.pdf beside the plain file."""
-    return d["deck"]["href"][:-4] + "-answers.pdf"
+    """The answers copy is <name>-answers.pdf beside the plain file, or a web page (deck-answers/): "answers": "page"."""
+    return d["deck"]["href"][:-4] + ("-answers.html" if d["deck"].get("answers") == "page" else "-answers.pdf")
 
 
 def label_2021(items):
@@ -371,7 +371,9 @@ def page(d):
     title_plain = strip_tags(d["title"])
     # a lesson with no slides on the site has no deck pills; answers: false = no answers copy (S3 Space L1)
     deck_pills = (f'<a class="top-pill" href="{d["deck"]["href"]}" target="_blank" rel="noopener" aria-label="{esc(d["deck"]["aria"])}">{d["deck"]["label"]}</a>' if d.get("deck") else "")
-    if d.get("deck") and d["deck"].get("answers", True):
+    if d.get("deck") and d["deck"].get("answers") == "page":
+        deck_pills += (f'\n        <a class="top-pill" href="{answers_href(d)}" aria-label="{esc(d["deck"]["aria"].replace(". PDF, opens in a new tab", ", answers"))}">{d["deck"]["label"].replace(" slides (PDF)", " answers")}</a>')
+    elif d.get("deck") and d["deck"].get("answers", True):
         deck_pills += (f'\n        <a class="top-pill" href="{answers_href(d)}" target="_blank" rel="noopener" aria-label="{esc(d["deck"]["aria"].replace(". PDF", ", with answers. PDF"))}">{d["deck"]["label"].replace(" (PDF)", " with answers (PDF)")}</a>')
     examples = "".join(
         f'\n        <a class="top-pill" href="{d["deck"]["href"]}#page={x["slide"]}" target="_blank" rel="noopener" '

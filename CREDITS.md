@@ -1144,7 +1144,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   - Figures and questions: 2019 Higher Physics Paper 2, Q10; 2021 Higher Physics Paper 2, Q5 (image of merging neutron stars in the paper: Andrey VP/shutterstock.com); 2022 Higher Physics Paper 2, Q10; 2023 Higher Physics Paper 1, Q15; 2024 Higher Physics Paper 2, Q10; 2025 Higher Physics Paper 1, Q16 and Paper 2, Q9; 2026 Higher Physics Paper 2, Q8. The Higher Physics course specification v4.1 (September 2026), p.13, is quoted.
     © Qualifications Scotland (SQA), reproduced for educational use.
 - **S3 Physics *Space L6: Forces on Rockets*** (added 10 November 2026) — the lesson slide deck
-  `classes/s3-n5-physics/slides/l6-forces-on-rockets.pdf` and its `-answers.pdf` twin. Each item is credited on
+  `classes/s3-n5-physics/slides/l6-forces-on-rockets.pdf` and its answers page (`-answers.html`). Each item is credited on
   the deck's Credits slide. The force-arrow and rocket drawings are by R Stewart.
   - Photos: the Artemis II launch (2026) — NASA/Michael DeMocker; an RS-25 engine on a test stand — NASA.
   - Figures and questions: N5 Physics 2014 Section 2 Q12; 2023 Section 1 Q8 and Section 2 Q4; 2024 Section 1 Q3
@@ -1153,7 +1153,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     © Qualifications Scotland (SQA), reproduced for educational use. Photo in the 2025 paper: Hasbul Aerial
     Stock/Shutterstock; in the 2026 paper: Nerthuz/shutterstock.com. The Moon (2023 Q4) — NASA, Apollo 15.
 - **S3 Physics *Space L9: Light Years*** (added 20 November 2026) — the lesson slide deck
-  `classes/s3-n5-physics/slides/l9-light-years.pdf` and its `-answers.pdf` twin. Each item is credited on
+  `classes/s3-n5-physics/slides/l9-light-years.pdf` and its answers page (`-answers.html`). Each item is credited on
   the deck's Credits slide. The drawings are by R Stewart.
   - Photos: Proxima Centauri — ESA/Hubble & NASA; the Whirlpool galaxy — NASA/ESA Hubble Space Telescope;
     the Andromeda galaxy — NASA/JPL/California Institute of Technology.
@@ -1173,7 +1173,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     specification is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
 - **S3 Physics *Space L7: The Big Bang Theory*, *L8: Spectra* and *L10: Telescopes*** (added 30 November
   2026) — the lesson slide decks `classes/s3-n5-physics/slides/l7-the-big-bang-theory.pdf`, `l8-spectra.pdf`,
-  `l10-telescopes.pdf` and their `-answers.pdf` twins. Each item is credited on the deck's Credits slide.
+  `l10-telescopes.pdf` and their answers pages (`-answers.html`). Each item is credited on the deck's Credits slide.
   The drawings are by R Stewart.
   - Photos: the Webb deep field (2022) — NASA, ESA, CSA, STScI; the Hubble Ultra Deep Field — NASA/ESA;
     the Sun's spectrum — N.A. Sharp/KPNO/NOIRLab/NSO/NSF/AURA; the Crab Nebula in X-rays — NASA; the
