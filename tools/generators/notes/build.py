@@ -7,6 +7,10 @@ A notes page keeps the teaching (learning intention, success criteria, copied no
 equations, one example per skill) and the deck's questions, each opening to its answer (teacher,
 24 Dec 2026). Wording is the deck's. What the lesson's practice page holds is not repeated. Never edit the page. Standard library only (CI re-runs it).
 
+"deck" is the old PDF's address. Every deck named here goes into _data/notes-pages.json (old address to
+notes page), which 404.html, the Lessons and practice generators and the unit hubs read, so a new
+spec re-points every link by itself.
+
 "practice" names the lesson's spec in ../practice-pages/src: its course chrome (banner, body class,
 subject sheet) is used here, so the two pages always match. A lesson with none gives its own "course".
 Section "blocks" are drawn by the b_* functions below. Figures are figures/<name>.svg, inlined.
@@ -23,7 +27,7 @@ sys.path.insert(0, str(HERE.parent / "practice-pages"))
 sys.dont_write_bytecode = True
 import build as practice  # noqa: E402  (course defaults and the banner)
 
-CSS_V = "np-20261224c"
+CSS_V = "np-20261224d"
 
 
 def esc(s):
@@ -38,7 +42,7 @@ def maths(s):
 
 
 def b_points(b):
-    return '<ul class="np-points">' + "".join(f"<li>{x}</li>" for x in b["points"]) + "</ul>"
+    return '<ul class="np-points">' + "".join(f"<li>{maths(x)}</li>" for x in b["points"]) + "</ul>"
 
 
 def b_note(b):
@@ -50,7 +54,8 @@ def figure(f):
         body = (HERE / "figures" / f'{f["svg"]}.svg').read_text(encoding="utf-8").strip()
     else:
         body = (f'<img src="{f["img"]}" width="{f["w"]}" height="{f["h"]}" loading="lazy" alt="{esc(f["alt"])}">')
-    return f'<figure class="np-fig">{body}</figure>'
+    cls = "np-fig" + (" np-wide" if f.get("wide") else "") + (" np-paper" if f.get("paper") else "")
+    return f'<figure class="{cls}">{body}</figure>'
 
 
 def b_figure(b):
@@ -102,11 +107,32 @@ def b_questions(b):
     return (f'<div class="np-group"><h3>{b["title"]}</h3>' + "\n        ".join(rows) + "</div>")
 
 
+def b_sub(b):
+    return f'<h3 class="np-sub">{b["sub"]}</h3>'
+
+
+def b_steps(b):
+    return '<ol class="np-points">' + "".join(f"<li>{maths(x)}</li>" for x in b["steps"]) + "</ol>"
+
+
+def b_terms(b):
+    """Key words with their meanings."""
+    return '<dl class="np-terms">' + "".join(f"<div><dt>{t}</dt><dd>{x}</dd></div>" for t, x in b["terms"]) + "</dl>"
+
+
+def b_figures(b):
+    """Two or three small figures in one centred row, each with an optional one-line label."""
+    out = "".join(figure(f).replace("</figure>", f'<figcaption>{f["label"]}</figcaption></figure>' if f.get("label") else "</figure>")
+                  for f in b["figures"])
+    return f'<div class="np-figs">{out}</div>'
+
+
 def b_hint(b):
     return f'<p class="np-hint">{b["hint"]}</p>'
 
 
-KINDS = {"questions": b_questions, "hint": b_hint, "points": b_points, "note": b_note, "figure": b_figure, "dual": b_dual, "equation": b_equation,
+KINDS = {"questions": b_questions, "hint": b_hint, "sub": b_sub, "steps": b_steps, "terms": b_terms, "figures": b_figures,
+         "points": b_points, "note": b_note, "figure": b_figure, "dual": b_dual, "equation": b_equation,
          "table": b_table, "example": b_example}
 
 
@@ -132,12 +158,11 @@ def page(d):
     if d.get("practice"):
         p = json.loads((HERE.parent / "practice-pages" / "src" / f'{d["practice"]}.json').read_text(encoding="utf-8"))
     c = {**practice.COURSE, **p.get("course", {}), **d.get("course", {})}
-    kicker = d.get("kicker") or p["kicker"]
-    theme = d.get("theme_color") or p["theme_color"]
-    anchor = d.get("lessons_anchor") or p["lessons_anchor"]
+    kicker, theme, anchor = (d.get(k) or p[k] for k in ("kicker", "theme_color", "lessons_anchor"))
+    href = d.get("practice_href") or (f'/{p["out"]}' if p else None)
     title_plain = re.sub(r"<[^>]+>", "", d["title"])
     criteria = "".join(f"<li>{x}</li>" for x in d["criteria"])
-    go = (f'<a class="top-pill" href="/{p["out"]}">{d["practice_label"]} <span aria-hidden="true">→</span></a>' if p else "")
+    go = (f'<a class="top-pill" href="{href}">{d["practice_label"]} <span aria-hidden="true">→</span></a>' if href else "")
     ui = (f'''
   <link rel="stylesheet" href="{c.get("themes_css", "/assets/css/s3-themes.css")}">
   <link rel="stylesheet" href="/assets/css/site-ui.css">
@@ -149,7 +174,7 @@ def page(d):
       <p>{d["practice_line"]}</p>
       <div class="top-pills">{go}</div>
     </section>
-''' if p else ""
+''' if href else ""
     return f'''---
 layout: none
 title: {json.dumps(title_plain + " — " + c["name"], ensure_ascii=False)}
@@ -204,6 +229,16 @@ description: {json.dumps(d["description"], ensure_ascii=False)}
 '''
 
 
+def write_map():
+    m = {}
+    for p in sorted((HERE / "src").glob("*.json")):
+        d = json.loads(p.read_text(encoding="utf-8"))
+        page_url = "/" + d["out"]
+        for deck in d["deck"] if isinstance(d["deck"], list) else [d["deck"]]:
+            m[deck] = m[deck[:-4] + "-answers.pdf"] = page_url
+    (REPO / "_data" / "notes-pages.json").write_text(json.dumps(m, indent=1) + "\n", encoding="utf-8")
+
+
 def main():
     ids = sys.argv[1:] or sorted(p.stem for p in (HERE / "src").glob("*.json"))
     for i in ids:
@@ -212,6 +247,7 @@ def main():
         out = REPO / d["out"]
         out.write_text(page(d), encoding="utf-8")
         print(out.relative_to(REPO))
+    write_map()
 
 
 if __name__ == "__main__":
