@@ -916,6 +916,13 @@ def tool_data(key, cfg, specs):
                       units.index(kas[k]["unit"]) if kas[k]["unit"] in units else len(units), met.index(k))
     ka_list = [kas[k] for k in sorted(kas, key=rank)]
     place = {k["id"]: n for n, k in enumerate(ka_list)}
+    # a skill can list its questions here ("items"), on top of those its codes and its pages give it
+    for x in cfg.get("skills", []):
+        for i in x.get("items", []):
+            if i in items:
+                items[i]["skills"].append(x["id"])
+            else:
+                errs.append(f'tool/{key}.json: skill "{x["id"]}" lists {i}, which is not in the tool')
     for e in items.values():
         if e["ka"] and e["ka"] not in place:
             errs.append(f'{e["id"]}: key area "{e["ka"]}" has no key-area page in {key}')
