@@ -31,7 +31,7 @@ await page.keyboard.press('Control+z'); is('undo', await parts(), 'R1 res-4 C14 
 await page.keyboard.press('Control+Shift+z'); is('redo', await parts(), 'R1 res-4 C14 90; LED1 led-2 A1 90');
 await click('A1'); await page.keyboard.press('Delete'); is('Delete key', await parts(), 'R1 res-4 C14 90');
 await page.keyboard.press('l'); await click('A3'); await click('C14'); is('a link cannot end on a leg', await hint(), /in use/); await click('C3');
-is('link', await ev(() => JSON.stringify(PL.state.proj.boards[0].links)), '[{"a":"A3","b":"C3","colour":"blue"}]');
+is('link', await ev(() => JSON.stringify(PL.state.proj.boards[0].links)), '[{"a":"A3","b":"C3","colour":"blue","n":1}]');
 await page.keyboard.press('c'); await click('C8'); await click('E8'); await click('E8'); is('cut, and mend by picking it again', await ev(() => PL.state.proj.boards[0].cuts.join()), 'C8');
 await click('C14'); is('a cut cannot go where a leg is', await hint(), /leg or a wire/); await page.keyboard.press('Escape');
 await page.keyboard.press('w'); is('a wire needs a second board', await hint(), /Add a board first/);

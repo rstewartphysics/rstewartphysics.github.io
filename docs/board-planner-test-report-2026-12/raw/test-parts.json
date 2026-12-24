@@ -1,0 +1,260 @@
+{
+ "findings": [
+  {
+   "id": "parts-01",
+   "title": "Typing a chip's real marking (e.g. 74HC08) as its Value turns it into a \"7400 NAND\" and silently switches off its checks",
+   "severity": "wrong",
+   "area": "Details: chip value / Check my board",
+   "who": "both",
+   "devices": "Chromium PC 1366x768 (run twice). Not viewport dependent (logic); not re-run at 1440/1920.",
+   "steps": [
+    "Start a new empty project.",
+    "Components > search 7408 > pick 7408 AND > pick hole B6.",
+    "In Details, change Value from 7408 to 74HC08 (the chip drawn on the board is itself printed SN74HC08N) and press Enter.",
+    "Look at the Details heading and at Lists > Components.",
+    "Press Check my board."
+   ],
+   "actual": "Details heading and the Components list both say \"7400 NAND\" (value 74HC08). Check my board says \"No problems found. The wiring is safe and joined up\" although the chip has no power at all. With the value put back to 7408 the check correctly says \"IC1 has no power. Pin 14 (+V) is not joined to +V.\" The same happens with any value that does not contain 74 followed by two digits, 555 or 741 (tried \"AND gate\" and an empty value).",
+   "expected": "The chip stays a 7408 AND whatever is typed in Value (or Value is not free text for chips), and its power, pin and gate checks keep running. At the least the planner should say it no longer knows which chip this is.",
+   "cause": "tools/generators/stripboard/engine/sbd-project.js:54-57 chipOf() works out the chip from the Value text with /(74\\d\\d|555|741)/, so \"74HC08\" gives no chip and sbd-project-checks.js:100-103 chipInfo() returns null (no checks). assets/js/board-planner.js:255-275 defFor() then matches only on the dip-14 footprint and the first dip-14 row in the parts list (7400 NAND) wins.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/parts/parts-01-74hc08-shown-as-7400.jpg",
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/parts/parts-01-74hc08-check-silent.jpg"
+   ]
+  },
+  {
+   "id": "parts-02",
+   "title": "Electrolytic capacitor: a value of 220 uF or more turns it into an unknown \"Part\", moves its legs, and it can never go back to the small can",
+   "severity": "wrong",
+   "area": "Details: electrolytic capacitor value",
+   "who": "pupil",
+   "devices": "Chromium PC 1366x768 (run twice in a row, same result).",
+   "steps": [
+    "Empty project. Components > Electrolytic capacitor > pick hole C10 (legs: + C10, - D10).",
+    "In Details change Value to 470 µF, press Enter. The big can is drawn (intended).",
+    "Read the Details panel and Lists > Components.",
+    "Change Value back to 10 µF, press Enter."
+   ],
+   "actual": "After 470 µF: the Details heading changes from \"Electrolytic capacitor\" to \"Part\"; Lists > Components shows the component as \"ecap\"; the legs have moved to another column and another track (+ C11, - E11 instead of + C10, - D10) with no message. After typing 10 µF the big can stays (footprint ecap-3) and the heading is still \"Part\".",
+   "expected": "It stays an \"Electrolytic capacitor\" in Details and in the list; a smaller value brings the small can back; if the legs have to move, the + leg stays in its hole and the pupil is told the - leg now sits two holes away.",
+   "cause": "assets/js/board-planner-parts.js:78 lists only fp \"ecap-2\" for the electrolytic (no lengths), so once board-planner.js:1124-1128 swaps the footprint to ecap-3, defFor() (board-planner.js:255-275) finds no row for it: heading falls back to \"Part\" (line 939), the list to the engine kind, and the ecap branch at 1124 (needs d.def.ecap) never runs again, so it cannot shrink. The sideways shift comes from ecap-3 having body cells at dr -1 (sbd-engine.js ecap-3) while `at` is kept unchanged.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/parts/parts-02-ecap-becomes-part.jpg"
+   ]
+  },
+  {
+   "id": "parts-03",
+   "title": "\"Or drag it on\" does not work: dragging a component from the Components panel on to the board does nothing",
+   "severity": "confusing",
+   "area": "Components panel / How to use step 1",
+   "who": "both",
+   "devices": "Chromium PC 1366x768, mouse (tried a search-result tile and a Recently used tile). Touch not tested (not my area).",
+   "steps": [
+    "Open How to use: step 1 says \"Pick it in Components, then pick a hole. Or drag it on.\"",
+    "Press the mouse down on the Resistor tile in Components, drag to hole D10 on the board, release.",
+    "Repeat with the LED tile under Recently used."
+   ],
+   "actual": "Nothing is placed, no tool is started, the hint line still says \"Pick a part in Components. Then pick a hole on the board.\" Only click-then-click places a part.",
+   "expected": "Either the part follows the pointer and is placed where it is dropped, or the words \"Or drag it on\" are removed from How to use.",
+   "cause": "assets/js/board-planner.js:99-101: the palette only listens for click (startPlace); there is no pointerdown/drag handling for [data-part] tiles anywhere. Text is at classes/electronics/board-planner-beta.html:131.",
+   "screenshots": []
+  },
+  {
+   "id": "parts-04",
+   "title": "Relay (and other one-way-only parts) can be rotated into a position that cannot work; its built-in track cuts end up in the wrong place and Check says nothing",
+   "severity": "wrong",
+   "area": "Rotate: relay, push switch, fuse clips, square RGB LED",
+   "who": "pupil",
+   "devices": "Chromium PC 1366x768 (run twice). Drawing checked at 15x25 board too.",
+   "steps": [
+    "Empty project. Components > Relay > pick hole C10. Two red track cuts are drawn between pins 1-10 and 2-9 (correct).",
+    "Press R once (the hint while placing also says \"Key R turns it\").",
+    "Press Check my board."
+   ],
+   "actual": "The relay turns to lie along the tracks: pins 1, 2 and 5 are now all in track C and pins 10, 9 and 6 all in track E, so the coil and contacts are shorted together by the copper (the model puts all six pins on one connection). The two automatic cuts move with it to D9 and D10, where they separate nothing. Check my board lists only the missing diode; nothing says the pins are joined. Same class of result for the push switch turned a quarter (all four pins become one connection, check: \"No problems found\") and the fuse clips.",
+   "expected": "The engine marks these footprints as fitting one way only (fixedRot). Rotate should either be refused / limited to a half turn for them, or the check should say that the legs are joined by the track.",
+   "cause": "assets/js/board-planner.js:467-484 rotate() and :1773-1775 (R while placing) never look at FOOTPRINTS[...].fixedRot, which is set for relay-g5v1, button-s4, fuse-clips, led-rgb-sq and npn-can in tools/generators/stripboard/engine/sbd-engine.js:186-282. No check covers pins of one part joined by one track (see parts-05).",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/parts/parts-04-relay-turned.jpg"
+   ]
+  },
+  {
+   "id": "parts-05",
+   "title": "Check my board does not report the two faults How to use calls the most common: both legs of a part in one track, and no cuts under a chip",
+   "severity": "wrong",
+   "area": "Check my board, as seen when placing and rotating parts",
+   "who": "both",
+   "devices": "Chromium PC 1366x768 (each case run twice).",
+   "steps": [
+    "Case A: empty project, place a Resistor at C10, press R once so it lies along track C (legs C7 and C10). Press Check my board.",
+    "Case B: empty project, Bench supply: + lead B1, - lead H1. Place a 7408 AND at B10 (pins 1-7 in B10-H10, 14-8 in B13-H13). Make no cuts. Press Check my board.",
+    "Case C: place the square RGB LED (Multi-colour LED > RGB square) anywhere; Details shows pin 4 and pin 1 on the same connection (\"Net 1\"), pins 3 and 2 on another. Press Check my board."
+   ],
+   "actual": "A: \"No problems found. The wiring is safe and joined up on this board.\" (Same for an LED, a BC547 and a 7400 lying along one track.) B: four messages \"IC1 pin 2/5/10/13 has no pull-down resistor...\"; nothing says that every pin is joined to the pin opposite because the tracks under the chip are not cut. C: \"No problems found\" although two pairs of legs are joined by the tracks.",
+   "expected": "A message such as \"Both legs of R1 are in track C. The track joins them, so R1 does nothing\" and \"The tracks under IC1 are not cut: pin 1 is joined to pin 14...\". How to use (rule 2 and the last paragraph) names exactly these as the faults the verifiers flag every year.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:30-90 (WORDS, codes C1-C22): there is no check for two pins of one part on the same connection or for missing cuts between a chip's rows. A lone part also raises no C9 because its two legs count as \"joined to something\" (each other).",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/parts/parts-05-resistor-along-track.jpg",
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/parts/parts-05-chip-no-cuts-check.jpg"
+   ]
+  },
+  {
+   "id": "parts-06",
+   "title": "Parts can be placed under the drawn body of the large LDR, the metal-can transistor and the buzzer",
+   "severity": "confusing",
+   "area": "Overlapping bodies",
+   "who": "pupil",
+   "devices": "Chromium PC 1366x768 (run twice).",
+   "steps": [
+    "Empty project. Components > LDR > type \"large 12 mm\" > pick hole C10.",
+    "Place a Resistor at C9 and another at B11.",
+    "Repeat with npn transistor > BFY51 (metal can) at C10 then a Resistor at B9; and Buzzer > on the board at C10 then Resistors at C9 and C11."
+   ],
+   "actual": "All are accepted with no message. The resistors are drawn on top of the LDR face / inside the can / on the buzzer. On the real board these bodies (12 mm, 9 mm and 12 mm across) cover those holes. Check my board does not mention it. By contrast a leg under a resistor body is correctly refused (\"LED1 sits in D10, under R1. You could not solder that\").",
+   "expected": "Holes covered by the real body are refused in the same way as a hole under a resistor, or the drawing is no bigger than the holes the planner reserves.",
+   "cause": "tools/generators/stripboard/engine/sbd-engine.js: ldr-4 and buzzer-2 are axial() footprints whose body is only the holes between the legs, and npn-can lists only 2 body holes, while the drawings in sbd-project-render.js are about five holes across.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/parts/parts-06-parts-under-ldr.jpg"
+   ]
+  },
+  {
+   "id": "parts-07",
+   "title": "Test points and off-board leads cannot be moved by dragging or arrow keys, and the hint points to a bar that is not there",
+   "severity": "confusing",
+   "area": "Hint line / action bar for off-board parts and test points",
+   "who": "pupil",
+   "devices": "Chromium PC 1366x768 (run twice).",
+   "steps": [
+    "Empty project. Components > Battery > pick A1 then I1.",
+    "Read the hint line; look for the bar beside the part.",
+    "Try to drag the + lead from A1 to B1; press R; press an arrow key.",
+    "Place a Test point at B12, type 5 V in \"Should read\", then try to drag it to D12 or use arrow keys."
+   ],
+   "actual": "For every off-board part (battery, bench supply, in-line fuse, toggle and panel switches, lamp, motor, solenoid, buzzer on leads, loudspeaker, rotary potentiometer, terminal strip) the hint says \"Use the bar beside it, or the Details on the right.\" but no bar is shown; only Details works (\"Pick a new hole\"). Dragging a lead hole does nothing. A test point's bar has only Delete: it cannot be dragged, nudged or moved, so moving it means deleting it and typing its \"Should read\" text again.",
+   "expected": "Hint for these says \"Use the Details on the right\" (or a small bar with Move lead / Delete is shown). A test point can be dragged or has a Move button.",
+   "cause": "assets/js/board-planner.js:712 gives one hint for any selection; :772 shows the bar only when a box was drawn, and :755 draws rings, not a box, for off-board parts. Dragging is limited to hit.t === \"part\" at :1725; the bar's Move is only for parts at :782.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/parts/parts-10-offboard-hint.jpg"
+   ]
+  },
+  {
+   "id": "parts-08",
+   "title": "Component search misses obvious words: \"chip\", \"op amp\", \"power\", \"heat\"; \"IC\" finds capacitors but not the 555 or 741",
+   "severity": "confusing",
+   "area": "Components search",
+   "who": "pupil",
+   "devices": "Chromium PC 1366x768.",
+   "steps": [
+    "Press / (focus goes to the search box - works).",
+    "Type each of: chip, IC, op amp, opamp, power, heat, 0v, switch."
+   ],
+   "actual": "chip: 0 found. IC: 8 found = the six logic chips plus Capacitor and Electrolytic capacitor (matched inside \"ceramic\" and \"electrolytic\" / \"logic\"); the 555 timer and 741 op-amp (which the planner itself names IC1) are not found. op amp / opamp: 0 (only \"op-amp\" with the hyphen works). power: 0 (Battery and Bench supply not found). heat: 0. 0v: 0 (needs \"0 V\" with a space). switch: finds 3 of the 5 switches (not Push-to-make or Push-to-break).",
+   "expected": "These everyday words find the part; \"IC\" and \"chip\" list all eight chips and no capacitors.",
+   "cause": "assets/js/board-planner.js:82 is a plain substring match on name + other names; the other-names lists in GROUPS (:23-36) lack chip/IC for all chips, \"op amp\", \"power\", \"heat\", \"switch\" for the two panel push switches.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/parts/parts-08-search-ic.jpg"
+   ]
+  },
+  {
+   "id": "parts-09",
+   "title": "The action bar of the picked part covers nearby holes and parts, which then cannot be picked or dragged",
+   "severity": "confusing",
+   "area": "Action bar position",
+   "who": "pupil",
+   "devices": "Chromium PC 1366x768 (run twice). Bar is the same size at 1440 and 1920, so expected there too (not re-run).",
+   "steps": [
+    "Empty project. Place an LED at B14 (legs B14, C14).",
+    "Place a Resistor at D10 (legs D10, G10). It is picked and its bar (Rotate, Legs, Move, Delete) appears above it.",
+    "Try to click or drag the LED."
+   ],
+   "actual": "The bar is about 20 holes wide and two tracks high and sits over tracks B-C from hole 9 to hole 25, hiding the LED. A click on the LED's hole lands on the bar and does nothing; the pupil has to press Esc or click somewhere else first. The same happens for any hole in the two tracks above a picked part.",
+   "expected": "The bar sits off the board (above or below it), or is narrower, or moves out of the way so that holes next to the picked part stay usable.",
+   "cause": "assets/js/board-planner.js:785-788 puts the bar 54 px above the selection box, left-aligned with it, inside #pl-box; pointerdown ignores presses on a button (:1722).",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/parts/parts-09-bar-covers-holes.jpg"
+   ]
+  },
+  {
+   "id": "parts-10",
+   "title": "After pressing Rotate on the bar with the mouse, the arrow keys no longer move the part",
+   "severity": "polish",
+   "area": "Keyboard: arrow keys",
+   "who": "pupil",
+   "devices": "Chromium PC 1366x768 (run three times).",
+   "steps": [
+    "Place a Resistor at D10.",
+    "Click Rotate on the bar beside it.",
+    "Press Arrow Down or Arrow Right."
+   ],
+   "actual": "The part does not move (keyboard focus is left on the Rotate button). Key R still works. Arrow keys work again after clicking the part or the board. After Legs + or the Rotate button in Details the arrows do work, so the behaviour is inconsistent.",
+   "expected": "Arrow keys move the picked part whichever button was used last, as How to use says (\"arrow keys move the part\").",
+   "cause": "assets/js/board-planner.js:1779 nudges only when focus is on the sheet or the body; :784 keeps the bar's buttons in place when the bar's HTML is unchanged, so focus stays on the clicked button.",
+   "screenshots": []
+  },
+  {
+   "id": "parts-11",
+   "title": "Small wording and drawing slips seen while placing parts",
+   "severity": "polish",
+   "area": "Details / drawing / hints",
+   "who": "both",
+   "devices": "Chromium PC 1366x768.",
+   "steps": [
+    "Place a Push switch (board), a Fuse (20 mm clips) or a square RGB LED and read Details.",
+    "Place a Relay and zoom in on its pin numbers.",
+    "Run Check my board with any problem and read the grey line under each message.",
+    "Pick a part, then click the empty grey area below the board.",
+    "Place an npn transistor > BC108, then change its Value to BC109 (listed under \"Also\" in the search).",
+    "Use the arrow keys to nudge a part more than 50 holes, then undo everything."
+   ],
+   "actual": "(1) Details shows engine wording \"pin 1  B6, Net 1\" for parts whose pins share a track; elsewhere the planner says \"connection\". (2) The relay's pin numbers are partly hidden by the pin dots (\"10\" reads as \"1.0\"/\"0\"), worse when turned. (3) Check messages end \"On the Board 1\". (4) Clicking the empty stage outside the board does not deselect (clicking the board margin or Esc does). (5) With value BC109 the Type buttons show \"BFY51 (metal can)\" as picked. (6) Every arrow-key nudge is one undo step and only the last 50 steps are kept, so a long nudge makes earlier work (even placing the part) impossible to undo. (7) While placing, the hint says \"Placing a push switch, board.\" (8) Rotating near an edge slides the part, so four presses of R do not always bring it back to where it started (no message).",
+   "expected": "Plain \"connection\" wording or no name; readable relay pin numbers; \"On Board 1\"; click on empty stage deselects; BC109 keeps the small can type; nudges merged into one undo step; tidier hint wording.",
+   "cause": "board-planner.js:984 (net.name shown), :1055 and :1009 bword() (\"On the \" + name), :1737 (pointerup ignores clicks outside the board), :264-265 defFor value match, :11 UNDO_MAX = 50 with :464 one commit per nudge, :722 article(); relay labels in sbd-project-render.js (not traced to a line).",
+   "screenshots": []
+  }
+ ],
+ "passed": [
+  "PC 1366x768: key / opens and focuses the component search; search filters live and shows a count",
+  "PC 1366x768: every tile in all six groups (33 rows, 55 type variants) starts placing by click; type buttons in the hint line switch type; all on-board types place by pick-then-pick-a-hole",
+  "PC 1366x768: every off-board type (battery x3, bench supply, in-line fuse, toggle x2, panel push x2, buzzer on leads, lamp, motor, solenoid, loudspeaker, rotary pot, terminal strip) asks for each lead in turn with a hint naming the lead, and is placed after the last hole",
+  "PC 1366x768: footprints checked against real parts: 14-pin and 8-pin chips have 7/4 pins a side on 0.1 in, 0.3 in between rows, notch and dot at pin 1, numbers 1-7 down one side and 8-14 back up (matches the SQA data sheet top views); numbers stay correct in all four rotations",
+  "PC 1366x768: BC547B drawn c-b-e and 2N7000 s-g-d with the flat face correct; TO-220 MOSFET g-d-s with tab at the back; metal-can transistor tab beside the emitter, c-b-e order correct in all rotations",
+  "PC 1366x768: LED flat and minus mark at the cathode, electrolytic stripe at the minus leg, diode band at the cathode; marks follow the part through all rotations",
+  "PC 1366x768: relay G5V-1 pin pattern (1,2,5 / 10,9,6, rows 0.2 in apart) and its two automatic cuts are right when upright",
+  "PC 1366x768: R key and bar Rotate turn every on-board part about leg 1; wire pads and test points correctly have no Rotate",
+  "PC 1366x768: R while placing turns the green ghost before the part is dropped, and the turn is not carried to the next part",
+  "PC 1366x768: Legs - / + on resistor (4-7), LDR small and thermistor (2-4), LED (2-3); buttons disable at the limits; refused with a clear message when the longer leg would leave the board or meet another leg",
+  "PC 1366x768: LED colour from the bar and from Details (red, green, yellow, blue); LED 5 mm / 3 mm; wire pad colour",
+  "PC 1366x768: Move button then a hole; drag by a leg hole and by a body hole (keeps the grip); arrow-key nudge; all stop at the board edge with \"falls off the board\" messages",
+  "PC 1366x768: Delete key and Delete buttons remove parts, off-board parts and test points; Backspace also",
+  "PC 1366x768: undo/redo by buttons, Ctrl+Z, Ctrl+Shift+Z and Ctrl+Y after place, rotate, legs, move, nudge, value change, delete; a new action clears redo; buttons disable at the ends; 50-step chain undone and redone exactly",
+  "PC 1366x768: Ctrl+Z while typing in a Details box does not disturb the board",
+  "PC 1366x768: reload keeps the board (saved in the browser); undo history is empty after reload and the Undo button is disabled (no false promise)",
+  "PC 1366x768: placing on an occupied leg hole or under a body is refused with a message and the tool stays on; a test point on a used hole is refused; a part on a test point's hole is refused",
+  "PC 1366x768: red/green ghost matches whether the drop will be accepted",
+  "PC 1366x768: a chip boxed in on both sides is turned right round (half turn) in the same holes, as How to use says",
+  "PC 1366x768: rotating at the right and top edges slides the part back on to the board instead of losing it",
+  "PC 1366x768: placing and dragging at 160% zoom with the sheet scrolled, and at 40% zoom, land in the intended holes; keys + - 0 zoom",
+  "PC 1366x768: picking by leg hole, by body hole and by the body between holes selects the part; picking an empty hole selects its track; Esc deselects; Esc and the Stop button stop a tool; picking the same tile again stops it; Esc half way through an off-board part leaves nothing behind",
+  "PC 1366x768: Details type changes for transistor, MOSFET, preset (4 types), multi-colour LED (4), screw terminal 2/3-way (refused with message when it would not fit), chip socket / no socket, LDR small/large",
+  "PC 1366x768: resistor values typed freely (470 Ω, 4k7, 1M), 24-character limit, HTML typed as a value is shown as text; duplicate names refused with a message; names cleaned to letters and digits",
+  "PC 1366x768: only one supply allowed (message names the existing one); +V supply lead takes its label from the supply (+9 V)",
+  "PC 1366x768: hint line text matched the action at each step for placing, moving, off-board leads, refusals and after selection of on-board parts",
+  "PC 1440x900 and 1920x1080 (spot check): place, rotate, drag, Move, edge refusal and hint all behaved as at 1366x768; no console errors at any viewport"
+ ],
+ "not_tested": [
+  "Touch and tablet input (another tester's area; PC mouse and keyboard only here)",
+  "Firefox, Safari and Edge: only Chromium is installed",
+  "Relay NC/NO pin functions and pin spacings of presets, fuse clips, RGB LEDs and the tactile switch against makers' data sheets: only the SQA IC data sheet is in assets/electronics/datasheets/, so only chips were checked against a document; the rest were judged from general knowledge",
+  "Links, cuts, wires between boards, multi-board projects, print, save file and My projects (other areas), except where needed to set up a parts test",
+  "Full pass at 1440x900 and 1920x1080: only a spot check was done there, as instructed",
+  "Dark appearance and keyboard-only placement of every part (keyboard placing of a resistor is covered by the repo's own test; not repeated for each part)",
+  "Undo after reload of a project opened from a file"
+ ],
+ "unconfirmed": [
+  "In one zoomed run (150%) a 7400 'no socket' picked through the hint-line type button and then hole B14 was not placed; not reproduced or investigated, may have been my script.",
+  "Changing a metal-can transistor's value from BC108 to BC109 probably also redraws it as the larger BFY51 can (the Type buttons flip to BFY51); the drawing itself was not compared.",
+  "Giving a +V supply lead pad another colour makes Details call it \"Wire pad\" while its label stays +9 V (seen once); effect on checks not examined.",
+  "Clicking a part's name label on the board picks the track under the label, not the part (seen once).",
+  "The action bar also covers the top of large picked parts (seen over the big electrolytic can); not checked whether it ever hides the part's own leg holes."
+ ]
+}
