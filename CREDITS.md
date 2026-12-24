@@ -1221,7 +1221,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
 
 - **National 5 Engineering Science *Microcontrollers*** (added 8 October 2026) — the lesson slide
   deck `assets/engineering-science/national-5/04b-programmable-control/slides/l1-microcontrollers.pdf`
-  and its `-answers.pdf` twin. Each item is credited on the deck's Credits slide. The microcontroller
+  and its `-answers.html` page. Each item is credited on the deck's Credits slide. The microcontroller
   wiring diagrams and the street-light circuit are drawn by R Stewart.
   - Figures and questions: N5 Engineering Science 2023 Q9(d), with marking
     instruction wording from 2021 Q7(b), 2022 Q14(c), 2023 Q9(d) and 2025 Q8(c) and Q9(b)(c). The
@@ -1237,7 +1237,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
 
 - **National 5 Engineering Science *Flowcharts*** (added 8 October 2026) — the lesson slide deck
   `assets/engineering-science/national-5/04b-programmable-control/slides/l2-flowcharts.pdf` and its
-  `-answers.pdf` twin. Each item is credited on the deck's Credits slide. The flowcharts are drawn
+  `-answers.html` page. Each item is credited on the deck's Credits slide. The flowcharts are drawn
   by R Stewart; the booklet pages shown are R Stewart's Booklet 4b.
   - The flowchart symbols table from the N4/N5 Engineering Science Data Booklet, p.6; figures and
     questions from N5 Engineering Science 2022 Q9 and 2024 Q11; marking instruction wording from
@@ -1248,7 +1248,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
 - **National 5 Engineering Science *Reading Programs*** (added 8 October 2026; split into L3a and L3b
   22 October 2026) — the lesson slide deck
   `assets/engineering-science/national-5/04b-programmable-control/slides/l3a-reading-programs.pdf` and its
-  `-answers.pdf` twin. Each item is credited on the deck's Credits slide. The program listings and
+  `-answers.html` page. Each item is credited on the deck's Credits slide. The program listings and
   flowcharts are drawn by R Stewart; the booklet pages shown are R Stewart's Booklet 4b.
   - Figures and questions from N5 Engineering Science 2022 Q9(b)(c), 2023 Q9(c) and 2025 Q2, with
     marking instructions for all three. The course specification v2.0, p.5, is quoted.
@@ -1256,14 +1256,14 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   - Simulator screenshots — NoSyntaxSim V2 by Peter Strain (NoStrainSims), free and open to all.
 - **National 5 Engineering Science *Writing Arduino C++*** (added 22 October 2026) — the lesson slide deck
   `assets/engineering-science/national-5/04b-programmable-control/slides/l3b-writing-arduino-cpp.pdf` and its
-  `-answers.pdf` twin. Each item is credited on the deck's Credits slide. The program listings and
+  `-answers.html` page. Each item is credited on the deck's Credits slide. The program listings and
   flowcharts are drawn by R Stewart; the booklet pages shown are R Stewart's Booklet 4b.
   - The course specification v2.0, p.5, is quoted. © Qualifications Scotland (SQA), reproduced for
     educational use.
   - Simulator screenshots — NoSyntaxSim V2 by Peter Strain (NoStrainSims), free and open to all.
 - **National 5 Engineering Science *Build, Test and Fix*** (added 9 October 2026) — the lesson slide deck
   `assets/engineering-science/national-5/04b-programmable-control/slides/l4-build-test-and-fix.pdf` and its
-  `-answers.pdf` twin. Each item is credited on the deck's Credits slide. The flowcharts, wiring drawings
+  `-answers.html` page. Each item is credited on the deck's Credits slide. The flowcharts, wiring drawings
   and breadboard drawings are by R Stewart (the breadboards from the site's Stripboard Builder engine);
   the code and booklet pages shown are R Stewart's Booklet 4b.
   - The course specification v2.0, pp.5 and 9, is quoted. © Qualifications Scotland (SQA), reproduced
@@ -1274,7 +1274,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
 - **National 5 Engineering Science *Assignment Practice* and *Practical 4 — The Server-Room Fan*** (added 22
   October 2026) — the lesson slide deck
   `assets/engineering-science/national-5/04b-programmable-control/slides/l5-assignment-practice.pdf`, its
-  `-answers.pdf` twin, and the practical sheet `.../practicals/practical-4-server-room-fan.pdf`. Each item is
+  `-answers.html` page, and the practical sheet `.../practicals/practical-4-server-room-fan.pdf`. Each item is
   credited on the deck's Credits slide. The circuit diagrams, flowcharts, sub-system diagrams and the
   hard-copy page are drawn by R Stewart; the arcade and server-room contexts are invented.
   - The marks and marking points of the N5 Engineering Science Assignment marking instructions 2024 and
@@ -1305,7 +1305,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   2026) — the lesson slide decks in `assets/engineering-science/national-5/04a-logic-and-digital-control/slides/`
   (`L1-digital-signals-and-logic-states`, `L2-and-or-and-not-gates`, `L3-truth-tables-for-combinations`, `L4-boolean-expressions`,
   `L5-designing-logic-for-engineering-problems`; L4 and L5 added 4 November 2026),
-  each with its `-answers.pdf` twin. Each item is credited on the deck's Credits slide. The gate symbols,
+  each with its `-answers.html` page. Each item is credited on the deck's Credits slide. The gate symbols,
   logic diagrams, circuits and the logic board (drawn from the UKESF / University of Southampton Logic
   and Arithmetic kit teacher guide) are drawn by R Stewart.
   - Figures and questions: N5 Engineering Science 2024 Section 1 Q1, 2025 Section 2 Q11(c), 2026 Section 1
@@ -1316,7 +1316,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
 
 - **National 5 Engineering Science *Pneumatics*, Lesson Pn1** (added 6 November 2026) — the lesson slide
   deck `assets/engineering-science/national-5/06-pneumatics/slides/pn1-pneumatic-systems-and-air-types.pdf`
-  with its `-answers.pdf` twin. Each item is credited on the deck's Credits slide. The pneumatic symbols,
+  with its `-answers.html` page. Each item is credited on the deck's Credits slide. The pneumatic symbols,
   system diagram and CP2080 kit drawings are drawn by R Stewart.
   - Figures and questions: N5 Engineering Science 2026 Section 1 Q1 and the 2026 Section 2 Q14 figure, with
     their marking instructions. The starter (updated 11 November 2026) is a QR link to the 2026 question paper
@@ -1330,14 +1330,14 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
 
 - **National 5 Engineering Science *Pneumatics*, Lesson Pn2** (added 10 November 2026) — the lesson slide
   deck `assets/engineering-science/national-5/06-pneumatics/slides/pn2-single-acting-cylinder-and-3-2-valve.pdf`
-  with its `-answers.pdf` twin. Each item is credited on the deck's Credits slides. The pneumatic symbols,
+  with its `-answers.html` page. Each item is credited on the deck's Credits slides. The pneumatic symbols,
   circuits and CP2080 kit drawings are drawn by R Stewart; Booklet 6 page images are R Stewart's own.
   - Figures and questions: N5 Engineering Science 2019 Section 1 Q3, 2021 Section 1 Q3 and 2026 Section 2 Q14 (parts (a)(ii) and (c)) as starters and exam items, 2018 Section 2 Q15(d) and 2024 Section 1 Q3 (the Build It clamp), with their marking instructions; the 2018 Section 1 Q7 marking instructions and the 2025 and 2026 course reports are quoted on the What Candidates Get Wrong slides. The N5 Engineering Science course specification v2.0, p.6, is quoted.
     © Qualifications Scotland (SQA), reproduced for educational use.
   - A pneumatic cylinder in a machine — Mixabest, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pneumatic_cylinder_2172.jpg). Resized to fit.
 - **National 5 Engineering Science *Pneumatics*, Lesson Pn3** (added 10 November 2026) — the lesson slide
   deck `assets/engineering-science/national-5/06-pneumatics/slides/pn3-double-acting-cylinder-5-2-valve-and-pilot-air.pdf`
-  with its `-answers.pdf` twin. Each item is credited on the deck's Credits slides. The pneumatic symbols,
+  with its `-answers.html` page. Each item is credited on the deck's Credits slides. The pneumatic symbols,
   circuits and CP2080 kit drawings are drawn by R Stewart; Booklet 6 page images are R Stewart's own.
   - Figures and questions: N5 Engineering Science 2018 Section 1 Q7, 2024 Section 1 Q1(a) and 2024 Section 2 Q15(d) as starters, 2015 Section 1 Q6 and 2017 Section 2 Q11(a) as exam items, with their marking instructions; the 2022 Section 2 Q15(a) marking instructions and the 2024, 2025 and 2026 course reports are quoted on the What Candidates Get Wrong slides. The N5 Engineering Science course specification v2.0, p.6, is quoted.
     © Qualifications Scotland (SQA), reproduced for educational use.
@@ -1345,14 +1345,14 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
 
 - **National 5 Engineering Science *Pneumatics*, Lesson Pn4** (added 10 November 2026) — the lesson slide
   deck `assets/engineering-science/national-5/06-pneumatics/slides/pn4-controlling-speed-restrictors.pdf`
-  with its `-answers.pdf` twin. Each item is credited on the deck's Credits slides. The pneumatic symbols,
+  with its `-answers.html` page. Each item is credited on the deck's Credits slides. The pneumatic symbols,
   circuits and CP2080 kit drawings are drawn by R Stewart; Booklet 6 page images are R Stewart's own.
   - Figures and questions: N5 Engineering Science 2019 Section 2 Q10(a) and 2023 Section 1 Q6(a) as starters, 2016 Section 2 Q12(b) and 2024 Section 2 Q15(c) as exam items, with their marking instructions; the 2023 and 2025 course reports; the 2019 Section 2 Q10(c) marking instructions —
     © Qualifications Scotland (SQA), reproduced for educational use.
   - A train door open button (1996 Stock) — Oxyman, [CC BY 2.5](https://creativecommons.org/licenses/by/2.5), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Open_door_button_1996_Stock.jpg). Resized to fit.
 - **National 5 Engineering Science *Pneumatics*, Lessons Pn5 and Pn6** (added 11 November 2026) — the lesson slide
   decks `assets/engineering-science/national-5/06-pneumatics/slides/pn5-time-delays-the-reservoir.pdf` and
-  `pn6-and-and-or-control.pdf`, each with its `-answers.pdf` twin. Each item is credited on the deck's Credits slides.
+  `pn6-and-and-or-control.pdf`, each with its `-answers.html` page. Each item is credited on the deck's Credits slides.
   The pneumatic symbols, circuits and CP2080 kit drawings are drawn by R Stewart; Booklet 6 page images are R Stewart's own.
   - Figures and questions, Pn5: N5 Engineering Science 2019 Section 2 Q10(c), 2025 Section 1 Q2(a) and 2026 Section 1 Q5 as starters, 2014 Section 2 Q12(a), 2016 Section 2 Q12(a) and 2018 Section 2 Q15(c) as exam items, with their marking instructions; the 2023 course report and the 2017 Section 2 Q11(b) and 2017 Specimen Section 2 Q16(a) marking instructions. Pn6: 2017 Section 2 Q11(b) and 2023 Section 1 Q3 as starters, 2025 Section 2 Q8(a), 2016 Section 1 Q4(a), 2022 Section 2 Q15(a) and 2019 Section 2 Q10(b) as exam items, with their marking instructions; the 2025 and 2026 course reports and the 2017 Section 1 Q6 marking instructions. The N5 Engineering Science course specification v2.0, p.6, is quoted in both.
     © Qualifications Scotland (SQA), reproduced for educational use.
