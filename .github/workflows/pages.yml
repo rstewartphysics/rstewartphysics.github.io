@@ -102,12 +102,20 @@ jobs:
             python3 scripts/audit-site.py --build _site --summary "$GITHUB_STEP_SUMMARY" || echo "::warning::main has new P1/P2 findings against the baseline"
           fi
 
-      # GitHub Pages publishes at most 1 GB; main's build was 622 MB on 19 Nov 2026.
+      # Lossless: same pages, links and pictures in smaller files (74 MB less, 24 Dec 2026). Done here,
+      # not in the repo, because history would keep both copies. 9.11.0 is the last pikepdf for Python 3.9.
+      - name: Re-save the PDFs
+        run: |
+          pip install -q pikepdf==9.11.0
+          python scripts/resave_pdfs.py _site
+
+      # GitHub Pages publishes at most 1 GB. main's build was 837 MB on 23 Dec 2026, before the re-save.
       - name: Check the site size
         run: |
           mb=$(du -sm _site | cut -f1)
-          echo "Built site: ${mb} MB (Pages limit 1000 MB)" | tee -a "$GITHUB_STEP_SUMMARY"
-          if [ "$mb" -ge 800 ]; then echo "::warning::Built site is ${mb} MB; warning level is 800 MB, Pages limit is 1000 MB."; fi
+          echo "Built site: ${mb} MB (fails at 950 MB, Pages limit 1000 MB)" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$mb" -ge 950 ]; then echo "::error::Built site is ${mb} MB; the build fails at 950 MB because Pages stops at 1000 MB."; exit 1; fi
+          if [ "$mb" -ge 800 ]; then echo "::warning::Built site is ${mb} MB; warning level is 800 MB, and the build fails at 950 MB."; fi
 
       # The stripboard bundle is built from tools/generators/stripboard/engine/; a stale copy fails here.
       - name: Check the shared stripboard renderer

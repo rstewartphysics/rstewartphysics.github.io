@@ -945,8 +945,8 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   © Qualifications Scotland (SQA), reproduced for educational use; items and photo credits listed in the file.
 - **N5 Engineering Science *Pneumatics Review Questions*** (added 6 November 2026) — eight PDFs,
   `assets/engineering-science/national-5/06-pneumatics/review-questions/pn1-review-questions.pdf` to
-  `pn8-…`, one per Booklet 6 lesson, linked from the old Pneumatics page (a redirect since 22 December 2026) and the short
-  links `/rq/pn1/` to `/rq/pn8/`. Past-paper questions and marking instructions 2014–2026 and the 2017
+  `pn8-…`, one per Booklet 6 lesson, removed from the site on 24 December 2026. The short links `/rq/pn1/` to
+  `/rq/pn8/` and the old file addresses forward to the Pneumatics questions page. Past-paper questions and marking instructions 2014–2026 and the 2017
   Specimen, reproduced for educational use, © Qualifications Scotland (SQA); each item is listed in its
   file's credits line. Exam-style questions, the example answer and the topic mark by R Stewart,
   November 2026.
@@ -1167,8 +1167,8 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   - Photos: asteroid Ida and its moon Dactyl — NASA/JPL (Galileo); the Moon — NASA (Apollo 15); Jupiter —
     NASA/JPL/Space Science Institute; the Sun — NASA/GSFC/Solar Dynamics Observatory; the Whirlpool galaxy —
     NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA), CC BY 4.0; the Hubble Ultra
-    Deep Field — NASA, ESA, and S. Beckwith (STScI) and the HUDF Team, CC BY 4.0; the planets video — NASA's
-    Scientific Visualization Studio.
+    Deep Field — NASA, ESA, and S. Beckwith (STScI) and the HUDF Team, CC BY 4.0; the planets picture and the
+    video it links to (not in the file since 24 December 2026) — NASA's Scientific Visualization Studio.
   - Figures and questions: N5 Physics 2022 Section 2 Q5 (figure); 2023 Section 1 Q7. The N5 Physics course
     specification is quoted. © Qualifications Scotland (SQA), reproduced for educational use.
 - **S3 Physics *Space L7: The Big Bang Theory*, *L8: Spectra* and *L10: Telescopes*** (added 30 November
@@ -1359,8 +1359,8 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
 - **N5 Engineering Science *Review Questions* for Booklets 5, 7a and 7b** (added 6 November 2026) —
   eleven PDFs, one per booklet lesson: `assets/engineering-science/national-5/05-mechanisms-and-drive-systems/review-questions/`
   (`d1-` to `d5-review-questions.pdf`) and `assets/engineering-science/national-5/07-structures-and-materials/review-questions/`
-  (`s1-` to `s4-`, `m1-` and `m2-review-questions.pdf`), linked from the old Structures page (a redirect since 22 December 2026) and the short
-  links `/rq/s1/` … `/rq/m2/`. The Booklet 5 files `d1-` to `d5-` were retired on 26 November 2026: their items are
+  (`s1-` to `s4-`, `m1-` and `m2-review-questions.pdf`). The last two, `m1-` and `m2-`, were removed on 24 December
+  2026; the short links `/rq/s1/` … `/rq/m2/` and the old file addresses forward to the question pages. The Booklet 5 files `d1-` to `d5-` were retired on 26 November 2026: their items are
   on the D1–D5 practice pages, and `/rq/d1/` … `/rq/d5/` forward there. Past-paper questions and marking
   instructions 2014–2026 and the 2017 Specimen, reproduced for educational use, © Qualifications Scotland (SQA); each
   item is listed in its file's credits line. The Booklet 7a exam-style questions and example answers, and the topic
