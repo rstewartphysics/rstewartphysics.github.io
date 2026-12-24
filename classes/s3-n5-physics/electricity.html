@@ -55,6 +55,7 @@ description: "The Electricity unit for S3 and National 5 Physics: every block, l
         <a class="subnav-link is-back" href="/classes/s3-n5-physics.html"><span aria-hidden="true">←</span><span class="sn-long">&nbsp;S3 &amp; N5</span><span class="visually-hidden"> Back to S3 &amp; N5 Physics</span></a>
         <a class="subnav-link" href="#start">Start<span class="sn-long">&nbsp;here</span></a>
         <a class="subnav-link" href="#lessons">Lessons</a>
+        <a class="subnav-link" href="#practice">Practice</a>
         <a class="subnav-link" href="#tests">Tests</a>
         <a class="subnav-link" href="#more">E2 &amp; E3</a>
       </div>
@@ -80,10 +81,10 @@ description: "The Electricity unit for S3 and National 5 Physics: every block, l
 
     <section id="lessons" aria-labelledby="lessons-title">
       <h2 class="section-title" id="lessons-title">E1 · Circuits</h2>
-      <div class="ruled is-decks">
-        <div class="ruled-row ruled-head" aria-hidden="true"><span>No.</span><span>Lesson</span><span class="rc-c">Slides</span><span class="rc-c">Answers</span><span class="rc-c">Practice</span></div>
+      <div class="ruled is-decks has-learn">
+        <div class="ruled-row ruled-head" aria-hidden="true"><span>No.</span><span>Lesson</span><span class="rc-c">Slides</span><span class="rc-c"><span class="w-long">Answers</span><span class="w-short">Ans</span></span><span class="rc-c">Practice</span><span class="rc-c">Learn</span></div>
       {%- for l in e1.lessons %}
-        <article class="ruled-row" aria-labelledby="e1-l{{ l.n }}-title">
+        <article class="ruled-row" id="{{ l.id }}" aria-labelledby="e1-l{{ l.n }}-title">
           <span class="rc-num" aria-hidden="true">L{{ l.n }}</span>
           <h3 class="rc-name" id="e1-l{{ l.n }}-title"><span class="visually-hidden">Lesson {{ l.n }}: </span>{{ l.name }}</h3>
           <a class="rc-link" href="/classes/s3-n5-physics/slides/{{ l.deck }}.pdf" target="_blank" rel="noopener">Slides<span class="visually-hidden"> for lesson {{ l.n }}</span><span class="visually-hidden">, PDF, opens in a new tab</span></a>
@@ -92,13 +93,30 @@ description: "The Electricity unit for S3 and National 5 Physics: every block, l
         {%- else %}
           <span class="rc-none"><span aria-hidden="true">–</span><span class="visually-hidden">No answer slides for lesson {{ l.n }}</span></span>
         {%- endif %}
+        {%- if l.practice %}
+          <a class="rc-link is-practice" href="{{ l.practice.href }}">Practice<span class="visually-hidden"> for lesson {{ l.n }}</span></a>
+        {%- else %}
+          <span class="rc-none" aria-hidden="true">–</span>
+        {%- endif %}
         {%- if l.unit_practice %}
-          <a class="rc-link is-practice" href="{{ l.unit_practice }}">Practice<span class="visually-hidden"> for lesson {{ l.n }}</span></a>
+          <a class="rc-link" href="{{ l.unit_practice }}">Learn<span class="visually-hidden"> page for lesson {{ l.n }}</span></a>
         {%- else %}
           <span class="rc-none" aria-hidden="true">–</span>
         {%- endif %}
         </article>
       {%- endfor %}
+      </div>
+    </section>
+
+    <section id="practice" aria-labelledby="practice-title">
+      <h2 class="section-title" id="practice-title">E2 and E3 practice pages</h2>
+      <div class="ruled is-tools">
+      {%- for x in site.data["s3-n5"].hub.practise %}{% if x.area == "electricity" and x.href contains "/electricity/e" %}{% unless x.href contains "/electricity/e1-" %}{% assign file = x.href | split: "/" | last | remove: "-practice.html" %}
+        <div class="ruled-row" id="{{ file }}">
+          <a class="rc-link rc-tool" href="{{ x.href }}" data-prog-badges="{{ x.badge }}"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#{{ x.icon }}"/></svg><span>{{ x.title }}</span></a>
+          <p class="rc-line">{{ x.line }}</p>
+        </div>
+      {%- endunless %}{% endif %}{% endfor %}
       </div>
     </section>
 
