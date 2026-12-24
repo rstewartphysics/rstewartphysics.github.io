@@ -909,7 +909,7 @@ def tool_data(key, cfg, specs):
     papers, questions, more = exam_questions(key, cfg, pool)
     errs += more
     data = {"course": key, "name": cfg["name"], "ns": cfg["ns"], "badge": cfg["badge"],
-            "units": [{"id": u["id"], "name": u["name"]} for u in cfg.get("units", [])],
+            "units": [{k: u[k] for k in ("id", "name", "theme") if u.get(k)} for u in cfg.get("units", [])],
             "key_areas": ka_list,
             "skills": [{"id": x["id"], "name": x["name"]} for x in cfg.get("skills", [])],
             "sheets": cfg.get("sheets", []), "papers": papers, "questions": questions, "items": pool}
