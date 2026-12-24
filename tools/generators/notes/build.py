@@ -86,9 +86,10 @@ def b_dual(b):
 
 
 def b_equation(b):
-    parts = "".join(f"<div><dt>{x[0]}</dt><dd>{x[1]}</dd></div>" for x in b["symbols"])
+    parts = "".join(f"<div><dt>{maths(x[0])}</dt><dd>{maths(x[1])}</dd></div>" for x in b.get("symbols", []))
+    parts = f'<dl class="np-symbols">{parts}</dl>' if parts else ""
     return (f'<div class="np-eq"><p class="np-formula">{maths(b["equation"])}</p>'
-            f'<dl class="np-symbols">{parts}</dl></div>')
+            f'{parts}</div>')
 
 
 def b_table(b):
@@ -105,7 +106,7 @@ def b_example(b):
     info = "".join(f"<p>{maths(x)}</p>" for x in e["info"])
     rows = "".join(f'<div class="np-row"><span class="np-step">{name}</span><div class="np-work">'
                    + "".join(f"<p>{maths(x)}</p>" for x in lines) + "</div></div>" for name, lines in e["steps"])
-    return (f'<article class="np-example"><h3>{e["title"]}</h3><p class="np-q">{e["q"]}</p>'
+    return (f'<article class="np-example"><h3>{e["title"]}</h3><p class="np-q">{maths(e["q"])}</p>'
             f'<div class="np-iessuu"><div class="np-info"><span class="np-step">{e.get("info_name", "Information")}</span>'
             f'{info}</div><div>{rows}</div></div></article>')
 
@@ -136,7 +137,7 @@ def b_steps(b):
 
 def b_terms(b):
     """Key words with their meanings."""
-    return '<dl class="np-terms">' + "".join(f"<div><dt>{t}</dt><dd>{x}</dd></div>" for t, x in b["terms"]) + "</dl>"
+    return '<dl class="np-terms">' + "".join(f"<div><dt>{t}</dt><dd>{maths(x)}</dd></div>" for t, x in b["terms"]) + "</dl>"
 
 
 def b_figures(b):
