@@ -8,6 +8,7 @@ worked out from where the script sits, so it runs from any folder.
 |---|---|---|
 | Practice tests | `cd` into the test's folder, then `python3 build.py` / `build_b.py` (S3 Eng and AH Stellar: `build.py a` / `build.py b`; S3 Electricity 1 graphing: `build_graphing.py`) | `classes/{s3-physics/electricity1,s3-engineering,higher/practice-tests,adv/practice-tests}/…` |
 | Practice pages (one per deck part) | `python3 tools/generators/practice-pages/build.py` (crops come from the Mac: `_odu6-build/practice/crops_practice.py <part> web`) | `classes/higher/dynamic-universe/*-practice-<n>.html`, `classes/adv/electromagnetism/*-practice-<n>.html` |
+| Notes pages (one per lesson, in place of the deck PDF) | `python3 tools/generators/notes/build.py` (one `src/<lesson>.json` each; drawings in `figures/`) | `classes/s3-n5-physics/space/*-notes.html` |
 | Lessons page cards (one card per topic, one row per deck part) | `python3 tools/generators/lessons/build.py` (edit `src/<course>.json`) | `classes/higher/slides.html`, `classes/adv/slides.html`, between the `lessons:start`/`end` markers |
 | Block 6 build guides (Node) | `node tools/build-guides/build-guides.mjs` | `assets/guides/*.json`, read by `assets/js/build-guide.js` |
 | Test bench solver (Node) | `npm run bench` (tests, then writes; `-- --check` in CI, `-- --report f.md` for every reading's range) | `assets/js/test-bench-engine.js`, from `test-bench/` and the build guide's layouts |

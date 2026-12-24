@@ -21,6 +21,7 @@ PT = os.path.join(GEN, "practice-tests")
 # (folder, script, args) — the table in README.md
 RUNS = [
     ("practice-pages", "build.py", []),
+    ("notes", "build.py", []),
     ("lessons", "build.py", []),
     ("stripboard/page", "build.py", []),
     ("practice-tests/n5-physics/electricity1", "build.py", []),
