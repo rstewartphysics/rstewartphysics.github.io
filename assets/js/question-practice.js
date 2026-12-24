@@ -59,7 +59,7 @@
   var rec = null, saveOff = false;
   var filt = { unit: "", ka: "", skill: "", type: "", a: false };
   var NOFIND = { unit: "", ka: "", paper: "", from: "", to: "", show: "", type: "", skill: "", a: false, q: "" };
-  var find = copy(NOFIND), findOpen = false;    /* findOpen: the filters, on a phone */
+  var find = copy(NOFIND), findMore = false;    /* findMore: the second row of filters */
   var run = null, clockTimer = null;
   var sheetsOpen = false, sheetTab = 0;
 
@@ -83,12 +83,27 @@
     });
     return n;
   }
+  function hid(t) { return el("span", { "class": "visually-hidden", text: t }); }
   function btn(label, fn, cls, props) {
     var p = props || {};
     p.type = "button";
     p["class"] = "qp-btn" + (cls ? " " + cls : "");
     p.on = { click: fn };
     return el("button", p, [label]);
+  }
+  function icon(id) {
+    var s = el("span", { html: '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic-qp-' + id + '"/></svg>' });
+    return s.firstChild;
+  }
+  /* a hub tile that is a button: mark, name, one line */
+  function tile(ic, name, line, fn, id, cls) {
+    return el("button", { type: "button", "class": "btn-tile qp-tilebtn" + (cls ? " " + cls : ""), id: id, on: { click: fn } }, [
+      icon(ic), el("span", { "class": "bt-name", text: name }), el("span", { "class": "bt-line", text: line })]);
+  }
+  /* the unit's own colour, as on the course's hub and Lessons pages; a unit with no colour there is grey here */
+  function unitClass(id) {
+    var u = unitById[id];
+    return "qp-unit" + (u && u.theme ? " theme-" + u.theme : " is-plain");
   }
   function today() { return new Date().toISOString().slice(0, 10); }
   function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
@@ -411,35 +426,52 @@
     run = null;
     setHash("");
     var all = D.items;
-    var big = el("section", { "class": "qp-start", "aria-labelledby": "qpHead" }, [
-      el("h2", { "class": "visually-hidden", id: "qpHead", tabindex: "-1", text: "Choose how to start" }),
-      el("button", { type: "button", "class": "qp-big", id: "qpGoRandom", on: { click: function () { randomView(); window.scrollTo(0, 0); focusHead(); } } }, [
-        el("span", { "class": "qp-bigname", text: "Random questions" }),
-        el("span", { "class": "qp-bigsub", text: "One at a time, or a set of about 10, 20 or 40 marks" })]),
-      el("button", { type: "button", "class": "qp-big", id: "qpGoFind", on: { click: function () { finder(); focusHead(); } } }, [
-        el("span", { "class": "qp-bigname", text: "Find a question" }),
-        el("span", { "class": "qp-bigsub", text: "By topic, year, paper or word, or sit a whole paper" })])
+    var top = function () { window.scrollTo(0, 0); focusHead(); };
+    var big = el("section", { "class": "qp-block", "aria-labelledby": "qpHead" }, [
+      el("h2", { "class": "qp-h", id: "qpHead", tabindex: "-1", text: "Practise" }),
+      el("div", { "class": "qp-start" }, [
+        tile("random", "Random questions", "One question at a time, or a set of about 10, 20 or 40 marks.", function () { randomView(); top(); }, "qpGoRandom", "is-main"),
+        tile("find", "Find a question", "By topic, year, paper or word, or sit a whole paper.", function () { finder(); focusHead(); }, "qpGoFind", "is-main")])
+    ]);
+    var units = (D.units || []).filter(function (u) { return all.some(function (it) { return it.unit === u.id; }); });
+    var byUnit = units.length < 2 ? null : el("section", { "class": "qp-block", "aria-labelledby": "qpUnitHead" }, [
+      el("h2", { "class": "qp-h", id: "qpUnitHead", text: "By unit" }),
+      el("ul", { "class": "qp-units" + (units.length > 3 ? " is-many" : "") }, units.map(function (u) {
+        var its = all.filter(function (it) { return it.unit === u.id; }), n = its.filter(function (it) { return tried(it.id); }).length;
+        return el("li", { "class": unitClass(u.id) }, [
+          el("span", { "class": "qp-unitname", text: u.name }),
+          el("span", { "class": "qp-bar", "aria-hidden": "true" }, [el("i", { style: "width:" + (n ? Math.max(2, n / its.length * 100) : 0) + "%" })]),
+          el("span", { "class": "qp-unitn", text: n + " of " + its.length + " tried" }),
+          el("button", { type: "button", "class": "qp-shade", "data-unit": u.id, "aria-label": "Random questions: " + u.name, on: { click: function () {
+            filt = { unit: u.id, ka: "", skill: "", type: "", a: false }; randomView(); top(); } } }, ["Random"]),
+          el("button", { type: "button", "class": "qp-shade", "aria-label": "Find a question: " + u.name, on: { click: function () {
+            find = copy(NOFIND); find.unit = u.id; finder(); focusHead(); } } }, ["Find"])
+        ]);
+      }))
     ]);
     var triedN = all.filter(function (it) { return tried(it.id); }).length;
     var got = 0, max = 0;
     all.forEach(function (it) { var r = rec.q[it.id]; if (r && r.n) { got += r.got; max += r.max; } });
     var ms = mistakes(), asks = askItems(), c = rec.cur, x = rec.exam;
-    var mine = el("section", { "class": "qp-card qp-mine", "aria-labelledby": "qpMineHead" }, [
+    var mine = el("section", { "class": "qp-block qp-mine", "aria-labelledby": "qpMineHead" }, [
       el("h2", { "class": "qp-h", id: "qpMineHead", text: "My record" }),
       el("p", { "class": "qp-stat", id: "qpStat", text: triedN
         ? "Tried " + triedN + " of " + plural(all.length, "question") + ". Latest marks: " + got + " of " + max + " (" + pct(got, max) + "%)."
-        : "Nothing tried yet. " + plural(all.length, "question") + " to go." }),
+        : "You have not tried a question yet. There are " + all.length + " here." }),
       saveOff ? el("p", { "class": "qp-warn", text: OFF_TEXT }) : null,
-      el("div", { "class": "qp-links" }, [
+      x || c ? el("div", { "class": "qp-links" }, [
         x ? btn("Carry on: " + paperById[x.paper].name + (x.stage === "mark" ? ", marking" : ""), function () { run = x; question(); }, "primary", { id: "qpExam" }) : null,
-        c ? btn("Carry on: question " + (c.i + 1) + (c.mode === "random" ? "" : " of " + c.ids.length), function () { run = c; question(); }, "", { id: "qpResume" }) : null,
-        ms.length ? btn("Review my mistakes (" + ms.length + ")", startMistakes, "", { id: "qpMistakes" }) : null,
-        btn("Strengths map", strengths, "", { id: "qpMap" }),
-        btn("Ask my teacher list (" + asks.length + ")", askList, "", { id: "qpAsk" }),
-        btn("Backup and restore", backup, "", { id: "qpBackup" })
+        c ? btn("Carry on: question " + (c.i + 1) + (c.mode === "random" ? "" : " of " + c.ids.length), function () { run = c; question(); }, x ? "" : "primary", { id: "qpResume" }) : null
+      ]) : null,
+      el("div", { "class": "qp-tiles" }, [
+        ms.length ? tile("again", "My mistakes (" + ms.length + ")", "Try the questions where you dropped marks.", startMistakes, "qpMistakes") : null,
+        tile("map", "Strengths map", "Your latest marks in each key area.", strengths, "qpMap"),
+        tile("ask", "Ask my teacher (" + asks.length + ")", "Questions you want to ask about.", askList, "qpAsk"),
+        tile("save", "Backup and restore", "Move your record to another device.", backup, "qpBackup")
       ])
     ]);
     app.appendChild(big);
+    if (byUnit) { app.appendChild(byUnit); }
     app.appendChild(mine);
     if (e && e.type === "click") { window.scrollTo(0, 0); focusHead(); }   /* back from another view */
   }
@@ -612,7 +644,7 @@
     function paintAsk() {
       var on = onAsk();
       askBtn.setAttribute("aria-pressed", on ? "true" : "false");
-      askBtn.textContent = on ? "On my ask list ✓" : "Ask my teacher";
+      askBtn.textContent = on ? "On my ask list" : "Ask my teacher";
     }
     askBtn.addEventListener("click", function () {
       var on = onAsk();
@@ -695,7 +727,7 @@
       foot
     ]);
     var sheets = hasSheets ? sheetsPanel() : null;
-    app.appendChild(el("div", { "class": "qp-stage", "data-qp-item": its.map(function (x) { return x.id; }).join(" "), "data-qp-type": it.type }, [frame, side, sheets]));
+    app.appendChild(el("div", { "class": "qp-stage " + unitClass(it.unit), "data-qp-item": its.map(function (x) { return x.id; }).join(" "), "data-qp-type": it.type }, [frame, side, sheets]));
     /* one column: the clock is under the question, so the time also sits in the corner of the screen */
     if (sitting && !run.clock.off) { app.appendChild(el("p", { "class": "qp-pill", id: "qpPill", "aria-hidden": "true" })); paintClock(); }
     warnOff();
@@ -803,12 +835,12 @@
     /* once a mark is given, say which parts still have none */
     function left() {
       var names = [];
-      if (!A.some(function (a) { return a.parts.some(function (v) { return v !== null; }); })) { return "Tap the marks you earned for each part."; }
+      if (!A.some(function (a) { return a.parts.some(function (v) { return v !== null; }); })) { return "Choose the marks you earned for each part."; }
       its.forEach(function (it, n) {
         if (!started(A[n]) && !(run.mode === "paper" && !A[n].done)) { return; }
         A[n].parts.forEach(function (v, k) { if (v === null) { names.push((sc.labels[it.id] || [])[k] || partsOf(it)[k].label); } });
       });
-      if (!names.length) { return "Tap the marks you earned for each part."; }
+      if (!names.length) { return "Choose the marks you earned for each part."; }
       return "No mark yet for " + (names.length > 3 ? names.length + " parts" : names.join(", ")) + ". " + (names.length > 1 ? "They count" : "It counts") + " as 0 when you move on.";
     }
     var row = 0;
@@ -837,7 +869,8 @@
           })(m);
         }
         marksBox.appendChild(el("div", { "class": "qp-part" }, [
-          el("span", { "class": "qp-partlab", id: labId, text: (label === "whole question" ? "Whole question" : "Part " + label) + ": " + plural(p.marks, "mark") }),
+          el("span", { "class": "qp-partlab", id: labId }, label === "whole question" ? [el("b", { text: "Whole question" }), hid(": "), el("span", { text: plural(p.marks, "mark") })]
+            : [hid("Part "), el("b", { text: label }), hid(": "), el("span", { text: plural(p.marks, "mark") })]),
           group
         ]));
       });
@@ -964,7 +997,7 @@
     }));
     var sim = similarPool(t), ms = mistakes();
     var acts = el("div", { "class": "qp-links" }, [
-      sim.length ? btn("Practise similar", function () { startSet(sim, run.target || 20, "similar", "Practise similar"); }, "primary", { id: "qpSimilar" }) : null,
+      sim.length ? btn("Practise similar questions", function () { startSet(sim, run.target || 20, "similar", "Practise similar"); }, "primary", { id: "qpSimilar" }) : null,
       ms.length ? btn("Review my mistakes (" + ms.length + ")", startMistakes, "", { id: "qpMistakes" }) : null,
       btn("Strengths map", strengths, "", { id: "qpMap" }),
       btn("Back to the start", home, sim.length ? "" : "primary", { id: "qpHome" })
@@ -995,6 +1028,13 @@
      Find a question
      ============================================================ */
   function yearOf(q) { return paperById[q.p].year || byId[q.ids[0]].year || 0; }
+  /* the heading a question sits under in the list: its year, or which specimen paper */
+  function groupOf(q) {
+    var p = paperById[q.p];
+    if (p.id === "tasks") { return p.name; }
+    if (/sqp/.test(p.id)) { return p.name.replace(/ Paper \d$/, "").replace(/^(\d{4} )?specimen/i, "$& paper"); }
+    return String(yearOf(q));
+  }
   function itemsOf(q) { return q.ids.map(function (id) { return byId[id]; }); }
   /* the same marks can be held another way ("also"): the filters look at those items too */
   function allItems(q) { return q.ids.concat(q.also || []).map(function (id) { return byId[id]; }); }
@@ -1154,52 +1194,56 @@
       D.questions.forEach(function (q) { var y = yearOf(q); if (y && years.indexOf(y) < 0) { years.push(y); } });
       years.sort(function (a, b) { return b - a; });
       var opt = function (first, xs) { return [{ id: "", name: first }].concat(xs); };
-      var ys = years.map(function (y) { return { id: String(y), name: String(y) }; });
-      var pair = function (a, b) { return el("div", { "class": "qp-two" }, [a, b]); };
-      var search = el("input", { type: "search", id: "qpWords", "class": "qp-select", value: find.q, maxlength: "80", autocomplete: "off", enterkeyhint: "search" });
+      var ys = function (w) { return opt(w + ": any year", years.map(function (y) { return { id: String(y), name: w + ": " + y }; })); };
+      var search = el("input", { type: "search", id: "qpWords", "class": "qp-select", value: find.q, placeholder: "Search for a word", maxlength: "80", autocomplete: "off", enterkeyhint: "search" });
       search.addEventListener("input", function () {
         window.clearTimeout(findWait);
         findWait = window.setTimeout(function () { find.q = search.value.trim(); drawList(); }, 200);
       });
       search.addEventListener("keydown", function (e) { if (e.key === "Enter") { search.blur(); } });
-      side.appendChild(el("div", { "class": "qp-findtop" }, [
-        btn("Back", home, "qp-quiet", { "aria-label": "Back to the start" }),
-        heading("Find a question"),
-        btn("Clear", function () { window.clearTimeout(findWait); find = copy(NOFIND); drawSide(); drawList(); focusHead(); }, "qp-quiet", { id: "qpClear", "aria-label": "Clear the filters" }),
-        btn(findOpen ? "Hide the filters" : "Filters", function () { findOpen = !findOpen; drawSide(); focusSel("qpFiltBtn"); }, "qp-small qp-filtbtn",
-          { id: "qpFiltBtn", "aria-expanded": findOpen ? "true" : "false", "aria-controls": "qpFiltBody" })
-      ]));
-      var body = el("div", { "class": "qp-filtbody", id: "qpFiltBody" }, [
+      var row = el("div", { "class": "qp-filtbody", id: "qpFiltBody" }, [
         el("div", { "class": "qp-field" }, [el("label", { "for": "qpWords", text: "Search for a word" }), search]),
         units.length > 1 ? select("Unit", find.unit, opt("Every unit", units), change("unit", "qpSelUnit")) : null,
         kas.length > 1 || find.ka ? select("Key area", find.ka, opt("Every key area", kas), change("ka", "qpSelKeyarea")) : null,
         select("Paper", find.paper, opt("Every paper", D.papers.map(function (p) { return { id: p.id, name: p.name + (p.full ? " (whole paper)" : "") }; })), change("paper", "qpSelPaper")),
-        pair(select("From", find.from, opt("Any year", ys), change("from", "qpSelFrom")), select("To", find.to, opt("Any year", ys), change("to", "qpSelTo"))),
         select("Show", find.show, SHOWS, change("show", "qpSelShow")),
-        pair(any(function (it) { return it.type === "mc"; }) && any(function (it) { return it.type === "written"; })
-          ? select("Type", find.type, opt("Both", [{ id: "mc", name: "Multiple choice" }, { id: "written", name: "Written" }]), change("type", "qpSelType")) : null,
-          skills.length ? select("Skill", find.skill, opt("Every skill", skills), change("skill", "qpSelSkill")) : null)
+        btn("", function () { findMore = !findMore; drawSide(); drawList(); fitStage(); focusSel("qpMore"); }, "qp-morebtn",
+          { id: "qpMore", "aria-expanded": findMore ? "true" : "false", "aria-controls": "qpMoreBody" })
+      ]);
+      var more = el("div", { "class": "qp-filtbody qp-morebody", id: "qpMoreBody", hidden: !findMore }, [
+        select("From", find.from, ys("From"), change("from", "qpSelFrom")),
+        select("To", find.to, ys("To"), change("to", "qpSelTo")),
+        any(function (it) { return it.type === "mc"; }) && any(function (it) { return it.type === "written"; })
+          ? select("Type", find.type, opt("Every type", [{ id: "mc", name: "Multiple choice" }, { id: "written", name: "Written" }]), change("type", "qpSelType")) : null,
+        skills.length ? select("Skill", find.skill, opt("Every skill", skills), change("skill", "qpSelSkill")) : null
       ]);
       if (any(function (it) { return it.a; })) {
         var cb = el("input", { type: "checkbox", id: "qpFindA", checked: find.a, on: { change: function () { change("a", "qpFindA")(cb.checked); } } });
-        body.appendChild(el("label", { "class": "qp-check", "for": "qpFindA" }, [cb, el("span", { text: "A-type only" })]));
+        more.appendChild(el("label", { "class": "qp-check", "for": "qpFindA" }, [cb, el("span", { text: "A-type only" })]));
       }
-      side.classList.toggle("is-open", findOpen);
-      side.appendChild(body);
+      side.appendChild(el("div", { "class": "qp-findtop" }, [
+        btn("Back", home, "qp-quiet", { id: "qpFindBack", "aria-label": "Back to the start" }),
+        heading("Find a question"),
+        btn("Clear", function () { window.clearTimeout(findWait); find = copy(NOFIND); drawSide(); drawList(); focusHead(); }, "qp-quiet", { id: "qpClear", "aria-label": "Clear the filters" })
+      ]));
+      side.appendChild(row);
+      side.appendChild(more);
+      [].forEach.call(side.querySelectorAll("select"), function (x) { x.classList.toggle("is-on", !!x.value); });
     }
     function drawList() {
       setHash(hashOf(find));
       var qs = found(find), none = !qs.length, p = paperById[find.paper];
       var tally = none ? "No questions match. Change or clear a filter." : plural(qs.length, "question") + ", " + plural(marksIn(qs), "mark");
       if (list.firstChild) { say(tally); }
-      var fb = document.getElementById("qpFiltBtn"), sum = summary(find);
-      document.getElementById("qpClear").hidden = !sum;
-      if (fb && !findOpen) { fb.textContent = sum ? "Filters: " + sum : "Filters"; }
+      document.getElementById("qpClear").hidden = !summary(find);
+      /* a filter that is on but out of sight is counted on the button */
+      var tucked = ["from", "to", "type", "skill", "a"].filter(function (k) { return find[k]; }).length;
+      document.getElementById("qpMore").textContent = findMore ? "Fewer filters" : "More filters" + (tucked ? " (" + tucked + ")" : "");
       list.innerHTML = "";
       list.scrollTop = 0;
       if (p) {
         list.appendChild(el("div", { "class": "qp-sit" }, p.full && p.minutes ? [
-          el("p", { text: p.name + " is all here: " + plural(p.marks, "mark") + ", " + inWords(p.minutes * 60) + "." }),
+          el("p", { text: p.name + " is complete: " + plural(p.marks, "mark") + ", " + inWords(p.minutes * 60) + "." }),
           btn("Sit this paper", function () { askSit(p); }, "qp-small primary", { id: "qpSit" })
         ] : [el("p", { text: p.name + " is not complete here" + (p.marks ? " (" + p.held + " of " + p.marks + " marks)" : "") + ", so there is no timer." })]));
       }
@@ -1210,19 +1254,28 @@
         none ? null : btn("Print", function () { printView(qs); }, "qp-small", { id: "qpPrintBtn" })
       ]));
       if (none) { return; }
-      list.appendChild(el("ul", { "class": "qp-key", "aria-label": "Colours: your latest marks" }, [["top", "70% or more"], ["low", "50 to 69%"], ["under", "under 50%"], ["none", "not tried"]].map(function (x) {
-        return el("li", { "class": "qp-band-" + x[0], text: x[1] });
-      })));
-      list.appendChild(el("ol", { "class": "qp-rows" }, qs.map(function (q, n) {
-        var its = itemsOf(q), s = scoreOf(q), kas = [], m = marksOf(its);
-        (find.ka || find.unit ? hitsOf(q, find) : []).concat(its).forEach(function (it) { if (kas.indexOf(kaName(it.ka)) < 0) { kas.push(kaName(it.ka)); } });
-        return el("li", null, [el("button", { type: "button", "class": "qp-row qp-band-" + colourOf(s), "data-q": q.id, on: { click: function () { openList(qs, n); } } }, [
-          el("span", { "class": "qp-rowref", text: q.ref }),
-          el("span", { "class": "qp-rowka", text: kas.join(", ") }),
-          el("span", { "class": "qp-rowmk", text: plural(m, "mark") }),
-          el("span", { "class": "qp-rowgot", text: !s ? "not tried" : s.got + " of " + s.max + (s.part ? " so far" : "") })
-        ])]);
-      })));
+      /* under each year, so the year is not said again on every line */
+      var groups = [];
+      qs.forEach(function (q, n) {
+        var name = groupOf(q);
+        if (!groups.length || groups[groups.length - 1].name !== name) { groups.push({ name: name, qs: [] }); }
+        groups[groups.length - 1].qs.push([q, n]);
+      });
+      groups.forEach(function (g) {
+        list.appendChild(el("h3", { "class": "qp-year", text: g.name }));
+        list.appendChild(el("ol", { "class": "qp-rows" }, g.qs.map(function (x) {
+          var q = x[0], n = x[1], its = itemsOf(q), s = scoreOf(q), kas = [], m = marksOf(its);
+          var shown = (find.ka || find.unit ? hitsOf(q, find) : []).concat(its), rowUnit = shown[0].unit;     /* the topic asked for comes first */
+          shown.forEach(function (it) { if (kas.indexOf(kaName(it.ka)) < 0) { kas.push(kaName(it.ka)); } });
+          var ref = q.p === "tasks" ? q.ref : q.ref.replace(/^\d{4}(?! specimen)[, ]+|^(\d{4} )?[Ss]pecimen( paper)?[, ]+/, "");
+          return el("li", null, [el("button", { type: "button", "class": "qp-row qp-band-" + colourOf(s), "data-q": q.id, on: { click: function () { openList(qs, n); } } }, [
+            el("span", { "class": "qp-rowref" }, [ref !== q.ref ? el("span", { "class": "visually-hidden", text: g.name + " " }) : null, ref]),
+            el("span", { "class": "qp-rowka " + unitClass(rowUnit) }, [el("span", { text: kas.join(", ") })]),
+            el("span", { "class": "qp-rowmk", text: plural(m, "mark") }),
+            el("span", { "class": "qp-rowgot" }, [s ? s.got + " of " + s.max + (s.part ? " so far" : "") : el("span", { "class": "visually-hidden", text: "not tried" })])
+          ])]);
+        })));
+      });
     }
     drawSide(); drawList();
     window.scrollTo(0, 0);
@@ -1247,11 +1300,17 @@
   }
 
   /* ----- a window over the page: holds the focus, Escape and Close leave it ----- */
+  /* Safari does not give a tapped button the focus, so the button that opens a window is noted here */
+  var pressed = null;
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("button, a[href]") : null;
+    if (t && !t.closest(".qp-pop")) { pressed = t; }
+  }, true);
   function popup(title, body, opts) {
-    var o = opts || {}, back = document.activeElement;
+    var o = opts || {}, back = pressed && document.body.contains(pressed) ? pressed : document.activeElement;
     var h = el("h2", { "class": "qp-h", id: "qpPopHead", tabindex: "-1", text: title });
     var box = el("div", { "class": "qp-popbox", role: "dialog", "aria-modal": "true", "aria-labelledby": "qpPopHead" }, [h].concat(body));
-    var pop = el("div", { "class": "qp-pop" }, [box]);
+    var pop = el("div", { "class": "qp-pop" + (o.cls ? " " + o.cls : "") }, [box]);
     function close(quiet) {
       document.body.classList.remove("qp-printing");
       if (pop.parentNode) { pop.parentNode.removeChild(pop); }
@@ -1334,7 +1393,7 @@
         itemsOf(q).forEach(function (it) {
           var c = part === "q" ? it.q : it.mi;
           (c ? c.pieces && c.pieces.length ? c.pieces : [c] : [{ w: 0 }]).forEach(function (p) {
-            put(head + (p.w ? Math.min(695, p.h / p.w * printWidth(c)) : 34));
+            put(head + (p.w ? Math.min(652, p.h / p.w * printWidth(c)) : 34));
             head = 0;
           });
           at += 8;
@@ -1375,10 +1434,12 @@
     ]);
     paint();
   }
-  function printPic(c) {
-    return el("div", { "class": "qpp-pic" }, (c.pieces && c.pieces.length ? c.pieces : [c]).map(function (p, k) {
+  /* top: what stays on the page with the first picture. Safari leaves a heading behind unless they share one unbroken box */
+  function printPic(c, top) {
+    var pics = (c.pieces && c.pieces.length ? c.pieces : [c]).map(function (p, k) {
       return el("img", { src: p.img, width: p.w, height: p.h, alt: k === 0 ? (c.alt || "") : "", style: "width:" + printWidth(c).toFixed(0) + "pt" });
-    }));
+    });
+    return el("div", { "class": "qpp-pic" }, [el("div", { "class": "qpp-keep" }, (top || []).concat(pics[0]))].concat(pics.slice(1)));
   }
   /* key area down the side, year along the top, as the revision logs in the past-paper finders */
   function revisionLog(qs) {
@@ -1416,18 +1477,19 @@
     if (want.q) {
       secs.push(el("section", { "class": "qpp-sec" }, [el("h1", { text: title })].concat(qs.map(function (q) {
         var its = itemsOf(q);
-        return el("div", { "class": "qpp-q" }, [el("h2", { text: q.ref + " (" + plural(marksOf(its), "mark") + ")" })].concat(its.map(function (it) {
+        return el("div", { "class": "qpp-q" }, its.map(function (it, n) {
           var lead = its.length > 1 ? (q.leads || {})[it.id] : it.lead;
-          return el("div", null, [lead ? el("p", { html: lead }) : null, printPic(it.q)]);
-        })));
+          return printPic(it.q, [n ? null : el("h2", { text: q.ref + " (" + plural(marksOf(its), "mark") + ")" }), lead ? el("p", { html: lead }) : null]);
+        }));
       }))));
     }
     if (want.mi) {
       secs.push(el("section", { "class": "qpp-sec" }, [el("h1", { text: "Marking: " + title })].concat(qs.map(function (q) {
-        return el("div", { "class": "qpp-q" }, [el("h2", { text: q.ref })].concat(itemsOf(q).map(function (it) {
-          if (it.type === "mc") { return el("p", { html: "Answer: <strong>" + it.key + "</strong>. " + ((it.fb && it.fb[LETTERS.indexOf(it.key)]) || "").replace(/^<strong>Right\.<\/strong>\s*/, "") }); }
-          return el("div", null, [it.mi ? printPic(it.mi) : null, it.mi_note ? el("p", { html: it.mi_note }) : null]);
-        })));
+        return el("div", { "class": "qpp-q" }, itemsOf(q).map(function (it, n) {
+          var head = n ? null : el("h2", { text: q.ref });
+          if (it.type === "mc") { return el("div", { "class": "qpp-keep" }, [head, el("p", { html: "Answer: <strong>" + it.key + "</strong>. " + ((it.fb && it.fb[LETTERS.indexOf(it.key)]) || "").replace(/^<strong>Right\.<\/strong>\s*/, "") })]); }
+          return el("div", null, [it.mi ? printPic(it.mi, [head]) : head, it.mi_note ? el("p", { html: it.mi_note }) : null]);
+        }));
       }))));
     }
     if (want.sheets) {
@@ -1604,7 +1666,7 @@
       el("p", { "class": "qp-stat", text: (n ? plural(n, "multiple choice question") + (n === 1 ? " has" : " have") + " no answer. " : "") + "The marking opens now, and you cannot change your multiple choice answers after this." }),
       el("div", { "class": "qp-links" }, [
         btn("Finish and mark", function () { close(true); toMarking(); }, "primary", { id: "qpFinishYes" }),
-        btn("Keep going", function () { close(); }, "", { id: "qpPopClose" })
+        btn("Carry on with the paper", function () { close(); }, "", { id: "qpPopClose" })
       ])
     ]);
   }
@@ -1626,6 +1688,26 @@
   }
 
   /* ----- strengths map ----- */
+  /* ----- how to use: a panel down the side, as on the Stripboard Planner ----- */
+  function howTo() {
+    var has = function (t) { return D.items.some(function (it) { return it.type === t; }); };
+    var full = D.papers.some(function (p) { return p.full && p.minutes; });
+    var steps = [
+      ["Choose a question", "<b>Random questions</b> gives one question at a time, or a set. <b>Find a question</b> lists them by topic, year, paper or word."],
+      ["Answer it", (has("mc") ? "Multiple choice: choose A to E. Your first choice is the one that counts. " : "") + (has("written") ? "Written questions: write your answer on paper, with all your working." : "")],
+      has("written") ? ["Mark it", "Choose <b>Show the marking</b>. Compare your answer with the marking instructions, then choose the marks you earned for each part."] : null,
+      ["Get help", (D.sheets && D.sheets.length ? "<b>" + sheetLabel() + "</b> opens beside the question. " : "") + "<b>Ask my teacher</b> keeps a list of questions to ask about in class."],
+      full ? ["Sit a whole paper", "In <b>Find a question</b>, choose a paper marked “whole paper”, then <b>Sit this paper</b>. You can pause the clock or hide it. The marking opens when you finish."] : null,
+      ["See how you are doing", "<b>Strengths map</b> shows your latest marks in each key area. <b>My mistakes</b> brings back questions where you dropped marks."],
+      ["Print or share a list", "Both buttons are above the list in <b>Find a question</b>. Share gives a link and a QR code."],
+      ["Keep your record", "Your record is on this device only. <b>Backup and restore</b> saves it to a file."]
+    ].filter(Boolean);
+    var close = popup("How to use this page", [
+      el("ol", { "class": "qp-steps" }, steps.map(function (s) { return el("li", null, [el("h3", { text: s[0] }), el("p", { html: s[1] })]); })),
+      el("div", { "class": "qp-links" }, [btn("Close", function () { close(); }, "primary", { id: "qpPopClose" })])
+    ], { cls: "is-side" });
+  }
+
   function strengths() {
     var kas = kaList();
     var groups = [];
@@ -1639,7 +1721,7 @@
       }).concat([el("li", { "class": "qp-band-none", text: "fewer than " + BAND_MIN_MARKS + " marks tried" })]))
     ];
     groups.forEach(function (g) {
-      if (groups.length > 1) { body.push(el("h3", { "class": "qp-h3", text: g.unit.name })); }
+      if (groups.length > 1) { body.push(el("h3", { "class": "qp-h3 " + unitClass(g.unit.id), text: g.unit.name })); }
       body.push(el("div", { "class": "qp-map" }, g.kas.map(function (k) {
         var s = kaStats(k.id);
         /* one right answer is not a strength: the score shows, but no band colour until enough marks are tried */
@@ -1662,7 +1744,7 @@
     var items = askItems();
     var body = [];
     if (!items.length) {
-      body.push(el("p", { "class": "qp-stat", text: "Nothing on your list. Tap Ask my teacher on a question to add it." }));
+      body.push(el("p", { "class": "qp-stat", text: "Your list is empty. To add a question, choose Ask my teacher beside it." }));
     } else {
       body.push(el("div", { "class": "qp-links" }, [btn("Try these as a set", function () { startAsk(0); }, "primary", { id: "qpAskSet" })]));
       body.push(el("ol", { "class": "qp-reslist", id: "qpAskList" }, items.map(function (it, n) {
@@ -1796,6 +1878,9 @@
   });
   window.addEventListener("resize", fitStage);
   window.addEventListener("orientationchange", fitStage);
+  /* a sheet or picture that arrives late moves the panels: measure again when it does */
+  window.addEventListener("load", fitStage);
+  if (window.ResizeObserver) { new ResizeObserver(function () { window.requestAnimationFrame(fitStage); }).observe(app.parentNode); }
   window.addEventListener("pagehide", function () { if (run && run.mode === "paper" && run.stage === "sit" && !run.over) { saveRun(); } });
   window.addEventListener("hashchange", function () {
     if (D && readHash()) { if (run && run.mode === "paper" && !run.over) { leavePaper(); } finder(); }
@@ -1812,7 +1897,9 @@
   function ready(data) {
     if (!data || !Array.isArray(data.items) || !data.items.length) { return fail(); }
     D = data;
-    D.items.forEach(function (it) { byId[it.id] = it; });
+    var whole = function (t) { return /^\(?whole( question)?\)?$/i.test(t) ? "whole question" : t; };     /* the marking files write it three ways */
+    D.items.forEach(function (it) { byId[it.id] = it; (it.parts || []).forEach(function (x) { x.label = whole(x.label); }); });
+    (D.questions || []).forEach(function (q) { for (var k in q.labels || {}) { if (Array.isArray(q.labels[k])) { q.labels[k] = q.labels[k].map(whole); } } });
     (D.key_areas || []).forEach(function (k) { kaById[k.id] = k; });
     (D.units || []).forEach(function (u) { unitById[u.id] = u; });
     (D.papers || []).forEach(function (p) { paperById[p.id] = p; });
@@ -1831,6 +1918,8 @@
       if (st) { st.textContent = "Record loaded. " + st.textContent; }
       say("Record loaded from the file.");
     }
+    var how = document.getElementById("qpHow");
+    if (how) { how.hidden = false; how.addEventListener("click", howTo); }
     app.setAttribute("data-qp-ready", "1");
   }
   function load() {

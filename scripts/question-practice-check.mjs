@@ -143,7 +143,17 @@ async function findChecks(course, data, url, bad, steps) {
     const b = await (await page.$(sel))?.boundingBox();
     if (!b || b.y < 0 || b.y + b.height > 760.5 || b.x < 0 || b.x + b.width > 1180.5) bad(`${where}: ${sel} is not in view at 1180 x 760`);
   };
+  /* the two boxes side by side end on the same lines (teacher, 24 Dec 2026) */
+  const level = async (a, b, where) => {
+    const [x, y] = [await (await page.$(a))?.boundingBox(), await (await page.$(b))?.boundingBox()];
+    if (!x || !y || Math.abs(x.y - y.y) > 1 || Math.abs(x.height - y.height) > 1) bad(`${where}: ${a} and ${b} are not the same height`);
+  };
   const find = async (hash) => { await page.evaluate((h) => { location.hash = h; }, "#find" + (hash ? "?" + hash : "")); await page.waitForTimeout(30); };
+
+  await page.click("#qpHow");
+  if (!(await page.$(".qp-pop .qp-steps li"))) bad("How to use does not open");
+  await page.keyboard.press("Escape");
+  if (await page.$(".qp-pop") || (await page.evaluate(() => document.activeElement.id)) !== "qpHow") bad("Escape does not close How to use and go back to its button");
 
   /* a set is left unfinished first: nothing done here may lose it */
   await page.click("#qpGoRandom");
@@ -154,9 +164,14 @@ async function findChecks(course, data, url, bad, steps) {
   await same(Q, "no filter");
   if (await page.evaluate(() => document.scrollingElement.scrollWidth > innerWidth + 1)) bad("find: the page scrolls sideways");
   for (const sel of ["#qpWords", "#qpTop", "#qpShare", "#qpPrintBtn", ".qp-row"]) await inside(sel, "find a question");
+  if (await page.isVisible("#qpMoreBody")) bad("find a question: the second row of filters is open before it is asked for");
+  await page.click("#qpMore");
+  if (!(await page.isVisible("#qpMoreBody"))) bad("find a question: More filters does not open the second row");
+  for (const sel of ["#qpSelFrom", "#qpTop", ".qp-row"]) await inside(sel, "find a question, more filters");
 
   /* each filter on its own, from its own control, then together */
-  const sel = async (id, v) => { await page.selectOption(id, v); };
+  /* a filter in the second row is reached as a pupil reaches it: More filters first */
+  const sel = async (id, v) => { if (!(await page.isVisible(id))) await page.click("#qpMore"); await page.selectOption(id, v); };
   for (const k of data.key_areas) {
     const want = Q.filter((q) => all(q).some((i) => i.ka === k.id));
     if (!want.length) continue;
@@ -195,6 +210,7 @@ async function findChecks(course, data, url, bad, steps) {
     await find(`ka=${encodeURIComponent(ka)}`);
     await page.click(`.qp-row[data-q="${q.id}"]`);
     if ((await page.getAttribute(".qp-stage", "data-qp-item")) !== q.ids.join(" ")) bad(`${q.id}: the whole question did not open`);
+    await level(".qp-frame", ".qp-side", q.id);
     if ((await page.$$(".qp-item")).length !== q.ids.length) bad(`${q.id}: ${q.ids.length} parts are held but not all are shown`);
     if ((await page.$$(".qp-item.is-hit")).length !== on.length) bad(`${q.id}: the part on the topic is not marked`);
     if (!new RegExp(`on this topic: ${on.reduce((s, i) => s + items[i].marks, 0)} mark`).test(await page.textContent("#qpTopic"))) bad(`${q.id}: the topic line is wrong: ${await page.textContent("#qpTopic")}`);
@@ -241,6 +257,8 @@ async function findChecks(course, data, url, bad, steps) {
   /* share: the link opens the same list; nonsense is left out */
   await sel("#qpSelFrom", String(y1)); await page.fill("#qpWords", word); await page.waitForTimeout(300);
   const before = await rows();
+  /* Safari does not focus a button when it is tapped: do the same here, so closing the window is tested as an iPad does it */
+  await page.evaluate(() => { document.activeElement.blur(); document.addEventListener("mousedown", (e) => e.preventDefault(), { once: true, capture: true }); });
   await page.click("#qpShare");
   const link = await page.inputValue("#qpLink");
   if (!(await page.waitForSelector("#qpQr svg path", { timeout: 5000 }).catch(() => null))) bad("the QR code was not drawn");
@@ -264,7 +282,7 @@ async function findChecks(course, data, url, bad, steps) {
   steps.push("shared link and QR code open the same list");
 
   /* print: the pages asked for */
-  await page.evaluate(() => { window.prints = 0; window.print = () => { window.prints++; setTimeout(() => { const o = document.getElementById("qpPrint"); window.printed = { secs: [...o.querySelectorAll(".qpp-sec > h1")].map((h) => h.textContent), qs: o.querySelectorAll(".qpp-sec:not(.qpp-log) .qpp-q").length, broken: [...o.querySelectorAll("img")].filter((i) => !i.naturalWidth).length, boxes: o.querySelectorAll(".qpp-box").length, on: document.body.classList.contains("qp-printing") }; }, 200); }; });      /* print() returns before an iPad draws the pages */
+  await page.evaluate(() => { window.prints = 0; window.print = () => { window.prints++; setTimeout(() => { const o = document.getElementById("qpPrint"); window.printed = { secs: [...o.querySelectorAll(".qpp-sec > h1")].map((h) => h.textContent), qs: o.querySelectorAll(".qpp-sec:not(.qpp-log) .qpp-q").length, broken: [...o.querySelectorAll("img")].filter((i) => !i.naturalWidth).length, boxes: o.querySelectorAll(".qpp-box").length, alone: [...o.querySelectorAll(".qpp-q h2")].filter((h) => !h.closest(".qpp-keep") || !h.closest(".qpp-keep").querySelector("img, p")).length, on: document.body.classList.contains("qp-printing") }; }, 200); }; });      /* print() returns before an iPad draws the pages */
   await page.click("#qpPrintBtn");
   if (before.length > 1) { await page.click(".qp-choose summary"); await page.uncheck("#qpPr0"); }
   await page.check("#qpPrLog");
@@ -275,6 +293,7 @@ async function findChecks(course, data, url, bad, steps) {
     if (pr.secs.length !== 3 || !/revision log/.test(pr.secs[0]) || !/^Marking/.test(pr.secs[2])) bad(`print made the wrong pages: ${pr.secs.join(" | ")}`);
     if (pr.qs !== np * 2) bad(`print holds ${pr.qs / 2} questions, ${np} were chosen`);
     if (pr.broken) bad(`print: ${pr.broken} pictures did not load`);
+    if (pr.alone) bad(`print: ${pr.alone} question headings can be left at the foot of a page, away from their question`);
     if (pr.boxes < np) bad("the revision log leaves questions out");
     if (!pr.on) bad("the page left its printed form as soon as print() returned: an iPad would print the wrong thing");
     await page.emulateMedia({ media: "print" });
@@ -475,6 +494,8 @@ for (const course of courses) {
     const trophy = defs.ach.find((id) => /-mistakes$/.test(id));
     if (!trophy) bad("the course's progress config has no practice trophies on this page (add Progress.practiceTrophies(...) to its ach list)");
     await noSideways("start screen");
+    const rep = await page.$eval(".feedback-btn", (a) => ({ words: a.textContent.trim(), h: a.getBoundingClientRect().height, about: a.href.includes("?about="), tab: a.target, flag: !!a.querySelector("svg") }));
+    if (rep.words !== "Report a problem" || rep.h < 44 || !rep.about || rep.tab !== "_blank" || !rep.flag) bad(`the Report a problem button is not the shared one: ${JSON.stringify(rep)}`);
     for (const sel of ["#qpGoRandom", "#qpGoFind", "#qpMap", "#qpAsk", "#qpBackup"]) {
       if (!(await page.$(sel))) bad(`start screen: ${sel} is missing`);
       else await inView(sel, "start screen");
@@ -687,18 +708,18 @@ for (const course of courses) {
       await v.page.click("#qpGoFind");
       await wide("find a question");
       if (view.name === "phone") {
-        if (await v.page.isVisible("#qpFiltBody")) bad("[phone] the filters are open before they are asked for");
-        await v.page.click("#qpFiltBtn");
-        if (!(await v.page.isVisible("#qpFiltBody"))) bad("[phone] the Filters button does not open the filters");
+        if (await v.page.isVisible("#qpMoreBody")) bad("[phone] the second row of filters is open before it is asked for");
+        await v.page.click("#qpMore");
+        if (!(await v.page.isVisible("#qpMoreBody"))) bad("[phone] More filters does not open the second row");
         await wide("find a question, filters open");
-        await v.page.click("#qpFiltBtn");
-        const small = await v.page.$$eval(".qp-row, .qp-listhead .qp-btn, #qpFiltBtn", (ns) => ns.filter((n) => n.getBoundingClientRect().height < 44).length);
+        const small = await v.page.$$eval(".qp-row, .qp-listhead .qp-btn, .qp-filters button, .qp-filters select", (ns) => ns.filter((n) => n.offsetParent && n.getBoundingClientRect().height < 44).length);
         if (small) bad(`[phone] ${small} button(s) in the list are under 44 px high`);
+        await v.page.click("#qpMore");
       }
       await v.page.click(".qp-row");
       await wide("a question from the list");
       await v.page.click("#qpList");
-      await v.page.click("#qpFilters .qp-findtop .qp-btn");
+      await v.page.click("#qpFindBack");
       await v.page.click("#qpGoRandom");
       await v.page.click('[data-size="10"]');
       if (await v.page.isVisible("#qpShow")) await v.page.click("#qpShow");
