@@ -224,12 +224,23 @@ def plural(n, word):
     return f"{n} {word}{'' if n == 1 else 's'}"
 
 
+def slides_link(x):
+    """(href and attributes, pill label, intro note) for a lesson's slides, or its notes page once it has one."""
+    v = x["slides"]
+    if v["href"] in NOTES:
+        name = re.sub(r"^Class slides, (.*?)\. PDF.*$", r"\1", v["aria"])
+        return (f'href="{NOTES[v["href"]]}" aria-label="Lesson notes, {esc(name)}"',
+                v.get("label", x["code"] + " slides (PDF)").replace(" slides (PDF)", " notes"), "notes only")
+    return (f'href="{v["href"]}" target="_blank" rel="noopener" aria-label="{esc(v["aria"])}"',
+            v.get("label", x["code"] + " slides (PDF)"), "slides only (PDF)")
+
+
 def lesson_intro(d):
     """Key area pages (N5 Engineering pare-back, 22 Dec 2026; rule 106): "lessons" in place of "paper2", one
     section per booklet lesson with its own id, so a later split by lesson is a cut. The intro is the way in."""
     rows = "".join(
-        f'<li><a href="{x["slides"]["href"]}" target="_blank" rel="noopener" aria-label="{esc(x["slides"]["aria"])}"><b>{x["code"]}</b> <span>{x["title"]}</span></a>'
-        f'<span class="ll-n">slides only (PDF)</span></li>' if not x["paper2"] else   # no exam question on this lesson yet
+        f'<li><a {slides_link(x)[0]}><b>{x["code"]}</b> <span>{x["title"]}</span></a>'
+        f'<span class="ll-n">{slides_link(x)[2]}</span></li>' if not x["paper2"] else   # no exam question on this lesson yet
         f'<li><a href="#{x["id"]}"><b>{x["code"]}</b> <span>{x["title"]}</span></a>'
         f'<span class="ll-n">{plural(len(x["paper2"]), "question")}, {plural(marks_total(x["paper2"]), "mark")}</span></li>'
         for x in d["lessons"])
@@ -243,8 +254,7 @@ def lesson_sections(d):
     out = []
     for k, x in enumerate(x for x in d["lessons"] if x["paper2"]):
         finder = '<a class="backlink" href="#intro"><span aria-hidden="true">↑</span> Find your lesson</a>'
-        pill = (f'<a class="top-pill" href="{x["slides"]["href"]}" target="_blank" rel="noopener" '
-                f'aria-label="{esc(x["slides"]["aria"])}">{x["slides"].get("label", x["code"] + " slides (PDF)")}</a>' if x.get("slides") else "")
+        pill = f'<a class="top-pill" {slides_link(x)[0]}>{slides_link(x)[1]}</a>' if x.get("slides") else ""
         items = "\n        ".join(p2(i, n) for n, i in enumerate(order(x["paper2"], easy_first(d)), 1))
         hint = ('\n      <p class="hint">Answer on paper first. Then open the marking and mark your own answer.</p>'
                 if k == 0 else "")

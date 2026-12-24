@@ -1,0 +1,773 @@
+{
+ "out": "classes/n5-engineering/notes/programmable-control/l4-build-test-and-fix-notes.html",
+ "deck": "/assets/engineering-science/national-5/04b-programmable-control/slides/l4-build-test-and-fix.pdf",
+ "practice": "n5e-digital",
+ "practice_href": "/classes/n5-engineering/skills/fault-finding-and-testing-practice.html#paper2",
+ "title": "Build, test and fix: notes",
+ "kicker": "Booklet 4b, Programmable Control · Lesson L4",
+ "lessons_anchor": "b4b-r5-title",
+ "search_keywords": "Arduino Uno, LED, breadboard, traffic lights, LDR, analogRead, for loop, debugging, test table, amendment, re-test, National 5 Engineering Science, notes",
+ "description": "Lesson notes and questions on building, testing and fixing programs on an Arduino Uno, with answers. National 5 Engineering Science, Booklet 4b Lesson L4.",
+ "intention": "We are learning about <strong>building, testing and fixing</strong>, specifically putting a program on a real Uno and making it work.",
+ "criteria": [
+  "I can <strong>wire</strong> an LED to a pin on the Uno.",
+  "I can <strong>match</strong> each line of code to a flowchart box.",
+  "I can <strong>upload</strong> a program and <strong>check</strong> it works.",
+  "I can <strong>read</strong> a sensor with analogRead().",
+  "I can <strong>count</strong> a fixed loop in Arduino C++.",
+  "I can <strong>find</strong> and <strong>fix</strong> faults in a program.",
+  "I can <strong>write</strong> a test for each job a program does.",
+  "I can <strong>say</strong> what happened, not just ‘it failed’.",
+  "I can <strong>plan</strong> a change and test it again."
+ ],
+ "sections": [
+  {
+   "id": "sim-to-board",
+   "title": "From sim to board",
+   "blocks": [
+    {
+     "dual": [
+      {
+       "steps": [
+        "<strong>Sim</strong>: build the flowchart, then Generate Code.",
+        "<strong>Verify</strong>: check the code in Duino.app.",
+        "<strong>Upload</strong> the program to the Uno.",
+        "<strong>Build</strong> the circuit."
+       ]
+      }
+     ],
+     "fig": {
+      "img": "/assets/engineering-science/national-5/notes/arduino-uno.jpg",
+      "w": 1000,
+      "h": 752,
+      "alt": "An Arduino Uno: a blue circuit board with a USB socket and a power socket on the left, and rows of black pin sockets along the top and bottom edges."
+     }
+    }
+   ]
+  },
+  {
+   "id": "example-1",
+   "title": "Example 1: a flashing LED",
+   "blocks": [
+    {
+     "dual": [
+      {
+       "note": "<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Pseudocode</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 14.5),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>main:    switch on 4\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>         pause 1000\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>         switch off 4\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>         pause 1000\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>         goto main</code></span>"
+      },
+      {
+       "note": "<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Arduino C++</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 16.3),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>void setup() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>  pinMode(4, OUTPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>}\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>void loop() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>  digitalWrite(4, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>  delay(1000);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>  digitalWrite(4, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>  delay(1000);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>}</code></span>"
+      }
+     ],
+     "fig": {
+      "svg": "n5e-b4b-l4-build-test-and-fix-ex1-flowchart"
+     }
+    },
+    {
+     "sub": "The wires"
+    },
+    {
+     "figure": {
+      "svg": "n5e-b4b-l4-build-test-and-fix-ex1-circuit"
+     }
+    }
+   ]
+  },
+  {
+   "id": "build-1",
+   "title": "Build it: Example 1",
+   "blocks": [
+    {
+     "points": [
+      "Collect an Uno and its USB lead, a breadboard, 3 LEDs (red, amber, green), 3 × 220 Ω resistors and 6 jumper leads.",
+      "<strong>Yellow lead</strong>: pin 4 to the 220 Ω.",
+      "<strong>LED</strong>: long leg to the resistor.",
+      "<strong>Black lead</strong>: GND to the − rail."
+     ]
+    },
+    {
+     "figure": {
+      "img": "/assets/engineering-science/national-5/04b-programmable-control/figures/l4-we1.svg",
+      "w": 806,
+      "h": 609,
+      "alt": "Breadboard for Example 1. A yellow lead joins pin 4 to a 220 ohm resistor. The resistor joins a red LED, and the LED joins the minus rail. A black lead joins GND to the minus rail.",
+      "wide": true
+     }
+    },
+    {
+     "steps": [
+      "Build it in <a href=\"https://sites.google.com/view/nostrainsim\" target=\"_blank\" rel=\"noopener\">NoSyntaxSim<span class=\"visually-hidden\"> (external site, opens in a new tab)</span></a>. Put the code in Duino.app. Verify.",
+      "Upload, unplug, wire it.",
+      "Check: 1 s on, 1 s off."
+     ]
+    },
+    {
+     "note": "SAFETY: USB power only. Unplug before you move a wire."
+    }
+   ]
+  },
+  {
+   "id": "q-example-1",
+   "title": "Questions: Example 1",
+   "blocks": [
+    {
+     "hint": "Answer in your jotter first. Then open the answer."
+    },
+    {
+     "title": "Try changing this",
+     "questions": [
+      {
+       "q": "Both delays become <code>delay(200)</code>. State whether it flashes faster or slower.",
+       "a": "Faster: 2.5 flashes a second"
+      },
+      {
+       "q": "The delays become <code>delay(100)</code> then <code>delay(900)</code>. Describe what the LED does.",
+       "a": "It gives a short blink once a second"
+      },
+      {
+       "q": "The LED moves to pin 5. State what else must change.",
+       "a": "All three 4s: the code must match the wire"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "example-2",
+   "title": "Example 2: traffic lights",
+   "blocks": [
+    {
+     "points": [
+      "The order is 1 red, 2 red and amber, 3 green, 4 amber."
+     ]
+    },
+    {
+     "figure": {
+      "svg": "n5e-b4b-l4-build-test-and-fix-ex2-flowchart"
+     }
+    },
+    {
+     "note": "<span style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.2rem 1.4rem\"><span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Pseudocode</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 14.5),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>main:    switch on 4\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>         pause 3000\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>         switch on 5\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>         pause 1000\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>         switch off 4\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>         switch off 5\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>         switch on 6\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>         pause 3000\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>         switch off 6\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">10 </span>         switch on 5\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">11 </span>         pause 1000\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">12 </span>         switch off 5\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">13 </span>         goto main</code></span><span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Arduino C++</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 16.3),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>void loop() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>  digitalWrite(4, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>  delay(3000);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>  digitalWrite(5, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>  delay(1000);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>  digitalWrite(4, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>  digitalWrite(5, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>  digitalWrite(6, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>  delay(3000);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">10 </span>  digitalWrite(6, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">11 </span>  digitalWrite(5, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">12 </span>  delay(1000);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">13 </span>  digitalWrite(5, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">14 </span>}</code></span></span>"
+    },
+    {
+     "sub": "The wires"
+    },
+    {
+     "figure": {
+      "svg": "n5e-b4b-l4-build-test-and-fix-ex2-circuit"
+     }
+    },
+    {
+     "note": "<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">In <code>setup()</code></b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 11.5),15.5px)\">pinMode(4, OUTPUT);\npinMode(5, OUTPUT);\npinMode(6, OUTPUT);</code></span>"
+    }
+   ]
+  },
+  {
+   "id": "build-2",
+   "title": "Build it: Example 2",
+   "blocks": [
+    {
+     "steps": [
+      "Build it in <a href=\"https://sites.google.com/view/nostrainsim\" target=\"_blank\" rel=\"noopener\">NoSyntaxSim<span class=\"visually-hidden\"> (external site, opens in a new tab)</span></a>. Put the code in Duino.app. Verify.",
+      "Upload, unplug, add amber and green."
+     ]
+    },
+    {
+     "figure": {
+      "img": "/assets/engineering-science/national-5/04b-programmable-control/figures/l4-we2.svg",
+      "w": 806,
+      "h": 609,
+      "alt": "Breadboard for Example 2. Pins 4, 5 and 6 each go to a 220 ohm resistor and an LED: red on pin 4, amber on pin 5, green on pin 6. Each LED joins the minus rail.",
+      "wide": true
+     }
+    },
+    {
+     "note": "SAFETY: USB power only. Unplug before you move a wire."
+    }
+   ]
+  },
+  {
+   "id": "q-example-2",
+   "title": "Questions: Example 2",
+   "blocks": [
+    {
+     "title": "Try changing this",
+     "questions": [
+      {
+       "q": "Green must stay on for 6 s, not 3 s. State the line to change, and how.",
+       "a": "Line 9: <code>delay(6000);</code>"
+      },
+      {
+       "q": "You add <code>// by</code> and your name. State whether it still runs, and why.",
+       "a": "Yes: the Uno ignores a <code>//</code> comment"
+      },
+      {
+       "q": "The 4 and 6 swap places in <code>setup()</code> only. Describe what changes.",
+       "a": "Nothing: all three pins are still outputs"
+      }
+     ]
+    },
+    {
+     "title": "Checkpoint",
+     "questions": [
+      {
+       "q": "Explain why each LED has a 220 Ω resistor.",
+       "a": "It limits the current to protect the LED"
+      },
+      {
+       "q": "A pin is not set in <code>setup()</code>. Describe what the LED does.",
+       "a": "It stays off, or only glows dimly"
+      },
+      {
+       "q": "Two LEDs come on together. State how the flowchart shows this.",
+       "a": "Two output boxes, one after the other"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ldr",
+   "title": "Example 3: the LDR on A0",
+   "blocks": [
+    {
+     "dual": [
+      {
+       "terms": [
+        [
+         "<code>analogRead(A0)</code>",
+         "A number from 0 to 1023."
+        ],
+        [
+         "Dark",
+         "LDR resistance up, A0 down."
+        ],
+        [
+         "<code>light &lt; 300</code>",
+         "Means it is dark."
+        ]
+       ]
+      }
+     ],
+     "fig": {
+      "svg": "n5e-b4b-l4-build-test-and-fix-ex3-circuit"
+     }
+    },
+    {
+     "dual": [
+      {
+       "note": "<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Pseudocode</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 22.4),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>main:    let light = A0\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>         if light &gt;= 300 then main\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>         let count = 0\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>label_1: switch on 4\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>         pause 500\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>         switch off 4\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>         pause 500\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>         let count = count + 1\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>         if count = 5 then main\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">10 </span>         goto label_1</code></span>"
+      },
+      {
+       "note": "<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Arduino C++</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 27.8),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>void setup() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>  pinMode(4, OUTPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>}\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>void loop() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>  while (analogRead(A0) &gt;= 300) { }\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>  for (int count = 0; count &lt; 5; count++) {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>    digitalWrite(4, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>    delay(500);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>    digitalWrite(4, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">10 </span>    delay(500);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">11 </span>  }\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">12 </span>}</code></span>"
+      }
+     ],
+     "fig": {
+      "svg": "n5e-b4b-l4-build-test-and-fix-ex3-flowchart"
+     }
+    }
+   ]
+  },
+  {
+   "id": "counting",
+   "title": "Counting from 0",
+   "blocks": [
+    {
+     "terms": [
+      [
+       "<code>count = 0</code>",
+       "Start at 0."
+      ],
+      [
+       "<code>count &lt; 5</code>",
+       "Go on while under 5."
+      ],
+      [
+       "<code>count++</code>",
+       "Add 1 each pass."
+      ]
+     ]
+    },
+    {
+     "table": {
+      "caption": "The value of count on each pass of the loop",
+      "head": [
+       "count",
+       "count &lt; 5?",
+       "flash"
+      ],
+      "rows": [
+       [
+        "0",
+        "yes",
+        "1"
+       ],
+       [
+        "1",
+        "yes",
+        "2"
+       ],
+       [
+        "2",
+        "yes",
+        "3"
+       ],
+       [
+        "3",
+        "yes",
+        "4"
+       ],
+       [
+        "4",
+        "yes",
+        "5"
+       ],
+       [
+        "5",
+        "no",
+        "stop"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "build-3",
+   "title": "Build it: Example 3",
+   "blocks": [
+    {
+     "points": [
+      "Collect an LDR, 2 × 10 kΩ resistors (brown, black, orange), a push button, a buzzer and 4 more jumper leads."
+     ]
+    },
+    {
+     "steps": [
+      "Build it in <a href=\"https://sites.google.com/view/nostrainsim\" target=\"_blank\" rel=\"noopener\">NoSyntaxSim<span class=\"visually-hidden\"> (external site, opens in a new tab)</span></a>. Put the code in Duino.app. Verify.",
+      "Upload, unplug, add the LDR."
+     ]
+    },
+    {
+     "figure": {
+      "img": "/assets/engineering-science/national-5/04b-programmable-control/figures/l4-we3.svg",
+      "w": 806,
+      "h": 609,
+      "alt": "Breadboard for Example 3. The LDR joins the 5 V rail to pin A0. A 10 kilohm resistor joins pin A0 to the minus rail. Pin 4 goes to a 220 ohm resistor and a red LED, as before.",
+      "wide": true
+     }
+    },
+    {
+     "note": "SAFETY: USB power only. Unplug before you move a wire."
+    }
+   ]
+  },
+  {
+   "id": "q-example-3",
+   "title": "Questions: Example 3",
+   "blocks": [
+    {
+     "title": "Try changing this",
+     "questions": [
+      {
+       "q": "300 becomes 600. State whether it is easier or harder to set off.",
+       "a": "Easier: it counts as dark sooner"
+      },
+      {
+       "q": "<code>count &lt; 5</code> becomes <code>count &lt; 10</code>. State how many flashes it gives.",
+       "a": "10 flashes"
+      },
+      {
+       "q": "<code>&gt;=</code> becomes <code>&lt;</code>. State when it flashes.",
+       "a": "In the light, not the dark"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "debugging",
+   "title": "Debugging: the method",
+   "blocks": [
+    {
+     "steps": [
+      "What should it do?",
+      "What does it do?",
+      "Which line?",
+      "Change one thing.",
+      "Test it again."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "q-faults",
+   "title": "Questions: find and fix",
+   "blocks": [
+    {
+     "title": "The faults to look for",
+     "questions": [
+      {
+       "q": "Verify says expected <code>';'</code>. State the fix.",
+       "a": "Add the <code>;</code> at the end of the line above"
+      },
+      {
+       "q": "A <code>{</code> has no <code>}</code>. State the fix.",
+       "a": "Add the <code>}</code>: count them, they must match"
+      },
+      {
+       "q": "Correct this line: <code>digitalwrite(4, high);</code>",
+       "a": "<code>digitalWrite(4, HIGH);</code> Capitals matter."
+      },
+      {
+       "q": "Correct this line: <code>if (digitalRead(2) = HIGH)</code>",
+       "a": "<code>if (digitalRead(2) == HIGH)</code> <code>==</code> compares."
+      },
+      {
+       "q": "<code>delay(1)</code> is meant to wait 1 s. Correct it.",
+       "a": "<code>delay(1000);</code> It counts in ms."
+      },
+      {
+       "q": "The LED never lights. State the line to check.",
+       "a": "<code>pinMode(4, OUTPUT);</code> in <code>setup()</code>"
+      }
+     ]
+    },
+    {
+     "title": "Debug builds",
+     "questions": [
+      {
+       "q": "It should flash pin 4: 1 s on, 1 s off. Find the two faults.<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 16.3),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>void setup() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>}\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>void loop() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>  digitalWrite(4, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>  delay(1);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>  digitalWrite(4, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>  delay(1000);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>}</code></span>",
+       "a": "Line 2: add <code>pinMode(4, OUTPUT);</code> to <code>setup()</code><br>Line 5: <code>delay(1000);</code> waits 1 s<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Fixed</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 16.3),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>void setup() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>  pinMode(4, OUTPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>}\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>void loop() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>  digitalWrite(4, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>  delay(1000);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>  digitalWrite(4, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>  delay(1000);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>}</code></span>"
+      },
+      {
+       "q": "It should buzz for 2 s when the button is pressed. Find the two faults.<span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 20.0),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>void setup() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>  pinMode(2, INPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>  pinMode(7, OUTPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>}\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>void loop() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>  if (digitalRead(2) = HIGH) {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>    digitalWrite(7, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>    delay(2000);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>    digitalWrite(7, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">10 </span>  }</code></span>",
+       "a": "Line 6: <code>== HIGH</code>, not <code>= HIGH</code>. <code>==</code> compares.<br>Line 11: add <code>}</code> to close <code>loop()</code><span style=\"display:block;container-type:inline-size;text-align:left;font-weight:400;margin-bottom:.6rem\"><b style=\"display:block;margin-bottom:.25rem\">Fixed</b><code style=\"display:block;overflow-x:auto;white-space:pre;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--np-rule);border-radius:6px;background:var(--surface-2);line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(10px,calc((100cqi - 1.7rem) / 20.6),15.5px)\"><span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 1 </span>void setup() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 2 </span>  pinMode(2, INPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 3 </span>  pinMode(7, OUTPUT);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 4 </span>}\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 5 </span>void loop() {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 6 </span>  if (digitalRead(2) == HIGH) {\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 7 </span>    digitalWrite(7, HIGH);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 8 </span>    delay(2000);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\"> 9 </span>    digitalWrite(7, LOW);\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">10 </span>  }\n<span aria-hidden=\"true\" style=\"opacity:.7;user-select:none\">11 </span>}</code></span>"
+      }
+     ]
+    },
+    {
+     "sub": "Wire it: debug build 2"
+    },
+    {
+     "figure": {
+      "img": "/assets/engineering-science/national-5/04b-programmable-control/figures/l4-debug2.svg",
+      "w": 806,
+      "h": 609,
+      "alt": "Breadboard for debug build 2. Pin 7 goes to a buzzer, and the buzzer joins the minus rail. A push button joins the 5 V rail to pin 2. A 10 kilohm resistor joins pin 2 to the minus rail.",
+      "wide": true
+     }
+    },
+    {
+     "note": "Type each into Duino.app. Verify, upload, wire it. Re-test after each fix."
+    },
+    {
+     "note": "SAFETY: USB power only. Unplug before you move a wire."
+    }
+   ]
+  },
+  {
+   "id": "exam",
+   "title": "The exam never asks for Arduino C++",
+   "blocks": [
+    {
+     "terms": [
+      [
+       "Not this",
+       "<code>digitalWrite(4, HIGH);</code><br><code>delay(1000);</code>"
+      ],
+      [
+       "Write this",
+       "pin 4 on<br>pause 1 s"
+      ],
+      [
+       "Include",
+       "A pin number and a unit."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "test",
+   "title": "Why engineers test",
+   "blocks": [
+    {
+     "dual": [
+      {
+       "terms": [
+        [
+         "Job 1",
+         "Red until the button is pressed."
+        ],
+        [
+         "Job 2",
+         "Green and beeper for 5 s."
+        ],
+        [
+         "Job 3",
+         "Back to red, beeper off."
+        ]
+       ]
+      }
+     ],
+     "fig": {
+      "svg": "n5e-b4b-l4-build-test-and-fix-crossing-flowchart"
+     }
+    }
+   ]
+  },
+  {
+   "id": "test-table",
+   "title": "Example: testing the crossing",
+   "blocks": [
+    {
+     "points": [
+      "<strong>Initial result</strong>: what did happen.",
+      "<strong>Planned amendment</strong>: the change.",
+      "In the first version, the last box was green off. Buzzer off was missing, so the beeper never stopped."
+     ]
+    },
+    {
+     "table": {
+      "caption": "A test table for the crossing",
+      "head": [
+       "",
+       "Press",
+       "Wait 5 s",
+       "Beeper"
+      ],
+      "rows": [
+       [
+        "Should happen",
+        "Red off, green on",
+        "Green off, red on",
+        "Stops after 5 s"
+       ],
+       [
+        "Initial result",
+        "Red off, green on",
+        "Green off, red on",
+        "Stays on"
+       ],
+       [
+        "Planned amendment",
+        "None",
+        "None",
+        "Add pin 7 off"
+       ],
+       [
+        "Re-test",
+        "",
+        "",
+        "Stops: pass"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "say-what-you-saw",
+   "title": "Say what you saw",
+   "blocks": [
+    {
+     "table": {
+      "caption": "Weak and strong test results",
+      "head": [
+       "Not this",
+       "Write this"
+      ],
+      "rows": [
+       [
+        "It did not work.",
+        "Beeper stayed on after 5 s."
+       ],
+       [
+        "Fixed it.",
+        "Add pin 7 off after pin 5 off."
+       ],
+       [
+        "Works now.",
+        "Re-test: beeper stops at 5 s."
+       ]
+      ]
+     }
+    },
+    {
+     "sub": "Final version: save it"
+    },
+    {
+     "points": [
+      "After the re-test, save the final version.",
+      "Give it a new name: crossing_FINAL.",
+      "It shows every amendment, all tests passed."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "justify",
+   "title": "Example: justify an improvement (2 marks)",
+   "blocks": [
+    {
+     "note": "Suggest one improvement. Justify it. (2)"
+    },
+    {
+     "terms": [
+      [
+       "Improvement (1 mark)",
+       "Make the beeper pulse on and off"
+      ],
+      [
+       "Justification (1 mark)",
+       "so blind pedestrians know when to cross."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "q-test",
+   "title": "Questions: test and justify",
+   "blocks": [
+    {
+     "title": "Your turn: justify it",
+     "questions": [
+      {
+       "q": "A pupil writes ‘Make it better.’ State the marks it gets, and why.",
+       "a": "0: no improvement and no reason"
+      },
+      {
+       "q": "A pupil writes ‘Add a timer.’ State the marks it gets, and why.",
+       "a": "1 at most: there is no justification"
+      },
+      {
+       "q": "The improvement is a longer green man. Justify it.",
+       "a": "So slower walkers have time to cross safely"
+      }
+     ]
+    },
+    {
+     "title": "Test it",
+     "questions": [
+      {
+       "q": "Write 3 tests for your traffic lights. Run them. Fill in every column of the test table."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "look-back",
+   "title": "Look back",
+   "blocks": [
+    {
+     "title": "Build it",
+     "questions": [
+      {
+       "q": "State what <code>setup()</code> sets each pin as.",
+       "a": "An input or an output"
+      },
+      {
+       "q": "State what the closing <code>}</code> of <code>loop()</code> does in the flowchart.",
+       "a": "It is the arrow back to the start"
+      },
+      {
+       "q": "State how long <code>delay(3000)</code> waits. (value and unit)",
+       "a": "3 s"
+      },
+      {
+       "q": "State what the pin in the code must match.",
+       "a": "The pin the wire is in"
+      },
+      {
+       "q": "The code passes Verify. State the next step.",
+       "a": "Upload it to the Uno"
+      }
+     ]
+    },
+    {
+     "title": "Sensors and faults",
+     "questions": [
+      {
+       "q": "State the range of numbers <code>analogRead(A0)</code> gives.",
+       "a": "0 to 1023"
+      },
+      {
+       "q": "A <code>for</code> loop has <code>count &lt; 3</code>. State how many times it runs.",
+       "a": "3 times"
+      },
+      {
+       "q": "Explain why you change one thing at a time.",
+       "a": "So you know which change fixed it"
+      },
+      {
+       "q": "State what happens to the reading on A0 in the dark.",
+       "a": "It goes down"
+      },
+      {
+       "q": "State which sign compares in an <code>if</code>: <code>=</code> or <code>==</code>.",
+       "a": "<code>==</code>"
+      },
+      {
+       "q": "State what every <code>{</code> needs.",
+       "a": "Its own <code>}</code>"
+      },
+      {
+       "q": "State how the flowchart shows a fixed loop.",
+       "a": "A decision such as x5?"
+      },
+      {
+       "q": "State what you never write in an exam answer.",
+       "a": "Arduino C++"
+      }
+     ]
+    },
+    {
+     "title": "Test, amend, re-test",
+     "questions": [
+      {
+       "q": "State how many tests a program needs.",
+       "a": "One for each job it does"
+      },
+      {
+       "q": "Explain why ‘It did not work’ is a weak result.",
+       "a": "It names no part and no result"
+      },
+      {
+       "q": "State what you must do after a change.",
+       "a": "Re-test it"
+      },
+      {
+       "q": "State the column that records what you saw.",
+       "a": "Initial result"
+      },
+      {
+       "q": "State how many things you change at once.",
+       "a": "One"
+      }
+     ]
+    },
+    {
+     "title": "Extension",
+     "questions": [
+      {
+       "q": "Amber is added to the crossing. State where its boxes go.",
+       "a": "Between green off and red on"
+      },
+      {
+       "q": "Describe how to make the beeper pulse.",
+       "a": "On, pause, off, pause, inside a fixed loop"
+      },
+      {
+       "q": "The button is never read. State the likely fault.",
+       "a": "The code’s pin is not the button’s pin"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "practice_label": "Fault finding and testing practice",
+ "practice_line": "Past-paper questions on fault finding and testing, with the marking instructions.",
+ "owner": "R Stewart - January 2027"
+}
