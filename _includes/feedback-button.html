@@ -1,6 +1,10 @@
 {%- comment -%}
   Report a problem / Request a feature, on every app-style page (tools, practice tests, sims).
   Pass the page's short name: {% include feedback-button.html about="Practise Testing" %}.
+  A tool whose own top row has a "How to use" button passes icon="<symbol id>": a flag and "Report a problem", in a new
+  tab so the work on screen stays (the Stripboard Planner's button). The page's sprite holds the symbol.
   The contact page reads ?about= and sends it with the message, so a report says which page.
 {%- endcomment -%}
-<a class="feedback-btn" href="/classes/contact.html?about={{ include.about | url_encode }}">Report a problem / Request a feature</a>
+{% if include.icon %}<a class="feedback-btn" href="/classes/contact.html?about={{ include.about | url_encode }}" target="_blank" rel="noopener" aria-label="Report a problem or request a feature (opens in a new tab)"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#{{ include.icon }}"/></svg>Report a problem</a>
+{%- else %}<a class="feedback-btn" href="/classes/contact.html?about={{ include.about | url_encode }}">Report a problem / Request a feature</a>
+{%- endif %}
