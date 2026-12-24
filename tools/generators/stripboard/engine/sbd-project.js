@@ -50,10 +50,48 @@
     for (var i = 0; i < table.length; i++) if (table[i][0].test(s)) return table[i][1];
     return s;
   }
-  /* The chip a DIL holds, as the engine's own tables name it: "7400", "555", "741". */
+  /* The chip a DIL holds, as the engine's own tables name it: "7400", "555", "741".  The real part is
+     printed with its family letters (SN74HC08N, 74LS00, NE555P, LM741CN), so those read as the same chip. */
   function chipOf(value) {
-    var m = /(74\d\d|555|741)/.exec(String(value || ""));
+    var s = String(value || ""), m = /74\s*[A-Z]{0,4}\s*(\d\d)(?!\d)/i.exec(s);
+    if (m) return "74" + m[1];
+    m = /(555|741)/.exec(s);
     return m ? m[1] : null;
+  }
+
+  /* The holes a round body hides although its legs are not in them.  The drawing's own radius, in mm, about a
+     centre given in holes from the first pin at rot 0.  Kept here, not in the engine's hole patterns, because the
+     one-board apps' approved answers use those patterns as they are. */
+  function coverOf(p) {
+    var words = String(p.type || "") + " " + String(p.value || "");
+    if (p.footprint === "ldr-4" && /12\s*mm|12528|NORP/i.test(words)) return { r: 6.45, dr: 0, dc: 1.5 };
+    if (p.footprint === "buzzer-2") return { r: 6.0, dr: 0, dc: 1.5 };
+    if (p.footprint === "npn-can") return { r: /BC10[789]|TO-?18/i.test(words) ? 2.92 : 4.69, dr: 1, dc: 0 };
+    return null;
+  }
+  function covered(p) {
+    var cv = coverOf(p), fp = SBD.FOOTPRINTS[p.footprint];
+    if (!cv || !fp) return [];
+    var o = SBD.cellsOf(fp, SBD.parseRef(p.at), p.rot || 0).pins[0].hole, f0 = fp.pins[0], out = [], R = (cv.r - 0.3) / 2.54;
+    var dr = cv.dr - f0.dr, dc = cv.dc - f0.dc, rot = p.rot || 0;
+    var t = rot === 90 ? [dc, -dr] : rot === 180 ? [-dr, -dc] : rot === 270 ? [-dc, dr] : [dr, dc], cr = o.r + t[0], cc = o.c + t[1];
+    for (var r = Math.ceil(cr - R); r <= cr + R; r++) for (var c = Math.ceil(cc - R); c <= cc + R; c++)
+      if (Math.pow(r - cr, 2) + Math.pow(c - cc, 2) <= R * R) out.push({ r: r, c: c });
+    return out;
+  }
+
+  /* The one-board engine's placement errors, in words for this app.  Its own words stay as they are for the
+     one-board apps.  Here a refusal never names a hole that is not on the board. */
+  function placeWords(e, rows, cols) {
+    var out = { code: e.code, msg: e.msg, refs: e.refs }, m;
+    if (e.code === "off-board") out.msg = e.refs[0] + " does not fit there. It would hang off the board.";
+    if (e.code === "link-in-cut" && (m = /the link (\S+)\u2013(\S+) lands/.exec(e.msg))) {
+      var off = [m[1], m[2]].some(function (x) { var h = SBD.parseRef(x); return h.r >= rows || h.c < 1 || h.c > cols; });
+      out.code = off ? "link-off-board" : e.code;
+      out.msg = "The link " + m[1] + "-" + m[2] + (off ? " would be off the board." : " ends in a hole where the track is cut.");
+    }
+    out.msg = out.msg.charAt(0).toUpperCase() + out.msg.slice(1);
+    return out;
   }
   var slug = function (s) { return String(s || "").trim().toLowerCase().replace(/\s+/g, "-"); };
 
@@ -127,6 +165,7 @@
     var proj = load(file);
     var parts = {}, pins = {}, errors = [];
     var joins = [];        // [a, b] node pairs true in both views
+    var toggles = [];      // on/off switches off the board
     var closedJoins = [];  // extra pairs true only with fuses in and supply switches ON
     var pinNode = function (id) { return "pin:" + id; };
 
@@ -146,7 +185,7 @@
                       placements: b.parts.map(function (p) { return { id: p.id, footprint: p.footprint, at: p.at, rot: p.rot }; }) };
       var top = SBD.topology(board, attempt);
       var B = { index: b.index, name: b.name, rows: b.rows, cols: b.cols, board: board,
-                attempt: attempt, top: top, errors: top.errors.slice() };
+                attempt: attempt, top: top, errors: top.errors.map(function (e) { return placeWords(e, b.rows, b.cols); }) };
       var copper = function (hole) {
         var node = top.nodeOf.get(SBD.hid(hole));
         return node === undefined ? null : "cu:" + b.index + ":" + top.dsu.find(node);
@@ -199,13 +238,23 @@
           }
           if (l.to) joins.push([pinNode(id), pinNode(l.to)]);
         });
-        // an off-board supply switch counts as ON when the checks look for +V (rule 9)
-        if (o.kind === "switch" && o.leads.length === 2)
-          closedJoins.push([pinNode(o.id + "." + o.leads[0].pin), pinNode(o.id + "." + o.leads[1].pin)]);
+        // an off-board supply switch counts as ON when the checks look for +V (rule 9): see isSupplySwitch
+        if (o.kind === "switch" && o.leads.length === 2) toggles.push({ id: o.id, a: o.id + "." + o.leads[0].pin, b: o.id + "." + o.leads[1].pin });
         if (o.kind === "fuse" && o.leads.length === 2)
           closedJoins.push([pinNode(o.id + "." + o.leads[0].pin), pinNode(o.id + "." + o.leads[1].pin)]);
       });
       B.leadAt = leadAt;
+      B.coverAt = new Map();
+      b.parts.forEach(function (p) {
+        covered(p).forEach(function (h) {
+          var k = SBD.hid(h), who = top.pinAt.get(k) || leadAt.get(k), lk = top.linkAt.get(k);
+          if (!B.coverAt.has(k)) B.coverAt.set(k, p.id);
+          if (top.bodyAt.has(k)) return;                      // the engine has already said so
+          if (who && who.split(".")[0] !== p.id)
+            B.errors.push({ code: "under-body", msg: who.split(".")[0] + " does not fit there. " + p.id + " covers hole " + SBD.ref(h) + ".", refs: [] });
+          else if (lk) B.errors.push({ code: "under-body", msg: "A link ends in hole " + SBD.ref(h) + ", under " + p.id + ".", refs: [] });
+        });
+      });
       B.errors.forEach(function (e) { e.board = b.index; errors.push(e); });
       return B;
     });
@@ -217,6 +266,30 @@
 
     var open = SBD.makeDSU(), closed = SBD.makeDSU();
     joins.forEach(function (j) { open.union(j[0], j[1]); closed.union(j[0], j[1]); });
+    /* A toggle switch in a supply lead counts as ON.  One that feeds a chip's input is a signal: it can be off, so
+       it joins nothing until it is pressed.  It is a signal when the net on one side holds a chip input and no chip
+       supply pin. */
+    var openPins = new Map();
+    Object.keys(pins).forEach(function (id) { var r = open.find(pinNode(id)); if (!openPins.has(r)) openPins.set(r, []); openPins.get(r).push(id); });
+    var CHIP_SUPPLY = { "555": ["1", "8"], "741": ["4", "7"] };
+    var feedsInput = function (lead) {
+      var on = (openPins.get(open.find(pinNode(lead))) || []).filter(function (id) { return parts[pins[id].comp].chip; });
+      return on.length > 0 && on.every(function (id) { return (CHIP_SUPPLY[parts[pins[id].comp].chip] || ["7", "14"]).indexOf(pins[id].pin) < 0; });
+    };
+    toggles.forEach(function (t) {
+      if (feedsInput(t.a) || feedsInput(t.b)) parts[t.id].signal = true;
+      else closedJoins.push([pinNode(t.a), pinNode(t.b)]);
+    });
+    /* With no battery or bench supply, the "+V supply lead" and "0 V supply lead" pads are the supply. */
+    var padRail = function (plus) {
+      return Object.keys(parts).filter(function (id) {
+        var p = parts[id], v = String(p.value || "");
+        return p.kind === "pad" && (plus ? /^\+/.test(v) && p.colour === "red" : /^0 V/.test(v) && p.colour === "black");
+      }).map(function (id) { return id + ".1"; });
+    };
+    var hasSupply = !!proj.supply.part && !!parts[proj.supply.part] || Object.keys(parts).some(function (id) { return parts[id].offBoard && parts[id].kind === "supply"; });
+    var padPlus = hasSupply ? [] : padRail(true), padMinus = hasSupply ? [] : padRail(false);
+    [padPlus, padMinus].forEach(function (list) { list.slice(1).forEach(function (id) { closedJoins.push([pinNode(list[0]), pinNode(id)]); }); });
     closedJoins.forEach(function (j) { closed.union(j[0], j[1]); });
     var closedOf = function (id) { return closed.find(pinNode(id)); };
 
@@ -237,8 +310,13 @@
       });
       if (supply.plus) supply.pos = closedOf(supply.plus);
       if (supply.minus) supply.neg = closedOf(supply.minus);
+    } else {
+      supply.pads = padPlus.concat(padMinus);
+      if (padPlus.length) { supply.plus = padPlus[0]; supply.pos = closedOf(padPlus[0]); }
+      if (padMinus.length) { supply.minus = padMinus[0]; supply.neg = closedOf(padMinus[0]); }
     }
     var isPos = function (id) { return supply.pos !== null && closedOf(id) === supply.pos; };
+    supply.switches = supply.switches.filter(function (id) { return !parts[id].signal; });
     var isNeg = function (id) { return supply.neg !== null && closedOf(id) === supply.neg; };
 
     /* -------------------------------------------------------------- nets */
@@ -278,7 +356,8 @@
     if (!shorted) {
       var source = posNets.filter(function (n) { return n.pins.indexOf(supply.plus) >= 0; })[0];
       var others = posNets.filter(function (n) { return n !== source; });
-      if (!others.length && source) { source.name = supply.label; source.kind = "pos"; }
+      if (!supplyPart) posNets.forEach(function (n) { n.kind = "pos"; n.name = supply.label; });
+      else if (!others.length && source) { source.name = supply.label; source.kind = "pos"; }
       else {
         others.sort(function (a, b) { return b.pins.length - a.pins.length; });
         others.forEach(function (n, i) {

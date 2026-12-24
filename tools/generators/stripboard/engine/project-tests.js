@@ -110,11 +110,17 @@
       var model = P.build(file);
       out = P.check(model);
       // a good board must also be one that could be built: no placement errors
-      if (!codes.length && model.errors.length) { ok = false; why = "placement: " + model.errors[0].msg; }
+      if (codes && !codes.length && model.errors.length) { ok = false; why = "placement: " + model.errors[0].msg; }
     } catch (e) { fail++; print("  FAIL  " + name + ": threw " + e.message); return; }
     got = out.messages.map(function (m) { return m.code; });
-    if (ok && got.join(" ") !== codes.join(" ")) { ok = false; why = "codes " + (got.join(" ") || "(none)") + ", wanted " + (codes.join(" ") || "(none)"); }
+    if (ok && codes && got.join(" ") !== codes.join(" ")) { ok = false; why = "codes " + (got.join(" ") || "(none)") + ", wanted " + (codes.join(" ") || "(none)"); }
+    if (!codes) {                  // codes null: some message must hold the words, whatever else is said
+      codes = got;
+      if (!out.messages.some(function (m) { return m.text.indexOf(words[0]) >= 0; })) { ok = false; why = "no message says \"" + words[0] + "\": " + out.messages.map(function (m) { return m.text; }).join(" / "); }
+      words = null;
+    }
     (words || []).forEach(function (w, i) {
+      if (w === null) return;
       if (ok && out.messages[i].text.indexOf(w) < 0) { ok = false; why = "message " + (i + 1) + " is \"" + out.messages[i].text + "\", wanted \"" + w + "\""; }
     });
     out.messages.forEach(function (m) {
@@ -207,9 +213,85 @@
     unlink(f, 3, "C19"); unlink(f, 3, "D18"); unlink(f, 2, "H9"); part(f, "C1").rot = 270;
   }), ["C3", "C9", "C21"]);
 
+  /* ------------------------------------ the December 2026 test report (docs/board-planner-test-report-2026-12.md) */
+  var res = function (id, at, b, v) { return { id: id, footprint: "res-" + b, at: at, rot: 90, value: v || "330 \u03a9" }; };
+  var L = function (a, b, colour) { return { a: a, b: b, colour: colour || "blue" }; };
+  var led = function (id, at, rot) { return { id: id, footprint: "led-2", at: at, rot: rot, value: "red" }; };
+
+  // W1: missing cuts are named, and never blamed on a good link
+  test("W1: no cuts under a chip", change(function (f) { board(f, 3).cuts = []; }), ["C12"], ["IC1 has no cuts under it. Each pin is joined to the pin opposite it. Cut tracks B to H"]);
+  test("W1: one cut missing", change(function (f) { board(f, 3).cuts = ["B11", "C11", "E11", "F11", "G11", "H11"]; }), ["C12"], ["IC1 needs a cut on track D"]);
+  test("W1: a missing cut that shorts the supply blames the chip, not a link", (function () { var f = timer(true); f.boards[0].cuts = []; return f; })(), ["C12"], ["IC2 has no cuts under it"]);
+  // W2: a part joined to itself
+  test("W2: resistor along one track", mini([{ id: "R1", footprint: "res-4", at: "C3", rot: 0, value: "330 \u03a9" }, led("LED1", "C8", 90)], [L("A2", "C2", "red"), L("D10", "H10", "black")]), ["C4", "C14"], ["LED1 has no resistor", "Both legs of R1 are on track C (board 1)"]);
+  test("W2: LED the wrong way round", mini([res("R1", "A4", 4), led("LED1", "D6", 270)], [L("D8", "D8")].slice(1).concat([L("E8", "H8", "black")])), ["C23"], ["LED1 is the wrong way round. Its cathode (\u2212) faces +5 V"]);
+  test("W2: LED the right way round", mini([res("R1", "A4", 4), led("LED1", "D6", 90)], [L("E8", "H8", "black")]), []);
+  // W3: a switch on the way limits nothing
+  var pushLed = function (r) {
+    return mini([{ id: "S1", footprint: "button-s4", at: "A3" }, led("LED1", "D8", 90)].concat(r ? [res("R1", "C6", 0)].slice(1).concat([res("R1", "E10", 4)]) : []), [L("C7", "D7")].concat(r ? [L("H11", "H12")].slice(1) : [L("E10", "H10", "black")]));
+  };
+  test("W3: LED behind a push button, no resistor", pushLed(false), ["C4"], ["LED1 has no resistor in series"]);
+  // W6
+  test("W6: gate output tied to 0 V", change(function (f) { board(f, 3).links.push(L("D3", "J3", "black")); }), ["C24"], ["IC1 pin 3 is an output, but it is joined straight to 0 V. This can damage the chip. Take out the link D3-J3."]);
+  test("W6: gate output tied to +5 V", change(function (f) { board(f, 3).links.push(L("A3", "D3", "red")); }), ["C24"], ["joined straight to +5 V"]);
+  // W7
+  test("W7: push button across the supply", mini([{ id: "S1", footprint: "button-s4", at: "A3" }], [L("C7", "H7", "black")]), ["C25"], ["Pressing S1 joins +5 V straight to 0 V"]);
+  // W8
+  test("W8: no supply", change(function (f) { board(f, 1).offBoard = []; ["P1", "P2", "P3", "P4"].forEach(function (id) { part(f, id).value = ""; }); f.wires = f.wires.slice(4); ["P5", "P6", "P8", "P9"].forEach(function (id) { part(f, id).value = ""; }); }), null, ["There is no supply. Add a battery"]);
+  // W9: supply lead pads are a supply
+  (function () {
+    var f = mini([res("R1", "A4", 4), led("LED1", "D6", 90), { id: "P1", footprint: "term-1", at: "A2", value: "+5 V", colour: "red" }, { id: "P2", footprint: "term-1", at: "H2", value: "0 V", colour: "black" }], [L("E8", "H8", "black")]);
+    f.boards[0].offBoard = [];
+    test("W9: +V and 0 V supply lead pads are a supply", f, []);
+  })();
+  // W10: the spare side of a slide switch is meant to be free
+  // W11: a spare gate held high is tied
+  test("W11: spare gate tied to +5 V", change(function (f) { unlink(f, 3, "C19"); unlink(f, 3, "D18"); board(f, 3).links.push(L("A19", "C19", "red"), L("C18", "D18", "red")); }), []);
+  // W12, W13
+  test("W12: 555 trigger open", (function () { var f = timer(true); drop(f.boards[0].parts, function (p) { return p.id === "R10"; }); return f; })(), ["C10", "C9"], ["IC2 pin 2 (trigger) is an input joined to nothing"]);
+  test("W13: 741 input open", mini([{ id: "IC1", footprint: "dip-8", at: "C5", value: "741" }, res("R1", "D2", 4, "10 k\u03a9")], [L("A9", "D9", "red"), L("F4", "H4", "black"), L("G3", "H3", "black")], ["C6", "D6", "E6", "F6"]), ["C10"], ["IC1 pin 3 is an input joined to nothing. The op-amp"]);
+  // W14: a toggle switch in a signal lead needs a pull-down; one in the supply lead does not
+  var toggle = function (held) {
+    return change(function (f) {
+      drop(board(f, 3).parts, function (p) { return p.id === "S1" || (!held && p.id === "R1"); });
+      board(f, 3).offBoard.push({ id: "SW1", kind: "switch", value: "toggle", leads: [{ pin: "1", colour: "red", at: "A5" }, { pin: "2", colour: "blue", at: "C4" }] });
+    });
+  };
+  test("W14: toggle switch with no pull-down", toggle(false), ["C10", "C10"], ["IC1 pin 1 is joined to a switch (SW1), but nothing pulls it down"]);
+  test("W14: toggle switch with a pull-down", toggle(true), []);
+  // W15: a button joined on one side only
+  test("W15: push button joined on one side", mini([{ id: "S1", footprint: "button-s4", at: "C4" }], [L("A8", "C8", "red")]), null, ["S1's"]);
+  test("W15: push button turned a quarter turn", mini([{ id: "S1", footprint: "button-s4", at: "C4", rot: 90 }], [L("A8", "C8", "red")]), null, ["S1 is turned the wrong way"]);
+  // W20: a resistor on the next board counts
+  test("W20: LED with its resistor on another board", change(function (f) {
+    drop(board(f, 2).parts, function (p) { return p.id === "R3"; }); board(f, 2).parts.push({ id: "P22", footprint: "term-1", at: "G4", value: "" });
+    board(f, 1).size.tracks = 8; board(f, 1).parts.push(res("R3", "A8", 5), { id: "P23", footprint: "term-1", at: "E10", value: "" });
+    f.wires.push({ n: 6, from: "P23.1", to: "P22.1", colour: "blue" });
+  }), []);
+  // W17: the family letters on a chip
+  ["74HC08", "SN74HC08N", "74LS08", "7408N"].forEach(function (v) { test("W17: " + v, change(function (f) { part(f, "IC1").value = v; }), []); });
+  test("W17: an unknown chip is said so", change(function (f) { part(f, "IC1").value = "4011"; }), null, ["The planner does not know the chip \"4011\""]);
+  // W19: the wire that makes the short, not a good one that feeds a board
+  test("W19: a new wire across the rails is the one named", change(function (f) { board(f, 1).parts.push({ id: "P20", footprint: "term-1", at: "A9", value: "" }); board(f, 2).parts.push({ id: "P21", footprint: "term-1", at: "I3", value: "" }); f.wires.push({ n: 6, from: "P20.1", to: "P21.1", colour: "blue" }); }), ["C1"], ["through wire 6"]);
+  // W21
+  test("W21: supply leads swapped", change(function (f) { var o = board(f, 1).offBoard[0].leads; o[0].at = "C2"; o[1].at = "A2"; }), null, ["Check the supply leads: + and 0 V look swapped"]);
+  // links
+  test("links: diagonal", change(function (f) { board(f, 1).links.push(L("B9", "D11")); }), null, ["The link B9-D11 (board 1) runs at an angle"]);
+  test("links: both ends on one track", change(function (f) { board(f, 1).links.push(L("A6", "A8", "red")); }), ["C30"], ["The link A6-A8 (board 1) has both ends on the same track"]);
+  test("C3: a stray cut in the 0 V track", change(function (f) { board(f, 3).cuts.push("J5"); }), ["C33"], ["The cut at J5 (board 3) breaks the 0 V track"]);
+
+  /* What the planner says when a link is drawn */
+  (function () {
+    var m = P.build(base()), ok = function (name, got, want) { if (want ? got.indexOf(want) >= 0 : got === "") pass++; else { fail++; print("  FAIL  " + name + ": " + got); } };
+    ok("link: at an angle", P.linkProblem(m, 1, "B9", "D11"), "at an angle");
+    ok("link: under a chip", P.linkProblem(m, 3, "A11", "J11"), "under IC1");
+    ok("link: over a link", P.linkProblem(m, 1, "A7", "D7"), "on top of the link B7-C7");
+    ok("link: straight and clear", P.linkProblem(m, 1, "A9", "D9"), "");
+  })();
+
   /* The table holds every word: no check writes its own. */
   (function () {
-    var W = P.CHECK_WORDS, codes = Object.keys(P.CHECK_LEVELS), missing = codes.filter(function (c) { return !W[c]; });
+    var W = P.CHECK_WORDS, codes = Object.keys(P.CHECK_LEVELS), missing = codes.filter(function (c) { return !W[c] && c !== "C17"; });   // C17 passes on the engine's own placement words
     if (missing.length) { fail++; print("  FAIL  wording table: no words for " + missing.join(", ")); } else pass++;
   })();
 
