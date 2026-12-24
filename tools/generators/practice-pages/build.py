@@ -904,6 +904,12 @@ def tool_data(key, cfg, specs):
                 items[i]["skills"].append(x["id"])
             else:
                 errs.append(f'tool/{key}.json: skill "{x["id"]}" lists {i}, which is not in the tool')
+        # and leave out ones a page or code gives it that do not ask for that skill ("not")
+        for i in x.get("not", []):
+            if i in items and x["id"] in items[i]["skills"]:
+                items[i]["skills"] = [y for y in items[i]["skills"] if y != x["id"]]
+            else:
+                errs.append(f'tool/{key}.json: skill "{x["id"]}" leaves out {i}, which does not have it')
     for e in items.values():
         if e["ka"] and e["ka"] not in place:
             errs.append(f'{e["id"]}: key area "{e["ka"]}" has no key-area page in {key}')
