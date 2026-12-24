@@ -172,6 +172,9 @@ def empty(pdf, page_url, found, slides):
         top, foot, side = head_foot(slides[a["slide"] - 1])
         px = p.get_pixmap(dpi=20).pixel(1, 1)
         p.add_redact_annot(fitz.Rect(0, top + 1, p.rect.width, foot))
+        t = next((box(x) for x in slides[a["slide"] - 1].shapes if x.name == "CHROME title"), None)
+        if t and t[2] < 330:  # a tall narrow title: the content starts beside it, not below
+            p.add_redact_annot(fitz.Rect(t[0] + t[2] + 2, 0, p.rect.width, top + 2))
         for x, y, w, h in side:
             p.add_redact_annot(fitz.Rect(x - 1, y - 1, x + w + 1, y + h + 1))
         p.apply_redactions(images=1, graphics=2, text=0)
@@ -218,7 +221,11 @@ def main():
             a["img"] = f'{course["figures"]}{deck["deck"]}-s{a["slide"]}.png'
             given = deck["alt"].get(str(a["slide"]))
             if a["kind"] == "mi":
-                a["alt"] = f'Marking instructions, {re.sub(r"^Marking(:| —) *", "", a["title"])}. {given}' if given else sys.exit(f'{deck["deck"]} slide {a["slide"]}: write its description')
+                if not given:
+                    sys.exit(f'{deck["deck"]} slide {a["slide"]}: write its description')
+                q = re.sub(r"^(Marking|How it.s marked)( Instructions)?(:| —) *", "", a["title"])
+                lead = "" if given.startswith(("Marking", "A real")) else f"Marking instructions, {q}. "
+                a["alt"] = lead + given
             elif given:
                 a["alt"] = given
             a["w"], a["h"] = save_crop(old[a["slide"] - 1], a.pop("crop"), ROOT + a["img"])
