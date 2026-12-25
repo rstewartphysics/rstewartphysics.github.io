@@ -1,17 +1,17 @@
 {%- comment -%}
-N5 Engineering hub: ten key areas in three topics (pare-back, 22 Dec 2026). Each row: Questions, Slides, ESS course notes.
+N5 Engineering hub: ten key areas in three topics (pare-back, 22 Dec 2026). Each row: Questions, Lessons, ESS course notes.
 Data: _data/eng/hub.yml `n5`; the ESS links come from _data/external/n5-engsci.yml by area. Usage: {% include eng-area-rows.html %}
 {%- endcomment -%}
 {%- for tp in site.data.eng.hub.n5 %}
 <h3 class="topic-name" id="{{ tp.id }}">{{ tp.topic }}</h3>
 <div class="ruled is-areas">
-  <div class="ruled-row ruled-head" aria-hidden="true"><span>Key area</span><span class="rc-c">Questions</span><span class="rc-c">Slides</span><span class="rc-c">Notes on ESS<span class="ext-mark">↗</span></span><span></span></div>
+  <div class="ruled-row ruled-head" aria-hidden="true"><span>Key area</span><span class="rc-c">Questions</span><span class="rc-c">Lessons</span><span class="rc-c">Notes on ESS<span class="ext-mark">↗</span></span><span></span></div>
 {%- for a in tp.areas %}
   {%- assign notes = site.data.external["n5-engsci"].rows | where: "source", "ess" | where: "area", a.area | reverse %}
   <div class="ruled-row theme-eng-{{ a.theme }}" id="{{ a.id }}" role="group" aria-labelledby="{{ a.id }}-name">
     <h4 class="rc-unit" id="{{ a.id }}-name"><span class="ut-chip"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#{{ a.icon }}"/></svg></span><span>{{ a.title }}</span></h4>
     <div class="rc-cell rc-q">{% for q in a.q %}<a class="rc-link is-practice" href="{{ q.href }}" aria-label="{% if q.name == "" %}{{ a.title }}: questions{% else %}{{ q.t }} {{ q.name }}: questions{% endif %}">{{ q.t }}</a>{% endfor %}</div>
-    <div class="rc-cell rc-s"><a class="rc-link" href="/classes/n5-engineering/slides.html#{{ a.slides }}" aria-label="{{ a.title }}: slides">Slides</a></div>
+    <div class="rc-cell rc-s"><a class="rc-link" href="/classes/n5-engineering/slides.html#{{ a.slides }}" aria-label="{{ a.title }}: lessons">Lessons</a></div>
     <div class="rc-cell rc-n">{% for n in notes %}{% assign nm = n.title | remove: ": course notes" %}<a class="rc-link" href="{{ n.url }}" target="_blank" rel="noopener" aria-label="{{ nm }} course notes on Engineering Science Scotland, an external site. Opens in a new tab">{% if notes.size > 1 %}{{ nm | split: " " | first }}{% else %}Notes{% endif %}<span class="ext-mark" aria-hidden="true">↗</span></a>{% endfor %}</div>
     <p class="rc-count" data-prog-count="{{ a.badges | join: ' ' }}"></p>
   </div>

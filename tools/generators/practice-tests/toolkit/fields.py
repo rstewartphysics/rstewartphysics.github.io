@@ -322,7 +322,8 @@ def linac(supply="alternating supply", tubes=4, r_label="R", s_label="S",
     parts.append(_text(24, y - 30, beam, size=12, anchor="start", weight=700))
 
     # the two accelerating gaps that the question refers to
-    for lab, gx in ((r_label, boxes[0][1] - 6.0), (s_label, boxes[1][0] + 6.0)):
+    marks = ((r_label, boxes[0][1] - 6.0), (s_label, boxes[1][0] + 6.0)) if s_label else ((r_label, (boxes[0][1] + boxes[1][0]) / 2.0),)
+    for lab, gx in marks:
         parts.append(_text(gx, y - 12, lab, size=14, weight=800))
         parts.append(_line(gx, y - 8, gx, y + 2, 1.2))
 
@@ -362,7 +363,7 @@ def cyclotron(supply="alternating supply", pd_label="", r_label="R", s_label="S"
               label=""):
     """Two hollow D-shaped electrodes seen from above, with the gap the
     particle is accelerated across."""
-    W, H = 340.0, 224.0
+    W, H = 340.0, 256.0
     cx, cy, r = 170.0, 96.0, 76.0
     g = 7.0
     parts = []

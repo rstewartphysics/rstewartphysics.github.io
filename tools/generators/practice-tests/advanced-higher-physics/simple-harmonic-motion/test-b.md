@@ -139,8 +139,9 @@ mi: <var>E</var><sub>k</sub> = ½<var>mω</var><sup>2</sup>(<var>A</var><sup>2</
 ask: Calculate the maximum acceleration of the child during the motion.
 relationship: accel
 answer: c2_amax
+sign: either
 unit: m s⁻²
-mi: <var>a</var> = −<var>ω</var><sup>2</sup><var>y</var>, and the acceleration is greatest in magnitude at <var>y</var> = <var>A</var> **(1)**<br><var>a</var> = {c2_omega}<sup>2</sup> × {c2_amp} = <strong>{c2_amax_disp} m s⁻²</strong> **(1)**<br>The question asks for the size, so give {c2_amax_disp} m s⁻²; the minus sign only gives the direction. (In the exam −{c2_amax_disp} m s⁻² is also accepted, but this page marks the size.)
+mi: <var>a</var> = −<var>ω</var><sup>2</sup><var>y</var>, and the acceleration is greatest in magnitude at <var>y</var> = <var>A</var> **(1)**<br><var>a</var> = {c2_omega}<sup>2</sup> × {c2_amp} = <strong>{c2_amax_disp} m s⁻²</strong> **(1)**<br>−{c2_amax_disp} m s⁻² is also accepted. The minus sign gives the direction.
 @end
 @part c | 1 | explain | self 1
 ask: Take upwards as positive. The child is at the top of the bounce, at maximum positive displacement, at time <var>t</var> = 0. Which graph shows how the acceleration of the child varies with time over the first full oscillation?

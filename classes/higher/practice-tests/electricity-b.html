@@ -86,6 +86,7 @@ main.page-wrap { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 .sec-head h2 { margin: 0; font-size: 1.05rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
 .sec-head .sec-marks { font-weight: 900; font-size: .95rem; opacity: .95; }
 .sec-head p { margin: 0; flex: 1 1 100%; font-size: .84rem; font-weight: 800; opacity: .95; }
+.ui main .sec-head :is(.sec-marks, p) { color: var(--text); opacity: 1; }
 
 .q { display: grid; grid-template-columns: 46px 1fr; border-top: 1px solid var(--border-soft);
   background: var(--card); }
@@ -180,6 +181,7 @@ blockquote { margin: .6rem 0; padding: .55rem .8rem; border-left: 4px solid var(
 
 /* ---- the sticky bar: answering, marking one step at a time, the result ---- */
 .paper [hidden] { display: none !important; }
+.subnav-wrap { position: static !important; }  /* the test bar takes the top of the screen */
 .pt-bar { position: sticky; top: 0; z-index: 40; margin: 0 auto .9rem;
   background: var(--card); border: 1px solid var(--border-accent); border-top: 0;
   border-radius: 0 0 14px 14px; box-shadow: var(--shadow-soft); padding: .55rem 64px .6rem; }
@@ -1509,7 +1511,8 @@ L 240.048 7.2
     if (n === null) { return { ok: false, why: "no answer given" }; }
     /* the value is judged before the figures, so a wrong number is never
        handed back a significant-figure reason it can be "corrected" against */
-    if (!close(a.v, roundSig(b.v, n))) {
+    /* spare figures may differ in the last place, because the pupil carried a rounded value from an earlier part */
+    if (!close(a.v, roundSig(b.v, n)) && !((n > sf || tol) && Math.abs(a.v - b.v) <= Math.abs(b.v) * (tol || 0.01) + 1e-12)) {
       return { ok: false, why: "not the expected value" };
     }
     if (n < lo || n > hi) {
@@ -1518,7 +1521,8 @@ L 240.048 7.2
     }
     var t = normNum(rawText).replace(/\+/g, "");
     var i = normNum(idealStr || "").replace(/\+/g, "");
-    if (n !== sf && t !== i) { return { ok: true, sfWarn: sf }; }
+    var zeros = n < sf && /^\d+0$/.test(t) && t.length >= sf && close(a.v, roundSig(b.v, sf));   /* 500 can be 5·0 × 10² */
+    if (n !== sf && t !== i && !zeros) { return { ok: true, sfWarn: sf }; }
     return { ok: true };
   }
   /* ---------- mark scheme rendering ---------- */
@@ -1600,7 +1604,7 @@ L 240.048 7.2
       if (p.num) {
         var inp = document.getElementById(pid + "-num");
         var unitSel = $('.ans-unit[data-part="' + pid + '"]');
-        var res = inp ? markNumber(inp.value, unitSel ? unitSel.value : "",
+        var res = inp ? markNumber(p.any ? inp.value.replace(/^\s*[-−–]\s*/, "") : inp.value, unitSel ? unitSel.value : "",
                                    p.num[0], p.num[1], p.sf, p.sfstr, p.tol)
                       : { ok: false, why: "no answer given" };
         if (res.ok) { got += 1; }
