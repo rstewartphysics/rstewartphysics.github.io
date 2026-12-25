@@ -251,16 +251,16 @@ function relayMech(on) {
 }
 
 // Unit 4: an oscilloscope screen, 10 x 8 divisions of 20 px. cyc = divisions for one wave, peak = divisions to the peak.
-function scope({ cyc = 4, peak = 2, square = false, label = "", w0 = 0 }) {
+function scope({ cyc = 4, peak = 2, square = false, mark = cyc / 2, label = "", w0 = 0 }) {
   const X0 = 14 + w0, Y0 = 10, D = 20, W = 10 * D, H = 8 * D, mid = Y0 + H / 2;
   let s = `<rect class="sbd-part" fill="none" x="${X0}" y="${Y0}" width="${W}" height="${H}"/>`;
   for (let i = 1; i < 10; i++) s += `<line class="sbd-wire" stroke-width=".7" opacity=".35" x1="${X0 + i * D}" y1="${Y0}" x2="${X0 + i * D}" y2="${Y0 + H}"/>`;
   for (let j = 1; j < 8; j++) s += `<line class="sbd-wire" stroke-width="${j === 4 ? 1.2 : .7}" opacity="${j === 4 ? .6 : .35}" x1="${X0}" y1="${Y0 + j * D}" x2="${X0 + W}" y2="${Y0 + j * D}"/>`;
   let d = "";
   if (square) {
-    const half = cyc * D / 2; let x = X0, hi = true;
+    let x = X0, hi = true;
     d = `M ${X0} ${mid - peak * D}`;
-    while (x < X0 + W - 0.01) { const nx = Math.min(x + half, X0 + W); const y = hi ? mid - peak * D : mid + peak * D;
+    while (x < X0 + W - 0.01) { const nx = Math.min(x + (hi ? mark : cyc - mark) * D, X0 + W); const y = hi ? mid - peak * D : mid + peak * D;
       d += ` L ${nx} ${y}`; if (nx < X0 + W) d += ` L ${nx} ${hi ? mid + peak * D : mid - peak * D}`; hi = !hi; x = nx; }
   } else {
     for (let x = 0; x <= W; x += 2) { const y = mid - peak * D * Math.sin(2 * Math.PI * x / (cyc * D)); d += (d ? " L " : "M ") + (X0 + x) + " " + y.toFixed(1); }
@@ -668,7 +668,7 @@ const FIGS = {
   "as-ex2":    astable({ leds: 1, r1: "1 kΩ", r2: "?", c: "47 µF", note: "T_s = 0.33 s" }),
   "as-wedo":   astable({ leds: 1, r1: "4.7 kΩ", r2: "47 kΩ", c: "10 µF", note: "f = ?" }),
   "as-pf":     astable({ leds: 1, r1: "", r2: "", c: "" }),
-  "ast-sq":    scopeFig({ cyc: 4, peak: 2.5, square: true }),
+  "ast-sq":    scopeFig({ cyc: 5, mark: 3, peak: 2.5, square: true, label: "0.1 s for each square across" }),
   // unit 5: 555-bistable.html
   "bs-circ":   bistable()
 };
@@ -677,6 +677,19 @@ const FIGS = {
 /* The symbol tables: each approved symbol as it stands (copied from the papers, teacher approved
    17 Dec 2026), at the one circuit scale, in a box of its own size. */
 const sbox = nm => C.symbolBox(nm);
+// The zig-zag has no box to hide the wire behind it, so the lead stops at each end: a line through it is a short.
+function zbox(nm) {
+  const b = C.symbolBox(nm);
+  const zig = [...b.body.matchAll(/ d="(M[^"]+)"/g)].map(m => m[1]).find(d => (d.match(/L/g) || []).length >= 10);
+  const xs = zig.match(/[ML]([\d.]+)/g).map(v => +v.slice(1)), x1 = Math.min(...xs), x2 = Math.max(...xs);
+  let seen = false;
+  const body = b.body.replace(/<path class="sbd-wire" d="M([\d.]+) ([\d.]+) L([\d.]+) \2"\/>/g, (m, a, y, z) => {
+    if (seen) return "";
+    seen = true;
+    return `<path class="sbd-wire" d="M${a} ${y} L${x1} ${y} M${x2} ${y} L${z} ${y}"/>`;
+  });
+  return { w: b.w, h: b.h, body };
+}
 const meterBox = letter => { const b = C.symbolBox("vm"); return { w: b.w, h: b.h, body: b.body.replace(">V</text>", `>${letter}</text>`) }; };
 // a transistor with its terminal letters beside the lead ends
 function lettered(nm, L) {
@@ -704,23 +717,24 @@ const SYM = {
   // the symbols page (5a): every approved symbol, ANSI drawings included
   cell: sbox("cell"), battery: sbox("battery"), dcsup: sbox("dcsup"), rail0: sbox("rail0"), earth: sbox("earth"),
   spk: sbox("spk"), fuse: sbox("fuse"), junc: sbox("junc"), cross: sbox("cross"), plug: sbox("plug"), term: sbox("term"),
-  "a-res": sbox("a-res"), "a-vres": sbox("a-vres"), "a-ldr": sbox("a-ldr"), "a-ther": sbox("a-ther"),
+  "a-res": zbox("a-res"), "a-vres": zbox("a-vres"), "a-ldr": zbox("a-ldr"), "a-ther": zbox("a-ther"),
   "a-ecap": sbox("a-ecap"), "a-fuse": sbox("a-fuse")
 };
+// Two- and three-leg parts are turned across the tracks: with every leg in one track the part is shorted.
 const FP = {
-  res:  { footprint: "res-4" },
-  vres: { footprint: "pot-3" },
-  ldr:  { footprint: "ldr-3" },
-  ther: { footprint: "ther-3" },
-  led:  { footprint: "led-2" },
+  res:  { footprint: "res-4", rot: 90 },
+  vres: { footprint: "pot-3", rot: 90 },
+  ldr:  { footprint: "ldr-3", rot: 90 },
+  ther: { footprint: "ther-3", rot: 90 },
+  led:  { footprint: "led-2", rot: 90 },
   npn:  { footprint: "npn-can" },
-  fet:  { footprint: "mosfet-92" },
-  buzz: { footprint: "buzzer-2" },
-  diode: { footprint: "diode-4" },
-  cap:  { footprint: "cap-2" },
-  ecap: { footprint: "ecap-2" },
+  fet:  { footprint: "mosfet-92", rot: 90 },
+  buzz: { footprint: "buzzer-2", rot: 90 },
+  diode: { footprint: "diode-4", rot: 90 },
+  cap:  { footprint: "cap-2", rot: 90 },
+  ecap: { footprint: "ecap-2", rot: 90 },
   ic8:  { footprint: "dip-8", id: " " },
-  spdt: { footprint: "spdt-3" },
+  spdt: { footprint: "spdt-3", rot: 90 },
   push: { footprint: "button-4" }
 };
 
@@ -742,11 +756,12 @@ for (const [id, f] of Object.entries(FIGS)) put(`_includes/elec-figs/${id}.svg`,
 for (const [id, f] of Object.entries(SYM))
   put(`_includes/elec-figs/sym-${id}.svg`, svg(f, "esym-svg").replace("<svg ", `<svg style="--w:${f.w}" `));
 for (const [id, o] of Object.entries(FP)) {
-  const s = R.renderPart(o.id ? { footprint: o.footprint, board: "34-0410", id: o.id } : { footprint: o.footprint, board: "34-0410" });
+  const s = R.renderPart(Object.assign({ board: "34-0410" }, o));
   if (!s) { bad++; console.error(`FAIL footprint ${o.footprint}`); continue; }
   put(`_includes/elec-figs/fp-${id}.svg`,
       s.replace(/<title>[^<]*<\/title>/, "").replace(/ role="img"/, ' aria-hidden="true" focusable="false" class="efp-svg"')
-       .replace(/ width="\d+(\.\d+)?" height="\d+(\.\d+)?"/, "") + "\n");
+       .replace(/ width="\d+(\.\d+)?" height="\d+(\.\d+)?"/, "")
+       .replace(/<svg ([^>]*viewBox="\S+ \S+ (\S+) )/, (m, a, w) => `<svg style="--w:${w}" ${a}`) + "\n");
 }
 put("assets/css/sbd-figs.css",
     "/* Generated by tools/generators/elec-pairs/figures.mjs from the stripboard engine's styles. Do not edit. */\n" +
