@@ -45,7 +45,7 @@ await page.evaluate(() => localStorage.setItem('el-sbd-learn-v1', '{"v":1,"task"
 await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForSelector('body[data-ready]'); await page.click('#lrn-convert'); await page.selectOption('#lrn-q', 'and-gate-led');
 const blue = await page.evaluate(() => { const e = LEARN.list.find(x => x.id === 'and-gate-led'), w = SBD.learn.project(e.q, e.y), was = w.boards[0].links.filter(l => /red|black/.test(l.colour)).length; w.boards[0].links.forEach(l => { l.colour = 'blue'; }); PL.setProject(w); return was; });
 await page.click('#checkbtn'); is('blue links: the first check counts them', await k.info(), new RegExp(`The connections are right. ${blue} link wires are the wrong colour`)); is('and names none', /Links? \d/.test(await k.info()), false);
-await page.click('#checkbtn'); is('blue links: the second check lists them all', ((await k.info()).match(/Links? [\d, and]+ (?:is|are) on (?:0|\+5)/g) || []).join().match(/\d+(?= |,)/g).length >= blue, true); is('and marks each one', await page.evaluate(() => PL.state.marks.length), blue);
+await page.click('#checkbtn'); is('blue links: the second check lists them all', ((await k.info()).match(/Links? [\d, and]+ (?:is|are) on (?:0|\+5)/g) || []).join().match(/\d+(?= |,)/g).length >= blue, true); is('no ring hides a link number', await page.evaluate(() => (PL.state.marks || []).length), 0);
 
 // a browser that cannot save says so; two tabs keep each other's work
 { const c = await browser.newContext({ viewport: { width: 1180, height: 760 } }); await c.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; });

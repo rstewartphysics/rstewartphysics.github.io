@@ -66,6 +66,11 @@ await page.keyboard.press('Control+z');
 await page.click('#info [data-a=example]'); await page.waitForFunction(() => PL.state.proj.boards.length === 4);
 is('the example opens', await ev(() => PL.state.model.errors.length + ' ' + SBD.project.check(PL.state.model).messages.length), '0 0');
 await page.click('#undobtn'); is('undo goes back to the board before', await ev(() => PL.state.proj.boards.length), 1);
+// iPad landscape, an LED picked, both side panels open: the message is readable beside the bar
+await page.setViewportSize({ width: 1180, height: 760 }); await ev(() => PL.setProject({ ...PL.state.proj, title: 'x', wires: [], looms: [], boards: [{ name: 'Board 1', size: { tracks: 9, holes: 25 }, parts: [], links: [], cuts: [], offBoard: [], testpoints: [] }] }));
+await ev(() => PL.place('LED')); await click('C5'); await page.click('#checkbtn'); await ev(() => { PL.state.sel = { t: 'part', id: 'LED1' }; PL.render(true); });
+is('the message has room beside the bar', await ev(() => { const h = document.querySelector('#hint .say'), b = document.getElementById('actbar'); return !b.hidden && h.getBoundingClientRect().width > 110; }), true);
+is('every button in the bar has a name and is 44 px', await ev(() => [...document.querySelectorAll('#actbar button')].every(x => (x.textContent.trim() || x.getAttribute('aria-label')) && x.getBoundingClientRect().width >= 43.5)), true);
 is('no console errors', JSON.stringify(log), '[]');
 console.log(bad ? `${bad} of ${n} FAILED` : `ok  ${n} editing checks`);
 await browser.close(); process.exit(bad ? 1 : 0);

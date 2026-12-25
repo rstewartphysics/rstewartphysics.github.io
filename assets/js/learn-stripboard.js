@@ -180,15 +180,13 @@
     tint.forEach(function (x) { var n = m.netAt(1, x.link.a), id = n && n.pins[0]; by[id && m.isNeg(id) ? "black" : id && m.isPos(id) ? "red" : "other"].push(x.link.n); });
     var list = function (a) { return a.length < 2 ? a.join() : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }, say = function (a, end) { return a.length ? [(a.length === 1 ? "Link " : "Links ") + list(a.sort(function (p, q) { return p - q; })) + (a.length === 1 ? " is " : " are ") + end] : []; };
     return { key: "colours", hint: "The connections are right. " + tint.length + " link wires are the wrong colour. Red is for +5 V and black is for 0 V.",
-      text: say(by.black, "on 0\u00a0V. Make " + (by.black.length === 1 ? "it" : "them") + " black.").concat(say(by.red, "on +5\u00a0V. Make " + (by.red.length === 1 ? "it" : "them") + " red."), say(by.other, "not on +5 V or 0 V. Choose a colour that is not red or black."), "Pick a link, then pick Colour.").join(" "),
-      holes: tint.map(function (x) { return x.link.a; }) };
+      text: say(by.black, "on 0\u00a0V. Make " + (by.black.length === 1 ? "it" : "them") + " black.").concat(say(by.red, "on +5\u00a0V. Make " + (by.red.length === 1 ? "it" : "them") + " red."), say(by.other, "not on +5 V or 0 V. Choose a colour that is not red or black."), "Pick a link, then pick Colour.").join(" ") };
   }
   function point(p) {
     var s = PL.state, b = s.proj.boards[0], x = p.at, li = -1;
     s.sel = null; s.marks = null;
     if (p.tp) { s.sel = { t: "tp", id: p.tp }; return; }
-    if (p.holes) s.marks = p.holes;
-    else if (p.pair) s.marks = p.pair.map(function (id) { return s.model.pins[id].ref; });
+    if (p.pair) s.marks = p.pair.map(function (id) { return s.model.pins[id].ref; });
     else if (x) {
       if (x.link) b.links.forEach(function (l, i) { if (l.a === x.link.a && l.b === x.link.b) li = i; });
       s.sel = x.part && b.parts.some(function (q) { return q.id === x.part; }) ? { t: "part", id: x.part } : x.part && b.offBoard.some(function (q) { return q.id === x.part; }) ? { t: "off", id: x.part } :
@@ -208,7 +206,7 @@
     }
     PL.seeInfo(); PL.render(false);
     var small = window.innerWidth < 1100;
-    PL.say(res.ok ? RIGHT[task] : small ? (res.shown ? res.text : res.hint) : res.key === "left" ? (pts ? "Finish the test points, then check again." : "Place the rest, then check again.") : res.shown ? "It is marked on the board." : "One thing to fix. Read the hint in Checks.", true);
+    PL.say(res.ok ? RIGHT[task] : small ? (res.shown ? res.text : res.hint) : res.key === "left" ? (pts ? "Finish the test points, then check again." : "Place the rest, then check again.") : res.shown ? res.key === "colours" ? "The numbers are on the links." : "It is marked on the board." : "One thing to fix. Read the hint in Checks.", true);
     if (small && !res.ok) PL.fold("info", false, true);      // on a small screen the panel is over the board
     if (res.shown) PL.intoView();
   }
