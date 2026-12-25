@@ -124,8 +124,8 @@ export const astable = {
         C.res(XT, 68, { dir: "v", span: 56, label: "R1", value: "1 kΩ", labelLeft: true }) +
         C.wire([[XT, 96], [XT, P["7"][1]]]) + C.node(XT, P["7"][1]) + C.wire([[XT, P["7"][1]], P["7"]]) +
         C.res(XT, 146, { dir: "v", span: 54, label: "R2", value: "10 kΩ", labelLeft: true }) +
-        C.node(XT, P["6"][1]) + C.wire([[XT, P["6"][1]], P["6"]]) +
-        C.wire([[XT, P["6"][1]], [XT, 212]]) + C.node(XT, P["2"][1]) + C.wire([[XT, P["2"][1]], P["2"]]) +
+        C.wire([[XT, 173], [XT, 212]]) + C.node(XT, P["2"][1]) + C.wire([[XT, P["2"][1]], P["2"]]) +
+        C.wire([P["6"], [168, P["6"][1]], [168, P["2"][1]]]) + C.node(168, P["2"][1]) +
         pcap(C, XT, 240, "C1", "100 µF") +
         C.wire([[XT, 268], [XT, BOT]]) + C.node(XT, BOT),
       C.wire([P["3"], [XO, P["3"][1]]]) + C.node(XO, P["3"][1]) +
@@ -136,7 +136,7 @@ export const astable = {
         C.res(XO, 200, { dir: "v", span: 48, label: "R3", value: "270 Ω", labelLeft: true }) +
         C.wire([[XO, 224], [XO, 236]]) + C.led(XO, 252, { dir: "d", span: 32, label: "LED1 red", labelSide: "r" }) +
         C.wire([[XO, 268], [XO, BOT]]) + C.node(XO, BOT),
-      tp(395, TOP, "T1") + tp(395, BOT, "T2") + tp(290, P["3"][1], "T3") + tp(150, P["2"][1], "T4")
+      tp(395, TOP, "T1") + tp(395, BOT, "T2") + tp(290, P["3"][1], "T3") + tp(140, P["2"][1], "T4")
     ] };
   }
 };
