@@ -231,12 +231,10 @@
     C.push = function (x, y, o) { var h = (o.span || 56) / 2; return B.put("push", { x: x, y: y, at: mid("push") }, { a: [x, y - h], b: [x, y + h] }).svg + word(x - 9, y, o, -1); };
     // the 555: pins 4 and 8 meet at a dot above the box, then one wire to the supply
     C.icBlock = function (x, y) { ic = SBD.timer555(x, y); return ic; };
-    C.wire = function (p, cls) { var a = ic && ic.at, six = a && q.id === "astable-555" && a[6];
-      if (six && p.length === 2 && p[1] === six) return B.wire([six, [six[0] - 27, six[1]], [six[0] - 27, a[2][1]]]) + B.node(six[0] - 27, a[2][1]);      // pins 6 and 2 meet beside the box (2018 Q9)
-      if (six && p[0][1] === six[1] && p[0][0] === p[1][0]) return B.wire([[p[0][0], 173], p[1]]);      // starts below R2, not inside it
+    C.wire = function (p, cls) { var a = ic && ic.at;
       if (!a || cls !== "sbd-pos" || p[0][0] !== a[8][0] || p[0][1] !== a[8][1]) return B.wire(p, cls);
       return B.wire([a[8], [a[8][0], a[8][1] - 22], [a[4][0], a[8][1] - 22]], cls) + B.node(a[4][0], a[8][1] - 22); };
-    C.node = function (x, y) { return ic && (x === ic.at[8][0] && y < ic.at[8][1] || q.id === "astable-555" && y === ic.at[6][1]) ? "" : B.node(x, y); };
+    C.node = function (x, y) { return ic && (x === ic.at[8][0] && y < ic.at[8][1]) ? "" : B.node(x, y); };
     // the changeover switch sits a little left, so each way has its lead before the wire turns
     C.spdt = function (x, y) { var P = B.SYM.spdt.pins, K = B.K, dy = function (k) { return y + (P[k].o[1] - P.c.o[1]) * K; };
       return B.put("spdt", { x: x - 6, y: y, at: [P.c.o[0] + 20 / K, P.c.o[1]] }, { c: [x - 26, y], a: [x + 26, dy("a")], b: [x + 26, dy("b")] }).svg; };

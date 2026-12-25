@@ -409,8 +409,8 @@
         C.res(XT, 68, { dir: "v", span: 56, label: "R1", value: "1 kΩ", labelLeft: true }) +
         C.wire([[XT, 96], [XT, P["7"][1]]]) + C.node(XT, P["7"][1]) + C.wire([[XT, P["7"][1]], P["7"]]) +
         C.res(XT, 146, { dir: "v", span: 54, label: "R2", value: "10 kΩ", labelLeft: true }) +
-        C.node(XT, P["6"][1]) + C.wire([[XT, P["6"][1]], P["6"]]) +
-        C.wire([[XT, P["6"][1]], [XT, 212]]) + C.node(XT, P["2"][1]) + C.wire([[XT, P["2"][1]], P["2"]]) +
+        C.wire([P["6"], [P["6"][0] - 27, P["6"][1]], [P["6"][0] - 27, P["2"][1]]]) + C.node(P["6"][0] - 27, P["2"][1]) +      // pins 6 and 2 meet beside the box (2018 Q9)
+        C.wire([[XT, 173], [XT, 212]]) + C.node(XT, P["2"][1]) + C.wire([[XT, P["2"][1]], P["2"]]) +
         C.ecap(XT, 240, { span: 56, label: "C1", value: "100 µF" }) +
         C.wire([[XT, 268], [XT, BOT]]) + C.node(XT, BOT) +
 
@@ -425,7 +425,7 @@
         C.wire([[XO, 268], [XO, BOT]]) + C.node(XO, BOT) +
 
         nn(C, o, 70, TOP, 1) + nn(C, o, 160, BOT, 2) +
-        nn(C, o, 150, P["7"][1], 3) + nn(C, o, 150, P["6"][1], 4) +
+        nn(C, o, 150, P["7"][1], 3) + nn(C, o, 133, P["2"][1], 4) +
         nn(C, o, 290, P["3"][1], 5) + nn(C, o, XO, 230, 6) + nn(C, o, XO, 90, 7);
       return { w: 380, h: 324, body: b };
     },

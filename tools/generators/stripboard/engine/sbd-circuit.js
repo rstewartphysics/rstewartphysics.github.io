@@ -422,13 +422,7 @@
     o = o || {};
     const P = SYM.spdt.pins;
     const at = [P.c.o[0] + 26 / K, P.c.o[1]];
-    const tf = xf({ x, y, at });
-    const A = tf(P.a.i[0], P.a.i[1]), B = tf(P.b.i[0], P.b.i[1]);
-    const g = put("spdt", { x, y, at }, { c: [x - 26, y] });
-    // the two ways: from each contact out to its old lead end, turning if the spacing differs
-    const way = (from, to) => Math.abs(from[1] - to[1]) < 0.3 ? wire([from, to])
-      : wire([from, [from[0] + 2, from[1]], [from[0] + 2, to[1]], to]);
-    let s = way(A, [x + 26, y - 13]) + way(B, [x + 26, y + 13]) + g.svg;
+    let s = put("spdt", { x, y, at }, { c: [x - 26, y], a: [x + 26, y - 13], b: [x + 26, y + 13] }).svg;
     if (o.label) s += text(x, y + 13 + 16, o.label);
     return s;
   }
@@ -557,8 +551,19 @@
      is the fraction along that edge.  Returns each attachment point keyed by
      pin number, so the caller wires to a pin rather than to a coordinate it
      worked out for itself. */
+  /* The 555 as the papers draw it (2024 Q5(b); the approved set, 17 Dec 2026): one box, one size, every pin in its
+     printed place, "555" reading upwards. */
+  function timer555(x, y) {
+    const e = { 7: [-29.7, -34.72], 6: [-29.7, 1.91], 2: [-29.7, 35.95], 3: [29.7, 0], 4: [0.38, -43.89], 8: [20.38, -43.89], 1: [0, 43.89], 5: [20.38, 43.89] };
+    const at = {};
+    for (const p in e) at[p] = [x + e[p][0] * K, y + e[p][1] * K];
+    const tx = (x + 3.8 * K).toFixed(2), ty = (y + 1.4 * K).toFixed(2);
+    return { at, svg: put("ic555", { x, y }, {}).svg.replace(/<text[^>]*>555<\/text>/,
+      `<text class="sbd-sym" transform="translate(${tx} ${ty}) rotate(-90)" font-size="${(11 * K).toFixed(2)}" text-anchor="middle">555</text>`) };
+  }
   function icBlock(x, y, o) {
     o = o || {};
+    if (o.name === "555") return timer555(x, y);       // the pin places in `o` were for the old box
     const w = o.w || 70, h = o.h || 66;
     const x0 = x - w / 2, y0 = y - h / 2;
     let s = `<rect class="sbd-part" x="${n(x0)}" y="${n(y0)}" width="${n(w)}" ` +
@@ -647,7 +652,7 @@
     "7402": { w: 80, h: 48, d: (x, y) => norGate(x - 10, y, {}).svg },
     "7486": { w: 82, h: 48, d: (x, y) => xorGate(x - 8, y, {}).svg },
     "7404": { w: 76, h: 40, d: (x, y) => notGate(x - 7, y, {}).svg },
-    "555":  { w: 76, h: 72, d: (x, y) => icBlock(x, y, { name: "555" }).svg },
+    "555":  { w: 58, h: 76, d: (x, y) => `<g transform="translate(${x} ${y}) scale(.55)" style="stroke-width:2">${timer555(0, 0).svg}</g>` },
     "741":  { w: 96, h: 70, d: (x, y) => opamp(x, y, {}).svg },
     ic:     { w: 76, h: 72, d: (x, y) => icBlock(x, y, { name: "IC" }).svg }
   };
@@ -694,7 +699,7 @@
 
   root.SBD.circuit = { wire, node, text, netnum, rail, res, led, andGate, orGate, notGate,
                        nandGate, norGate, xorGate,
-                       icBlock, opamp, ecap, cap, diode, pot, vres, push, symbolBox, put, SYM, K, mosfet, lamp, speaker, fuse,
+                       icBlock, timer555, opamp, ecap, cap, diode, pot, vres, push, symbolBox, put, SYM, K, mosfet, lamp, speaker, fuse,
                        relay, solenoid, spdt,
                        ldr, thermistor, npn, pnp, sw, sounder, motor, term, chip, arrow, wrap, DEFS,
                        symbol, symbolKey, THUMBS };
