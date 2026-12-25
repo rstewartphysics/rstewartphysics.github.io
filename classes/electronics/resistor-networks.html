@@ -333,7 +333,7 @@ search_keywords: series, parallel, total resistance, resistor network, reciproca
           "You added them, which is the rule for series. In parallel the total is always smaller than the smallest resistor.",
           "That is the average of the two. In parallel the total must be less than the smallest resistor, 6.0 Ω.",
           "Right. 1/<var>R</var><sub>T</sub> = 1/12 + 1/6.0 = 0.25, so <var>R</var><sub>T</sub> = 1 ÷ 0.25 = 4.0 Ω. It is less than 6.0 Ω, as it must be.",
-          "Too small. Add 1/12 + 1/6.0, then do 1 ÷ the answer to get <var>R</var><sub>T</sub>."
+          "That is 12 ÷ 6.0. Add 1/12 + 1/6.0. Then do 1 ÷ the answer to get <var>R</var><sub>T</sub>."
         ] }
     ],
     crit: ["Find total resistance in series and parallel."]
@@ -358,16 +358,16 @@ search_keywords: series, parallel, total resistance, resistor network, reciproca
     }
     function makeQ(){
       var t = ["s2","s3","p2","peq"][Math.floor(Math.random()*4)];
-      var r1, r2, r3, a, q;
-      if(t === "s2"){ r1=pick(); r2=pick(); a=r1+r2;
+      var r1, r2, r3, a, q, w;
+      if(t === "s2"){ r1=pick(); r2=pick(); a=r1+r2; w="In series, add: " + r1 + " + " + r2 + ".";
         q = "Series: <b>" + r1 + " Ω</b> + <b>" + r2 + " Ω</b>. Total = ? Ω"; }
-      else if(t === "s3"){ r1=pick(); r2=pick(); r3=pick(); a=r1+r2+r3;
+      else if(t === "s3"){ r1=pick(); r2=pick(); r3=pick(); a=r1+r2+r3; w="In series, add: " + r1 + " + " + r2 + " + " + r3 + ".";
         q = "Series: <b>" + r1 + " Ω</b> + <b>" + r2 + " Ω</b> + <b>" + r3 + " Ω</b>. Total = ? Ω"; }
-      else if(t === "peq"){ r1=pick(); a=r1/2;
+      else if(t === "peq"){ r1=pick(); a=r1/2; w="Two equal resistors in parallel give half of one: " + r1 + " ÷ 2.";
         q = "Parallel: two <b>" + r1 + " Ω</b> resistors. Total = ? Ω"; }
-      else { r1=pick(); do { r2=pick(); } while(r2 === r1); a=(r1*r2)/(r1+r2);
+      else { r1=pick(); do { r2=pick(); } while(r2 === r1); a=(r1*r2)/(r1+r2); w="In parallel, add 1/" + r1 + " + 1/" + r2 + ". Then do 1 ÷ the answer.";
         q = "Parallel: <b>" + r1 + " Ω</b> with <b>" + r2 + " Ω</b>. Total = ? Ω"; }
-      return { q: q, a: a };
+      return { q: q, a: a, w: w, exact: t.charAt(0) === "s" };
     }
 
     var current = [];
@@ -381,7 +381,7 @@ search_keywords: series, parallel, total resistance, resistor network, reciproca
           '<span class="rc-ans"><input class="num" type="text" inputmode="decimal" ' +
             'id="rc-i' + i + '" aria-label="Total resistance for network ' + (i+1) + ' in ohms">' +
             '<span class="rc-unit">Ω</span></span>' +
-          '<span class="rc-note" id="rc-n' + i + '"></span>';
+          '<span class="rc-note" style="white-space:normal" id="rc-n' + i + '"></span>';
         list.appendChild(row);
       });
       document.getElementById("rc-score").textContent = "";
@@ -393,12 +393,12 @@ search_keywords: series, parallel, total resistance, resistor network, reciproca
       if(anyBlank){ document.getElementById("rc-score").textContent = "Fill in every box first."; return; }
       var score = 0;
       current.forEach(function(item, i){
-        var val = parseFloat(document.getElementById("rc-i"+i).value.trim().replace(/,/g, ""));
+        var val = parseFloat(document.getElementById("rc-i"+i).value.trim().replace(/[,\s]/g, ""));
         var ok = !isNaN(val) && Math.abs(val - item.a) <= Math.abs(item.a) * 0.02;
         if(ok) score++;
         var row = list.children[i], note = document.getElementById("rc-n"+i);
         row.classList.toggle("ok", ok); row.classList.toggle("no", !ok);
-        note.textContent = ok ? "Correct" : "Answer: " + sig3(item.a) + " Ω";
+        note.textContent = ok ? "Correct" : "Answer: " + (item.exact ? item.a : sig3(item.a)) + " Ω. " + item.w;
       });
       var msg = "Score: " + score + " / " + NQ;
       if(window.Progress){

@@ -283,7 +283,7 @@ search_keywords: circuit symbols, component symbols, IEC, ANSI, pin-out, pinout,
         f: [
           "Wires are joined only where there is a dot.",
           "Right. No dot means not joined. The papers draw one wire hopping over the other.",
-          "The hop shows the wires are not joined. A dot shows a join.",
+          "A hop does the opposite job. Only a dot shows a join.",
           "A crossing on its own does not join anything to 0 V."
         ] }
     ],
@@ -301,7 +301,7 @@ search_keywords: circuit symbols, component symbols, IEC, ANSI, pin-out, pinout,
     var SYMS = [];
     Array.prototype.forEach.call(document.querySelectorAll("#symbols tr[data-name] td[data-quiz]"), function(td){
       var svg = td.querySelector("svg");
-      if(svg){ SYMS.push({ svg: svg.outerHTML, name: td.parentNode.getAttribute("data-name") }); }
+      if(svg){ SYMS.push({ svg: svg.outerHTML, name: td.parentNode.getAttribute("data-name"), look: td.getAttribute("aria-label") }); }
     });
     if(SYMS.length < 4){ box.innerHTML = "<p class='hint'>The quiz could not load.</p>"; return; }
     var N = Math.min(NQ, SYMS.length);
@@ -328,7 +328,8 @@ search_keywords: circuit symbols, component symbols, IEC, ANSI, pin-out, pinout,
       document.getElementById("cd-score").textContent = "";
     }
     function clearNotes(){ box.querySelectorAll(".mark-note").forEach(function(s){ s.parentNode.removeChild(s); }); }
-    function addNote(el, txt){ var s = document.createElement("span"); s.className = "mark-note"; s.textContent = txt; el.appendChild(s); }
+    function lookOf(name){ return SYMS.filter(function(s){ return s.name === name; })[0].look; }
+    function addNote(el, txt){ var s = document.createElement("span"); s.className = "mark-note"; s.style.whiteSpace = "normal"; s.textContent = txt; el.appendChild(s); }
     document.getElementById("cd-mark").addEventListener("click", function(){
       if(box.querySelectorAll("input:checked").length < current.length){
         document.getElementById("cd-score").textContent = "Answer every symbol first."; return;
@@ -337,12 +338,12 @@ search_keywords: circuit symbols, component symbols, IEC, ANSI, pin-out, pinout,
       current.forEach(function(item, qi){
         box.querySelectorAll('.opt[data-qi="' + qi + '"]').forEach(function(l){ l.classList.remove("correct", "wrong"); });
         var right = box.querySelector('.opt[data-qi="' + qi + '"][data-oi="' + item._answer + '"]');
-        right.classList.add("correct"); addNote(right, "this is the " + item.name);
         var oi = parseInt(box.querySelector('input[name="cdq' + qi + '"]:checked').value, 10);
+        right.classList.add("correct"); addNote(right, (oi === item._answer ? "Right. " : "This is the answer. ") + lookOf(item.name));
         if(oi === item._answer){ score++; }
         else {
           var w = box.querySelector('.opt[data-qi="' + qi + '"][data-oi="' + oi + '"]');
-          w.classList.add("wrong"); addNote(w, "look back at the " + item._opts[oi] + " in the table");
+          w.classList.add("wrong"); addNote(w, "Not this one. " + lookOf(item._opts[oi]));
         }
       });
       var msg = "Score: " + score + " out of " + current.length + ".";

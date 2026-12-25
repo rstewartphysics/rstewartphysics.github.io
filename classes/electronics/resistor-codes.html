@@ -492,9 +492,14 @@ search_keywords: resistor colour code, BS1852, R notation, tolerance, maximum an
         var oi = parseInt(chosen.value, 10);
         var item = list.children[qi], note = document.getElementById("cc-n" + qi);
         var ok = oi === q.answer;
-        if(ok){ score++; note.textContent = "Right."; }
+        var pick = q.opts[oi], times = pick / q.value;
+        var how = COLS[q.d1][0].charAt(0).toUpperCase() + COLS[q.d1][0].slice(1) + " is " + q.d1 + ", " + COLS[q.d2][0] + " is " + q.d2 + ", so the digits are " + q.d1 + q.d2 + ". Band 3, " + COLS[q.m][0] + ", is × " + String(Math.pow(10, q.m)).replace(/\B(?=(\d{3})+$)/g, q.m > 3 ? " " : "") + ".";
+        var slip = Math.abs(times - 10) < 0.01 || Math.abs(times - 0.1) < 0.0001 ? "The digits are right. The multiplier is not. "
+          : pick === (q.d2*10 + q.d1) * Math.pow(10, q.m) ? "You swapped the two digits. Read band 1 first. "
+          : "Read each band again. ";
+        if(ok){ score++; note.textContent = "Right. " + how; }
         else { list.querySelector('.opt[data-qi="' + qi + '"][data-oi="' + oi + '"]').classList.add("wrong");
-          note.textContent = "The answer is " + pretty(q.value) + ". " + COLS[q.d1][0].charAt(0).toUpperCase() + COLS[q.d1][0].slice(1) + " is " + q.d1 + ", " + COLS[q.d2][0] + " is " + q.d2 + ", so the digits are " + q.d1 + q.d2 + ". Band 3, " + COLS[q.m][0] + ", is × " + String(Math.pow(10, q.m)).replace(/\B(?=(\d{3})+$)/g, q.m > 3 ? " " : "") + "."; }
+          note.textContent = "Not this one. " + slip + "The answer is " + pretty(q.value) + ". " + how; }
         item.classList.toggle("ok", ok); item.classList.toggle("no", !ok);
       });
       var msg = "Score: " + score + " / " + NQ;

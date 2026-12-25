@@ -417,10 +417,12 @@
   }
   function matchAns(v, ans) {
     if (ans == null) { return false; }
-    var got = String(v).trim().toLowerCase().replace(/,/g, "");
+    var got = String(v).trim().toLowerCase().replace(/,/g, "").replace(/(\d)\s+(?=\d{3}(?!\d))/g, "$1");
     var gotN = parseFloat(got);
     return ans.split("|").some(function (o) {
       o = o.trim().toLowerCase();
+      /* resistor codes are text: parseFloat would take 4R7 for 4K7 */
+      if (/^\d+[rkm]\d*$/.test(o)) { return got.replace(/\s+/g, "") === o.replace(/\s+/g, ""); }
       var oN = parseFloat(o);
       if (!isNaN(oN) && !isNaN(gotN)) {
         return Math.abs(gotN - oN) <= Math.max(1e-9, Math.abs(oN) * 0.02);
@@ -467,7 +469,7 @@
   }
   function gapFeedback(fb, gaps, allRight) {
     if (!fb) { return; }
-    fb.textContent = allRight ? "✓ All correct!" : "Not quite. Change each gap marked ✗ and check again.";
+    fb.textContent = allRight ? "✓ All correct." : "Not quite. Change each gap marked ✗ and check again.";
     if (allRight) { return; }
     Array.prototype.forEach.call(gaps, function (g) {
       var why = g.getAttribute("data-fb");

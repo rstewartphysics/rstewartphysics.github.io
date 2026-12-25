@@ -335,16 +335,16 @@ search_keywords: analogue, digital, oscilloscope, period, frequency, peak voltag
       { q: "The time-base is 2.0 ms/div. The frequency is", fig: "sc-q2",
         o: ["10 Hz", "50 Hz", "100 Hz", "500 Hz"], a: 2,
         f: [
-          "Check the prefix. The period is 10 ms, which is 0.010 s, not 0.10 s.",
-          "Find the period first: 5.0 div × 2.0 ms/div. Then <var>f</var> = 1 ÷ <var>T</var>, with <var>T</var> in seconds.",
+          "You used 0.10 s for the period. The period is 10 ms. Divide by 1000 to change ms to s.",
+          "That uses the whole screen, 10 divisions, as the period. Count the divisions for one whole wave only.",
           "Right. <var>T</var> = 5.0 div × 2.0 ms/div = 10 ms = 0.010 s, so <var>f</var> = 1 ÷ 0.010 = 100 Hz.",
           "That uses one division (2.0 ms) as the period. One whole wave spans 5.0 divisions, so multiply first."
         ] },
       { q: "A signal that can take any value, changing smoothly, is", fig: "sc-ad",
         o: ["digital", "analogue", "binary", "a square wave"], a: 1,
         f: [
-          "A digital signal has only two levels, high (1) and low (0). It jumps between them rather than varying smoothly.",
-          "Right. An analogue signal can take any value in a range and changes smoothly, like the voltage from a sensor in a voltage divider.",
+          "A digital signal has only two levels, high (1) and low (0). It jumps between them. It does not change smoothly.",
+          "Right. An analogue signal changes smoothly and can take any value in a range. The voltage from a sensor divider is an example.",
           "Binary means only two values, 0 and 1. That is a digital signal, not one that can take any value.",
           "A square wave switches between just two levels, so it is a digital signal."
         ] },
@@ -403,11 +403,11 @@ search_keywords: analogue, digital, oscilloscope, period, frequency, peak voltag
       var cycleDiv = rand([2,4,5]), t = rand([1,2,5,10]);
       var svg = scopeSVG(cycleDiv, peakDiv);
       var readout = "Y-gain " + G + " V/div, time-base " + t + " ms/div";
-      var q, a, u;
-      if(kind === "peak"){ q = "Read the <b>peak voltage</b> of this trace."; a = peakDiv*G; u = "V"; }
-      else if(kind === "period"){ q = "Read the <b>period</b> of one wave."; a = cycleDiv*t; u = "ms"; }
-      else { q = "Calculate the <b>frequency</b> of this wave."; a = 1000/(cycleDiv*t); u = "Hz"; }
-      return { q: q, a: a, u: u, svg: svg, readout: readout };
+      var q, a, u, w;
+      if(kind === "peak"){ q = "Read the <b>peak voltage</b> of this trace."; a = peakDiv*G; u = "V"; w = "Count up from the middle line: " + peakDiv + " × " + G + " V/div."; }
+      else if(kind === "period"){ q = "Read the <b>period</b> of one wave."; a = cycleDiv*t; u = "ms"; w = "Count across for one whole wave: " + cycleDiv + " × " + t + " ms/div."; }
+      else { q = "Calculate the <b>frequency</b> of this wave."; a = 1000/(cycleDiv*t); u = "Hz"; w = "The period is " + cycleDiv + " × " + t + " ms = " + cycleDiv*t + " ms = " + cycleDiv*t/1000 + " s. Then do 1 ÷ " + cycleDiv*t/1000 + "."; }
+      return { q: q, a: a, u: u, w: w, svg: svg, readout: readout };
     }
 
     var CPAIR = [[10,100],[22,220],[10,50],[47,470],[100,50],[10,30],[22,44],[100,400]];
@@ -417,11 +417,11 @@ search_keywords: analogue, digital, oscilloscope, period, frequency, peak voltag
         var p = rand(CPAIR);
         return { q: "An RC timer's capacitor changes from <b>" + p[0] + " µF</b> to <b>" + p[1] +
           " µF</b> (resistor unchanged). The output delay becomes how many <b>times</b> its original length?",
-          a: p[1]/p[0], u: "× the original" };
+          a: p[1]/p[0], u: "× the original", w: "The delay changes in step with the capacitance: " + p[1] + " ÷ " + p[0] + "." };
       }
       var r = rand(RFACT);
       return { q: "In an RC timer the resistor is <b>" + r[0] + "</b> (capacitor unchanged). The delay becomes how many <b>times</b> its original length?",
-        a: r[1], u: "× the original" };
+        a: r[1], u: "× the original", w: "The resistance is " + r[0] + ", so the delay is " + r[0] + "." };
     }
 
     var current = [];
@@ -453,12 +453,12 @@ search_keywords: analogue, digital, oscilloscope, period, frequency, peak voltag
       if(anyBlank){ document.getElementById("sc-score").textContent = "Fill in every box first."; return; }
       var score = 0;
       current.forEach(function(item, i){
-        var val = parseFloat(document.getElementById("sc-i"+i).value.trim().replace(/,/g, ""));
+        var val = parseFloat(document.getElementById("sc-i"+i).value.trim().replace(/[,\s]/g, ""));
         var ok = !isNaN(val) && Math.abs(val - item.a) <= Math.max(1e-9, Math.abs(item.a) * 0.02);
         if(ok) score++;
         var row = list.children[i], note = document.getElementById("sc-n"+i);
         row.classList.toggle("ok", ok); row.classList.toggle("no", !ok);
-        note.textContent = ok ? "Correct" : "Answer: " + sig3(item.a) + " " + item.u;
+        note.textContent = ok ? "Correct" : "Answer: " + sig3(item.a) + " " + item.u + ". " + item.w;
       });
       var msg = "Score: " + score + " / " + NQ;
       if(window.Progress){
