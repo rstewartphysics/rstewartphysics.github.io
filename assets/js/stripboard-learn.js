@@ -1759,7 +1759,7 @@
     "transistor-buzzer": {
       size: [10, 25], psu: ["B2", "I2"],
       parts: ["SW1 button-s4 B5 0 push switch", "R1 res-5 D11 90 1 k\u03a9", "TR1 npn-can G14 0 BC108", "BUZ1 buzzer-2 B19 90 buzzer"],
-      pads: [], links: ["E22-G22 green"], cuts: [], tps: [],
+      pads: [], links: ["E22-G22 green"], cuts: [], tps: ["D14", "G18"],
       title: "Transistor and buzzer",
       names: { SW: "SW1", "SW.2": "SW1.3", BUZ: "BUZ1", "BUZ.1": "BUZ1.+", "BUZ.2": "BUZ1.-" },
       ask: [PLAN, "SW1 switches on TR1. TR1 then switches on BUZ1.", "Use the letters on TR1: c is collector, b is base and e is emitter."],
@@ -1817,13 +1817,14 @@
     },
     "frost-comparator": {
       size: [13, 26], psu: ["A2", "K1"],
-      parts: ["IC1 dip-8 D14 0 741", "R1 res-6 A4 90 10 k\u03a9", "TH1 ther-3 F7 90 10 k\u03a9", "R2 res-5 A9 90 10 k\u03a9", "R3 res-7 E11 90 10 k\u03a9",
+      parts: ["IC1 dip-8 D14 0 741", "R1 res-6 A4 90 33 k\u03a9", "TH1 ther-3 F7 90 10 k\u03a9", "R2 res-5 A9 90 10 k\u03a9", "R3 res-7 E11 90 10 k\u03a9",
               "R4 res-7 F21 90 270 \u03a9", "LED1 led-2 K24 270 red 5 mm"],
       pads: [], links: ["H5-K5 black", "G12-K12 black", "A19-E19 red"],
       cuts: ["D15", "E15", "F15", "G15"], tps: ["F23"],
       ask: [PLAN, "LED1 lights when the temperature is low.", "The diagram shows the + and \u2212 inputs of IC1. Use the data sheet to find their pins."],
       why: ["The output is high when the + input is at a higher voltage than the \u2212 input.",
             "TH1 has a higher resistance when it is cold. The voltage at the + input goes up.",
+            "At 0 \u00b0C, TH1 is about 33 k\u03a9. This is the same as R1, so LED1 lights when it is close to freezing.",
             "R2 and R3 hold the \u2212 input at 2.5 V.",
             CUTS]
     },
@@ -1946,6 +1947,9 @@
   ];
 
   root.LEARN_POINTS = {
+    "transistor-buzzer": { ask: "Place a test point at the input (where SW1 joins R1) and at the output (where TR1 joins BUZ1).", given: "SW1 is pressed", read: { "SW1.3": 1, "TR1.c": 0 },
+      where: { "SW1.3": "the input, where SW1 joins R1", "TR1.c": "the output, where TR1 joins BUZ1" }, hint: "Look at the diagram. Find what is joined to SW1 and to BUZ1.",
+      why: "SW1 joins the input to +5 V, so it reads logic 1. TR1 is on and joins the output to 0 V, so it reads logic 0. BUZ1 sounds." },
     "lift-interlock": { ask: "Place a test point on the output of the process sub-system (IC1b).", given: "A = 1, B = 1 and C = 0", read: { "IC1.6": 0 },
       why: "IC1a gives 1 AND 1 = 1. IC1b gives 1 AND 0 = 0. The test point reads logic 0." },
     "two-inverters": { ask: "Place a test point on the output of each NOT gate.", given: "S1 = 0 and S2 = 1", read: { "IC1.2": 1, "IC1.4": 0 },
@@ -1976,12 +1980,16 @@
   "use strict";
   var SBD = root.SBD;
 
+  /* R1 is 33 k\u03a9 in Frost warning, so LED1 lights near 0 \u00b0C.  With 10 k\u03a9 it would light near 25 \u00b0C.  Only this page changes. */
+  var VALUES = { "frost-comparator": { R1: "33 k\u03a9" } };
+
   /* The exam papers and the planner call a transistor TR1.  questions.js says Q1, and the older pages still use it. */
   function named(q) {
     var out = {}, fix = function (x) { return JSON.parse(JSON.stringify(x).replace(/\bQ(\d)\b(?=["'. ])/g, "TR$1")); };
     Object.keys(q).forEach(function (k) { out[k] = q[k]; });
     out.components = fix(q.components); out.target = fix(q.target); if (q.dontcare) out.dontcare = fix(q.dontcare);
-    out.circuit = function (C, o) { var D = Object.create(C); D.npn = function (x, y, z) { var w = {}; Object.keys(z || {}).forEach(function (k) { w[k] = z[k]; }); if (w.label) w.label = w.label.replace(/^Q(?=\d)/, "TR"); return C.npn(x, y, w); }; return q.circuit(D, o); };
+    out.circuit = function (C, o) { var D = Object.create(C); D.npn = function (x, y, z) { var w = {}; Object.keys(z || {}).forEach(function (k) { w[k] = z[k]; }); if (w.label) w.label = w.label.replace(/^Q(?=\d)/, "TR"); return C.npn(x, y, w); };
+      var v = VALUES[q.id] || {}; D.res = function (x, y, z) { var w = {}; Object.keys(z || {}).forEach(function (k) { w[k] = z[k]; }); if (v[w.label]) w.value = v[w.label]; return C.res(x, y, w); }; return q.circuit(D, o); };
     return out;
   }
   function question(q, y) {

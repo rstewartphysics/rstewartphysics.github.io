@@ -81,7 +81,7 @@
     "transistor-buzzer": {
       size: [10, 25], psu: ["B2", "I2"],
       parts: ["SW1 button-s4 B5 0 push switch", "R1 res-5 D11 90 1 k\u03a9", "TR1 npn-can G14 0 BC108", "BUZ1 buzzer-2 B19 90 buzzer"],
-      pads: [], links: ["E22-G22 green"], cuts: [], tps: [],
+      pads: [], links: ["E22-G22 green"], cuts: [], tps: ["D14", "G18"],
       title: "Transistor and buzzer",
       names: { SW: "SW1", "SW.2": "SW1.3", BUZ: "BUZ1", "BUZ.1": "BUZ1.+", "BUZ.2": "BUZ1.-" },
       ask: [PLAN, "SW1 switches on TR1. TR1 then switches on BUZ1.", "Use the letters on TR1: c is collector, b is base and e is emitter."],
@@ -139,13 +139,14 @@
     },
     "frost-comparator": {
       size: [13, 26], psu: ["A2", "K1"],
-      parts: ["IC1 dip-8 D14 0 741", "R1 res-6 A4 90 10 k\u03a9", "TH1 ther-3 F7 90 10 k\u03a9", "R2 res-5 A9 90 10 k\u03a9", "R3 res-7 E11 90 10 k\u03a9",
+      parts: ["IC1 dip-8 D14 0 741", "R1 res-6 A4 90 33 k\u03a9", "TH1 ther-3 F7 90 10 k\u03a9", "R2 res-5 A9 90 10 k\u03a9", "R3 res-7 E11 90 10 k\u03a9",
               "R4 res-7 F21 90 270 \u03a9", "LED1 led-2 K24 270 red 5 mm"],
       pads: [], links: ["H5-K5 black", "G12-K12 black", "A19-E19 red"],
       cuts: ["D15", "E15", "F15", "G15"], tps: ["F23"],
       ask: [PLAN, "LED1 lights when the temperature is low.", "The diagram shows the + and \u2212 inputs of IC1. Use the data sheet to find their pins."],
       why: ["The output is high when the + input is at a higher voltage than the \u2212 input.",
             "TH1 has a higher resistance when it is cold. The voltage at the + input goes up.",
+            "At 0 \u00b0C, TH1 is about 33 k\u03a9. This is the same as R1, so LED1 lights when it is close to freezing.",
             "R2 and R3 hold the \u2212 input at 2.5 V.",
             CUTS]
     },

@@ -399,12 +399,14 @@
     PL.render(true);
   }
   /* Test points: is there one on each output asked for, and is each reading right? */
+  /* the place a reading belongs to, in words */
+  function pointAt(p, low) { var w = (window.LEARN_POINTS[cur.id].where || {})[p] || "pin " + p.split(".")[1] + " of IC1"; return low ? w : w.charAt(0).toUpperCase() + w.slice(1); }
   function pointProblem() {
     var m = PL.state.model, k = window.LEARN_POINTS[cur.id].read, want = Object.keys(k), tps = PL.state.proj.boards[0].testpoints;
-    var on = function (t) { var n = m.netAt(1, t.at); return want.filter(function (p) { return n && m.netOf(p).i === n.i; })[0]; }, say = function (p) { return "pin " + p.split(".")[1] + " of IC1"; }, bad;
+    var on = function (t) { var n = m.netAt(1, t.at); return want.filter(function (p) { return n && m.netOf(p).i === n.i; })[0]; }, say = function (p) { return pointAt(p, true); }, bad;
     if (!tps.length) return { key: "left", shown: true, text: "There are no test points yet." };
     bad = tps.filter(function (t) { return !on(t); })[0];
-    if (bad) return { key: "tp|" + bad.at, hint: "One test point is on the wrong track. Look for the output pin on the data sheet.", text: bad.id + " in hole " + bad.at + " is on the wrong track. Move it to the track of " + say(want.filter(function (p) { return !tps.some(function (t) { return on(t) === p; }); })[0] || want[0]) + ".", tp: bad.id };
+    if (bad) return { key: "tp|" + bad.at, hint: "One test point is on the wrong track. " + (window.LEARN_POINTS[cur.id].hint || "Look for the output pin on the data sheet."), text: bad.id + " in hole " + bad.at + " is on the wrong track. Move it to the track of " + say(want.filter(function (p) { return !tps.some(function (t) { return on(t) === p; }); })[0] || want[0]) + ".", tp: bad.id };
     bad = want.filter(function (p) { return !tps.some(function (t) { return on(t) === p; }); })[0];
     if (bad) return { key: "no|" + bad, hint: "One test point is missing. Read the question again.", text: "There is no test point on " + say(bad) + ".", pair: [bad] };
     bad = tps.filter(function (t) { return t.desc !== "0" && t.desc !== "1"; })[0];
@@ -485,7 +487,7 @@
       if (each && tps.every(on)) r.got++;                                              // one mark for the place, one for the reading
       if (each && tps.filter(on).every(function (t) { return +t.desc === key.read[on(t)] && t.desc !== ""; })) r.got++;
       r.yours = tps.length ? tps.map(function (t) { return t.id + " in hole " + t.at + (t.desc === "0" || t.desc === "1" ? ", logic " + t.desc : ", no reading"); }).join(". ") : say();
-      r.right = pins.map(function (p) { return "Pin " + p.split(".")[1] + " of IC1, logic " + key.read[p]; }).join(". "); r.why = key.why;
+      r.right = pins.map(function (p) { return pointAt(p) + ", logic " + key.read[p]; }).join(". "); r.why = key.why;
     } else {
       k = ans.key; r.why = k.why;
       if (i.type === "probe") {
@@ -550,7 +552,7 @@
     }
     if (task === "points") {
       var tps = PL.state.proj.boards[0].testpoints;
-      h += "<p>Then choose its reading when " + esc(window.LEARN_POINTS[cur.id].given).replace(/ = /g, "&nbsp;=&nbsp;") + ".</p>" + tps.map(function (t) {
+      h += "<p>Then choose " + (Object.keys(window.LEARN_POINTS[cur.id].read).length > 1 ? "each" : "its") + " reading when " + esc(window.LEARN_POINTS[cur.id].given).replace(/ = /g, "&nbsp;=&nbsp;") + ".</p>" + tps.map(function (t) {
         return '<div class="lread" role="group" aria-label="Reading at ' + esc(t.id) + '"><b>' + esc(t.id) + "</b>" + ["0", "1"].map(function (v) {
           return '<button type="button" data-l="read" data-tp="' + esc(t.id) + '" data-v="' + v + '" aria-pressed="' + (t.desc === v) + '"' + (lesson.locked ? " disabled" : "") + ">Logic " + v + "</button>"; }).join("") + "</div>"; }).join("");
       if (exam) return h + (looking ? '<div class="lfb ' + (exam.r.got === exam.r.of ? "good" : "") + '">' + ic(exam.r.got === exam.r.of ? "ok" : "warn") + '<div><p class="sum">' + esc(exam.r.right) + "</p><p>" + esc(exam.r.why) + "</p></div></div>" : "") + sheet() + testFoot() + "</div></div></section>";

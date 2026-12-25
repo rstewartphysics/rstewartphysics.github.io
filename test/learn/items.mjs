@@ -18,7 +18,9 @@ for (const f of c.LEARN_FAULTS) { const { y, q, p, m } = make(f), t = SBD.learn.
   ok(f.not.length === 3 && !f.not.includes(f.is) && [f.is, ...f.not].every(k => c.LEARN_KINDS[k]), f.id + ': choices');
   console.log(f.id.padEnd(5), f.is.padEnd(8), 'also true:', Object.keys(has).filter(k => has[k] && k !== f.is).join() || '-', m.errors.length ? ' ERR ' + m.errors.map(e => e.msg).join('; ') : ''); }
 for (const r of c.LEARN_REVERSE) { const a = SBD.learn.reverse(r, make(r).m); ok(a.right.length > 0 && (r.type !== 'pin' || a.options.length === 4 && a.options.includes(a.right[0])) && (r.type !== 'probe' || a.nets[0] !== a.nets[1]), r.id); console.log(r.id.padEnd(5), a.ask, '->', a.right.join(', '), a.options ? '| ' + a.options.join(', ') : '', '|', a.why); }
-for (const [id, k] of Object.entries(c.LEARN_POINTS)) { const { q, m, y } = make({ on: id }), want = q.expect.levels; ok(JSON.stringify(want) === JSON.stringify(k.read), id + ': readings');
+// SW1 pressed: +5 V reaches R1, TR1 turns on and its collector is pulled to 0 V (worked out by hand; questions.js has no readings for it)
+const HAND = { 'transistor-buzzer': { 'SW1.3': 1, 'TR1.c': 0 } };
+for (const [id, k] of Object.entries(c.LEARN_POINTS)) { const { q, m, y } = make({ on: id }), want = HAND[id] || q.expect.levels; ok(JSON.stringify(want) === JSON.stringify(k.read), id + ': readings');
   const worked = {}; y.tps.forEach((h, i) => worked['TP' + (i + 1)] = net(m, h)); for (const pin of Object.keys(k.read)) ok(Object.values(worked).includes(m.pins[pin].net) || Object.values(worked).includes(m.netOf(pin).i), `${id}: ${pin} has no worked test point`); }
 // Every diagram: wires that cross are straight with no dot, and a wire that ends part way along another has a dot (British Standard).
 let cross = 0, joins = 0; for (const id of Object.keys(Y)) { const d = SBD.learn.diagram(SBD.learn.question(QUESTIONS.find(x => x.id === id), Y[id])).body, S = [], E = [], dots = [...d.matchAll(/class="sbd-node" cx="([\d.]+)" cy="([\d.]+)"/g)].map(m => [+m[1], +m[2]]), dot = (x, y) => dots.some(p => Math.hypot(p[0] - x, p[1] - y) < 1.5);

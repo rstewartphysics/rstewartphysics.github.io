@@ -7,6 +7,15 @@ const codes = (p, nets, v) => check(board(p, nets, v)).filter(x => x.level < 3 &
 const unsafe = (what, code, who, p, nets, v) => { n++; const m = codes(p, nets, v); if (!m.some(x => x.code === code && x.part === who && x.level === (code === 'C35' ? 2 : 1))) { bad++; console.log(`FAIL ${what}: want ${code} on ${who}, got ${m.map(x => x.code + ' ' + x.text).join(' | ') || 'no problems'}`); } else if (process.argv.includes('-v')) console.log(what + ': ' + m.map(x => x.text).join(' | ')); };
 const sound = (what, p, nets, v) => { n++; const m = codes(p, nets, v); if (m.length) { bad++; console.log(`FAIL ${what} is sound: ${m.map(x => x.code + ' ' + x.text).join(' | ')}`); } };
 
+// An LED on far too little current is a tidy-up note: it is safe, and it does light.
+const dim = (what, who, r, p, nets, v) => { n++; const m = check(board(p, nets, v)).filter(x => x.code === 'C36'); if (r ? !(m.length === 1 && m[0].part === who && m[0].level === 3 && m[0].text.includes('Try ' + r + ' ')) : m.length) { bad++; console.log(`FAIL ${what}: want ${r ? 'one note, ' + r : 'no note'}, got ${m.map(x => x.part + ' ' + x.level + ' ' + x.text).join(' | ')}`); } };
+const ONE = r => [{ R1: B12(r), LED1: [L, 'red'] }, [['+', 'R1.1'], ['R1.2', 'LED1.a'], ['LED1.k', '-']]];
+dim('10 kΩ on 5 V, 0.3 mA', 'R1', '270', ...ONE('10 kΩ')); dim('10 kΩ on 9 V, 0.7 mA', 'R1', '680', ...ONE('10 kΩ'), 9);
+dim('10 kΩ on the 0 V side', 'R1', '270', { R1: B12('10 kΩ'), LED1: [L, 'red'] }, [['+', 'LED1.a'], ['LED1.k', 'R1.1'], ['R1.2', '-']]);
+dim('2.2 kΩ, 1.4 mA', '', '', ...ONE('2.2 kΩ')); dim('270 Ω', '', '', ...ONE('270 Ω'));
+dim('a pull-up in front of a 270 Ω', '', '', { R1: B12('10 kΩ'), R2: B12('270 Ω'), LED1: [L, 'red'] }, [['+', 'R1.1'], ['R1.2', 'R2.1'], ['R2.2', 'LED1.a'], ['LED1.k', '-']]);
+dim('10 kΩ beside 270 Ω', '', '', { R1: B12('10 kΩ'), R2: B12('270 Ω'), LED1: [L, 'red'] }, [['+', 'R1.1', 'R2.1'], ['R1.2', 'R2.2', 'LED1.a'], ['LED1.k', '-']]);
+
 unsafe('two LEDs, no resistor', 'C4', 'LED1', { LED1: [L, 'red'], LED2: [L, 'red'] }, [['+', 'LED1.a'], ['LED1.k', 'LED2.a'], ['LED2.k', '-']]);
 unsafe('LED through a diode, no resistor', 'C4', 'LED1', { D1: D, LED1: [L, 'red'] }, [['+', 'D1.a'], ['D1.k', 'LED1.a'], ['LED1.k', '-']]);
 unsafe('LED into a base, no resistor', 'C4', 'LED1', { Q1: [Q, 'BC108'], LED1: [L, 'red'], R2: B12('270 Ω') }, [['+', 'LED1.a', 'R2.1'], ['LED1.k', 'Q1.b'], ['R2.2', 'Q1.c'], ['Q1.e', '-']]);

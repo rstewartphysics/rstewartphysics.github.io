@@ -28,13 +28,13 @@
       { name: "small 5 mm", fp: "ldr-3", rot: 90, value: "GL5528", type: "small 5 mm", lengths: LDR },
       { name: "large 12 mm", fp: "ldr-4", rot: 90, value: "GL12528", type: "large 12 mm" }] },
     "Thermistor": { pre: "TH", types: [{ name: "NTC disc", fp: "ther-3", rot: 90, value: "22 k\u03a9", lengths: THER }] },
-    "Slide switch": { pre: "S", types: [{ name: "PCB slide", fp: "spdt-3", rot: 90, value: "slide switch", type: "PCB slide 2.5 mm", tip: "The common leg is in the middle." }] },
-    "Push switch, board": { pre: "S", types: [{ name: "6 mm tactile", fp: "button-s4", rot: 0, value: "push switch" }] },
-    "Toggle switch": { pre: "S", types: [
+    "Slide switch": { pre: "SW", types: [{ name: "PCB slide", fp: "spdt-3", rot: 90, value: "slide switch", type: "PCB slide 2.5 mm", tip: "The common leg is in the middle." }] },
+    "Push switch, board": { pre: "SW", types: [{ name: "6 mm tactile", fp: "button-s4", rot: 0, value: "push switch" }] },
+    "Toggle switch": { pre: "SW", types: [
       { name: "on/off", off: "toggle-switch", value: "on/off", leads: [["1", "blue", "lead 1"], ["2", "blue", "lead 2"]] },
       { name: "changeover", off: "toggle-switch", value: "changeover", leads: [["2", "blue", "common lead (2)"], ["1", "blue", "lead 1"], ["3", "blue", "lead 3"]] }] },
-    "Push-to-make, panel": { pre: "S", types: [{ name: "push-to-make", off: "push-to-make", value: "push-to-make", leads: TWO }] },
-    "Push-to-break, panel": { pre: "S", types: [{ name: "push-to-break", off: "push-to-break", value: "push-to-break", leads: TWO }] },
+    "Push-to-make, panel": { pre: "SW", types: [{ name: "push-to-make", off: "push-to-make", value: "push-to-make", leads: TWO }] },
+    "Push-to-break, panel": { pre: "SW", types: [{ name: "push-to-break", off: "push-to-break", value: "push-to-break", leads: TWO }] },
 
     "npn transistor": { pre: "TR", types: [
       { name: "BC547B (plastic)", fp: "npn-92", rot: 90, value: "BC547B", tip: "Flat face to the left, legs c, b, e from the top." },

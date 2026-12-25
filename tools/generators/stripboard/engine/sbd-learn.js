@@ -13,12 +13,16 @@
   "use strict";
   var SBD = root.SBD;
 
+  /* R1 is 33 k\u03a9 in Frost warning, so LED1 lights near 0 \u00b0C.  With 10 k\u03a9 it would light near 25 \u00b0C.  Only this page changes. */
+  var VALUES = { "frost-comparator": { R1: "33 k\u03a9" } };
+
   /* The exam papers and the planner call a transistor TR1.  questions.js says Q1, and the older pages still use it. */
   function named(q) {
     var out = {}, fix = function (x) { return JSON.parse(JSON.stringify(x).replace(/\bQ(\d)\b(?=["'. ])/g, "TR$1")); };
     Object.keys(q).forEach(function (k) { out[k] = q[k]; });
     out.components = fix(q.components); out.target = fix(q.target); if (q.dontcare) out.dontcare = fix(q.dontcare);
-    out.circuit = function (C, o) { var D = Object.create(C); D.npn = function (x, y, z) { var w = {}; Object.keys(z || {}).forEach(function (k) { w[k] = z[k]; }); if (w.label) w.label = w.label.replace(/^Q(?=\d)/, "TR"); return C.npn(x, y, w); }; return q.circuit(D, o); };
+    out.circuit = function (C, o) { var D = Object.create(C); D.npn = function (x, y, z) { var w = {}; Object.keys(z || {}).forEach(function (k) { w[k] = z[k]; }); if (w.label) w.label = w.label.replace(/^Q(?=\d)/, "TR"); return C.npn(x, y, w); };
+      var v = VALUES[q.id] || {}; D.res = function (x, y, z) { var w = {}; Object.keys(z || {}).forEach(function (k) { w[k] = z[k]; }); if (v[w.label]) w.value = v[w.label]; return C.res(x, y, w); }; return q.circuit(D, o); };
     return out;
   }
   function question(q, y) {

@@ -460,7 +460,7 @@
 
   var LEVEL = { C1: 1, C2: 1, C3: 1, C4: 1, C5: 1, C6: 1, C7: 1, C16: 1,
                 C8: 2, C9: 2, C10: 2, C11: 2, C15: 2, C22: 2, C20: 3, C21: 3,
-                C12: 2, C13: 1, C14: 2, C17: 2, C18: 3, C23: 2, C24: 1, C25: 1, C26: 2, C27: 2, C28: 3, C29: 1, C30: 3, C31: 1, C32: 1, C33: 2, C34: 1, C35: 2, N: 4 };
+                C12: 2, C13: 1, C14: 2, C17: 2, C18: 3, C23: 2, C24: 1, C25: 1, C26: 2, C27: 2, C28: 3, C29: 1, C30: 3, C31: 1, C32: 1, C33: 2, C34: 1, C35: 2, C36: 3, N: 4 };
 
   /* ---------------------------------------------------------------- words
      One table.  {V} is the supply as the pupil typed it ("+5 V").  Where the
@@ -537,6 +537,7 @@
            speaker: "{id} is straight across the supply. Too much current will flow. Put a capacitor in series with it." },
     C34: { all: "{id} is too small for {led}. The current would be about {mA} mA, and {led} could burn out. Use {min} \u03a9 or more." },
     C35: { all: "{id} is joined straight to pin {pin} of {ic}. {ic} cannot supply enough current for it. Use a transistor to switch {id} on." },
+    C36: { all: "{led} will be very dim, because {id} is {value}. Try {use} \u03a9 instead." },
 
     C4: { preset: "{id} has no fixed resistor in series. {vr} can be turned down to 0 \u03a9, and then {id} will burn out. Put a resistor in series too.",
           led:    "{id} has no resistor in series. Too much current will flow and it will burn out.",
@@ -1186,9 +1187,10 @@
       var m = /^\s*(\d+(?:\.\d+)?)\s*([kKM])?(\d*)\s*(?:\u03a9|\u2126|ohms?|R)?\s*$/.exec(String(v || "").replace(/^(\d+)R(\d+)$/, "$1.$2"));
       return m ? Number(m[3] ? m[1] + "." + m[3] : m[1]) * (m[2] ? m[2] === "M" ? 1e6 : 1e3 : 1) : NaN;
     }
+    function valueWords(v) { v = String(v).trim(); return /^[\d.]+\s*[kKM]?$/.test(v) ? v.replace(/\s*([kKM]?)$/, " $1") + "\u03a9" : v; }
     function currents() {
       if (sup.pos === null || sup.neg === null) return;
-      var told = {}, joints = [], outs = [], steps = 0, had = function (code, id) { return out.some(function (m) { return m.code === code && m.part === id; }); };
+      var told = {}, lit = {}, faint = {}, joints = [], outs = [], steps = 0, had = function (code, id) { return out.some(function (m) { return m.code === code && m.part === id; }); };
       var joint = function (id, a, b, x) { if (pins[a] && pins[b]) joints.push({ id: id, a: model.closedOf(a), b: model.closedOf(b), kind: x.kind, v: x.v || 0, r: x.r || 0, vr: x.vr }); };
       throws.forEach(function (t) { joint(t[2], t[0], t[1], { kind: "switch" }); joint(t[2], t[1], t[0], { kind: "switch" }); });
       Object.keys(parts).forEach(function (id) {
@@ -1212,6 +1214,10 @@
           var id = led.id, b = parts[id].board, vr = of("preset")[0], res = of("resistor");
           if (had("C4", id) || had("C23", id)) return;
           if (!sum) { if (volts > 0.2) add("C4", 1, b, id, fill(vr ? WORDS.C4.preset : WORDS.C4.led, { id: id, vr: vr && vr.vr })); return; }
+          /* C36: under 1 mA by every way the current can go, and the resistor beside the LED is the reason */
+          lit[id] = Math.max(lit[id] || 0, volts / sum);
+          var k = way.indexOf(led), near = [way[k - 1], way[k + 1]].filter(function (j) { return j && j.kind === "resistor" && volts / j.r < 0.001; })[0];
+          if (near && volts > 0.2) faint[id] = { id: near.id, use: [270, 330, 390, 470, 560, 680, 820, 1000].filter(function (r) { return volts / r <= 0.012; })[0] || 1000 };
           if (volts / sum > 0.0305 && !told[res[0].id]) { told[res[0].id] = 1;
             var min = [100, 120, 150, 180, 220, 270, 330, 390, 470, 560, 680, 820, 1000].filter(function (r) { return volts / r <= 0.02; })[0] || 1000;
             add("C34", 1, parts[res[0].id].board, res[0].id, fill(WORDS.C34.all, { id: res[0].id, led: id, mA: Math.round(volts / sum * 1000), min: min })); }
@@ -1238,6 +1244,9 @@
             if (j.b !== sup.pos && j.b !== sup.neg) walk(j.b, next, seen.concat(j.b));
           });
         })(from, [], [from]);
+      });
+      Object.keys(faint).forEach(function (id) {
+        var f = faint[id], p = parts[f.id]; if (lit[id] < 0.001) add("C36", 3, p.board, f.id, fill(WORDS.C36.all, { id: f.id, led: id, value: valueWords(p.value), use: f.use }));
       });
       /* C35: a load that needs more current than a gate or a 741 gives.  A 555 can drive a small one. */
       Object.keys(parts).forEach(function (id) {

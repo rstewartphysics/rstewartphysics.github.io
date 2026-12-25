@@ -1900,8 +1900,8 @@
     h += "<h2>Wires between boards</h2>" + (p.wires.length ? "<table>" + th(["Wire", "From", "To", "Colour", "Carries"]) + "<tbody>" + p.wires.map(function (w) {
       return "<tr><td>" + w.n + "</td><td>" + esc(boardNameOf(w.from)) + "</td><td>" + esc(boardNameOf(w.to)) + "</td><td>" + esc(w.colour || "") + "</td><td>" + esc(w.signal || "") + "</td></tr>"; }).join("") + "</tbody></table>" : "<p>No wires between boards.</p>");
     var tps = allTps(p);
-    if (tps.length) h += "<h2>Testing</h2><table>" + th(["Point", "Where", "Should read"]) + "<tbody>" + tps.map(function (e) { var n = m.netAt(e.bi + 1, e.t.at);
-      return "<tr><td>" + esc(e.t.id) + "</td><td>" + esc(p.boards[e.bi].name) + " " + e.t.at + (n && n.name ? ", " + esc(netWords(n)) : "") + "</td><td>" + esc(e.t.desc || "") + "</td></tr>"; }).join("") + "</tbody></table>";
+    if (tps.length) h += "<h2>Testing</h2><table>" + th(["Point", "Where", "Should read", "I measured"]).replace("<th>I measured", '<th class="pp-write">I measured') + "<tbody>" + tps.map(function (e) { var n = m.netAt(e.bi + 1, e.t.at);
+      return "<tr><td>" + esc(e.t.id) + "</td><td>" + esc(p.boards[e.bi].name) + " " + e.t.at + (n && n.name ? ", " + esc(netWords(n)) : "") + "</td><td>" + esc(e.t.desc || "") + "</td><td></td></tr>"; }).join("") + "</tbody></table>";
     var res = split(SBD.project.check(m)), msgs = res.bad.concat(res.tidy, res.notes);
     h += "<h2>Checks</h2>" + (res.bad.length ? "<p><b>" + countWords(res) + ".</b></p>" : "<p><b>" + countWords(res) + ".</b> " + safeWords(nb) + " This does not mean it is the right circuit. Check it against your circuit diagram.</p>") + (msgs.length ? '<ul class="pp-probs">' + msgs.map(function (x) {
       return "<li><b>" + esc(x.label) + ".</b> " + esc(x.text) + " <i>" + esc(onBoard(x.tab).replace(/^o/, "O")) + ".</i></li>"; }).join("") + "</ul>" : "");

@@ -63,6 +63,8 @@ const facts = () => page.evaluate(MARK => {
 let f = await facts();
 is('only the print-out shows in print', f.shown, 'printout');
 is('one page for each board', f.boards.length, 4);
+is('Testing has an empty column to write in, wide enough', await page.evaluate(() => { const t = [...document.querySelectorAll('#printout .pp-lists h2')].find(h => h.textContent === 'Testing').nextElementSibling, th = [...t.querySelectorAll('th')]; return [th.map(x => x.textContent).join(), [...t.tBodies[0].rows].every(r => r.cells.length === 4 && r.cells[3].textContent === ''), th[3].getBoundingClientRect().width > 130].join(' '); }), 'Point,Where,Should read,I measured true true');
+is('each board of the example has a test point', await page.evaluate(() => PL.state.proj.boards.map(b => b.testpoints.length).join()), '1,1,1,1');
 const want = await page.evaluate(() => ({ parts: PL.state.proj.boards.reduce((a, b) => a + b.parts.concat(b.offBoard || []).filter(x => x.footprint !== 'term-1').length, 0) + PL.state.proj.strips.length, nets: SBD.project.netList(PL.state.model).length, wires: PL.state.proj.wires.length, tps: PL.state.proj.boards.reduce((a, b) => a + (b.testpoints || []).length, 0), links: PL.state.proj.boards.reduce((a, b) => a + b.links.length, 0), cuts: PL.state.model.boards.filter(b => b.top.cuts.size).length, names: PL.state.model.boards.map(b => b.name) }));
 const two = v => String(v).padStart(2, '0'), day = [new Date().getFullYear(), two(new Date().getMonth() + 1), two(new Date().getDate())].join('-');
 const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });

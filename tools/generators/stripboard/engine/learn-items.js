@@ -90,6 +90,9 @@
   ];
 
   root.LEARN_POINTS = {
+    "transistor-buzzer": { ask: "Place a test point at the input (where SW1 joins R1) and at the output (where TR1 joins BUZ1).", given: "SW1 is pressed", read: { "SW1.3": 1, "TR1.c": 0 },
+      where: { "SW1.3": "the input, where SW1 joins R1", "TR1.c": "the output, where TR1 joins BUZ1" }, hint: "Look at the diagram. Find what is joined to SW1 and to BUZ1.",
+      why: "SW1 joins the input to +5 V, so it reads logic 1. TR1 is on and joins the output to 0 V, so it reads logic 0. BUZ1 sounds." },
     "lift-interlock": { ask: "Place a test point on the output of the process sub-system (IC1b).", given: "A = 1, B = 1 and C = 0", read: { "IC1.6": 0 },
       why: "IC1a gives 1 AND 1 = 1. IC1b gives 1 AND 0 = 0. The test point reads logic 0." },
     "two-inverters": { ask: "Place a test point on the output of each NOT gate.", given: "S1 = 0 and S2 = 1", read: { "IC1.2": 1, "IC1.4": 0 },
