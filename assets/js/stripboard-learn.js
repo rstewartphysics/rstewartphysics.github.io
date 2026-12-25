@@ -2058,11 +2058,11 @@
         if (m.pins[p]) pins.push(p); else unplaced[p.slice(0, p.lastIndexOf("."))] = 1;
       });
     });
-    var two = {};
+    var two = {};      // legs that can be swapped.  A changeover switch works either way round
     pins.forEach(function (p) {
       var c = p.slice(0, p.lastIndexOf(".")), part = m.parts[c];
       var fp = part && SBD.FOOTPRINTS[part.footprint];
-      if (part && ((fp && fp.symmetric) || part.kind === "button" || part.kind === "motor")) (two[c] = two[c] || []).push(p);
+      if (part && ((fp && fp.symmetric) || part.kind === "button" || part.kind === "motor" || (part.kind === "switch" && /\.[12]$/.test(p)))) (two[c] = two[c] || []).push(p);
     });
     var at = {}, real = {}; pins.forEach(function (p) { at[p] = m.pins[p].net; real[p] = p; });      // real = the leg on the board that is read as this one
     function faults() {
@@ -2096,7 +2096,7 @@
 
      One mistake is not marked twice.  So a swapped supply, a turned chip and a missing cut each lose their own mark, and
      the rest is marked as if they were right; and a mistake that loses the safe mark is not taken off connections too. */
-  var DANGER = /^C(1|3|4|5|6|7|24|25)$/, copy = function (x) { return JSON.parse(JSON.stringify(x)); };
+  var DANGER = /^C(1|3|4|5|6|7|24|25|31|32|34)$/, copy = function (x) { return JSON.parse(JSON.stringify(x)); };
   function lost(r, skip, turn) {
     var at = {}, by = {}, total = 0, pins = Object.keys(r.want).filter(function (p) { return !skip(p); });
     pins.forEach(function (p) { at[p] = r.at[p] === undefined ? "none " + p : "n" + r.at[p]; (by[r.want[p]] = by[r.want[p]] || []).push(p); });

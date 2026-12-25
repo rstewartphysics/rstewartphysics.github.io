@@ -118,6 +118,9 @@
     C27: "A component is turned the wrong way. Look for legs joined by one track.",
     C29: "The supply leads look swapped. Red (+) goes to +5 V and black (\u2212) goes to 0 V.",
     C30: "One link wire does nothing. Look for a link with both ends on one track.",
+    C31: "A transistor has no load. Look at the diagram for what goes between +5 V and the collector.",
+    C32: "A diode makes a short circuit. Look at its band and follow the track from each leg.",
+    C35: "A component is joined straight to a chip. Look at the diagram for the transistor.",
     C33: "One track cut is in the wrong place. Look at the +5 V and 0 V tracks.",
     joined: "Two connections are joined, but the diagram keeps them separate. Look for a track or link that joins too much.",
     apart: "One connection in the diagram is not on your board. Follow each line in the diagram and find its track."
