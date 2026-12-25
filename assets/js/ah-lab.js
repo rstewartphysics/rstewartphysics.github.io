@@ -297,8 +297,8 @@
     graph = window.WidgetKit.graph(gsvg, {
       x: CFG.graph.x, y: CFG.graph.y, title: CFG.graph.title,
       layouts: CFG.graph.xKey
-        ? [{ maxWidth: 520, w: 310, h: 280, m: { l: 52, r: 26 } }, { w: 640, h: 320, m: { r: 30 } }]
-        : [{ maxWidth: 520, w: 310, h: 280, m: { l: 52, r: 10 } }, { w: 640, h: 320 }]
+        ? [{ maxWidth: 520, w: 310, h: 280, m: { l: CFG.graph.ml || 52, r: CFG.graph.mr || 26 } }, { w: 640, h: 320, m: { r: 30 } }]
+        : [{ maxWidth: 520, w: 310, h: 280, m: { l: CFG.graph.ml || 52, r: CFG.graph.mr || 10 } }, { w: 640, h: 320 }]
     });
     drawGraph();
   }
