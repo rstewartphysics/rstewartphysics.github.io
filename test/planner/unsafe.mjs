@@ -1,6 +1,6 @@
 // The Planner says "The wiring is safe and joined up" when it finds nothing.  So: boards that could burn something out must be found,
 // and sound circuits of the same kinds must not be.  Each circuit was worked out by hand (audit, December 2026).   node test/planner/unsafe.mjs
-import { board, check } from '../fixtures/wire.mjs';
+import { board, SBD, check } from '../fixtures/wire.mjs';
 let n = 0, bad = 0; const R = 'res-4', L = 'led-2', C = 'ecap-2', Q = 'npn-can', PAD = ['term-1', ''], CHIP7 = ['IC1.7', 'IC1.4', 'IC1.5', 'IC1.9', 'IC1.10', 'IC1.12', 'IC1.13'];
 const AMP = ['off:motor', 'motor', ['+', '-']], D = ['diode-4', '1N4001'], B12 = s => [R, s];
 const codes = (p, nets, v) => check(board(p, nets, v)).filter(x => x.level < 3 && x.code !== 'C18');
@@ -35,6 +35,15 @@ unsafe('motor on a gate', 'C35', 'M1', ...gate('M1', AMP, 'M1.+', 'M1.-')); unsa
 
 { const p = board({ IC1: ['dip-14', '7408'], RA: B12('10 kΩ'), RB: B12('10 kΩ'), P1: PAD, P2: PAD, R1: B12('270 Ω'), LED1: [L, 'red'] }, [['+', 'IC1.14'], ['-', 'IC1.7', 'IC1.4', 'IC1.5', 'IC1.9', 'IC1.10', 'RA.2', 'RB.2', 'LED1.k'], ['IC1.1', 'P1.1', 'RA.1'], ['IC1.2', 'P2.1', 'RB.1'], ['IC1.3', 'R1.1'], ['R1.2', 'LED1.a'], ['IC1.11', 'IC1.12', 'IC1.13']]);
   n++; if (!check(p).some(x => x.code === 'C21')) { bad++; console.log('FAIL a spare gate joined only to itself: want C21'); } }
+// Every input of every logic chip is held, the spare ones too (teacher, 25 Dec 2026): any one left loose is a problem, not a thing to tidy up.
+const GATES = SBD.GATES; for (const chip of ['7400', '7402', '7404', '7408', '7432', '7486']) {
+  const g = GATES[chip], used = [...g[0].in], spare = g.slice(1).flatMap(x => [...x.in]);
+  const make = (loose, bare, tie) => { const parts = { IC1: ['dip-14', chip], R1: B12('270 Ω'), LED1: [L, 'red'] }, zero = ['-', 'IC1.7', 'LED1.k'], nets = [['+', 'IC1.14'], zero, ['IC1.' + g[0].out, 'R1.1'], ['R1.2', 'LED1.a']];
+    used.forEach((u, i) => { parts['P' + (i + 1)] = PAD; const net = ['IC1.' + u, 'P' + (i + 1) + '.1']; if (u !== bare) { parts['R' + (i + 2)] = B12('10 kΩ'); net.push('R' + (i + 2) + '.1'); zero.push('R' + (i + 2) + '.2'); } nets.push(net); });
+    spare.filter(x => !loose.includes(x)).forEach((x, i) => { if (x === tie) { parts.R9 = B12('10 kΩ'); nets.push(['IC1.' + x, 'R9.1']); zero.push('R9.2'); } else zero.push('IC1.' + x); }); return [parts, nets]; };
+  const told = (what, pins, a) => { n++; const m = codes(...a); if (!pins.every(x => m.some(y => /^C(10|21)$/.test(y.code) && y.level === 2 && new RegExp('\\b' + x + '\\b').test(y.text)))) { bad++; console.log(`FAIL ${chip} ${what}: got ${m.map(x => x.level + ' ' + x.text).join(' | ') || 'no problems'}`); } };
+  sound(chip + ' with every input held', ...make([])); sound(chip + ' with a spare input held through 10 kΩ', ...make([], null, spare[0]));
+  told('every spare input loose', spare, make(spare)); for (const x of spare) told('spare pin ' + x + ' loose', [x], make([x])); for (const u of used) told('pin ' + u + ' with no pull-down', [u], make([], u)); }
 sound('LED and 270 Ω', { R1: B12('270 Ω'), LED1: [L, 'red'] }, [['+', 'R1.1'], ['R1.2', 'LED1.a'], ['LED1.k', '-']]);
 sound('LED and 270 Ω on 9 V', { R1: B12('270 Ω'), LED1: [L, 'red'] }, [['+', 'R1.1'], ['R1.2', 'LED1.a'], ['LED1.k', '-']], 9);
 sound('resistor after the LED', { R1: B12('270 Ω'), LED1: [L, 'red'] }, [['+', 'LED1.a'], ['R1.1', 'LED1.k'], ['R1.2', '-']]);

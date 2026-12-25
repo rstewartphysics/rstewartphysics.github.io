@@ -2181,6 +2181,8 @@
     row("joins", !n ? max : Math.min(max - 1, Math.round(max * (L.total - n) / L.total)), max, [L.total - n, L.total]);
     if (logic) {                                                 // the last pin in a gate's list is its output
       var ok = Object.keys(r.want).filter(function (x) { return pull[of(x)]; }).every(function (x) { return r.at[x] !== undefined && Object.keys(r.want).some(function (z) { return !pull[of(z)] && r.want[z] === r.want[x] && r.at[z] === r.at[x]; }); });
+      // a pull-down that never reaches 0 V holds nothing, even with other legs on its track
+      if (msgs.some(function (x) { return x.code === "C10" && /pull-down/.test(x.text); })) ok = false;
       var loose = []; logic.forEach(function (g) { g.slice(0, -1).forEach(function (z) { if (r.want["IC1." + z] === undefined) loose.push("IC1." + z); }); });
       var spare = msgs.some(function (x) { return x.code === "C21"; }) || loose.some(function (id) { return now.m.pins[id] && now.m.netOf(id).pins.every(function (x) { return loose.indexOf(x) >= 0; }); }); got = ids.IC1 && ok && !spare;
       row("inputs", got ? 1 : 0, 1, got ? "right" : !ids.IC1 ? "none" : !ok ? "pull" : "spare");

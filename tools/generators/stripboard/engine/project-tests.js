@@ -210,8 +210,8 @@
   test("rule 8: C20 stands down on a supply net cut off by a missing wire",
        change(function (f) { drop(f.wires, function (w) { return w.n === 4; }); }), ["C8"], ["Check the wire that brings 0 V from board 1."]);
   test("order: level 1 first, then level 2, then level 3", change(function (f) {
-    unlink(f, 3, "C19"); unlink(f, 3, "D18"); unlink(f, 2, "H9"); part(f, "C1").rot = 270;
-  }), ["C3", "C9", "C21"]);
+    unlink(f, 3, "C19"); unlink(f, 3, "D18"); unlink(f, 2, "H9"); part(f, "C1").rot = 270; board(f, 3).links[0].colour = "red";
+  }), ["C3", "C21", "C9", "C20"]);
 
   /* ------------------------------------ the December 2026 test report (docs/board-planner-test-report-2026-12.md) */
   var res = function (id, at, b, v) { return { id: id, footprint: "res-" + b, at: at, rot: 90, value: v || "330 \u03a9" }; };
