@@ -9,7 +9,8 @@ title as the page's <h1>. Styles in /assets/css/band-banner.css (link it in <hea
         the <h1>, because the tool carries its own
 Engineering pages not yet moved to body.ui keep their own .band-banner in engineering-science.css.
 {% endcomment %}{% assign bb_t = include.title | strip_html %}
-<header class="band-banner bb-{{ include.s }}{% if include.tool %} is-tool{% endif %}{% if bb_t.size > 27 %} bb-long{% elsif bb_t.size > 21 %} bb-mid{% endif %}{% if include.art %} has-art{% endif %}{% if include.mod %} {{ include.mod }}{% endif %}">{% if include.art %}{% include band-art/{{ include.art }}.html %}{% endif %}
+{%- assign bb_s = include.sub | strip_html -%}
+<header class="band-banner bb-{{ include.s }}{% if include.tool %} is-tool{% endif %}{% if bb_t.size > 27 %} bb-long{% elsif bb_t.size > 21 or bb_s.size > 60 %} bb-mid{% endif %}{% if include.art %} has-art{% endif %}{% if include.mod %} {{ include.mod }}{% endif %}">{% if include.art %}{% include band-art/{{ include.art }}.html %}{% endif %}
   {% assign bb_mark = include.mark | default: include.s %}<span class="bb-chip">{% include band-marks/{{ bb_mark }}.html %}</span>
   <div>{% if include.tool %}<p class="bb-title">{{ include.title }}</p>{% else %}<h1>{{ include.title | replace: "V–I", "V&#8288;–&#8288;I" }}</h1>{% endif %}{% if include.sub and include.sub != "" %}<p>{{ include.sub }}</p>{% endif %}</div>
 </header>
