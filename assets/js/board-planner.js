@@ -105,7 +105,7 @@
     if (!LESSON) $("pl-search").addEventListener("input", function (e) { $("pl-palbody").innerHTML = paletteBody(e.target.value); });
     pal.addEventListener("click", function (e) {
       var pb = e.target.closest("[data-part]");
-      if (pb) { if (dragged) return; startPlace(pb.dataset.part); return; }
+      if (pb) { if (dragged) return; startPlace(pb.dataset.part); if (!e.detail && state.tool) toBoard(); return; }      // picked by keyboard: the arrow keys work at once
       var b = e.target.closest(".grp > button"); if (!b) return;
       var g = b.parentNode, on = !g.hasAttribute("data-open");
       if (on) g.setAttribute("data-open", ""); else g.removeAttribute("data-open");
@@ -1978,7 +1978,7 @@
       var b = e.target.closest(".lcb"); if (!b) return;
       if (state.tool && state.tool.t === b.dataset.t) { stopTool(); return; }
       if (b.dataset.t === "wire" && state.proj.boards.length < 2) { setTool(null); say("A wire goes to another board. Add a board first."); return; }
-      setTool(b.dataset.t === "wire" ? { t: "wire", step: 1 } : { t: b.dataset.t });
+      setTool(b.dataset.t === "wire" ? { t: "wire", step: 1 } : { t: b.dataset.t }); if (!e.detail) toBoard();
     });
     if (!LESSON) $("boardbtn").addEventListener("click", boardSettings);
     $("pop").addEventListener("click", popClick);

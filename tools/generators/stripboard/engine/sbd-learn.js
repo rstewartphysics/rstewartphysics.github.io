@@ -13,12 +13,19 @@
   "use strict";
   var SBD = root.SBD;
 
+  /* The exam papers and the planner call a transistor TR1.  questions.js says Q1, and the older pages still use it. */
+  function named(q) {
+    var out = {}, fix = function (x) { return JSON.parse(JSON.stringify(x).replace(/\bQ(\d)\b(?=["'. ])/g, "TR$1")); };
+    Object.keys(q).forEach(function (k) { out[k] = q[k]; });
+    out.components = fix(q.components); out.target = fix(q.target); if (q.dontcare) out.dontcare = fix(q.dontcare);
+    out.circuit = function (C, o) { var D = Object.create(C); D.npn = function (x, y, z) { var w = {}; Object.keys(z || {}).forEach(function (k) { w[k] = z[k]; }); if (w.label) w.label = w.label.replace(/^Q(?=\d)/, "TR"); return C.npn(x, y, w); }; return q.circuit(D, o); };
+    return out;
+  }
   function question(q, y) {
-    var a = y.add; if (!a) return q;
-    var out = {}; Object.keys(q).forEach(function (k) { out[k] = q[k]; });
-    out.components = q.components.concat(a.components);
-    out.target = q.target.map(function (net) { return net.reduce(function (o, id) { return o.concat(a.joins[id] || []); }, net.slice()); });
-    out.circuit = function (C, o) { var d = q.circuit(C, o); return { w: d.w, h: d.h, body: d.body + a.circuit(C, o) }; };
+    var a = y.add, out = named(q); if (!a) return out;
+    out.components = out.components.concat(a.components);
+    out.target = out.target.map(function (net) { return net.reduce(function (o, id) { return o.concat(a.joins[id] || []); }, net.slice()); });
+    var base = out.circuit; out.circuit = function (C, o) { var d = base(C, o); return { w: d.w, h: d.h, body: d.body + a.circuit(C, o) }; };
     return out;
   }
 

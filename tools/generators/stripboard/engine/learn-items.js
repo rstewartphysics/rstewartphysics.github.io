@@ -42,7 +42,7 @@
     uncut:  ["A track under IC1 is not cut", "Look at the tracks under IC1. Count the cuts and the pairs of pins."],
     along:  ["IC1 lies along the tracks", "Look at the pins of IC1. Each pin needs its own track."],
     apart:  ["A connection is missing", "Follow each line in the diagram and find its track."],
-    joined: ["Two separate connections are joined", "Look for a link wire that joins two tracks the diagram keeps apart."],
+    joined: ["Two separate connections are joined", "Look at each link wire. Check that the diagram joins its two tracks."],
     self:   ["Both legs of a component are on one track", "Look at the two legs of each resistor and LED."],
     alone:  ["One leg is joined to nothing", "Look for a leg with nothing else on its piece of track."],
     left:   ["A component is missing", "Count the components in the diagram. Then count them on the board."],

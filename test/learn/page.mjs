@@ -47,9 +47,18 @@ const blue = await page.evaluate(() => { const e = LEARN.list.find(x => x.id ===
 await page.click('#checkbtn'); is('blue links: the first check counts them', await k.info(), new RegExp(`The connections are right. ${blue} link wires are the wrong colour`)); is('and names none', /Links? \d/.test(await k.info()), false);
 await page.click('#checkbtn'); is('blue links: the second check lists them all', ((await k.info()).match(/Links? [\d, and]+ (?:is|are) on (?:0|\+5)/g) || []).join().match(/\d+(?= |,)/g).length >= blue, true); is('and marks each one', await page.evaluate(() => PL.state.marks.length), blue);
 
+// a browser that cannot save says so; two tabs keep each other's work
+{ const c = await browser.newContext({ viewport: { width: 1180, height: 760 } }); await c.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; });
+  const p = await c.newPage(); await p.goto(url); await p.waitForSelector('body[data-ready]'); await p.waitForTimeout(100); is('cannot save: it says so', await p.locator('#hint').innerText(), /This browser cannot save your work\. Keep this page open/);
+  await p.click('#lrn-convert'); await p.click('[data-part=R1]'); const q = await p.evaluate(() => PL.xy('B6')); await p.mouse.click(q.x, q.y); is('and keeps saying it', await p.locator('#pname').innerText(), /not saved/); await c.close(); }
+{ const c = await browser.newContext({ viewport: { width: 1180, height: 760 } }), tab = async id => { const p = await c.newPage(); await p.goto(url); await p.waitForSelector('body[data-ready]'); await p.click('#lrn-convert'); await p.evaluate(id => LEARN.open(id), id); return p; };
+  const put = async p => { await p.bringToFront(); await p.click('[data-part=R1]'); const q = await p.evaluate(() => PL.xy('B6')); await p.mouse.click(q.x, q.y); };
+  const A = await tab('led-resistor'), B = await tab('ldr-divider'); await put(A); await put(B); const kept = await B.evaluate(() => { const w = JSON.parse(localStorage.getItem('el-sbd-learn-v1')).work; return ['led-resistor', 'ldr-divider'].map(k => w[k] ? w[k].boards[0].parts.length : 0).join(); });
+  is('two tabs: both boards are kept', kept, '1,1'); await c.close(); }
+
 // keyboard only
 await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForSelector('body[data-ready]'); await page.click('#lrn-convert');
-await page.focus('[data-part=R1]'); await page.keyboard.press('Enter'); await page.focus('#pl-sheet'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter'); is('keyboard places a part', await page.evaluate(() => PL.state.proj.boards[0].parts.map(x => x.at).join()), 'B2');
+await page.focus('[data-part=R1]'); await page.keyboard.press('Enter'); is('and the keys are on the board', await page.evaluate(() => document.activeElement.id), 'pl-sheet'); await page.focus('#pl-sheet'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter'); is('keyboard places a part', await page.evaluate(() => PL.state.proj.boards[0].parts.map(x => x.at).join()), 'B2');
 is('small targets', await page.evaluate(() => [...document.querySelectorAll('button,select,a')].filter(e => e.offsetParent && !e.closest('.howto')).map(e => [e.id || e.textContent.trim(), e.getBoundingClientRect()]).filter(([, r]) => r.height < 43.5 || r.width < 43.5).map(x => x[0]).join()), '');
 
 // iPad by touch, upright and in the dark, then landscape

@@ -37,7 +37,18 @@
     try { old = JSON.parse(localStorage.getItem(OLD) || "null"); } catch (e) { /* no ticks to carry over */ }
     if (old && Array.isArray(old.done)) store.done = old.done.filter(function (x) { return typeof x === "string"; });      // circuits finished on the page before this one
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* private mode: the work lasts for this visit */ } }
+  /* Two tabs can be open.  Ticks from both are kept, and a board this tab has not changed is taken from the saved copy. */
+  var touched = {}, unsaved = false;
+  function save() {
+    var raw = null, was = unsaved;
+    try { raw = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { /* damaged: written over */ }
+    if (raw && raw.v === 1) {
+      if (Array.isArray(raw.done)) raw.done.forEach(function (x) { if (typeof x === "string" && store.done.indexOf(x) < 0) store.done.push(x); });
+      if (raw.work && typeof raw.work === "object") Object.keys(raw.work).forEach(function (k) { if (!touched[k]) store.work[k] = raw.work[k]; });
+    }
+    try { localStorage.setItem(KEY, JSON.stringify(store)); unsaved = false; } catch (e) { unsaved = true; }
+    if (unsaved && !was) window.setTimeout(function () { PL.say("This browser cannot save your work. Keep this page open until you finish."); PL.render(true); }, 0);
+  }
   var isDone = function (id) { return store.done.indexOf(id) >= 0; };
 
   /* ------------------------------------------------------------ the components of one circuit
@@ -457,7 +468,7 @@
     safe: { right: "The board is safe to switch on.", "else": "Nothing else on the board could be damaged.", danger: "Do not switch this board on. It could damage a component.", none: "This mark needs every component on the board." }
   };
   function marksHtml(r) {
-    return '<ul class="lmarks">' + r.rows.map(function (x) { return "<li>" + ic(x.got === x.of ? "ok" : "l2") + "<span>" + esc(x.key === "joins" ? x.why[0] + " of " + x.why[1] + " connections are right." : MARK[x.key][x.why]) + "</span><b>" + x.got + "<i>/</i>" + x.of + "</b></li>"; }).join("") + "</ul>" +
+    return '<ul class="lmarks">' + r.rows.map(function (x) { return "<li>" + ic(x.got === x.of ? "ok" : "l2") + "<span>" + esc(x.key === "joins" ? x.why[0] + " of " + x.why[1] + " connections " + (x.why[0] === 1 ? "is" : "are") + " right." : MARK[x.key][x.why]) + "</span><b>" + x.got + "<i>/</i>" + x.of + "</b></li>"; }).join("") + "</ul>" +
       (r.fix ? '<p><b>First thing to fix:</b> ' + esc(r.fix) + "</p>" : "");
   }
   function markOne(x) {
@@ -565,7 +576,7 @@
       return '<button type="button" role="tab" id="lrn-' + t[0] + '" aria-selected="' + on + '" tabindex="' + (on ? 0 : -1) + '"><span class="tn">' + t[1] + "</span></button>"; }).join(""); },
     status: function () { if (exam || task === "test") return '<span class="ttl">' + (looking || (mode === "end" && store.test) ? score(store.test) : exam ? "Question " + (store.test.at + 1) + " of " + store.test.qs.length : "") + "</span>";
       var l = task === "convert" ? LIST : SETS[task];
-      return '<span class="ttl">' + l.filter(function (e) { return isDone(e.id); }).length + " of " + l.length + (task === "convert" ? " circuits" : task === "points" ? " boards" : " questions") + " done</span>"; },
+      return '<span class="ttl">' + l.filter(function (e) { return isDone(e.id); }).length + " of " + l.length + (task === "convert" ? " circuits" : task === "points" ? " boards" : " questions") + " done" + (unsaved ? ", not saved" : "") + "</span>"; },
     line: line, pick: pick,
     veto: function (p) {                                         // Test points: the board is finished, so only the test points can change
       if (task !== "points") return "";
@@ -575,7 +586,7 @@
     changed: function (p) {
       if (lesson.locked || !cur || (task !== "convert" && task !== "points")) return;
       var j = JSON.stringify(p); if (j === last) return;
-      last = j; if (exam) exam.work = copy(p); else store.work[it ? it.id : cur.id] = copy(p); if (res) res.stale = true; save();
+      last = j; if (exam) exam.work = copy(p); else { touched[it ? it.id : cur.id] = 1; store.work[it ? it.id : cur.id] = copy(p); } if (res) res.stale = true; save();
     },
     check: check,
     click: function (el) {

@@ -1758,19 +1758,19 @@
     "carpark-full": twoGates("7432", "S1", "S2", "S3", "R4", "R5", "R6", "LED1 lights when one or more of them is logic 1."),
     "transistor-buzzer": {
       size: [10, 25], psu: ["B2", "I2"],
-      parts: ["SW1 button-s4 B5 0 push switch", "R1 res-5 D11 90 1 k\u03a9", "Q1 npn-can G14 0 BC108", "BUZ1 buzzer-2 B19 90 buzzer"],
+      parts: ["SW1 button-s4 B5 0 push switch", "R1 res-5 D11 90 1 k\u03a9", "TR1 npn-can G14 0 BC108", "BUZ1 buzzer-2 B19 90 buzzer"],
       pads: [], links: ["E22-G22 green"], cuts: [], tps: [],
       title: "Transistor and buzzer",
       names: { SW: "SW1", "SW.2": "SW1.3", BUZ: "BUZ1", "BUZ.1": "BUZ1.+", "BUZ.2": "BUZ1.-" },
-      ask: [PLAN, "SW1 switches on Q1. Q1 then switches on BUZ1.", "Use the letters on Q1: c is collector, b is base and e is emitter."],
-      why: ["The three legs of Q1 go in three different tracks.",
+      ask: [PLAN, "SW1 switches on TR1. TR1 then switches on BUZ1.", "Use the letters on TR1: c is collector, b is base and e is emitter."],
+      why: ["The three legs of TR1 go in three different tracks.",
             "R1 is in series with the base. It keeps the base current small.",
-            "The link wire joins BUZ1 to the collector of Q1. Their tracks are too far apart to meet."]
+            "The link wire joins BUZ1 to the collector of TR1. Their tracks are too far apart to meet."]
     },
     "greenhouse-irrigation": {
       size: [15, 26], psu: ["D24", "K1"],
       parts: ["IC1 dip-14 D13 0 7408", "R2 res-4 A5 90 10 k\u03a9", "R3 res-5 A8 90 10 k\u03a9", "R4 res-4 H5 90 10 k\u03a9",
-              "R1 res-5 I8 90 1 k\u03a9", "Q1 npn-can L12 0 BC108", "D1 diode-4 L21 90 1N4001"],
+              "R1 res-5 I8 90 1 k\u03a9", "TR1 npn-can L12 0 BC108", "D1 diode-4 L21 90 1N4001"],
       pads: ["SD D2", "TK E2", "EN H2"],
       links: ["A3-K3 black", "F11-G11 orange", "J10-K10 black", "K6-N6 black", "D23-O23 red"].concat(RIGHT_7408),
       cuts: ["D14", "E14", "F14", "G14", "H14", "I14", "J14"], tps: ["I6"],
@@ -1778,15 +1778,15 @@
             { id: "PUMP", kind: "motor", value: "motor", leads: [{ pin: "+", colour: "red", to: "TB1.1" }, { pin: "-", colour: "green", to: "TB1.2" }] }],
       /* The old page's circuit has no diode across the pump, which can damage the transistor (check C5). */
       add: { components: [{ id: "D1", footprint: "diode-4", name: "D1 (1N4001)" }],
-             joins: { "+5V.1": ["D1.k"], "Q1.c": ["D1.a"] },
+             joins: { "+5V.1": ["D1.k"], "TR1.c": ["D1.a"] },
              circuit: function (C) {
                return C.node(336, 138) + C.node(336, 194) + C.wire([[336, 138], [312, 138], [312, 142]]) + C.diode(312, 166, { dir: "u", span: 48 }) +
                  C.wire([[312, 190], [312, 194], [336, 194]]) + C.text(312, 130, "D1");
              } },
       names: { "PUMP.1": "PUMP.+", "PUMP.2": "PUMP.-" },
       ask: [PLAN, "SD, TK and EN are wires from the input board. The pump runs when all three are logic 1.", CHIP],
-      why: ["A logic gate cannot supply enough current for the pump. Q1 switches the pump on.",
-            "D1 protects Q1 from the voltage the motor makes when it switches off. The band of D1 goes to +5 V.",
+      why: ["A logic gate cannot supply enough current for the pump. TR1 switches the pump on.",
+            "D1 protects TR1 from the voltage the motor makes when it switches off. The band of D1 goes to +5 V.",
             "The pump has its own wires. They go to a terminal strip off the board.",
             CUTS]
     },
@@ -1898,7 +1898,7 @@
     uncut:  ["A track under IC1 is not cut", "Look at the tracks under IC1. Count the cuts and the pairs of pins."],
     along:  ["IC1 lies along the tracks", "Look at the pins of IC1. Each pin needs its own track."],
     apart:  ["A connection is missing", "Follow each line in the diagram and find its track."],
-    joined: ["Two separate connections are joined", "Look for a link wire that joins two tracks the diagram keeps apart."],
+    joined: ["Two separate connections are joined", "Look at each link wire. Check that the diagram joins its two tracks."],
     self:   ["Both legs of a component are on one track", "Look at the two legs of each resistor and LED."],
     alone:  ["One leg is joined to nothing", "Look for a leg with nothing else on its piece of track."],
     left:   ["A component is missing", "Count the components in the diagram. Then count them on the board."],
@@ -1976,12 +1976,19 @@
   "use strict";
   var SBD = root.SBD;
 
+  /* The exam papers and the planner call a transistor TR1.  questions.js says Q1, and the older pages still use it. */
+  function named(q) {
+    var out = {}, fix = function (x) { return JSON.parse(JSON.stringify(x).replace(/\bQ(\d)\b(?=["'. ])/g, "TR$1")); };
+    Object.keys(q).forEach(function (k) { out[k] = q[k]; });
+    out.components = fix(q.components); out.target = fix(q.target); if (q.dontcare) out.dontcare = fix(q.dontcare);
+    out.circuit = function (C, o) { var D = Object.create(C); D.npn = function (x, y, z) { var w = {}; Object.keys(z || {}).forEach(function (k) { w[k] = z[k]; }); if (w.label) w.label = w.label.replace(/^Q(?=\d)/, "TR"); return C.npn(x, y, w); }; return q.circuit(D, o); };
+    return out;
+  }
   function question(q, y) {
-    var a = y.add; if (!a) return q;
-    var out = {}; Object.keys(q).forEach(function (k) { out[k] = q[k]; });
-    out.components = q.components.concat(a.components);
-    out.target = q.target.map(function (net) { return net.reduce(function (o, id) { return o.concat(a.joins[id] || []); }, net.slice()); });
-    out.circuit = function (C, o) { var d = q.circuit(C, o); return { w: d.w, h: d.h, body: d.body + a.circuit(C, o) }; };
+    var a = y.add, out = named(q); if (!a) return out;
+    out.components = out.components.concat(a.components);
+    out.target = out.target.map(function (net) { return net.reduce(function (o, id) { return o.concat(a.joins[id] || []); }, net.slice()); });
+    var base = out.circuit; out.circuit = function (C, o) { var d = base(C, o); return { w: d.w, h: d.h, body: d.body + a.circuit(C, o) }; };
     return out;
   }
 
