@@ -732,7 +732,7 @@ def whole_lead(lead, held):
 
 
 # sentences that place a question among the lessons and pages: the tool is not one of those pages
-PAGE_ONLY = re.compile(r"\bLessons? \d|\b(?:practice|lab|light-years|spectra|telescopes) (?:pages?|sheet)\b|\bin class\b|\bnot in S3\b|"
+PAGE_ONLY = re.compile(r"^It draws on|\bLessons? \d|\b(?:practice|lab|light-years|spectra|telescopes) (?:pages?|sheet)\b|\bin class\b|\bnot in S3\b|"
                        r"\bleft out\b|\bnot shown here\b|\bother lessons?\b|\banother lesson\b|\bthis lesson\b|\byour (?:booklet|worksheets)\b|^Here it is in full|as here\.|"
                        r"\b(?:is|are)(?: also)? on [A-Z](?!pril|ugust)[^.]*?(?: \d| practice|, data and graphs| from space| as 20\d\d Question [^.]*)\.?$")
 
@@ -742,7 +742,7 @@ def tool_lead(lead):
     hint that the answer is in "the ideas on this page" gives nothing."""
     lead = re.sub(r"\bThis page (?:uses|shows) (parts?)\b", lambda m: ("These are " if m.group(1) == "parts" else "This is ") + m.group(1), lead)
     lead = lead.replace("not on this page", "not shown here")
-    lead = re.sub(r",? from Booklet \d\w*", "", lead)
+    lead = re.sub(r",? from (?:Booklet \d\w*|(?:Quantum|Stellar|Rotational|Electric|Magnetic|Waves)[a-z ]* \d)", "", lead)
     out = [t for t in SENTENCE.split(lead) if not re.search(r"\b[Tt]his page\b|^Do that part first", t) and not PAGE_ONLY.search(strip_tags(t))]
     return " ".join(out).strip()
 
