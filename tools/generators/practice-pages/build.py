@@ -105,6 +105,11 @@ def strip_tags(s):
     return re.sub(r"<[^>]+>", "", s)
 
 
+def spoken(alt):
+    """E_k in a description is read out as "E underscore k"; say "E k"."""
+    return re.sub(r"(?<![A-Za-z])([A-Za-z])_(\w+)", r"\1 \2", alt)
+
+
 def img(d, cls="pp-img"):
     """A tall crop may come as "pieces" cut at paragraph gaps, so each prints on one A4 page;
     on screen they stack as one picture and the first carries the alt text."""
@@ -113,7 +118,7 @@ def img(d, cls="pp-img"):
     ps = d.get("pieces") or [d]
     tags = "".join(
         f'<img class="{cls}{" pp-piece" if len(ps) > 1 else ""}" src="{p["img"]}" width="{p["w"]}" height="{p["h"]}" '
-        f'loading="lazy" style="--minw:{d["minw"]}px" alt="{esc(d["alt"]) if k == 0 else ""}">'
+        f'loading="lazy" style="--minw:{d["minw"]}px" alt="{esc(spoken(d["alt"])) if k == 0 else ""}">'
         for k, p in enumerate(ps))
     return f'<div class="pan">{tags}</div>'
 
