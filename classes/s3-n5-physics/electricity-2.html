@@ -1753,17 +1753,24 @@ description: "Electricity 2 for S3 and National 5 Physics: potential dividers, t
       }
 
       const tol = 0.05;
-      const ok = (student >= correct*(1-tol) && student <= correct*(1+tol));
+      const near = x => Math.abs(student - x) <= tol * x;
+      const ok = near(correct);
+      const sum = `<var>R</var> = (<var>V</var><sub>s</sub> − <var>V</var><sub>LED</sub>) ÷ <var>I</var>`;
+      const slip = suggested && Math.abs(student - suggested) < 0.001 * suggested ? "That is the standard value to pick from the box. Type the resistance you calculate first."
+        : near(Vr / I_mA) ? "The current is still in mA. Divide it by 1000 to get amps, then divide again."
+        : near(Vs / I) ? "That uses the whole supply voltage. Take away the LED voltage first."
+        : near(Vf / I) ? "That uses the LED voltage. The resistor has the rest of the supply voltage across it."
+        : "Take the LED voltage away from the supply voltage. Then divide by the current in amps.";
 
-      fb.innerHTML = `
-        <strong>${ok ? "Nice!" : "Not quite yet"}</strong><br>
-        Correct calculation: R ≈ <strong>${rounded} Ω</strong> (about ${correct.toFixed(1)} Ω).<br>
-        Your answer: <strong>${Math.round(student)} Ω</strong> ${ok ? "is close enough (±5%)." : "is outside ±5%."}
+      fb.innerHTML = ok ? `
+        <strong>Right.</strong> ${sum} ≈ ${rounded} Ω. Your answer is within 5%.
         <div class="muted" style="margin-top:8px; font-weight:800;">
           Suggested standard value (${series}): <strong>${suggested ? fmtOhms(suggested) : "—"}</strong>
         </div>
-        <div class="muted" style="margin-top:6px; font-weight:800;">
-          Working: R = (V<sub>s</sub> − V<sub>LED</sub>) / I.
+      ` : `
+        <strong>Not quite.</strong> ${slip}
+        <div class="muted" style="margin-top:8px; font-weight:800;">
+          Use ${sum}. To see the answer, clear your answer and press Check my answer.
         </div>
       `;
     }
@@ -1909,10 +1916,17 @@ function checkSentence(){
 
   if(ok){
     msg.className = "msg good";
-    msg.textContent = "Correct. That is the full chain: condition → resistance → Vout (junction/base/gate) → switching voltage → output.";
+    msg.textContent = "Right. This is the full chain: condition → resistance → Vout (junction/base/gate) → " + expected.s5 + " → output.";
   } else {
+    const why = {
+      s1: "Line 1, first gap: say what makes this circuit switch on. Check the circuit type you chose.",
+      s2: "Line 1, second gap: when the " + d.varName + " goes up, the resistance of this " + d.sensor + " goes down. When it goes down, the resistance goes up.",
+      s3: "Line 2: find the " + d.sensor + " in the diagram. A bigger resistance gets a bigger share of the voltage. Vout is the share across the bottom part.",
+      s5: "Line 3, first gap: a transistor has a switching voltage. A MOSFET has a threshold voltage. Check the device you chose.",
+      s6: "Line 3, second gap: Vout has gone up to the voltage the device needs. Decide what that does to it."
+    };
     msg.className = "msg bad";
-    msg.textContent = "Nearly — use Vout wording (junction/base/gate voltage), then decide if it reaches the switching/threshold voltage.";
+    msg.textContent = "Not quite. " + why[Object.keys(expected).find(k => sel[k] !== expected[k])];
   }
 
   syncSwitchLabels();

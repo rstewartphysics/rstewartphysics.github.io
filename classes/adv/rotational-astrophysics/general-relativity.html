@@ -619,17 +619,23 @@ Accelerating:         a curved line, because the velocity is changing  (1)</div>
     (function(){
       var QS=[
         { q:"A frame of reference that is accelerating with respect to an inertial frame is described as",
-          o:["Inertial","Stationary","Non-inertial","Geodesic"], a:2 },
+          o:["Inertial","Stationary","Non-inertial","Geodesic"], a:2,
+          f:["Not this one. An inertial frame is not accelerating.", "Not this one. A stationary frame is not accelerating. Look for the word for a frame that is.", "<strong>Right.</strong> A non-inertial frame is accelerating.", "Not this one. A geodesic is a path in spacetime, not a frame of reference."] },
         { q:"Which statement is the equivalence principle?",
-          o:["Acceleration and gravity are the same thing","All frames of reference are inertial","It is not possible to distinguish between the effects of uniform acceleration and a uniform gravitational field","The speed of light is the same for all observers"], a:2 },
+          o:["Acceleration and gravity are the same thing","All frames of reference are inertial","It is not possible to distinguish between the effects of uniform acceleration and a uniform gravitational field","The speed of light is the same for all observers"], a:2,
+          f:["Not this one. The principle is about effects. It does not say that the two are the same thing.", "Not this one. An accelerating frame is non-inertial, so this is not true.", "<strong>Right.</strong> The effects of uniform acceleration and of a uniform gravitational field cannot be told apart.", "Not this one. This is true, but it belongs to special relativity. It says nothing about gravity."] },
         { q:"On a spacetime diagram with time on the vertical axis and position on the horizontal axis, the world line of an accelerating object is",
-          o:["A vertical straight line","A straight sloping line","A curved line","A horizontal straight line"], a:2 },
+          o:["A vertical straight line","A straight sloping line","A curved line","A horizontal straight line"], a:2,
+          f:["Not this one. A vertical line means the position does not change. The object is at rest.", "Not this one. A straight sloping line has a constant gradient. The object moves at constant velocity.", "<strong>Right.</strong> The velocity changes, so the gradient of the world line changes.", "Not this one. A horizontal line means no time passes while the position changes. No object can do this."] },
         { q:"A geodesic is",
-          o:["The shortest path between two points in curved spacetime","The path of a body acted on by a contact force","The boundary of a black hole","The mass of a black hole divided by its radius"], a:0 },
+          o:["The shortest path between two points in curved spacetime","The path of a body acted on by a contact force","The boundary of a black hole","The mass of a black hole divided by its radius"], a:0,
+          f:["<strong>Right.</strong> Light and freely moving objects follow geodesics.", "Not this one. A body on a geodesic moves freely. No contact force acts on it.", "Not this one. The boundary of a black hole is the event horizon.", "Not this one. A geodesic is a path in spacetime. Mass divided by radius is not a path."] },
         { q:"A black hole has a mass of 20 solar masses. Its Schwarzschild radius is closest to (1 solar mass = 2.0 × 10³⁰ kg)",
-          o:["3.0 × 10³ m","5.9 × 10⁴ m","5.9 × 10³ m","1.2 × 10⁵ m"], a:1 },
+          o:["3.0 × 10³ m","5.9 × 10⁴ m","5.9 × 10³ m","1.2 × 10⁵ m"], a:1,
+          f:["Not this one. 3.0 × 10³ m is the radius for 1 solar mass. Multiply the mass by 20.", "<strong>Right.</strong> <var>r</var> = 2<var>GM</var> ÷ <var>c</var>² = 2 × 6.67 × 10⁻¹¹ × 4.0 × 10³¹ ÷ (3.00 × 10⁸)² = 5.9 × 10⁴ m.", "Not this one. 5.9 × 10³ m is the radius for 2 solar masses. Check the mass: 20 × 2.0 × 10³⁰ kg.", "Not this one. This is twice as big as it should be. Use the 2 in <var>r</var> = 2<var>GM</var> ÷ <var>c</var>² once only."] },
         { q:"A clock on a satellite is in a weaker gravitational field than an identical clock on the surface of the Earth. Compared with the clock on the surface, the rate at which time passes for the satellite clock is",
-          o:["The same","Slower","Faster","Zero"], a:2 }
+          o:["The same","Slower","Faster","Zero"], a:2,
+          f:["Not this one. The two gravitational fields are different, so the clocks run at different rates.", "Not this one. A clock runs slower in a stronger gravitational field. The satellite is in the weaker field.", "<strong>Right.</strong> A clock runs slower in a stronger gravitational field. The satellite is in the weaker field, so its clock runs faster.", "Not this one. Time does not stop on a satellite. A different gravitational field changes the rate at which time passes."] }
       ];
       var box=$("quiz");
       QS.forEach(function(item,qi){
@@ -643,9 +649,9 @@ Accelerating:         a curved line, because the velocity is changing  (1)</div>
           l.appendChild(r); l.appendChild(document.createTextNode(opt));
           d.appendChild(l);
         });
-        box.appendChild(d);
+        var p=document.createElement("p"); p.className="hint q-fb"; p.hidden=true; p.setAttribute("aria-live","polite"); d.appendChild(p); box.appendChild(d);
       });
-      function clearNotes(){ box.querySelectorAll(".mark-note").forEach(function(s){ s.parentNode.removeChild(s); }); }
+      function clearNotes(){ box.querySelectorAll(".q-fb").forEach(function(p){ p.hidden=true; }); box.querySelectorAll(".mark-note").forEach(function(s){ s.parentNode.removeChild(s); }); }
       function addNote(el, txt){ var s=document.createElement("span"); s.className="mark-note"; s.textContent=txt; el.appendChild(s); }
       $("quiz-mark").addEventListener("click", function(){
         if(!box.querySelector("input:checked")){ setT("quiz-score","Choose at least one answer first."); return; }
@@ -658,6 +664,7 @@ Accelerating:         a curved line, because the velocity is changing  (1)</div>
           right.classList.add("correct"); addNote(right, "✓ correct answer");
           if(chosen){
             var oi=parseInt(chosen.value,10);
+            var out=box.querySelectorAll(".q-fb")[qi]; out.innerHTML=item.f[oi]; out.hidden=false;
             if(oi===item.a) score++;
             else { var w=box.querySelector('.opt[data-qi="'+qi+'"][data-oi="'+oi+'"]'); w.classList.add("wrong"); addNote(w, "✗ your answer"); }
           }

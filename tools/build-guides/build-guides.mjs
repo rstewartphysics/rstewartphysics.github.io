@@ -205,16 +205,16 @@ const MISTAKES = {
       options: [
         { t: "C1 is the wrong way round", ok: true },
         { t: "R2 is in the wrong column", fb: "R2 runs from the + rail to pin 7's column, as the diagram shows. Look at the parts that only work one way round." },
-        { t: "The chip is not across the centre gap", fb: "The 555 sits across the gap, so its two rows are kept apart. Check which leg of C1 is in the 0 V rail." },
+        { t: "The chip is not across the centre gap", fb: "The 555 sits across the gap, so its two rows are kept apart. Check each part that has a + leg." },
         { t: "The LED is the wrong way round", fb: "The LED's long leg is in R3's column, which is right. Look for the other part that only works one way round." }
       ] },
     { change: r => { r.links = r.links.filter(l => !(l.a === "L13" && l.b === "M13")); }, focus: ["L13", "M13"],
       title: "Board B",
-      why: "Right. The red link from pin 4's column to the + rail is missing. Pin 4 is Reset. Left joined to nothing, it resets the 555, so the LED never comes on. Pin 4 must be on net 1, +5 V.",
+      why: "Right. The red link from pin 4's column to the + rail is missing. Pin 4 is Reset. Left joined to nothing, it can pick up noise and reset the 555, so the pulse can fail. Pin 4 must be on net 1, +5 V.",
       options: [
         { t: "Pin 4 has no link to +5 V", ok: true },
         { t: "C1 is the wrong way round", fb: "C1's + leg is in the timing column, which is right. Check every chip pin that should go to a rail." },
-        { t: "R3 has both legs in one column", fb: "R3 runs from pin 3's column to the LED's column, so it isn't shorted. Follow pins 8 and 4 to the + rail." },
+        { t: "R3 has both legs in one column", fb: "R3 runs from pin 3's column to the LED's column, so it is not shorted. Follow pins 8 and 4 to the + rail." },
         { t: "Pin 1 has no link to 0 V", fb: "The black link from pin 1's column to the 0 V rail is there. Check the other supply pins." }
       ] },
     { change: r => { r.placements.find(p => p.id === "R3").rot = 90; }, focus: ["I12", "L12"],
@@ -230,7 +230,7 @@ const MISTAKES = {
   "555-astable": [
     { change: r => { r.placements.find(p => p.id === "LED1").rot = 270; }, focus: ["R13", "S13"],
       title: "Board A",
-      why: "Right. The red LED's long leg is on the 0 V track and its short leg on R3's track. It is reverse biased, so it never lights. The green LED still flashes.",
+      why: "Right. The red LED's long leg is on the track linked to 0 V. Its short leg is on R3's track. It is reverse biased, so it never lights. The green LED still flashes.",
       options: [
         { t: "The red LED is the wrong way round", ok: true },
         { t: "R3 is on the wrong tracks", fb: "R3 runs from pin 3's track to the red LED, as it should. Look at the LED's flat edge." },
@@ -244,7 +244,7 @@ const MISTAKES = {
         { t: "Pin 2 is not joined to C1 and pin 6", ok: true },
         { t: "R1 and R2 are swapped", fb: "R1 (1 kΩ) is from +5 V to pin 7 and R2 (10 kΩ) from pin 7 down, as drawn. Follow net 4: pin 2, pin 6 and C1." },
         { t: "A track cut is missing", fb: "All four cuts are there. Follow net 4 on the diagram: pin 2, pin 6 and C1+ must all be joined." },
-        { t: "C1 is the wrong way round", fb: "C1's + leg is on the timing track. Look for a missing yellow link." }
+        { t: "C1 is the wrong way round", fb: "C1's + leg is on the timing track. Follow net 4 on the diagram." }
       ] },
     { change: r => { r.placements.find(p => p.id === "R2").at = "H19"; }, focus: ["H19", "K19"],
       title: "Board C",
@@ -252,7 +252,7 @@ const MISTAKES = {
       options: [
         { t: "R2 starts on pin 6's track instead of pin 7's", ok: true },
         { t: "R1 is too short", fb: "R1 reaches from track A to pin 7's track. Look at where R2's top leg sits." },
-        { t: "The yellow links are the wrong colour", fb: "Colour doesn't change the circuit; the wiring is the problem. Look at R2's top leg." },
+        { t: "The yellow links are the wrong colour", fb: "Colour does not change the circuit. The wiring is the problem. Look at R2's top leg." },
         { t: "Pin 8 has no supply", fb: "The red link to pin 8's track is there. Check R2 against net 3 on the diagram." }
       ] }
   ],
@@ -300,11 +300,11 @@ function mistakes(c) {
 /* ------------------------------------------------------------- quiz */
 const QUIZ = {
   "555-monostable": [
-    { q: "The monostable diagram has 6 numbered nets. What is the fewest number of columns and rails the breadboard can use?",
-      o: [["6", true, "Right. Each net needs its own column or rail, so 6 is the fewest. A net can spread over more than one column if a link joins them."],
-          ["3", false, "Each net needs a column or rail of its own, or two nets would be joined. Count the numbers on the diagram."],
-          ["8, one per chip pin", false, "Some pins share a net (pins 6 and 7 do), so they can share a column. Count the nets, not the pins."],
-          ["12", false, "That would leave columns unused. Each net needs at least one column or rail: count the numbers."]] },
+    { q: "The monostable diagram has 6 numbered nets. How many separate groups of joined holes must the breadboard have?",
+      o: [["6", true, "Right. Each net is one joined group, so there are 6. A net can use more than one column if a link joins them."],
+          ["3", false, "Each net needs a group of its own, or two nets would be joined. Count the numbers on the diagram."],
+          ["8, one per chip pin", false, "Some pins share a net. Pins 6 and 7 are both on net 4. Count the nets, not the pins."],
+          ["12", false, "That would split some nets in two. Each net is one joined group. Count the numbers on the diagram."]] },
     { q: "Why does the 555 sit across the centre gap?",
       o: [["So the pins opposite each other are not joined", true, "Right. Each column is joined top to bottom on its own side of the gap. Across the gap, pin 1 and pin 8 are in separate columns."],
           ["To stop the chip overheating", false, "The gap is about which pins are connected, not heat. Which pins would share a column without it?"],
@@ -312,8 +312,8 @@ const QUIZ = {
           ["It doesn't matter where the chip goes", false, "On one side of the gap, pins opposite each other would share a column. Think about pin 1 and pin 8."]] },
     { q: "Two legs are labelled with net 4 on the diagram. Where must they go on the breadboard?",
       o: [["In the same column, or columns joined by a link", true, "Right. Same number means connected."],
-          ["In columns next to each other", false, "Next-door columns are not connected. Same number means the same column, or a link."],
-          ["Anywhere, as long as there is a test point", false, "A test point measures a net; it doesn't join one. Same number means connected."],
+          ["In columns next to each other", false, "Next-door columns are not connected. Same number means connected."],
+          ["Anywhere, as long as there is a test point", false, "A test point measures a net. It does not join one. Same number means connected."],
           ["In different columns, so they don't short", false, "That is the rule for different numbers. The same number must be joined."]] }
   ],
   "555-astable": [
@@ -329,7 +329,7 @@ const QUIZ = {
           ["Across the cut", false, "The cuts are for the chip. Put each leg in its net's track."]] },
     { q: "When should test points be marked on the layout?",
       o: [["Before the board is built", true, "Right. They are part of the plan, with the reading you expect beside each."],
-          ["After it is soldered, where it is easy to reach", false, "Test points added afterwards are not planned. Mark them on the layout first."],
+          ["After it is soldered, where it is easy to reach", false, "Test points added afterwards are not planned. The layout is the plan."],
           ["Only if the circuit doesn't work", false, "Test points are planned for every board. They make testing quick."],
           ["Never on stripboard", false, "Stripboards take test pins too, and the marking scheme expects them."]] }
   ],

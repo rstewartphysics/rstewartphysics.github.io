@@ -235,20 +235,25 @@ tan <var>i</var><sub>p</sub> = 1.52
 
     (function(){
       var QS=[
-        { q:"The electric vector of light oscillates in a single plane. This light is", o:["Unpolarised","Plane-polarised","Circularly polarised","Coherent"], a:1 },
-        { q:"Plane-polarised light passes through a rotating analyser. As it rotates through 90°, the brightness", o:["Stays constant","Increases only","Falls from a maximum to a minimum","Falls to zero and stays there"], a:2 },
-        { q:"At Brewster's angle, the angle between the reflected and refracted rays is", o:["0°","45°","90°","180°"], a:2 },
-        { q:"A material has refractive index 1.50. Its Brewster angle is closest to", o:["33.7°","41.8°","56.3°","65.0°"], a:2 },
-        { q:"Unpolarised light passes through a single polariser, then through an analyser aligned with it. The transmitted brightness compared with just the polariser alone is", o:["Zero", "The same", "Less, but not zero", "Greater"], a:1 }
+        { q:"The electric vector of light oscillates in a single plane. This light is", o:["Unpolarised","Plane-polarised","Circularly polarised","Coherent"], a:1,
+          f:["Not this one. Unpolarised light oscillates in all planes.", "<strong>Right.</strong> Light that oscillates in one plane only is plane-polarised.", "Not this one. In circularly polarised light the electric vector rotates. It does not stay in one plane.", "Not this one. Coherent waves have a constant phase relationship. That is not about the plane of oscillation."] },
+        { q:"Plane-polarised light passes through an analyser. The analyser starts in line with the light. As it rotates through 90°, the brightness", o:["Stays constant","Increases only","Falls from a maximum to a minimum","Falls to zero and stays there"], a:2,
+          f:["Not this one. The brightness stays constant only if the light is unpolarised. This light is plane-polarised.", "Not this one. The brightness is greatest when the analyser is in line with the light. Turning it away lets less light through.", "<strong>Right.</strong> The analyser starts in line with the light, at maximum brightness. At 90° to it, the brightness is at its minimum.", "Not this one. The brightness changes all the way through the turn. It reaches its minimum only at 90°."] },
+        { q:"At Brewster's angle, the angle between the reflected and refracted rays is", o:["0°","45°","90°","180°"], a:2,
+          f:["Not this one. The reflected ray stays in the first medium. The refracted ray enters the second. They cannot lie along the same line.", "Not this one. Start from sin <var>i</var><sub>p</sub> ÷ sin <var>r</var> = tan <var>i</var><sub>p</sub>. This gives sin <var>r</var> = cos <var>i</var><sub>p</sub>. What is <var>i</var><sub>p</sub> + <var>r</var>?", "<strong>Right.</strong> <var>i</var><sub>p</sub> + <var>r</var> = 90°, so the angle between the two rays is 180° − 90° = 90°.", "Not this one. The rays would point in opposite directions along one line. Draw both rays at the boundary to check."] },
+        { q:"A material has refractive index 1.50. Its Brewster angle is closest to", o:["33.7°","41.8°","56.3°","65.0°"], a:2,
+          f:["Not this one. 33.7° is tan<sup>−1</sup>(1 ÷ 1.50). Use <var>n</var> = tan <var>i</var><sub>p</sub>, with <var>n</var> = 1.50.", "Not this one. 41.8° is the critical angle, sin<sup>−1</sup>(1 ÷ 1.50). Brewster's angle uses tan.", "<strong>Right.</strong> <var>n</var> = tan <var>i</var><sub>p</sub>, so <var>i</var><sub>p</sub> = tan<sup>−1</sup> 1.50 = 56.3°.", "Not this one. tan 65.0° is 2.14, not 1.50. Use <var>n</var> = tan <var>i</var><sub>p</sub>."] },
+        { q:"Unpolarised light passes through a single polariser, then through an analyser aligned with it. The transmitted brightness compared with just the polariser alone is", o:["Zero", "The same", "Less, but not zero", "Greater"], a:1,
+          f:["Not this one. The brightness is zero only when the analyser is at 90° to the polariser.", "<strong>Right.</strong> The light is already plane-polarised in line with the analyser, so it all passes through.", "Not this one. An ideal analyser in line with the light does not absorb any of it.", "Not this one. An analyser cannot add energy to the light."] }
       ];
       var box=$("quiz");
       QS.forEach(function(item,qi){
         var d=document.createElement("div"); d.className="q";
         var html='<p class="qstem">'+(qi+1)+". "+item.q+'</p>';
         item.o.forEach(function(opt,oi){ html+='<label class="opt" data-qi="'+qi+'" data-oi="'+oi+'"><input type="radio" name="q'+qi+'" value="'+oi+'">'+opt+'</label>'; });
-        d.innerHTML=html; box.appendChild(d);
+        d.innerHTML=html; var p=document.createElement("p"); p.className="hint q-fb"; p.hidden=true; p.setAttribute("aria-live","polite"); d.appendChild(p); box.appendChild(d);
       });
-      function clearNotes(){ box.querySelectorAll(".mark-note").forEach(function(s){ s.parentNode.removeChild(s); }); }
+      function clearNotes(){ box.querySelectorAll(".q-fb").forEach(function(p){ p.hidden=true; }); box.querySelectorAll(".mark-note").forEach(function(s){ s.parentNode.removeChild(s); }); }
       function addNote(el, txt){ var s=document.createElement("span"); s.className="mark-note"; s.textContent=txt; el.appendChild(s); }
       $("quiz-mark").addEventListener("click", function(){
         if(!box.querySelector("input:checked")){ setT("quiz-score","Choose at least one answer first."); return; }
@@ -261,6 +266,7 @@ tan <var>i</var><sub>p</sub> = 1.52
           right.classList.add("correct"); addNote(right, "✓ correct answer");
           if(chosen){
             var oi=parseInt(chosen.value,10);
+            var out=box.querySelectorAll(".q-fb")[qi]; out.innerHTML=item.f[oi]; out.hidden=false;
             if(oi===item.a) score++;
             else { var w=box.querySelector('.opt[data-qi="'+qi+'"][data-oi="'+oi+'"]'); w.classList.add("wrong"); addNote(w, "✗ your answer"); }
           }

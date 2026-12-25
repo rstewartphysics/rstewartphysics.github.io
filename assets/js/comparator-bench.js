@@ -101,7 +101,7 @@
       g.marker("now", t, v, { label: "<i>V</i><sub>in</sub>" });
       if (ts !== null && ts >= -10 && ts <= 60) { g.ref("sw", "x", ts, { cls: "kg-c3", label: "LED1 on", side: "right", below: true }); }
       else { g.remove("sw"); }
-      g.describe("At " + t + " °C, V in is " + WK.fmt(v) + " volts and V ref is " + WK.fmt(VREF) + " volts. LED1 comes on at " + tsText + ".");
+      g.describe("At " + t + " °C, V in is " + WK.fmt(v) + " volts and V ref is " + WK.fmt(VREF) + " volts. LED1 " + (ts === null ? "never comes on" : "comes on at " + tsText) + ".");
       $("cbSay").textContent = "V in " + WK.fmt(v) + " volts. Output " + (hi ? "high, LED1 on." : "low, LED1 off.");
     }
 
