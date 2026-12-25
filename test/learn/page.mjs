@@ -10,6 +10,7 @@ const kit = (page, touch) => { const hole = async r => { const q = await page.ev
     info: () => page.locator('#info').innerText(), hint: () => page.locator('#hint').innerText(), shot: async s => { if (dir) await page.screenshot({ path: `${dir}/${s}.png` }); } }; };
 
 let page = await open({ viewport: { width: 1180, height: 760 } }), k = kit(page);
+is('a new pupil starts with Trace', await page.locator('#lrn-trace[aria-selected=true]').count(), 1); await page.click('#lrn-convert');
 const text = s => page.locator(s).innerText();
 is('no rules box', await page.locator('#veil[data-show]').count(), 0);
 is('fits one screen', await page.evaluate(() => { const i = document.getElementById('infopanel'), s = document.getElementById('pl-sheet'); return i.scrollHeight <= i.clientHeight && s.scrollWidth <= s.clientWidth && s.scrollHeight <= s.clientHeight; }), true);
@@ -24,7 +25,7 @@ await k.hole('F10'); await page.click('#actbar [data-a=move]'); await k.hole('E1
 await page.click('#pl-pt-checks'); is('a change makes the check old', await k.info(), /You have changed the board/);
 await k.hole('E3'); is('a picked track says what it joins', await k.hint(), /Track E joins LED1's anode \(\+\), R1's bottom leg/);
 await page.keyboard.press('/'); await page.keyboard.press('w'); await page.keyboard.press('Escape');
-await page.click('#checkbtn'); is('right circuit', await k.info(), /This is the right circuit[\s\S]*Why this works/); is('counted', await text('#pname'), '1 of 2 circuits done'); await k.shot('4-right');
+await page.click('#checkbtn'); is('right circuit', await k.info(), /This is the right circuit[\s\S]*Why this works/); is('counted', await text('#pname'), '1 of 14 circuits done'); await k.shot('4-right');
 await page.keyboard.press('Control+z'); is('undo works', await page.evaluate(() => PL.state.proj.boards[0].parts[1].at), 'F10'); await page.keyboard.press('Control+Shift+z');
 await page.click('[data-l=check]'); await page.click('[data-l=next]'); is('next circuit', await page.locator('#lrn-q').inputValue(), 'ldr-divider');
 await k.put('Bench supply', 'B2', 'G2'); await k.put('LDR1', 'B6');
@@ -32,23 +33,23 @@ await page.click('[data-l=answer]'); is('answer', await page.evaluate(() => PL.s
 await k.hole('B6'); await page.keyboard.press('Delete'); is('the answer is locked', await page.evaluate(() => PL.state.proj.boards[0].parts.length), 3);
 await page.click('[data-l=mine]'); is('own board is back', await page.evaluate(() => PL.state.proj.boards[0].parts.length), 1); await page.keyboard.press('Control+z'); is('and its undo', await page.evaluate(() => PL.state.proj.boards[0].parts.length), 0); await page.keyboard.press('Control+Shift+z');
 await k.put('R1', 'D10'); await k.put('Voutput', 'E15'); await page.click('#checkbtn'); await page.click('#checkbtn'); is('V output in the wrong track', (await k.info()).replace(/\s+/g, ''), /Voutputwireinhole.?E15/);
-await k.hole('E15'); await page.click('#actbar [data-a=move]'); await k.hole('D15'); await page.click('#checkbtn'); is('any legs that fit are right', await k.info(), /This is the right circuit[\s\S]*Now plan your own board/);
+await k.hole('E15'); await page.click('#actbar [data-a=move]'); await k.hole('D15'); await page.click('#checkbtn'); is('any legs that fit are right', await k.info(), /This is the right circuit[\s\S]*Next circuit/);
 await page.click('#clearbtn'); is('start again', await page.evaluate(() => PL.state.proj.boards[0].parts.length), 0); await page.click('#undobtn'); is('undo brings it back', await page.evaluate(() => PL.state.proj.boards[0].parts.length), 3);
 await page.click('#flipbtn'); await page.click('#checkbtn'); is('check from the copper side', await page.evaluate(() => PL.state.side), 'top');
 await page.reload(); await page.waitForSelector('body[data-ready]'); is('work is kept', await page.evaluate(() => PL.state.proj.boards[0].parts.length + ' ' + LEARN.store().done.length), '3 2');
 is('planner projects are not touched', await page.evaluate(() => Object.keys(localStorage).filter(x => /^el-sbd/.test(x)).sort().join()), 'el-sbd-learn-v1');
-await page.evaluate(() => { localStorage.clear(); localStorage.setItem('el-sbd-v1', JSON.stringify({ v: 1, done: ['led-resistor', 'tp-led-resistor'], work: {} })); }); await page.reload(); await page.waitForSelector('body[data-ready]'); is('ticks from the old page', await text('#pname'), '1 of 2 circuits done');
-await page.evaluate(() => localStorage.setItem('el-sbd-learn-v1', '{"v":1,"at":"nope","work":{"led-resistor":{"boards":[{}]}}}')); await page.reload(); await page.waitForSelector('body[data-ready]'); is('damaged work starts clean', await page.locator('#lrn-q').inputValue(), 'led-resistor');
+await page.evaluate(() => { localStorage.clear(); localStorage.setItem('el-sbd-v1', JSON.stringify({ v: 1, done: ['led-resistor', 'tp-led-resistor'], work: {} })); }); await page.reload(); await page.waitForSelector('body[data-ready]'); await page.click('#lrn-convert'); is('ticks from the old page', await text('#pname'), '1 of 14 circuits done');
+await page.evaluate(() => localStorage.setItem('el-sbd-learn-v1', '{"v":1,"task":"convert","at":"nope","work":{"led-resistor":{"boards":[{}]}}}')); await page.reload(); await page.waitForSelector('body[data-ready]'); is('damaged work starts clean', await page.locator('#lrn-q').inputValue(), 'led-resistor');
 
 // keyboard only
-await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForSelector('body[data-ready]');
+await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForSelector('body[data-ready]'); await page.click('#lrn-convert');
 await page.focus('[data-part=R1]'); await page.keyboard.press('Enter'); await page.focus('#pl-sheet'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter'); is('keyboard places a part', await page.evaluate(() => PL.state.proj.boards[0].parts.map(x => x.at).join()), 'B2');
 is('small targets', await page.evaluate(() => [...document.querySelectorAll('button,select,a')].filter(e => e.offsetParent && !e.closest('.howto')).map(e => [e.id || e.textContent.trim(), e.getBoundingClientRect()]).filter(([, r]) => r.height < 43.5 || r.width < 43.5).map(x => x[0]).join()), '');
 
 // iPad by touch, upright and in the dark, then landscape
-page = await open({ viewport: { width: 820, height: 1106 }, hasTouch: true, colorScheme: 'dark' }); k = kit(page, true); is('upright: opens on the task', await page.locator('#lrn-q').isVisible(), true); await k.shot('6-upright');
+page = await open({ viewport: { width: 820, height: 1106 }, hasTouch: true, colorScheme: 'dark' }); k = kit(page, true); await page.click('#lrn-convert'); is('upright: opens on the task', await page.locator('#lrn-q').isVisible(), true); await k.shot('6-upright');
 await k.put('Bench supply', 'B2', 'F2'); await k.put('R1', 'B6'); await k.put('LED1', 'F10'); await page.click('#checkbtn'); is('upright: hint is on the board', await k.hint(), /One leg is joined to nothing/); await page.click('#checkbtn'); is('upright: where', await k.hint(), /R1's bottom leg/); await k.shot('7-upright-where');
-page = await open({ viewport: { width: 1180, height: 760 }, hasTouch: true, colorScheme: 'dark' }); k = kit(page, true); is('touch: both panels open', await page.locator('body[data-pal=on][data-info=on]').count(), 1);
+page = await open({ viewport: { width: 1180, height: 760 }, hasTouch: true, colorScheme: 'dark' }); k = kit(page, true); await page.click('#lrn-convert'); is('touch: both panels open', await page.locator('body[data-pal=on][data-info=on]').count(), 1);
 await k.put('Bench supply', 'B2', 'F2'); await k.put('R1', 'B6'); await k.put('LED1', 'E10'); await page.click('#checkbtn'); is('touch: right', await k.info(), /right circuit/); await k.shot('8-dark');
 await page.click('#howtobtn'); is('how to use opens', await page.locator('#howto').innerText(), /same as in the Stripboard Planner/); await k.shot('9-howto');
 is('console', log.join(' | '), ''); console.log(bad ? `${bad} of ${n} FAILED` : `ok  ${n} Learn Stripboard checks`); await browser.close(); process.exit(bad ? 1 : 0);

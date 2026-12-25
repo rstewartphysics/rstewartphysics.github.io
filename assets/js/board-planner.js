@@ -12,7 +12,7 @@
   var ic = function (n) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
 
   var EXAMPLE = "/assets/boards/planner/light-alarm.json";
-  var MAX_BOARDS = 4, MAX_TRACKS = 26, ZMIN = 0.4, ZMAX = 2, ZOPEN_MAX = 1.5, ZOPEN_MIN = LESSON ? 0.75 : 0.85, UNDO_MAX = 50;
+  var MAX_BOARDS = 4, MAX_TRACKS = 26, ZMIN = 0.4, ZMAX = 2, ZOPEN_MAX = 1.5, ZOPEN_MIN = LESSON ? 0.6 : 0.85, UNDO_MAX = 50;
   var PARTS = window.PL_PARTS, P = SBD.projectRender.P || 24;
   var COLOURS = ["red", "black", "blue", "green", "yellow", "orange", "purple", "pink", "brown", "grey", "white"];
   var state = { proj: null, model: null, board: 1, view: "board", zoom: 1, w: 0, h: 0,
@@ -167,6 +167,7 @@
     if (LESSON && LESSON.locked) return { ok: false, msg: LESSON.locked };
     var p = clone(state.proj), m, r = fn(p);
     if (r === false || typeof r === "string") return { ok: false, msg: r || "" };
+    if (LESSON && (r = LESSON.veto(p))) return { ok: false, msg: r };
     strips(p); linkNumbers(p);
     var clash = tpClash(p); if (clash) return { ok: false, msg: clash };
     try { m = SBD.project.build(p); } catch (e) { return { ok: false, msg: "That does not fit there." }; }
@@ -413,7 +414,7 @@
         o.leads[1].at = plus.at; delete plus.at; plus.to = id + ".1";
       }
       if (def.supply) { p.supply = type.volts; if (type.off === "bench-supply") o.value = "Bench supply " + type.volts + " V"; }
-      pb(p).offBoard.push(o);
+      pb(p).offBoard.push(o); if (type.also) pb(p).offBoard.push(clone(type.also));      // a lesson's part that comes with its terminal strip
     }, function (p, m) {
       var f = findPart(p, id), changed = false;
       f.x.leads.forEach(function (l) {
@@ -421,6 +422,7 @@
         var c = autoColour(m, id + "." + l.pin, l.colour);
         if (c !== l.colour) { l.colour = c; changed = true; }
       });
+      if (LESSON) pb(p).offBoard.forEach(function (o) { if (o.kind === "terminal-strip") o.leads.forEach(function (l) { var c = l.at ? autoColour(m, o.id + "." + l.pin, "green") : l.colour; if (c !== l.colour) { l.colour = c; changed = true; } }); });
       return changed;
     });
     if (ok) { state.tool = null; state.sel = { t: "off", id: id }; markPalette(); render(true); }
@@ -588,7 +590,8 @@
     if (f.off) {
       var users = [];
       p.boards.forEach(function (b) { b.offBoard.forEach(function (o) { if (o.id !== id && o.leads.some(function (l) { return l.to && l.to.split(".")[0] === id; })) users.push(o); }); });
-      if (kindOf(f.x) === "terminal-strip" && users.length) return "Move " + users[0].id + "'s leads off " + id + " first.";
+      if (LESSON) users.forEach(function (o) { drop.push(o.id); });
+      else if (kindOf(f.x) === "terminal-strip" && users.length) return "Move " + users[0].id + "'s leads off " + id + " first.";
       if (kindOf(f.x) === "fuse-inline") users.forEach(function (o) {            // the supply's + lead goes back to the board
         o.leads.forEach(function (l) { if (l.to && l.to.split(".")[0] === id) { delete l.to; var out = f.x.leads[1]; if (out && out.at) l.at = out.at; } }); });
       var d = defFor(f.x); if (d && d.def.supply) p.supply = null;
@@ -820,7 +823,7 @@
   /* the line above the board: what to do next, or why something did not work */
   function hint() {
     var t = state.tool, s, stop = false, extra = "";
-    if (LESSON && !t && state.side === "top") s = LESSON.locked ? LESSON.locked : state.sel ? pickedWords() : isEmpty() ? "Pick a component. Then pick a hole on the board." : "Pick a component on the board to change it.";
+    if (LESSON && !t && state.side === "top") s = LESSON.line() || (state.sel ? pickedWords() : isEmpty() ? "Pick a component. Then pick a hole on the board." : "Pick a component on the board to change it.");
     else if (state.view === "all") s = "All boards, in signal order. Drag to move along. Pick a board to open it.";
     else if (state.side === "copper") s = "Copper side, seen from below. The faint shapes are the components. Nothing can be moved on this side.";
     else if (!t && state.sel && state.sel.t === "track") { s = shown.info ? "Track picked. The Details on the right show what it joins." : "Track picked.";
@@ -967,6 +970,7 @@
   function boardClick(h, target) {
     if (state.side === "copper") return;
     var near = function (q) { return target && target.closest ? target.closest(q) : null; };
+    if (LESSON && h && LESSON.pick(ref(h))) { state.cur = h; return; }
     if (state.tool) { if (h) { state.cur = h; toolClick(h, hits()[hid(h)]); } return; }
     var hit = h ? hits()[hid(h)] : null;
     if (h) state.cur = h;

@@ -1,0 +1,29 @@
+// Every question in learn-items.js, worked out from the board.   node test/learn/items.mjs
+import fs from 'node:fs'; import vm from 'node:vm'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../tools/generators/stripboard/engine'), c = vm.createContext({ console });
+for (const f of ['sbd-engine', 'sbd-render', 'sbd-circuit', 'sbd-project', 'sbd-project-checks', 'sbd-project-render', 'questions', 'learn-boards', 'learn-items', 'sbd-learn']) vm.runInContext(fs.readFileSync(path.join(ENG, f + '.js'), 'utf8'), c, { filename: f });
+const { SBD, QUESTIONS, LEARN_BOARDS: Y } = c, P = SBD.project; let bad = 0, n = 0;
+const ok = (t, s) => { n++; if (!t) { bad++; console.log('FAIL ' + s); } };
+const make = it => { const y = Y[it.on], q = SBD.learn.question(QUESTIONS.find(x => x.id === it.on), y), p = SBD.learn.project(q, y); if (it.edit) it.edit(p.boards[0]); return { y, q, p, m: P.build(p) }; };
+const net = (m, h) => { const x = m.netAt(1, h); return x && x.i; };
+for (const t of c.LEARN_TRACE) { const { m, p } = make(t), a = net(m, t.a), b = net(m, t.b); ok(!p.boards[0].cuts.some(k => k === t.a || k === t.b), t.id + ': on a cut');
+  const same = a != null && a === b || (a == null || b == null) && t.a[0] === t.b[0] && !p.boards[0].cuts.some(k => k[0] === t.a[0] && +k.slice(1) > Math.min(+t.a.slice(1), +t.b.slice(1)) && +k.slice(1) < Math.max(+t.a.slice(1), +t.b.slice(1)));
+  ok(same === t.joined, `${t.id}: the board says ${same}`); }
+for (const f of c.LEARN_FAULTS) { const { y, q, p, m } = make(f), t = SBD.learn.match(q, y, m), b = p.boards[0], ms = P.check(m).messages, codes = ms.map(x => x.code), lf = P.linkFaults(m), two = {};
+  for (const l of b.links) if (!/red|black/.test(l.colour)) (two[l.colour] = two[l.colour] || new Set()).add(net(m, l.a));
+  const has = { uncut: codes.includes('C12') && b.parts.find(x => x.id === 'IC1').rot === 0, along: b.parts.some(x => /^dip/.test(x.footprint) && x.rot % 180), apart: t.apart.length > 0, joined: t.joined.length > 0, self: codes.includes('C14') || b.parts.some(x => /^(res|led)/.test(x.footprint) && net(m, m.pins[x.id + '.' + (m.pins[x.id + '.1'] ? 1 : 'a')].ref) === net(m, m.pins[x.id + '.' + (m.pins[x.id + '.2'] ? 2 : 'k')].ref)),
+    alone: Object.keys(m.pins).some(id => { if ((q.dontcare || []).includes(id) || !q.target.flat().includes(id)) return false; const w = m.netOf(id); return !w || w.pins.length < 2; }), left: t.unplaced.length > 0, nopoint: Y[f.on].tps.length > b.testpoints.length,
+    angle: b.links.some(l => l.a[0] !== l.b[0] && l.a.slice(1) !== l.b.slice(1)), colour: Object.values(two).some(s => s.size > 1), turned: codes.some(k => /^C(2|3|6|23)$/.test(k)) };
+  ok(has[f.is], `${f.id}: the board is not "${f.is}"  ${JSON.stringify(has)}`); for (const k of f.not) ok(!has[k], `${f.id}: "${k}" is true of the board too`);
+  ok(f.not.length === 3 && !f.not.includes(f.is) && [f.is, ...f.not].every(k => c.LEARN_KINDS[k]), f.id + ': choices');
+  console.log(f.id.padEnd(5), f.is.padEnd(8), 'also true:', Object.keys(has).filter(k => has[k] && k !== f.is).join() || '-', m.errors.length ? ' ERR ' + m.errors.map(e => e.msg).join('; ') : ''); }
+for (const r of c.LEARN_REVERSE) { const a = SBD.learn.reverse(r, make(r).m); ok(a.right.length > 0 && (r.type !== 'pin' || a.options.length === 4 && a.options.includes(a.right[0])) && (r.type !== 'probe' || a.nets[0] !== a.nets[1]), r.id); console.log(r.id.padEnd(5), a.ask, '->', a.right.join(', '), a.options ? '| ' + a.options.join(', ') : '', '|', a.why); }
+for (const [id, k] of Object.entries(c.LEARN_POINTS)) { const { q, m, y } = make({ on: id }), want = q.expect.levels; ok(JSON.stringify(want) === JSON.stringify(k.read), id + ': readings');
+  const worked = {}; y.tps.forEach((h, i) => worked['TP' + (i + 1)] = net(m, h)); for (const pin of Object.keys(k.read)) ok(Object.values(worked).includes(m.pins[pin].net) || Object.values(worked).includes(m.netOf(pin).i), `${id}: ${pin} has no worked test point`); }
+// Every diagram: a crossing with no dot has the papers' hop, so no two straight wires cross.
+let hops = 0; for (const id of Object.keys(Y)) { const d = SBD.learn.diagram(SBD.learn.question(QUESTIONS.find(x => x.id === id), Y[id])).body, H = [], V = [], dot = new Set([...d.matchAll(/class="sbd-node" cx="([\d.]+)" cy="([\d.]+)"/g)].map(m => Math.round(m[1]) + ',' + Math.round(m[2])));
+  for (const m of d.matchAll(/<polyline[^>]*points="([^"]+)"/g)) { const p = m[1].split(' ').map(t => t.split(',').map(Number)); hops += p.filter((q, i) => i && p[i + 1] && Math.abs(q[0] - p[i - 1][0]) === Math.abs(q[0] - p[i + 1][0]) && Math.abs(Math.abs(q[0] - p[i - 1][0]) - 4.42) < .01).length;
+    p.forEach((a, i) => { const b = p[i + 1]; if (!b) return; if (a[1] === b[1]) H.push([a[1], Math.min(a[0], b[0]), Math.max(a[0], b[0])]); else if (a[0] === b[0]) V.push([a[0], Math.min(a[1], b[1]), Math.max(a[1], b[1])]); }); }
+  for (const [x, a, b] of V) for (const [y, l, r] of H) if (a < y - 1 && b > y + 1 && l < x - 1 && r > x + 1) ok(dot.has(Math.round(x) + ',' + Math.round(y)), `${id}: wires cross at ${x},${y} with no hop and no dot`); }
+ok(hops === 18, 'hops drawn: ' + hops);
+console.log(`${n} checks, ${bad} failures`); process.exit(bad ? 1 : 0);

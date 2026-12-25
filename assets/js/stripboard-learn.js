@@ -1812,28 +1812,35 @@
 (function (root) {
   "use strict";
   var RIGHT_7408 = ["E18-F18 black", "F19-H19 black", "H20-I20 black", "I21-K21 black"];
-  function twoGates(chip, a, b, c, ra, rb, rc) {           // a 3-input gate made from two gates of one chip
+  var PLAN = "Plan the stripboard layout for this circuit diagram.";
+  var CHIP = "IC1 also needs +5 V and 0 V. Join each spare input to 0 V.";
+  var CUTS = "IC1 sits across the tracks. Each track under it is cut, so the two rows of pins are separate.";
+  var SPARE = "Each spare input of IC1 joins to 0 V. An input joined to nothing is not logic 0.";
+  function twoGates(chip, a, b, c, ra, rb, rc, does) {           // a 3-input gate made from two gates of one chip
     return {
       size: [13, 25], psu: ["D23", "K1"],
       parts: ["IC1 dip-14 D13 0 " + chip, ra + " res-4 A5 90 10 k\u03a9", rb + " res-5 A8 90 10 k\u03a9", rc + " res-4 H5 90 10 k\u03a9",
               "R1 res-4 I8 90 270 \u03a9", "LED1 led-2 K11 270 red 5 mm"],
       pads: [a + " D2", b + " E2", c + " H2"],
       links: ["A3-K3 black", "F11-G11 orange", "J6-K6 black"].concat(RIGHT_7408),
-      cuts: ["D14", "E14", "F14", "G14", "H14", "I14", "J14"], tps: ["I10"]
+      cuts: ["D14", "E14", "F14", "G14", "H14", "I14", "J14"], tps: ["I10"],
+      ask: [PLAN, a + ", " + b + " and " + c + " are wires from the input board. " + does, CHIP],
+      why: ["One chip holds both gates. The link wire joins the output of the first gate to an input of the second.", CUTS,
+            ra + ", " + rb + " and " + rc + " are pull-down resistors. They hold the inputs at logic 0 when the switches are open.", SPARE]
     };
   }
   root.LEARN_BOARDS = {
     "led-resistor": {
       size: [8, 16], psu: ["B2", "F2"],
       parts: ["R1 res-4 B6 90 270 \u03a9", "LED1 led-2 E10 90 red 5 mm"], pads: [], links: [], cuts: [], tps: [],
-      ask: ["Plan the stripboard layout for this circuit diagram.", "Legs that are joined in the diagram go on the same track."],
+      ask: [PLAN, "Legs that are joined in the diagram go on the same track."],
       why: ["Legs are joined at three places in the diagram: +5 V, between R1 and LED1, and 0 V. So the board uses three tracks.",
             "The two legs of each component go in different tracks. If both legs are on one track, the current goes past the component."]
     },
     "ldr-divider": {
       size: [9, 18], psu: ["B2", "G2"],
       parts: ["LDR1 ldr-3 B6 90 GL5528", "R1 res-4 D10 90 10 k\u03a9"], pads: ["Voutput D15"], links: [], cuts: [], tps: [],
-      ask: ["Plan the stripboard layout for this circuit diagram.", "LDR1 and R1 are a voltage divider. Voutput is a wire to the next board.",
+      ask: [PLAN, "LDR1 and R1 are a voltage divider. Voutput is a wire to the next board.",
             "The legs of LDR1 can be 2, 3 or 4 holes apart."],
       why: ["Legs are joined at three places in the diagram, so the board uses three tracks.",
             "The middle track joins LDR1, R1 and Voutput.",
@@ -1846,23 +1853,37 @@
       parts: ["IC1 dip-14 D11 0 7408", "R2 res-4 A5 90 10 k\u03a9", "R3 res-5 A8 90 10 k\u03a9", "R1 res-7 F5 90 270 \u03a9", "LED1 led-2 K7 270 red 5 mm"],
       pads: ["A D2", "B E2"],
       links: ["A3-K3 black", "G9-H9 black", "H8-J8 black", "J9-K9 black", "E16-F16 black", "F17-H17 black", "H18-I18 black", "I19-K19 black"],
-      cuts: ["D12", "E12", "F12", "G12", "H12", "I12", "J12"], tps: []
+      cuts: ["D12", "E12", "F12", "G12", "H12", "I12", "J12"], tps: [],
+      ask: [PLAN, "A and B are wires from the input board. LED1 lights when A and B are both logic 1.", CHIP],
+      why: [CUTS,
+            "R2 and R3 are pull-down resistors. They hold A and B at logic 0 when the switches are open.",
+            SPARE]
     },
     "not-gate-led": {
       size: [13, 23], psu: ["E21", "L1"],
       parts: ["IC1 dip-14 E11 0 7404", "R2 res-4 B5 90 10 k\u03a9", "R1 res-4 C8 90 270 \u03a9", "LED1 led-2 B11 270 red 5 mm"],
       pads: ["IN E2"],
       links: ["B3-L3 black", "G9-I9 black", "I8-K8 black", "K9-L9 black", "F16-H16 black", "H17-J17 black", "J18-L18 black"],
-      cuts: ["E12", "F12", "G12", "H12", "I12", "J12", "K12"], tps: []
+      cuts: ["E12", "F12", "G12", "H12", "I12", "J12", "K12"], tps: [],
+      ask: [PLAN, "IN is a wire from a float switch. LED1 lights when the tank is empty (IN is logic 0).", CHIP],
+      why: [CUTS,
+            "R2 is a pull-down resistor. It holds IN at logic 0 when the switch is open.",
+            "R2 goes above the chip. Three tracks below pin 1 is pin 4, which is an output.",
+            SPARE]
     },
-    "lift-interlock": twoGates("7408", "A", "B", "C", "R2", "R3", "R4"),
-    "kiln-interlock": twoGates("7408", "D", "T", "H", "R2", "R3", "R4"),
-    "carpark-full": twoGates("7432", "S1", "S2", "S3", "R4", "R5", "R6"),
+    "lift-interlock": twoGates("7408", "A", "B", "C", "R2", "R3", "R4", "LED1 lights when all three are logic 1."),
+    "kiln-interlock": twoGates("7408", "D", "T", "H", "R2", "R3", "R4", "LED1 lights when all three are logic 1."),
+    "carpark-full": twoGates("7432", "S1", "S2", "S3", "R4", "R5", "R6", "LED1 lights when one or more of them is logic 1."),
     "transistor-buzzer": {
       size: [10, 25], psu: ["B2", "I2"],
       parts: ["SW1 button-s4 B5 0 push switch", "R1 res-5 D11 90 1 k\u03a9", "Q1 npn-can G14 0 BC108", "BUZ1 buzzer-2 B19 90 buzzer"],
       pads: [], links: ["E22-G22 green"], cuts: [], tps: [],
-      names: { SW: "SW1", "SW.2": "SW1.3", BUZ: "BUZ1", "BUZ.1": "BUZ1.+", "BUZ.2": "BUZ1.-" }
+      title: "Transistor and buzzer",
+      names: { SW: "SW1", "SW.2": "SW1.3", BUZ: "BUZ1", "BUZ.1": "BUZ1.+", "BUZ.2": "BUZ1.-" },
+      ask: [PLAN, "SW1 switches on Q1. Q1 then switches on BUZ1.", "Use the letters on Q1: c is collector, b is base and e is emitter."],
+      why: ["The three legs of Q1 go in three different tracks.",
+            "R1 is in series with the base. It keeps the base current small.",
+            "The link wire joins BUZ1 to the collector of Q1. Their tracks are too far apart to meet."]
     },
     "greenhouse-irrigation": {
       size: [15, 26], psu: ["D24", "K1"],
@@ -1880,7 +1901,12 @@
                return C.node(336, 138) + C.node(336, 194) + C.wire([[336, 138], [312, 138], [312, 142]]) + C.diode(312, 166, { dir: "u", span: 48 }) +
                  C.wire([[312, 190], [312, 194], [336, 194]]) + C.text(312, 130, "D1");
              } },
-      names: { "PUMP.1": "PUMP.+", "PUMP.2": "PUMP.-" }
+      names: { "PUMP.1": "PUMP.+", "PUMP.2": "PUMP.-" },
+      ask: [PLAN, "SD, TK and EN are wires from the input board. The pump runs when all three are logic 1.", CHIP],
+      why: ["A logic gate cannot supply enough current for the pump. Q1 switches the pump on.",
+            "D1 protects Q1 from the voltage the motor makes when it switches off. The band of D1 goes to +5 V.",
+            "The pump has its own wires. They go to a terminal strip off the board.",
+            CUTS]
     },
     "two-inverters": {
       size: [14, 25], psu: ["E23", "L1"],
@@ -1888,36 +1914,168 @@
               "R4 res-6 G5 90 10 k\u03a9", "R2 res-6 H8 90 270 \u03a9", "LED2 led-2 L11 270 red 5 mm"],
       pads: ["S1 E2", "S2 G2"],
       links: ["B3-L3 black", "I12-K12 black", "K4-L4 black", "F19-H19 black", "H20-J20 black", "J21-L21 black"],
-      cuts: ["E15", "F15", "G15", "H15", "I15", "J15", "K15"], tps: ["F6", "H6"]
+      cuts: ["E15", "F15", "G15", "H15", "I15", "J15", "K15"], tps: ["F6", "H6"],
+      ask: [PLAN, "S1 and S2 are wires from two sensors. Each LED lights when its sensor is logic 0.", CHIP],
+      why: ["One 7404 has six NOT gates, so both signals use the same chip.",
+            CUTS,
+            "R3 and R4 are pull-down resistors. They hold S1 and S2 at logic 0 when the switches are open.",
+            SPARE]
     },
     "timer-555": {
       size: [13, 26], psu: ["A2", "K1"],
       parts: ["IC1 dip-8 D12 0 555", "R1 res-5 A20 90 100 k\u03a9", "R2 res-7 F6 90 270 \u03a9", "LED1 led-2 K9 270 red 5 mm", "C1 ecap-2 J19 90 10 \u00b5F"],
       pads: ["TRIG E2"],
       links: ["D4-K4 black", "A10-G10 red", "A17-D17 red", "E22-F22 blue", "F23-J23 blue"],
-      cuts: ["D13", "E13", "F13", "G13"], tps: ["F8"]
+      cuts: ["D13", "E13", "F13", "G13"], tps: ["F8"],
+      ask: [PLAN, "TRIG is a wire from a push button. LED1 lights for a set time, then goes off.", "A wire that crosses with no dot is not joined."],
+      why: ["Pins 6 and 7 and the + leg of C1 are all joined. R1 and C1 set the time.",
+            "Pin 4 (reset) is joined to +5 V, so the timer does not reset by itself.",
+            "Pin 5 is not used.",
+            CUTS]
     },
     "frost-comparator": {
       size: [13, 26], psu: ["A2", "K1"],
       parts: ["IC1 dip-8 D14 0 741", "R1 res-6 A4 90 10 k\u03a9", "TH1 ther-3 F7 90 10 k\u03a9", "R2 res-5 A9 90 10 k\u03a9", "R3 res-7 E11 90 10 k\u03a9",
               "R4 res-7 F21 90 270 \u03a9", "LED1 led-2 K24 270 red 5 mm"],
       pads: [], links: ["H5-K5 black", "G12-K12 black", "A19-E19 red"],
-      cuts: ["D15", "E15", "F15", "G15"], tps: ["F23"]
+      cuts: ["D15", "E15", "F15", "G15"], tps: ["F23"],
+      ask: [PLAN, "LED1 lights when the temperature is low.", "The diagram shows the + and \u2212 inputs of IC1. Use the data sheet to find their pins."],
+      why: ["The output is high when the + input is at a higher voltage than the \u2212 input.",
+            "TH1 has a higher resistance when it is cold. The voltage at the + input goes up.",
+            "R2 and R3 hold the \u2212 input at 2.5 V.",
+            CUTS]
     },
     "astable-555": {
       size: [12, 27], psu: ["A2", "J1"],
       parts: ["IC1 dip-8 C16 0 555", "R1 res-4 A23 90 1 k\u03a9", "R2 res-6 D25 90 10 k\u03a9", "C1 ecap-2 I23 90 100 \u00b5F",
               "R4 res-7 A5 90 270 \u03a9", "LED2 led-2 G8 90 green 5 mm", "R3 res-7 E11 90 270 \u03a9", "LED1 led-2 J13 270 red 5 mm"],
       pads: [], links: ["C3-J3 black", "A13-F13 red", "D14-I14 yellow", "E10-H10 blue", "A21-C21 red", "E21-I21 yellow"],
-      cuts: ["C17", "D17", "E17", "F17"], tps: ["E7"]
+      cuts: ["C17", "D17", "E17", "F17"], tps: ["E7"],
+      ask: [PLAN, "LED1 and LED2 flash in turn.", "A wire that crosses with no dot is not joined."],
+      why: ["Pins 2 and 6 and the + leg of C1 are all joined. R1, R2 and C1 set how fast the LEDs flash.",
+            "Pin 3 is the output. LED1 lights when it is high. LED2 lights when it is low.",
+            "Pin 4 (reset) is joined to +5 V. Pin 5 is not used.",
+            CUTS]
     },
     "monostable-555": {
       size: [13, 26], psu: ["A2", "K1"],
       parts: ["IC1 dip-8 D15 0 555", "R1 res-5 A5 90 10 k\u03a9", "SW1 spdt-3 G7 90 slide switch", "R3 res-7 F11 90 270 \u03a9", "LED1 led-2 K8 270 red 5 mm",
               "R2 res-5 A22 90 100 k\u03a9", "C1 ecap-2 J21 90 100 \u00b5F"],
       pads: [], links: ["D2-K2 black", "A13-G13 red", "E9-H9 green", "I5-K5 black", "A20-D20 red", "E20-F20 yellow", "F24-J24 yellow"],
-      cuts: ["D16", "E16", "F16", "G16"], tps: ["E7", "F12"]
+      cuts: ["D16", "E16", "F16", "G16"], tps: ["E7", "F12"],
+      ask: [PLAN, "Slide SW1 to 0 V and back. LED1 lights for about 11 seconds, then goes off.", "A wire that crosses with no dot is not joined."],
+      why: ["Pins 6 and 7 and the + leg of C1 are all joined. R2 and C1 set the time.",
+            "R1 is a pull-up resistor. It holds pin 2 high until SW1 joins it to 0 V.",
+            "Pin 4 (reset) is joined to +5 V. Pin 5 is not used.",
+            CUTS]
     }
+  };
+})(typeof globalThis !== "undefined" ? globalThis : this);
+/* ---- learn-items.js ---- */
+/* Learn Stripboard: the questions for Trace, Fault-finder, Reverse and Test points, on the boards in learn-boards.js.
+
+   Same questions and IDs as trace-, fault- and reverse-questions.js, which the older pages still use, with the holes
+   of the new layouts.  test/learn/items.mjs works every answer out from the board, and fails if one here is wrong.
+
+   LEARN_TRACE    a, b = the two holes     joined = the claim the test checks     edit = a change to the worked board
+   LEARN_FAULTS   edit = the mistake       is = its kind     not = the other choices, none of them true of the board
+                  at = the holes to ring in the answer
+   LEARN_KINDS    kind -> [the choice, what to look at if it was picked and is wrong]
+   LEARN_REVERSE  probe: voltage across a part     rail: what is joined to a supply     pin: which pin a wire goes to
+   LEARN_POINTS   circuit -> what to test, the inputs, the reading at each pin, and why */
+(function (root) {
+  "use strict";
+  var part = function (b, id) { return b.parts.filter(function (p) { return p.id === id; })[0]; };
+  var drop = function (list, x) { var i = list.indexOf(x); if (i < 0) throw new Error("not on the board: " + x); list.splice(i, 1); };
+  var link = function (b, a) { var l = b.links.filter(function (x) { return x.a === a; })[0]; if (!l) throw new Error("no link at " + a); return l; };
+
+  root.LEARN_TRACE = [
+    { id: "trace-1", on: "led-resistor", a: "B3", b: "B12", joined: true, title: "One track",
+      why: "Both holes are on track B. There is no cut between them, so one strip of copper joins them." },
+    { id: "trace-2", on: "led-resistor", a: "B6", b: "E6", joined: false, title: "Two legs of a resistor",
+      why: "These are the two legs of R1. They are on different tracks. No copper joins them, so the current goes through R1." },
+    { id: "trace-3", on: "led-resistor", a: "F2", b: "F10", joined: true, title: "Supply lead to LED",
+      why: "Both holes are on track F. This track joins the \u2212 lead of the supply to LED1." },
+    { id: "trace-4", on: "led-resistor", a: "E10", b: "F10", joined: false, title: "Two legs of an LED",
+      why: "These are the two legs of LED1. They are on different tracks, so the current goes through LED1." },
+    { id: "trace-5", on: "led-resistor", a: "B2", b: "F2", joined: false, title: "The two supply leads",
+      why: "Track B is +5 V and track F is 0 V. If a track or a link joined them, it would be a short circuit." },
+    { id: "trace-6", on: "lift-interlock", a: "I3", b: "I12", joined: true, title: "One side of a cut",
+      why: "Track I is cut at hole 14. Both holes are to the left of the cut, so they are joined." },
+    { id: "trace-7", on: "lift-interlock", a: "D13", b: "D16", joined: false, title: "Two sides of a cut",
+      why: "These are pins 1 and 14 of IC1. They are both on track D, but the cut at D14 is between them." },
+    { id: "trace-8", on: "lift-interlock", a: "D13", b: "D16", joined: true, title: "A cut left out", edit: function (b) { drop(b.cuts, "D14"); },
+      why: "Track D is not cut under IC1. Pin 1 is joined to pin 14, so input A is joined to +5 V. This is a fault." },
+    { id: "trace-9", on: "lift-interlock", a: "F13", b: "G13", joined: true, title: "Through a link wire",
+      why: "Follow the link wire. Track F joins pin 3 to hole F11. The link goes to G11. Track G joins G11 to pin 4." },
+    { id: "trace-10", on: "lift-interlock", a: "D2", b: "H2", joined: false, title: "Two inputs",
+      why: "Input A is on track D and input C is on track H. No link wire joins these tracks." }
+  ];
+
+  root.LEARN_KINDS = {
+    uncut:  ["A track under IC1 is not cut", "Look at the tracks under IC1. Count the cuts and the pairs of pins."],
+    along:  ["IC1 lies along the tracks", "Look at the pins of IC1. Each pin needs its own track."],
+    apart:  ["A connection is missing", "Follow each line in the diagram and find its track."],
+    joined: ["Two separate connections are joined", "Look for a link wire that joins two tracks the diagram keeps apart."],
+    self:   ["Both legs of a component are on one track", "Look at the two legs of each resistor and LED."],
+    alone:  ["One leg is joined to nothing", "Look for a leg with nothing else on its piece of track."],
+    left:   ["A component is missing", "Count the components in the diagram. Then count them on the board."],
+    nopoint:["A test point is missing", "Look for the letters TP on the board."],
+    angle:  ["A link wire is at an angle", "Look at each link wire. It goes straight along or straight down the board."],
+    colour: ["Two signals have the same wire colour", "Look at the colour of each link wire. Then follow where it goes."],
+    turned: ["A component is the wrong way round", "Look at the + and \u2212 legs, and at the notch on IC1."]
+  };
+
+  root.LEARN_FAULTS = [
+    { id: "FF1", on: "lift-interlock", edit: function (b) { drop(b.cuts, "F14"); }, is: "uncut", not: ["along", "apart", "self"], at: ["F13", "F16"],
+      why: "Track F is not cut under IC1, so it joins pin 3 to pin 12. Cut every track that a chip crosses." },
+    { id: "FF2", on: "lift-interlock", is: "along", not: ["left", "angle", "nopoint"], at: ["D13", "D14", "D15", "D16", "D17", "D18", "D19"],
+      edit: function (b) { var c = part(b, "IC1"); c.rot = 90; c.at = "D13"; b.cuts = []; drop(b.links, link(b, "E18")); drop(b.links, link(b, "F19")); },
+      why: "IC1 lies along the tracks. All seven pins on one side are on the same track. A chip goes across the tracks." },
+    { id: "FF3", on: "lift-interlock", edit: function (b) { drop(b.links, link(b, "F11")); }, is: "apart", not: ["joined", "self", "turned"], at: ["F13", "G13"],
+      why: "The diagram joins pin 3 to pin 4. They are on tracks F and G, so they need a link wire." },
+    { id: "FF4", on: "lift-interlock", edit: function (b) { b.links.push({ a: "D22", b: "K22", colour: "red" }); }, is: "joined", not: ["apart", "self", "angle"], at: ["D22", "K22"],
+      why: "The link wire from D22 to K22 joins +5 V to 0 V. This is a short circuit." },
+    { id: "FF5", on: "lift-interlock", edit: function (b) { var r = part(b, "R1"); r.rot = 0; r.at = "I7"; b.testpoints[0].at = "I11"; }, is: "self", not: ["left", "angle", "uncut"], at: ["I7", "I10"],
+      why: "Both legs of R1 are on track I. The current goes along the track and not through R1. Each leg goes on its own track." },
+    { id: "FF6", on: "lift-interlock", edit: function (b) { b.cuts.push("J10"); }, is: "alone", not: ["left", "uncut", "angle"], at: ["J10", "J13"],
+      why: "The cut at J10 separates pin 7 from 0 V. IC1 has no power, because pin 7 is its 0 V pin." },
+    { id: "FF7", on: "two-inverters", edit: function (b) { drop(b.parts, part(b, "LED2")); }, is: "left", not: ["uncut", "angle", "joined"], at: ["M8", "L11"],
+      why: "LED2 is in the diagram but not on the board. A layout shows every component." },
+    { id: "FF8", on: "greenhouse-irrigation", edit: function (b) { b.testpoints = []; }, is: "nopoint", not: ["left", "apart", "turned"], at: ["I6"],
+      why: "The output of the process board (pin 6) needs a test point. Plan test points before you build." },
+    { id: "FF9", on: "lift-interlock", edit: function (b) { link(b, "F11").b = "G9"; }, is: "angle", not: ["apart", "joined", "uncut"], at: ["F11", "G9"],
+      why: "The link from F11 to G9 is at an angle. Link wires go straight along or straight down the board." },
+    { id: "FF10", on: "monostable-555", edit: function (b) { link(b, "E9").colour = "yellow"; }, is: "colour", not: ["apart", "joined", "left"], at: ["E9", "H9", "E20", "F20"],
+      why: "The trigger and the timing part of the circuit both have yellow wires. Use a different colour for each signal." }
+  ];
+
+  root.LEARN_REVERSE = [
+    { id: "RV1", on: "led-resistor", type: "probe", of: "R1" },
+    { id: "RV2", on: "led-resistor", type: "probe", of: "LED1" },
+    { id: "RV3", on: "led-resistor", type: "rail", of: "-" },
+    { id: "RV4", on: "lift-interlock", type: "pin", of: "A" },
+    { id: "RV5", on: "lift-interlock", type: "probe", of: "R1" },
+    { id: "RV6", on: "lift-interlock", type: "rail", of: "-" },
+    { id: "RV7", on: "lift-interlock", type: "pin", of: "C" },
+    { id: "RV8", on: "lift-interlock", type: "rail", of: "+" },
+    { id: "RV9", on: "transistor-buzzer", type: "probe", of: "R1" },
+    { id: "RV10", on: "two-inverters", type: "pin", of: "S2" }
+  ];
+
+  root.LEARN_POINTS = {
+    "lift-interlock": { ask: "Place a test point on the output of the process board (IC1b).", given: "A = 1, B = 1 and C = 0", read: { "IC1.6": 0 },
+      why: "IC1a gives 1 AND 1 = 1. IC1b gives 1 AND 0 = 0. The test point reads logic 0." },
+    "two-inverters": { ask: "Place a test point on the output of each NOT gate.", given: "S1 = 0 and S2 = 1", read: { "IC1.2": 1, "IC1.4": 0 },
+      why: "A NOT gate changes 0 to 1 and 1 to 0. Pin 2 reads logic 1 and pin 4 reads logic 0." },
+    "greenhouse-irrigation": { ask: "Place a test point on the output of the process board (IC1b).", given: "SD = 1, TK = 1 and EN = 1", read: { "IC1.6": 1 },
+      why: "All three inputs are logic 1, so the output is logic 1. If the pump is still off, the fault is after this point." },
+    "timer-555": { ask: "Place a test point on the output of IC1.", given: "the button has just been pressed", read: { "IC1.3": 1 },
+      why: "Pressing the button makes pin 2 low. The output (pin 3) goes high for a set time." },
+    "frost-comparator": { ask: "Place a test point on the output of IC1.", given: "TH1 is cold", read: { "IC1.6": 1 },
+      why: "The + input is at a higher voltage than the \u2212 input, so the output (pin 6) is high." },
+    "monostable-555": { ask: "Place a test point on pin 2 (trigger) and on pin 3 (output) of IC1.", given: "SW1 has just been moved to 0 V", read: { "IC1.2": 0, "IC1.3": 1 },
+      why: "SW1 joins pin 2 to 0 V, so it reads logic 0. This starts the timer, so pin 3 reads logic 1." }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 /* ---- sbd-learn.js ---- */
@@ -1973,12 +2131,47 @@
   /* Legs that can be fitted either way round: which leg is which carries no information, so the board is
      read both ways and the better reading is kept.  Flips are tried one part at a time until none helps;
      each part joins the comparison only through its own two legs. */
+  /* The gates of one chip are all the same, and so are the two inputs of a gate.  The diagram does not say which to use,
+     so every choice is tried.  Each is a map from the pin the question names to the pin it could be instead. */
+  var TWO = [[1, 2, 3], [4, 5, 6], [9, 10, 8], [12, 13, 11]];
+  var GATES = { "7400": TWO, "7408": TWO, "7432": TWO, "7486": TWO, "7402": [[2, 3, 1], [5, 6, 4], [8, 9, 10], [11, 12, 13]],
+                "7404": [[1, 2], [3, 4], [5, 6], [9, 8], [11, 10], [13, 12]] };
+  function choices(y, want) {
+    var out = [{}];
+    y.parts.forEach(function (s) {
+      var w = s.split(" "), id = w[0], all = GATES[w[4]]; if (!all) return;
+      var used = all.filter(function (g) { return g.some(function (p) { return want[id + "." + p] !== undefined; }); }), maps = [];
+      (function next(i, map, taken) {
+        if (i === used.length) { maps.push(map); return; }
+        [used[i]].concat(all.filter(function (g) { return g !== used[i]; })).forEach(function (g) {
+          if (taken.indexOf(g) >= 0) return;
+          (g.length === 3 ? [[0, 1, 2], [1, 0, 2]] : [[0, 1]]).forEach(function (o) {
+            var n = {}; Object.keys(map).forEach(function (k) { n[k] = map[k]; });
+            used[i].forEach(function (p, j) { n[id + "." + p] = id + "." + g[o[j]]; });
+            next(i + 1, n, taken.concat([g]));
+          });
+        });
+      })(0, {}, []);
+      out = maps;      // one gate chip on a board
+    });
+    return out;
+  }
   function match(q, y, m) {
+    var want = {}, best = null; q.target.forEach(function (net) { net.forEach(function (id) { if ((q.dontcare || []).indexOf(id) < 0) want[pinHere(y, id)] = 1; }); });
+    choices(y, want).some(function (map) {
+      var r = read(q, y, m, map); r.n = r.apart.length + r.joined.length;
+      if (!best || r.n < best.n) best = r;
+      return !best.n;
+    });
+    return best;
+  }
+  function read(q, y, m, map) {
     var skip = {}, want = {}, pins = [], unplaced = {};
     (q.dontcare || []).forEach(function (id) { skip[pinHere(y, id)] = 1; });
     q.target.forEach(function (net, i) {
       net.forEach(function (id) {
         var p = pinHere(y, id); if (skip[p]) return;
+        p = map[p] || p;
         want[p] = i;
         if (m.pins[p]) pins.push(p); else unplaced[p.slice(0, p.lastIndexOf("."))] = 1;
       });
@@ -2015,16 +2208,61 @@
   /* The diagram as the question papers draw it (2025 Q11 and its marking instructions): each rail starts at an open
      circle with the voltage beside it, and the output is a solid dot labelled V output, not a box.  Only this page:
      the older pages keep sbd-circuit.js as it is.  An input is an open circle, like a supply. */
+  /* Wires that cross and do not join: the one going down hops over the other with the papers' angled jog
+     (2026 Q4(b), the "cross" symbol).  Only a crossing gets one: a wire that stops on another is a junction. */
+  function hops(body) {
+    var re = /<polyline class="(sbd-wire|sbd-pos)" points="([^"]+)"\/>/g, J = 4.42, flat = [], m;
+    var pts = function (s) { return s.split(" ").map(function (p) { return p.split(",").map(Number); }); };
+    while ((m = re.exec(body))) pts(m[2]).forEach(function (p, i, a) { var q = a[i + 1]; if (q && p[1] === q[1]) flat.push([Math.min(p[0], q[0]), Math.max(p[0], q[0]), p[1]]); });
+    flat.sort(function (a, b) { return a[2] - b[2] || a[0] - b[0]; });
+    flat = flat.reduce(function (o, f) { var l = o[o.length - 1]; if (l && l[2] === f[2] && f[0] <= l[1] + 0.5) l[1] = Math.max(l[1], f[1]); else o.push(f.slice()); return o; }, []);
+    return body.replace(re, function (all, cls, s) {
+      var out = [];
+      pts(s).forEach(function (p, i, a) {
+        var q = a[i + 1]; out.push(p); if (!q || p[0] !== q[0]) return;
+        var d = q[1] > p[1] ? 1 : -1;
+        flat.filter(function (f) { return f[0] < p[0] - 1 && f[1] > p[0] + 1 && (f[2] - p[1]) * d > J && (q[1] - f[2]) * d > J; })
+          .sort(function (a, b) { return (a[2] - b[2]) * d; })
+          .forEach(function (f) { out.push([p[0], f[2] - J * d], [p[0] + J, f[2]], [p[0], f[2] + J * d]); });
+      });
+      return '<polyline class="' + cls + '" points="' + out.map(function (p) { return p.join(","); }).join(" ") + '"/>';
+    });
+  }
   function diagram(q) {
     var C = Object.create(SBD.circuit), t = function (x, y, a, cls, s) { return '<text class="' + cls + '" x="' + x + '" y="' + y + '" text-anchor="' + a + '">' + s + "</text>"; };
-    var ring = function (x, y, cls) { return '<circle class="' + cls + '" cx="' + x + '" cy="' + y + '" r="4" style="fill:#fbfdfc"/>'; };
+    var ring = function (x, y, cls) { return '<circle class="' + cls + '" cx="' + x + '" cy="' + y + '" r="3.92" style="fill:#fbfdfc"/>'; };
     C.rail = function (x1, x2, y, o) { var pos = o && o.pos;
       return C.wire([[x1, y], [x2, y]], pos ? "sbd-pos" : "sbd-wire") + ring(x1, y, pos ? "sbd-pos" : "sbd-wire") + t(x1 - 9, y + 4, "end", pos ? "sbd-poslab" : "sbd-clab", (o && o.label) || (pos ? "+5 V" : "0 V")); };
     C.term = function (x, y, o) { o = o || {};
-      if (o.side === "r") return C.wire([[x - 7, y], [x, y]]) + '<circle cx="' + x + '" cy="' + y + '" r="4.5" fill="#10223a"/>' + t(x + 9, y + 4, "start", "sbd-clab", o.label === "OUT" ? 'V<tspan dy="3" font-size="75%">output</tspan>' : o.label);
+      if (o.side === "r") return C.wire([[x - 7, y], [x, y]]) + '<circle class="sbd-node" cx="' + x + '" cy="' + y + '" r="3.92"/>' + t(x + 9, y + 4, "start", "sbd-clab", o.label === "OUT" ? '<tspan font-style="italic" font-family="Times New Roman, Times, serif">V</tspan><tspan dy="0.3em" font-size="75%">output</tspan>' : o.label);
       return C.wire([[x, y], [x + 7, y]]) + ring(x, y, "sbd-wire") + t(x - 9, y + 4, "end", "sbd-clab", o.label || ""); };
-    var d = q.circuit(C, {});
-    return { x: -16, w: d.w + 20, h: d.h, body: d.body };
+    C.sw = C.push;                                                    // the one plain switch in questions.js is a push switch on the board
+    var d = q.circuit(C, {}), body = d.body.replace(/<text\b[^>]*>(BUZ1|Q1)</g, function (s, id) { return s.replace(/ x="([\d.]+)"/, function (_, x) { return ' x="' + (+x + (id === "Q1" ? 6 : 14)) + '"'; }); });      // clear of their symbols
+    body = hops(body);
+    return { x: -16, w: d.w + 20 + (/BUZ1/.test(body) ? 14 : 0), h: d.h, body: body };
   }
-  SBD.learn = { diagram: diagram, question: question, project: project, match: match };
+  /* Layout to circuit: the question and its answer, read off the board.  Nothing is typed in. */
+  function reverse(it, m) {
+    var list = function (a) { return a.length < 2 ? a.join() : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; };
+    var net = function (id) { return m.netOf(id); }, chip = function (id) { return /^IC/.test(id); }, own = function (n) { return n.pins.map(function (p) { return p.split("."); }); };
+    if (it.type === "probe") {
+      var legs = Object.keys(m.pins).filter(function (p) { return p.split(".")[0] === it.of; });
+      return { ask: "Pick two holes to measure the voltage across " + it.of + ".", right: legs.map(function (p) { return m.pins[p].ref; }), nets: legs.map(function (p) { return net(p).i; }),
+               why: "The legs of " + it.of + " are in holes " + list(legs.map(function (p) { return m.pins[p].ref; })) + ". One probe goes on the track of each leg. Any hole on that track is right." };
+    }
+    if (it.type === "rail") {
+      var seen = {}, all = Object.keys(m.parts).filter(function (id) { var p = m.parts[id]; return id !== "PSU1" && p.footprint !== "term-1"; });
+      own(net("PSU1." + it.of)).forEach(function (p) { seen[p[0]] = p[1]; });
+      var right = all.filter(function (id) { return seen[id]; }), v = it.of === "+" ? "+5 V" : "0 V";
+      return { ask: "Which components are joined to " + v + "?", options: all, right: right, at: m.pins["PSU1." + it.of].ref,
+               why: "Start at the " + (it.of === "+" ? "red" : "black") + " supply lead. Follow the tracks and the link wires. They go to " + list(right) + "." };
+    }
+    var home = own(net(it.of + ".1")).filter(function (p) { return chip(p[0]); })[0], skip = {};
+    ["PSU1.+", "PSU1.-"].forEach(function (s) { own(net(s)).forEach(function (p) { skip[p.join(".")] = 1; }); });
+    var pins = Object.keys(m.pins).filter(function (p) { return p.split(".")[0] === home[0] && !skip[p]; }).map(function (p) { return +p.split(".")[1]; }).sort(function (a, b) { return a - b; });
+    var near = pins.filter(function (p) { return p !== +home[1]; }).slice(0, 3).concat([+home[1]]).sort(function (a, b) { return a - b; });
+    return { ask: "Input " + it.of + " goes to which pin of " + home[0] + "?", options: near.map(function (p) { return "Pin " + p; }), right: ["Pin " + home[1]], at: m.pins[it.of + ".1"].ref,
+             why: "Input " + it.of + " is on track " + m.pins[it.of + ".1"].ref.charAt(0) + ". This track goes to pin " + home[1] + " of " + home[0] + "." };
+  }
+  SBD.learn = { reverse: reverse, diagram: diagram, question: question, project: project, match: match };
 })(typeof globalThis !== "undefined" ? globalThis : this);

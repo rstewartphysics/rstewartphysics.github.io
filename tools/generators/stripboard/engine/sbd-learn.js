@@ -50,12 +50,47 @@
   /* Legs that can be fitted either way round: which leg is which carries no information, so the board is
      read both ways and the better reading is kept.  Flips are tried one part at a time until none helps;
      each part joins the comparison only through its own two legs. */
+  /* The gates of one chip are all the same, and so are the two inputs of a gate.  The diagram does not say which to use,
+     so every choice is tried.  Each is a map from the pin the question names to the pin it could be instead. */
+  var TWO = [[1, 2, 3], [4, 5, 6], [9, 10, 8], [12, 13, 11]];
+  var GATES = { "7400": TWO, "7408": TWO, "7432": TWO, "7486": TWO, "7402": [[2, 3, 1], [5, 6, 4], [8, 9, 10], [11, 12, 13]],
+                "7404": [[1, 2], [3, 4], [5, 6], [9, 8], [11, 10], [13, 12]] };
+  function choices(y, want) {
+    var out = [{}];
+    y.parts.forEach(function (s) {
+      var w = s.split(" "), id = w[0], all = GATES[w[4]]; if (!all) return;
+      var used = all.filter(function (g) { return g.some(function (p) { return want[id + "." + p] !== undefined; }); }), maps = [];
+      (function next(i, map, taken) {
+        if (i === used.length) { maps.push(map); return; }
+        [used[i]].concat(all.filter(function (g) { return g !== used[i]; })).forEach(function (g) {
+          if (taken.indexOf(g) >= 0) return;
+          (g.length === 3 ? [[0, 1, 2], [1, 0, 2]] : [[0, 1]]).forEach(function (o) {
+            var n = {}; Object.keys(map).forEach(function (k) { n[k] = map[k]; });
+            used[i].forEach(function (p, j) { n[id + "." + p] = id + "." + g[o[j]]; });
+            next(i + 1, n, taken.concat([g]));
+          });
+        });
+      })(0, {}, []);
+      out = maps;      // one gate chip on a board
+    });
+    return out;
+  }
   function match(q, y, m) {
+    var want = {}, best = null; q.target.forEach(function (net) { net.forEach(function (id) { if ((q.dontcare || []).indexOf(id) < 0) want[pinHere(y, id)] = 1; }); });
+    choices(y, want).some(function (map) {
+      var r = read(q, y, m, map); r.n = r.apart.length + r.joined.length;
+      if (!best || r.n < best.n) best = r;
+      return !best.n;
+    });
+    return best;
+  }
+  function read(q, y, m, map) {
     var skip = {}, want = {}, pins = [], unplaced = {};
     (q.dontcare || []).forEach(function (id) { skip[pinHere(y, id)] = 1; });
     q.target.forEach(function (net, i) {
       net.forEach(function (id) {
         var p = pinHere(y, id); if (skip[p]) return;
+        p = map[p] || p;
         want[p] = i;
         if (m.pins[p]) pins.push(p); else unplaced[p.slice(0, p.lastIndexOf("."))] = 1;
       });
@@ -92,16 +127,61 @@
   /* The diagram as the question papers draw it (2025 Q11 and its marking instructions): each rail starts at an open
      circle with the voltage beside it, and the output is a solid dot labelled V output, not a box.  Only this page:
      the older pages keep sbd-circuit.js as it is.  An input is an open circle, like a supply. */
+  /* Wires that cross and do not join: the one going down hops over the other with the papers' angled jog
+     (2026 Q4(b), the "cross" symbol).  Only a crossing gets one: a wire that stops on another is a junction. */
+  function hops(body) {
+    var re = /<polyline class="(sbd-wire|sbd-pos)" points="([^"]+)"\/>/g, J = 4.42, flat = [], m;
+    var pts = function (s) { return s.split(" ").map(function (p) { return p.split(",").map(Number); }); };
+    while ((m = re.exec(body))) pts(m[2]).forEach(function (p, i, a) { var q = a[i + 1]; if (q && p[1] === q[1]) flat.push([Math.min(p[0], q[0]), Math.max(p[0], q[0]), p[1]]); });
+    flat.sort(function (a, b) { return a[2] - b[2] || a[0] - b[0]; });
+    flat = flat.reduce(function (o, f) { var l = o[o.length - 1]; if (l && l[2] === f[2] && f[0] <= l[1] + 0.5) l[1] = Math.max(l[1], f[1]); else o.push(f.slice()); return o; }, []);
+    return body.replace(re, function (all, cls, s) {
+      var out = [];
+      pts(s).forEach(function (p, i, a) {
+        var q = a[i + 1]; out.push(p); if (!q || p[0] !== q[0]) return;
+        var d = q[1] > p[1] ? 1 : -1;
+        flat.filter(function (f) { return f[0] < p[0] - 1 && f[1] > p[0] + 1 && (f[2] - p[1]) * d > J && (q[1] - f[2]) * d > J; })
+          .sort(function (a, b) { return (a[2] - b[2]) * d; })
+          .forEach(function (f) { out.push([p[0], f[2] - J * d], [p[0] + J, f[2]], [p[0], f[2] + J * d]); });
+      });
+      return '<polyline class="' + cls + '" points="' + out.map(function (p) { return p.join(","); }).join(" ") + '"/>';
+    });
+  }
   function diagram(q) {
     var C = Object.create(SBD.circuit), t = function (x, y, a, cls, s) { return '<text class="' + cls + '" x="' + x + '" y="' + y + '" text-anchor="' + a + '">' + s + "</text>"; };
-    var ring = function (x, y, cls) { return '<circle class="' + cls + '" cx="' + x + '" cy="' + y + '" r="4" style="fill:#fbfdfc"/>'; };
+    var ring = function (x, y, cls) { return '<circle class="' + cls + '" cx="' + x + '" cy="' + y + '" r="3.92" style="fill:#fbfdfc"/>'; };
     C.rail = function (x1, x2, y, o) { var pos = o && o.pos;
       return C.wire([[x1, y], [x2, y]], pos ? "sbd-pos" : "sbd-wire") + ring(x1, y, pos ? "sbd-pos" : "sbd-wire") + t(x1 - 9, y + 4, "end", pos ? "sbd-poslab" : "sbd-clab", (o && o.label) || (pos ? "+5 V" : "0 V")); };
     C.term = function (x, y, o) { o = o || {};
-      if (o.side === "r") return C.wire([[x - 7, y], [x, y]]) + '<circle cx="' + x + '" cy="' + y + '" r="4.5" fill="#10223a"/>' + t(x + 9, y + 4, "start", "sbd-clab", o.label === "OUT" ? 'V<tspan dy="3" font-size="75%">output</tspan>' : o.label);
+      if (o.side === "r") return C.wire([[x - 7, y], [x, y]]) + '<circle class="sbd-node" cx="' + x + '" cy="' + y + '" r="3.92"/>' + t(x + 9, y + 4, "start", "sbd-clab", o.label === "OUT" ? '<tspan font-style="italic" font-family="Times New Roman, Times, serif">V</tspan><tspan dy="0.3em" font-size="75%">output</tspan>' : o.label);
       return C.wire([[x, y], [x + 7, y]]) + ring(x, y, "sbd-wire") + t(x - 9, y + 4, "end", "sbd-clab", o.label || ""); };
-    var d = q.circuit(C, {});
-    return { x: -16, w: d.w + 20, h: d.h, body: d.body };
+    C.sw = C.push;                                                    // the one plain switch in questions.js is a push switch on the board
+    var d = q.circuit(C, {}), body = d.body.replace(/<text\b[^>]*>(BUZ1|Q1)</g, function (s, id) { return s.replace(/ x="([\d.]+)"/, function (_, x) { return ' x="' + (+x + (id === "Q1" ? 6 : 14)) + '"'; }); });      // clear of their symbols
+    body = hops(body);
+    return { x: -16, w: d.w + 20 + (/BUZ1/.test(body) ? 14 : 0), h: d.h, body: body };
   }
-  SBD.learn = { diagram: diagram, question: question, project: project, match: match };
+  /* Layout to circuit: the question and its answer, read off the board.  Nothing is typed in. */
+  function reverse(it, m) {
+    var list = function (a) { return a.length < 2 ? a.join() : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; };
+    var net = function (id) { return m.netOf(id); }, chip = function (id) { return /^IC/.test(id); }, own = function (n) { return n.pins.map(function (p) { return p.split("."); }); };
+    if (it.type === "probe") {
+      var legs = Object.keys(m.pins).filter(function (p) { return p.split(".")[0] === it.of; });
+      return { ask: "Pick two holes to measure the voltage across " + it.of + ".", right: legs.map(function (p) { return m.pins[p].ref; }), nets: legs.map(function (p) { return net(p).i; }),
+               why: "The legs of " + it.of + " are in holes " + list(legs.map(function (p) { return m.pins[p].ref; })) + ". One probe goes on the track of each leg. Any hole on that track is right." };
+    }
+    if (it.type === "rail") {
+      var seen = {}, all = Object.keys(m.parts).filter(function (id) { var p = m.parts[id]; return id !== "PSU1" && p.footprint !== "term-1"; });
+      own(net("PSU1." + it.of)).forEach(function (p) { seen[p[0]] = p[1]; });
+      var right = all.filter(function (id) { return seen[id]; }), v = it.of === "+" ? "+5 V" : "0 V";
+      return { ask: "Which components are joined to " + v + "?", options: all, right: right, at: m.pins["PSU1." + it.of].ref,
+               why: "Start at the " + (it.of === "+" ? "red" : "black") + " supply lead. Follow the tracks and the link wires. They go to " + list(right) + "." };
+    }
+    var home = own(net(it.of + ".1")).filter(function (p) { return chip(p[0]); })[0], skip = {};
+    ["PSU1.+", "PSU1.-"].forEach(function (s) { own(net(s)).forEach(function (p) { skip[p.join(".")] = 1; }); });
+    var pins = Object.keys(m.pins).filter(function (p) { return p.split(".")[0] === home[0] && !skip[p]; }).map(function (p) { return +p.split(".")[1]; }).sort(function (a, b) { return a - b; });
+    var near = pins.filter(function (p) { return p !== +home[1]; }).slice(0, 3).concat([+home[1]]).sort(function (a, b) { return a - b; });
+    return { ask: "Input " + it.of + " goes to which pin of " + home[0] + "?", options: near.map(function (p) { return "Pin " + p; }), right: ["Pin " + home[1]], at: m.pins[it.of + ".1"].ref,
+             why: "Input " + it.of + " is on track " + m.pins[it.of + ".1"].ref.charAt(0) + ". This track goes to pin " + home[1] + " of " + home[0] + "." };
+  }
+  SBD.learn = { reverse: reverse, diagram: diagram, question: question, project: project, match: match };
 })(typeof globalThis !== "undefined" ? globalThis : this);
