@@ -3,6 +3,7 @@
    Loaded after sbd-engine.js, sbd-project.js and the question files.  It changes nothing the planner uses.
    SBD.project.check() says whether a board is safe and joined up; it cannot know which circuit was wanted.
 
+     SBD.learn.question(q, layout) -> the question with the layout's `add` in it: use this one for the rest
      SBD.learn.project(q, layout)  -> a planner project of the worked layout
      SBD.learn.match(q, layout, m) -> { ok, unplaced: [ids], apart: [[pin, pin]], joined: [[pin, pin]] }
                                       m is SBD.project.build()'s model of the pupil's board.
@@ -11,6 +12,15 @@
 (function (root) {
   "use strict";
   var SBD = root.SBD;
+
+  function question(q, y) {
+    var a = y.add; if (!a) return q;
+    var out = {}; Object.keys(q).forEach(function (k) { out[k] = q[k]; });
+    out.components = q.components.concat(a.components);
+    out.target = q.target.map(function (net) { return net.reduce(function (o, id) { return o.concat(a.joins[id] || []); }, net.slice()); });
+    out.circuit = function (C, o) { var d = q.circuit(C, o); return { w: d.w, h: d.h, body: d.body + a.circuit(C, o) }; };
+    return out;
+  }
 
   function project(q, y) {
     var b = { name: "Board 1", size: { tracks: y.size[0], holes: y.size[1] }, parts: [], links: [], cuts: y.cuts.slice(), offBoard: [], testpoints: [] };
@@ -26,6 +36,7 @@
     y.tps.forEach(function (h, i) { b.testpoints.push({ id: "TP" + (i + 1), at: h, desc: "" }); });
     b.offBoard.push({ id: "PSU1", kind: "bench-supply", value: "Bench supply 5 V",
                       leads: [{ pin: "+", colour: "red", at: y.psu[0] }, { pin: "-", colour: "black", at: y.psu[1] }] });
+    (y.off || []).forEach(function (o) { b.offBoard.push(JSON.parse(JSON.stringify(o))); });
     return { app: "board-planner", v: 1, title: q.title, name: "", boardType: "stripboard", supply: 5, boards: [b], strips: [], wires: [], netNames: {} };
   }
 
@@ -52,7 +63,8 @@
     var two = {};
     pins.forEach(function (p) {
       var c = p.slice(0, p.lastIndexOf(".")), part = m.parts[c];
-      if (part && SBD.FOOTPRINTS[part.footprint] && (SBD.FOOTPRINTS[part.footprint].symmetric || part.kind === "button")) (two[c] = two[c] || []).push(p);
+      var fp = part && SBD.FOOTPRINTS[part.footprint];
+      if (part && ((fp && fp.symmetric) || part.kind === "button" || part.kind === "motor")) (two[c] = two[c] || []).push(p);
     });
     var at = {}; pins.forEach(function (p) { at[p] = m.pins[p].net; });
     function faults() {
@@ -77,5 +89,5 @@
     var gone = Object.keys(unplaced);
     return { ok: !best.n && !gone.length, unplaced: gone, apart: best.apart, joined: best.joined };
   }
-  SBD.learn = { project: project, match: match };
+  SBD.learn = { question: question, project: project, match: match };
 })(typeof globalThis !== "undefined" ? globalThis : this);

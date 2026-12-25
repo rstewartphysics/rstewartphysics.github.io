@@ -6,7 +6,10 @@
    size   [tracks, holes]
    psu    [hole of the +5 V lead, hole of the 0 V lead]
    parts  "id footprint hole rot value"      pads "id hole"     (hole = the top or left one, however it is turned)
+   off    parts off the board.  A part with its own wires goes to a terminal strip by flying leads, never to a
+          screw terminal on the board (teacher, 25 Dec 2026)
    links  "hole-hole colour"
+   add    what this page adds to the circuit in questions.js, which the older pages still use as it is
    names  a question's component id or pin -> the id or pin here, where they differ. */
 (function (root) {
   "use strict";
@@ -55,12 +58,22 @@
       names: { SW: "SW1", "SW.2": "SW1.3", BUZ: "BUZ1", "BUZ.1": "BUZ1.+", "BUZ.2": "BUZ1.-" }
     },
     "greenhouse-irrigation": {
-      size: [15, 29], psu: ["D27", "K1"],
+      size: [15, 26], psu: ["D24", "K1"],
       parts: ["IC1 dip-14 D13 0 7408", "R2 res-4 A5 90 10 k\u03a9", "R3 res-5 A8 90 10 k\u03a9", "R4 res-4 H5 90 10 k\u03a9",
-              "R1 res-5 I8 90 1 k\u03a9", "Q1 npn-can L12 0 BC108", "PUMP term-2 L25 270 pump"],
+              "R1 res-5 I8 90 1 k\u03a9", "Q1 npn-can L12 0 BC108", "D1 diode-4 L21 90 1N4001"],
       pads: ["SD D2", "TK E2", "EN H2"],
-      links: ["A3-K3 black", "F11-G11 orange", "J10-K10 black", "K6-N6 black", "D22-N22 red"].concat(RIGHT_7408),
-      cuts: ["D14", "E14", "F14", "G14", "H14", "I14", "J14", "N18"], tps: ["I6"]
+      links: ["A3-K3 black", "F11-G11 orange", "J10-K10 black", "K6-N6 black", "D23-O23 red"].concat(RIGHT_7408),
+      cuts: ["D14", "E14", "F14", "G14", "H14", "I14", "J14"], tps: ["I6"],
+      off: [{ id: "TB1", kind: "terminal-strip", value: "2-way", leads: [{ pin: "1", colour: "red", at: "D25" }, { pin: "2", colour: "green", at: "L25" }] },
+            { id: "PUMP", kind: "motor", value: "motor", leads: [{ pin: "+", colour: "red", to: "TB1.1" }, { pin: "-", colour: "green", to: "TB1.2" }] }],
+      /* The old page's circuit has no diode across the pump, which can damage the transistor (check C5). */
+      add: { components: [{ id: "D1", footprint: "diode-4", name: "D1 (1N4001)" }],
+             joins: { "+5V.1": ["D1.k"], "Q1.c": ["D1.a"] },
+             circuit: function (C) {
+               return C.node(336, 138) + C.node(336, 194) + C.wire([[336, 138], [312, 138], [312, 142]]) + C.diode(312, 166, { dir: "u", span: 48 }) +
+                 C.wire([[312, 190], [312, 194], [336, 194]]) + C.text(312, 130, "D1");
+             } },
+      names: { "PUMP.1": "PUMP.+", "PUMP.2": "PUMP.-" }
     },
     "two-inverters": {
       size: [14, 25], psu: ["E23", "L1"],

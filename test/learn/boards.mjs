@@ -9,8 +9,9 @@ for (const f of ['sbd-engine', 'sbd-render', 'sbd-circuit', 'sbd-project', 'sbd-
 const { SBD, QUESTIONS, LEARN_BOARDS } = c, svg = process.argv.indexOf('--svg');
 let bad = 0, tried = 0; const fail = s => { bad++; console.log('FAIL ' + s); }, copy = o => JSON.parse(JSON.stringify(o));
 const look = (q, y, p) => { const m = SBD.project.build(copy(p)), r = SBD.project.check(m); return { m, msgs: r.messages, t: SBD.learn.match(q, y, m) }; };
-for (const q of QUESTIONS) {
-  const y = LEARN_BOARDS[q.id]; if (!y) { fail(q.id + ': no layout'); continue; }
+for (const q0 of QUESTIONS) {
+  const y = LEARN_BOARDS[q0.id]; if (!y) { fail(q0.id + ': no layout'); continue; }
+  const q = SBD.learn.question(q0, y);
   const p = SBD.learn.project(q, y), r = look(q, y, p);
   for (const e of r.m.errors) fail(`${q.id}: ${e.msg}`);
   for (const x of r.msgs) fail(`${q.id}: ${x.code} ${x.text}`);
@@ -21,10 +22,12 @@ for (const q of QUESTIONS) {
   b.links.forEach((l, i) => { const x = copy(p); x.boards[0].links.splice(i, 1); noticed(`link ${l.a}-${l.b} left out`, x); });
   b.cuts.forEach((k, i) => { const x = copy(p); x.boards[0].cuts.splice(i, 1); noticed(`cut ${k} left out`, x); });
   b.parts.forEach((t, i) => { const x = copy(p); x.boards[0].parts.splice(i, 1); noticed(`${t.id} left out`, x);
-    if (/^(led|ecap|buzzer)/.test(t.footprint)) {
+    if (/^(led|ecap|buzzer|diode)/.test(t.footprint)) {
       const z = copy(p), n = z.boards[0].parts[i]; n.rot = (t.rot + 180) % 360; noticed(`${t.id} turned round`, z); }
     if (/^res-/.test(t.footprint)) {                      // a resistor turned round is the same circuit
       const z = copy(p), n = z.boards[0].parts[i]; n.rot = (t.rot + 180) % 360; if (!look(q, y, z).t.ok) fail(`${q.id}: ${t.id} turned round is marked wrong`); } });
+  if (b.parts.some(t => /^term-[23]/.test(t.footprint))) fail(`${q.id}: a screw terminal is on the board`);
+  b.offBoard.filter(o => o.kind !== 'bench-supply').forEach(o => o.leads.forEach((l, k) => { const x = copy(p), n = x.boards[0].offBoard.find(z => z.id === o.id); n.leads.splice(k, 1); noticed(`${o.id} lead ${l.pin} left off`, x); }));
   if (svg > 0) { const d = process.argv[svg + 1]; fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, q.id + '.json'), JSON.stringify(p, null, 1)); }
 }
 console.log(`${QUESTIONS.length} layouts, ${tried} single mistakes tried, ${bad} failures`); process.exit(bad ? 1 : 0);
