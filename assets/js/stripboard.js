@@ -3516,6 +3516,7 @@
       t.d(t.w / 2, t.h / 2) + `</svg>`;
   }
 
+  root.SBD.timer555 = timer555;
   root.SBD.circuit = { wire, node, text, netnum, rail, res, led, andGate, orGate, notGate,
                        nandGate, norGate, xorGate,
                        icBlock, timer555, opamp, ecap, cap, diode, pot, vres, push, symbolBox, put, SYM, K, mosfet, lamp, speaker, fuse,

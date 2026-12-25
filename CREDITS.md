@@ -284,8 +284,15 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   © Qualifications Scotland (SQA), reproduced for educational use. The clips in How to use
   (`assets/electronics/planner-clips/`) are recorded from the planner itself. © R Stewart, December 2026.
 
+  Added January 2027: **Learn Stripboard** (`classes/electronics/stripboard-builder.html`) replaces Learn to Plan a
+  Stripboard Schematic. The pin-outs beside each task are crops of the 2026 National 5 Practical Electronics data sheet
+  (`assets/electronics/sqa-datasheet-2026-*.png`). The circuit symbols are copied from the National 5 Practical Electronics
+  question papers. The task, the fault list and the test-point requirement come from the National 5 Electronics (C884 75)
+  course and assessment material and the external verification reports. © Qualifications Scotland (SQA), reproduced for
+  educational use. The questions, stripboards, clips and code are © R Stewart, December 2026.
+
   Updated 10 September 2026: the Stripboard Builder is now two pages —
-  **Learn to Plan a Stripboard Schematic** (`classes/electronics/stripboard-builder.html`) and
+  **Learn to Plan a Stripboard Schematic** (replaced in January 2027 by Learn Stripboard, above) and
   **Plan your own Stripboard Schematic** (`classes/electronics/stripboard-planner.html`).
   Neither reproduces a figure, but the task, the fault list, the test-point requirement and the
   wording quoted in the feedback come from the National 5 Electronics (C884 75) course and

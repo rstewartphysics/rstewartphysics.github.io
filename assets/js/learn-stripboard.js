@@ -268,7 +268,16 @@
   var SETS = { trace: window.LEARN_TRACE, fault: window.LEARN_FAULTS, reverse: window.LEARN_REVERSE,
                points: Object.keys(window.LEARN_POINTS).map(function (id) { return { id: "tp-" + id, on: id }; }) };
   var RIGHT = { convert: "This is the right circuit.", points: "The test points are right." };
-  function tick(id) { if (!isDone(id)) store.done.push(id); save(); }
+  function tick(id) { if (!isDone(id)) store.done.push(id); save(); badge(); }
+  /* The Layout Reader badge: one right in each of the five tasks.  Tasks passed on the page before this one still count. */
+  function badge() {
+    if (!window.Progress) return;
+    var had = []; try { had = JSON.parse(localStorage.getItem("el-sbd-prog-learn") || "[]"); } catch (e) { /* damaged: count this page only */ }
+    if (!Array.isArray(had)) had = [];
+    window.Progress.record("sbd-lp", TASKS.slice(0, 5).filter(function (t) {
+      return had.indexOf(t[0]) >= 0 || (t[0] === "convert" ? LIST : SETS[t[0]]).some(function (x) { return isDone(x.id); }); }).length, 5);
+  }
+  window.addEventListener("DOMContentLoaded", badge);
   function nextOf() { var l = it ? SETS[task] : LIST; return l[l.indexOf(it || cur) + 1]; }
   function go(t) { if (t === "test") testHome(); else if (t === "convert") open(store.at); else ask(t, store.was[t]); }
   function worked(points) {

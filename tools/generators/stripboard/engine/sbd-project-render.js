@@ -1729,6 +1729,5 @@
                         bandsFor: bandsFor, ohmsOf: ohmsOf, P: P };
   /* The 555 as every paper draws it (2018 Q9, 2024 Q5, 2025 Q11 MI): the approved symbol, its pin numbers in three rows
      and "555" reading upwards.  sbd-circuit.js keeps its older box, because the older pages are built from it. */
-  SBD.timer555 = SBD.circuit.timer555;
 
 })(typeof globalThis !== "undefined" ? globalThis : this);
