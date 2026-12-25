@@ -1071,6 +1071,8 @@
       ci.gates.forEach(function (g) {
         var ins = g.in.map(function (x) { return id + "." + x; }), o = id + "." + g.out;
         if (ins.every(alone) && alone(o)) { loose = loose.concat(g.in); return; }   // spare: C21 only (rule 1)
+        // a spare gate whose inputs go only to its own output is no better than one with loose inputs
+        if (!alone(o) && ins.concat(o).every(function (x) { return netPins(x).every(function (q) { return q === o || ins.indexOf(q) >= 0; }); })) { loose = loose.concat(g.in); return; }
         ins.forEach(function (pin, i) {
           if (fedFromBack(pin)) return;
           if (alone(pin)) { add("C10", 1, b, id, fill(WORDS.C10.loose, { id: id, pin: g.in[i] }), { slot: g.in[i] }); return; }

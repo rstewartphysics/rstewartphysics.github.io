@@ -41,6 +41,12 @@ is('planner projects are not touched', await page.evaluate(() => Object.keys(loc
 await page.evaluate(() => { localStorage.clear(); localStorage.setItem('el-sbd-v1', JSON.stringify({ v: 1, done: ['led-resistor', 'tp-led-resistor'], work: {} })); }); await page.reload(); await page.waitForSelector('body[data-ready]'); await page.click('#lrn-convert'); is('ticks from the old page', await text('#pname'), '1 of 14 circuits done');
 await page.evaluate(() => localStorage.setItem('el-sbd-learn-v1', '{"v":1,"task":"convert","at":"nope","work":{"led-resistor":{"boards":[{}]}}}')); await page.reload(); await page.waitForSelector('body[data-ready]'); is('damaged work starts clean', await page.locator('#lrn-q').inputValue(), 'led-resistor');
 
+// every link left its first colour, blue: one message for all of them, not one a check
+await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForSelector('body[data-ready]'); await page.click('#lrn-convert'); await page.selectOption('#lrn-q', 'and-gate-led');
+const blue = await page.evaluate(() => { const e = LEARN.list.find(x => x.id === 'and-gate-led'), w = SBD.learn.project(e.q, e.y), was = w.boards[0].links.filter(l => /red|black/.test(l.colour)).length; w.boards[0].links.forEach(l => { l.colour = 'blue'; }); PL.setProject(w); return was; });
+await page.click('#checkbtn'); is('blue links: the first check counts them', await k.info(), new RegExp(`The connections are right. ${blue} link wires are the wrong colour`)); is('and names none', /Links? \d/.test(await k.info()), false);
+await page.click('#checkbtn'); is('blue links: the second check lists them all', ((await k.info()).match(/Links? [\d, and]+ (?:is|are) on (?:0|\+5)/g) || []).join().match(/\d+(?= |,)/g).length >= blue, true); is('and marks each one', await page.evaluate(() => PL.state.marks.length), blue);
+
 // keyboard only
 await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForSelector('body[data-ready]'); await page.click('#lrn-convert');
 await page.focus('[data-part=R1]'); await page.keyboard.press('Enter'); await page.focus('#pl-sheet'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter'); is('keyboard places a part', await page.evaluate(() => PL.state.proj.boards[0].parts.map(x => x.at).join()), 'B2');

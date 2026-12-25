@@ -24,6 +24,8 @@ unsafe('relay contacts across the supply', 'C25', 'RLY1', { RLY1: ['relay-g5v1',
 const gate = (id, part, a, k) => [{ IC1: ['dip-14', '7408'], RA: B12('10 kΩ'), P1: PAD, D1: D, [id]: part }, [['+', 'IC1.14', 'IC1.2'], ['-', ...CHIP7, 'RA.2', k, 'D1.a'], ['IC1.1', 'RA.1', 'P1.1'], ['IC1.3', a, 'D1.k']]];
 unsafe('motor on a gate', 'C35', 'M1', ...gate('M1', AMP, 'M1.+', 'M1.-')); unsafe('relay on a gate', 'C35', 'RLY1', ...gate('RLY1', ['relay-g5v1', '5 V relay'], 'RLY1.2', 'RLY1.9'));
 
+{ const p = board({ IC1: ['dip-14', '7408'], RA: B12('10 kΩ'), RB: B12('10 kΩ'), P1: PAD, P2: PAD, R1: B12('270 Ω'), LED1: [L, 'red'] }, [['+', 'IC1.14'], ['-', 'IC1.7', 'IC1.4', 'IC1.5', 'IC1.9', 'IC1.10', 'RA.2', 'RB.2', 'LED1.k'], ['IC1.1', 'P1.1', 'RA.1'], ['IC1.2', 'P2.1', 'RB.1'], ['IC1.3', 'R1.1'], ['R1.2', 'LED1.a'], ['IC1.11', 'IC1.12', 'IC1.13']]);
+  n++; if (!check(p).some(x => x.code === 'C21')) { bad++; console.log('FAIL a spare gate joined only to itself: want C21'); } }
 sound('LED and 270 Ω', { R1: B12('270 Ω'), LED1: [L, 'red'] }, [['+', 'R1.1'], ['R1.2', 'LED1.a'], ['LED1.k', '-']]);
 sound('LED and 270 Ω on 9 V', { R1: B12('270 Ω'), LED1: [L, 'red'] }, [['+', 'R1.1'], ['R1.2', 'LED1.a'], ['LED1.k', '-']], 9);
 sound('resistor after the LED', { R1: B12('270 Ω'), LED1: [L, 'red'] }, [['+', 'LED1.a'], ['R1.1', 'LED1.k'], ['R1.2', '-']]);

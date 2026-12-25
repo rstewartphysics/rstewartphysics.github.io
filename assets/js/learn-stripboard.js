@@ -125,6 +125,13 @@
     joined: "Two connections are joined, but the diagram keeps them separate. Look for a track or link that joins too much.",
     apart: "One connection in the diagram is not on your board. Follow each line in the diagram and find its track."
   };
+  /* one code can cover two kinds of problem, and the hint has to be true of the board */
+  function hintFor(x) {
+    if (x.code === "C10" && /resistor/.test(x.text)) return "A chip input needs a resistor. Look at the diagram for the resistor joined to each input.";
+    if (x.code === "C23" && /collector|emitter/.test(x.text)) return "A transistor is the wrong way round. Look at its letters: c, b and e.";
+    if (x.code === "C24" && /discharge/.test(x.text)) return "A chip pin is joined straight to +5 V. Look at the diagram for the resistor.";
+    return KIND[x.code];
+  }
   var res = null;
   /* the pair to talk about: the one whose legs are in most of the faults, as that is the leg in the wrong place */
   function worst(list) {
@@ -141,7 +148,9 @@
     if (left.length) return { key: "left", shown: true, text: "Still to place: " + left.map(function (r) { return r.name; }).join(", ") + "." };
     var msgs = SBD.project.check(m).messages.filter(function (x) { return x.level < 4 && !(x.code === "C20" && /^TB/.test(x.part)); }), bad = msgs.filter(function (x) { return x.level < 3; })[0];
     var plain = function (x) { return x.text.replace(/ \(board 1\)/g, "").replace(/ on board 1\b/g, ""); };
-    var of = function (x) { return { key: x.key, hint: KIND[x.code] || plain(x), text: plain(x), at: x }; }, pair;
+    var of = function (x) { return { key: x.key, hint: hintFor(x) || plain(x), text: plain(x), at: x }; }, pair;
+    // a component on the wrong tracks can take the load out of the circuit: say that first
+    if (bad && bad.code === "C31") bad = msgs.filter(function (x) { return /^C(14|27)$/.test(x.code); })[0] || bad;
     if (bad && bad.code === "C9") {                       // here the circuit is known, so say what the leg should join
       pair = worst(t.apart.filter(function (p) { return p.some(function (id) { return id.split(".")[0] === bad.part && alone(id); }); }));
       if (pair) { if (!(pair[0].split(".")[0] === bad.part && alone(pair[0]))) pair = [pair[1], pair[0]];
@@ -150,13 +159,25 @@
     if (bad) return of(bad);
     if (t.joined.length) { pair = worst(t.joined); return { key: "joined|" + pair.join(), hint: KIND.joined, text: cap(leg(pair[0])) + " is joined to " + leg(pair[1]) + ". In the diagram they are separate. Move one of them to another track.", pair: pair }; }
     if (t.apart.length) { pair = worst(t.apart); return { key: "apart|" + pair.join(), hint: KIND.apart, text: cap(leg(pair[0])) + " is not joined to " + leg(pair[1]) + ". In the diagram they are joined. " + JOIN, pair: pair }; }
+    var tint = msgs.filter(function (x) { return x.code === "C20" && x.link; });
+    if (tint.length > 1 && msgs[0].code === "C20") return colours(tint);
     return msgs.length ? of(msgs[0]) : null;
+  }
+  /* A new link is blue until its colour is chosen, so there can be many to change.  They are said together, not one for each check. */
+  function colours(tint) {
+    var m = PL.state.model, by = { black: [], red: [], other: [] };
+    tint.forEach(function (x) { var n = m.netAt(1, x.link.a), id = n && n.pins[0]; by[id && m.isNeg(id) ? "black" : id && m.isPos(id) ? "red" : "other"].push(x.link.n); });
+    var list = function (a) { return a.length < 2 ? a.join() : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }, say = function (a, end) { return a.length ? [(a.length === 1 ? "Link " : "Links ") + list(a.sort(function (p, q) { return p - q; })) + (a.length === 1 ? " is " : " are ") + end] : []; };
+    return { key: "colours", hint: "The connections are right. " + tint.length + " link wires are the wrong colour. Red is for +5 V and black is for 0 V.",
+      text: say(by.black, "on 0\u00a0V. Make " + (by.black.length === 1 ? "it" : "them") + " black.").concat(say(by.red, "on +5\u00a0V. Make " + (by.red.length === 1 ? "it" : "them") + " red."), say(by.other, "not on +5 V or 0 V. Choose a colour that is not red or black."), "Pick a link, then pick Colour.").join(" "),
+      holes: tint.map(function (x) { return x.link.a; }) };
   }
   function point(p) {
     var s = PL.state, b = s.proj.boards[0], x = p.at, li = -1;
     s.sel = null; s.marks = null;
     if (p.tp) { s.sel = { t: "tp", id: p.tp }; return; }
-    if (p.pair) s.marks = p.pair.map(function (id) { return s.model.pins[id].ref; });
+    if (p.holes) s.marks = p.holes;
+    else if (p.pair) s.marks = p.pair.map(function (id) { return s.model.pins[id].ref; });
     else if (x) {
       if (x.link) b.links.forEach(function (l, i) { if (l.a === x.link.a && l.b === x.link.b) li = i; });
       s.sel = x.part && b.parts.some(function (q) { return q.id === x.part; }) ? { t: "part", id: x.part } : x.part && b.offBoard.some(function (q) { return q.id === x.part; }) ? { t: "off", id: x.part } :

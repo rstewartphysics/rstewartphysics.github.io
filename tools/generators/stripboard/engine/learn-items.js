@@ -69,7 +69,7 @@
     { id: "FF7", on: "two-inverters", edit: function (b) { drop(b.parts, part(b, "LED2")); }, is: "left", not: ["uncut", "angle", "joined"], at: ["M8", "L11"],
       why: "LED2 is in the diagram but not on the board. A layout shows every component." },
     { id: "FF8", on: "greenhouse-irrigation", edit: function (b) { b.testpoints = []; }, is: "nopoint", not: ["left", "apart", "turned"], at: ["I6"],
-      why: "The output of the process board (pin 6) needs a test point. Plan test points before you build." },
+      why: "The output of the process sub-system (pin 6) needs a test point. Plan test points before you build." },
     { id: "FF9", on: "lift-interlock", edit: function (b) { link(b, "F11").b = "G9"; }, is: "angle", not: ["apart", "joined", "uncut"], at: ["F11", "G9"],
       why: "The link from F11 to G9 is at an angle. Link wires go straight along or straight down the board." },
     { id: "FF10", on: "monostable-555", edit: function (b) { link(b, "E9").colour = "yellow"; }, is: "colour", not: ["apart", "joined", "left"], at: ["E9", "H9", "E20", "F20"],
@@ -90,11 +90,11 @@
   ];
 
   root.LEARN_POINTS = {
-    "lift-interlock": { ask: "Place a test point on the output of the process board (IC1b).", given: "A = 1, B = 1 and C = 0", read: { "IC1.6": 0 },
+    "lift-interlock": { ask: "Place a test point on the output of the process sub-system (IC1b).", given: "A = 1, B = 1 and C = 0", read: { "IC1.6": 0 },
       why: "IC1a gives 1 AND 1 = 1. IC1b gives 1 AND 0 = 0. The test point reads logic 0." },
     "two-inverters": { ask: "Place a test point on the output of each NOT gate.", given: "S1 = 0 and S2 = 1", read: { "IC1.2": 1, "IC1.4": 0 },
       why: "A NOT gate changes 0 to 1 and 1 to 0. Pin 2 reads logic 1 and pin 4 reads logic 0." },
-    "greenhouse-irrigation": { ask: "Place a test point on the output of the process board (IC1b).", given: "SD = 1, TK = 1 and EN = 1", read: { "IC1.6": 1 },
+    "greenhouse-irrigation": { ask: "Place a test point on the output of the process sub-system (IC1b).", given: "SD = 1, TK = 1 and EN = 1", read: { "IC1.6": 1 },
       why: "All three inputs are logic 1, so the output is logic 1. If the pump is still off, the fault is after this point." },
     "timer-555": { ask: "Place a test point on the output of IC1.", given: "the button has just been pressed", read: { "IC1.3": 1 },
       why: "Pressing the button makes pin 2 low. The output (pin 3) goes high for a set time." },
