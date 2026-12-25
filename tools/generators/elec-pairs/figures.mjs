@@ -348,8 +348,8 @@ function astable({ r1 = "1 kΩ", r2 = "10 kΩ", c = "100 µF", leds = 2, note, s
     C.res(XT, 68, { dir: "v", span: 56 }) + q(XT - 14, 65, "R_1", { anchor: "end" }) + q(XT - 14, 80, r1, { anchor: "end" }) +
     C.wire([[XT, 96], [XT, P["7"][1]]]) + C.node(XT, P["7"][1]) + C.wire([[XT, P["7"][1]], P["7"]]) +
     C.res(XT, 146, { dir: "v", span: 54 }) + q(XT - 14, 143, "R_2", { anchor: "end" }) + q(XT - 14, 158, r2, { anchor: "end" }) +
-    C.node(XT, P["6"][1]) + C.wire([[XT, P["6"][1]], P["6"]]) +
-    C.wire([[XT, P["6"][1]], [XT, 212]]) + C.node(XT, P["2"][1]) + C.wire([[XT, P["2"][1]], P["2"]]) +
+    C.wire([P["6"], [P["6"][0] - 27, P["6"][1]], [P["6"][0] - 27, P["2"][1]]]) + C.node(P["6"][0] - 27, P["2"][1]) +
+    C.wire([[XT, 173], [XT, 212]]) + C.node(XT, P["2"][1]) + C.wire([[XT, P["2"][1]], P["2"]]) +
     C.ecap(XT, 240, { span: 56 }) + q(XT - 22, 245, "C_1", { anchor: "end" }) + q(XT - 22, 260, c, { anchor: "end" }) +
     C.wire([[XT, 268], [XT, BOT]]) + C.node(XT, BOT);
   if (leds === 2) {
@@ -690,6 +690,11 @@ function zbox(nm) {
   });
   return { w: b.w, h: b.h, body };
 }
+// two wires that cross and do not join: straight lines, no dot (British Standard; teacher, 25 Dec 2026, in place of the papers' hop)
+function crossing() {
+  const b = C.symbolBox("cross"), x = b.w / 2, y = b.h / 2;
+  return { w: b.w, h: b.h, body: C.wire([[x, 3], [x, b.h - 3]]) + C.wire([[3, y], [b.w - 3, y]]) };
+}
 const meterBox = letter => { const b = C.symbolBox("vm"); return { w: b.w, h: b.h, body: b.body.replace(">V</text>", `>${letter}</text>`) }; };
 // a transistor with its terminal letters beside the lead ends
 function lettered(nm, L) {
@@ -716,7 +721,7 @@ const SYM = {
   opamp: sbox("opamp"), spdt: sbox("spdt"), push: sbox("push"),
   // the symbols page (5a): every approved symbol, ANSI drawings included
   cell: sbox("cell"), battery: sbox("battery"), dcsup: sbox("dcsup"), rail0: sbox("rail0"), earth: sbox("earth"),
-  spk: sbox("spk"), fuse: sbox("fuse"), junc: sbox("junc"), cross: sbox("cross"), plug: sbox("plug"), term: sbox("term"),
+  spk: sbox("spk"), fuse: sbox("fuse"), junc: sbox("junc"), cross: crossing(), plug: sbox("plug"), term: sbox("term"),
   "a-res": zbox("a-res"), "a-vres": zbox("a-vres"), "a-ldr": zbox("a-ldr"), "a-ther": zbox("a-ther"),
   "a-ecap": sbox("a-ecap"), "a-fuse": sbox("a-fuse")
 };

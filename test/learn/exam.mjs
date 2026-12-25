@@ -1,0 +1,62 @@
+// Test yourself as a pupil uses it.   node test/planner/run.mjs --serve   then   node test/learn/exam.mjs <page url> [--shots <folder>]
+const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), url = process.argv[2], sh = process.argv.indexOf('--shots'), dir = sh > 0 && process.argv[sh + 1];
+let n = 0, bad = 0; const log = [], is = (what, got, want) => { n++; if (!(want instanceof RegExp ? want.test(got) : got === want)) { bad++; console.log(`FAIL ${what}\n   got  ${got}\n   want ${want}`); } };
+async function open(o) { const c = await browser.newContext(o), p = await c.newPage(); p.setDefaultTimeout(8000); p.on('console', m => { if (m.type() === 'error') log.push(m.text()); }); p.on('pageerror', e => log.push(e.message)); await p.goto(url); await p.waitForSelector('body[data-ready]');
+  return Object.assign(p, { info: () => p.locator('#info').innerText(), page: () => p.locator('#ltest').innerText(), hole: async (r, t) => { const q = await p.evaluate(r => PL.xy(r), r); await (t ? p.touchscreen.tap(q.x, q.y) : p.mouse.click(q.x, q.y)); }, shot: async s => { if (dir) await p.screenshot({ path: `${dir}/${s}.png` }); },
+    over: () => p.evaluate(() => { const i = document.getElementById('infopanel'), s = document.getElementById('pl-sheet'); return [Math.max(0, i.scrollHeight - i.clientHeight - 12), s.scrollWidth > s.clientWidth + 1].join(); }) }); }
+const wide = { viewport: { width: 1180, height: 760 } };
+const QS = [['trace', 'trace-1'], ['fault', 'FF1'], ['reverse', 'RV1'], ['reverse', 'RV3'], ['reverse', 'RV4'], ['points', 'tp-two-inverters'], ['convert', 'led-resistor']].map(([t, id]) => ({ t, id }));
+
+async function whole() {
+  const p = await open(wide); await p.click('#lrn-test'); is('start page', await p.page(), /Short test[\s\S]*Long test/); await p.shot('t1-start');
+  is('the board is out of reach', await p.evaluate(() => { const b = document.querySelector('#undobtn'); return getComputedStyle(b).visibility; }), 'hidden'); await p.keyboard.press('l'); is('no tool by a key', await p.evaluate(() => PL.state.tool), null);
+  await p.evaluate(q => LEARN.begin('short', q), QS);
+  is('first question', await p.info(), /Question 1\s+1 mark[\s\S]*Are holes B3 and B12 joined/); is('no answer button', /Show the answer/.test(await p.info()), false); await p.shot('t2-trace');
+  await p.click('[data-v=yes]'); is('no feedback', /Right\.|Not right/.test(await p.info()), false); is('the choice shows', await p.locator('[data-v=yes][aria-pressed=true]').count(), 1);
+  await p.click('[data-l=at][data-v="1"]'); is('fault: 1 mark', await p.info(), /1 mark/); await p.click('[data-l=pick][data-v=along]'); is('no hint', /Not right yet/.test(await p.info()), false); await p.click('[data-l=pick][data-v=uncut]'); is('fits', await p.over(), '0,false'); await p.shot('t3-fault');
+  await p.click('.lnav [data-l=at][data-v="0"]'); is('back keeps the answer', await p.locator('[data-v=yes][aria-pressed=true]').count(), 1); await p.click('[data-l=at][data-v="1"]'); is('and the next one', await p.locator('[data-v=uncut][aria-pressed=true]').count(), 1);
+  await p.click('.lnav [data-l=at][data-v="2"]'); is('probe: 2 marks', await p.info(), /2 marks/); await p.hole('B6'); await p.hole('F2'); is('two probes', await p.locator('#hint').innerText(), /Probes in holes B6 and F2/); is('no hint for probes', /Not right/.test(await p.info()), false);
+  await p.click('.lnav [data-l=at][data-v="3"]'); is('no Check', await p.locator('[data-l=sum]').count(), 0); await p.click('[data-l=box][data-v=LED1]'); await p.click('[data-l=box][data-v=R1]'); await p.click('[data-l=box][data-v=R1]');
+  await p.click('.lnav [data-l=at][data-v="4"]'); await p.click('[data-l=pick][data-v="Pin 2"]');
+  await p.reload(); await p.waitForSelector('body[data-ready]'); is('a reload keeps the test', await p.info(), /Question 5/); is('and the answer', await p.locator('[data-v="Pin 2"][aria-pressed=true]').count(), 1);
+  await p.click('#lrn-convert'); is('Convert is as usual', await p.info(), /Show the answer/); await p.click('#lrn-test'); is('and back to the test', await p.info(), /Question 5/);
+  await p.click('.lnav [data-l=at][data-v="5"]'); const tps = await p.evaluate(() => LEARN_BOARDS['two-inverters'].tps); for (const h of tps) { await p.click('.lcb[data-t=tp]'); await p.hole(h); }
+  is('test points fit', await p.over(), '0,false'); await p.click('[data-tp=TP1][data-v="1"]'); await p.click('[data-tp=TP2][data-v="1"]'); await p.shot('t4-points');
+  await p.click('.lnav [data-l=at][data-v="6"]'); is('plan: 6 marks', await p.info(), /Question 7\s+6 marks[\s\S]*Plan the stripboard layout/); is('no Check my board', await p.locator('#checkbtn').isVisible(), false); is('plan fits', await p.over(), '0,false');
+  await p.click('[data-l=stop]'); is('a gap is named', await p.info(), /Question 7 has no answer/); await p.click('[data-l=at]');
+  await p.click('[data-part="Bench supply"]'); await p.hole('B2'); await p.hole('F2'); await p.click('[data-part=R1]'); await p.hole('B6'); await p.click('[data-part=LED1]'); await p.hole('F10'); await p.shot('t5-plan');
+  is('Convert work is untouched', await p.evaluate(() => JSON.stringify((LEARN.store().work['led-resistor'] || { boards: [{ parts: [] }] }).boards[0].parts)), '[]');
+  await p.click('[data-l=stop]'); is('no gaps now', await p.info(), /Finish the test\?\s+You cannot change an answer/); await p.click('[data-l=finish]');
+  const r = await p.evaluate(() => LEARN.store().test.qs.map(x => x.r.got + '/' + x.r.of).join(' ')); is('marks', r, /^1\/1 1\/1 1\/2 1\/1 0\/1 1\/2 [3-5]\/6$/); is('result page', await p.page(), /Your result: \d+ out of 14[\s\S]*Your answer: Pin 2\s+Right answer: Pin 1/); is('result: plan', await p.page(), /connections are right[\s\S]*First thing to fix/); await p.shot('t6-result');
+  is('nothing ticked by a test', await p.evaluate(() => LEARN.store().done.length), 0); if (dir) { await p.evaluate(() => { document.getElementById('ltest').scrollTop = 99999; }); await p.shot('t7-result-end'); }
+  await p.click('[data-l=look][data-v="1"]'); is('look back: right', await p.info(), /1 out of 1[\s\S]*Right\./); await p.click('[data-l=results]'); await p.click('[data-l=look][data-v="4"]'); is('look back: wrong', await p.info(), /The answer[\s\S]*pin 1/); await p.shot('t8-look');
+  await p.click('[data-l=results]'); await p.click('[data-l=look][data-v="5"]'); is('look back: points', await p.info(), /1 out of 2/); await p.click('[data-l=results]');
+  await p.click('[data-l=look][data-v="6"]'); is('look back: plan', await p.info(), /First thing to fix/); is('own board', await p.evaluate(() => PL.state.proj.boards[0].parts.find(q => q.id === 'LED1').at), 'F10'); await p.shot('t9-look-plan');
+  await p.click('[data-part=R1]', { force: true, timeout: 500 }).catch(() => {}); await p.evaluate(() => { PL.state.sel = { t: 'part', id: 'R1' }; PL.render(true); }); await p.focus('#pl-sheet'); await p.keyboard.press('Delete'); is('a finished board cannot change', await p.evaluate(() => PL.state.proj.boards[0].parts.length), 2);
+  await p.click('[data-l=answer]'); is('the answer', await p.evaluate(() => PL.state.proj.boards[0].parts.find(q => q.id === 'LED1').at) !== 'F10' || await p.info(), true); await p.click('[data-l=mine]'); is('own board again', await p.evaluate(() => PL.state.proj.boards[0].parts.length), 2); await p.click('[data-l=results]');
+  await p.reload(); await p.waitForSelector('body[data-ready]'); is('a reload keeps the result', await p.page(), /Your result/);
+  await p.click('[data-l=weak]'); is('practise goes to a normal question', await p.locator('.lnav').count() + ' ' + await p.locator('[data-l=show],[data-l=answer]').count(), '0 1');
+  await p.click('#lrn-test'); await p.click('[data-l=fresh]'); await p.focus('[data-l=begin][data-v=long]'); await p.keyboard.press('Enter'); is('a new test by keyboard', await p.info(), /Question 1/);
+}
+async function picks() {        // many random tests: the right length, no question twice, and no quick question shows a board to plan
+  const p = await open(wide), r = await p.evaluate(() => { const out = { bad: [], plans: {}, of: {} }; const S = LEARN.sets;
+    for (let k = 0; k < 60; k++) { const len = k % 2 ? 'long' : 'short'; LEARN.begin(len); const q = LEARN.store().test.qs, plan = q.filter(x => x.t === 'convert').map(x => x.id), quick = q.filter(x => x.t !== 'convert');
+      if (quick.length !== (len === 'long' ? 8 : 5) || plan.length !== (len === 'long' ? 2 : 1)) out.bad.push(len + ' ' + q.length); if (new Set(q.map(x => x.id)).size !== q.length) out.bad.push('twice'); if (quick.some(x => plan.includes(S[x.t].find(e => e.id === x.id).on))) out.bad.push('shown'); plan.forEach(x => { out.plans[x] = 1; }); }
+    out.n = Object.keys(out.plans).length; return out; }); is('random tests', r.bad.join(), ''); is('most circuits come up', r.n > 9, true);
+}
+async function full(from, to) {      // every right answer gets every mark, and a blank test gets none
+  const p = await open(wide), r = await p.evaluate(([from, to]) => { const S = LEARN.sets, all = [], out = []; for (const t of Object.keys(S)) S[t].forEach(x => all.push({ t, id: x.id })); LEARN.list.forEach(e => all.push({ t: 'convert', id: e.id }));
+    const part = all.slice(from, to); LEARN.begin('short', part.map(x => ({ ...x }))); LEARN.finishTest(); LEARN.store().test.qs.forEach(x => { if (x.r.got !== 0) out.push('blank ' + x.id + ' ' + x.r.got); });
+    LEARN.begin('short', part.map(x => ({ ...x }))); LEARN.store().test.qs.forEach((x, i) => { LEARN.testQ(i); const it = x.t !== 'convert' && S[x.t].find(e => e.id === x.id), k = LEARN.reply() && LEARN.reply().key, e = LEARN.list.find(e => e.id === (it ? it.on : x.id)), w = SBD.learn.project(e.q, e.y);
+      if (x.t === 'trace') x.a = it.joined ? 'yes' : 'no'; else if (x.t === 'fault') x.a = it.is; else if (x.t === 'convert') { w.boards[0].testpoints = []; x.work = w; } else if (x.t === 'points') { const m = SBD.project.build(JSON.parse(JSON.stringify(w))), r = LEARN_POINTS[e.id].read; w.boards[0].testpoints.forEach(t => { for (const pin in r) if (m.netAt(1, t.at).i === m.netOf(pin).i) t.desc = String(r[pin]); }); x.work = w; } else if (it.type === 'probe') x.picks = k.right.slice(); else if (it.type === 'pin') x.a = k.right[0]; else x.boxes = k.right.slice(); });
+    LEARN.finishTest(); LEARN.store().test.qs.forEach(x => { if (x.r.got !== x.r.of || x.r.fix) out.push('right ' + x.id + ' ' + JSON.stringify(x.r)); }); return { out, n: part.length, page: document.getElementById('ltest').innerText.slice(0, 120) }; }, [from, to]);
+  n += r.n * 2; is('every mark', r.out.join('\n'), ''); is('all right', r.page, /You got every mark/); return r.n;
+}
+async function upright() {
+  const p = await open({ viewport: { width: 820, height: 1106 }, hasTouch: true, colorScheme: 'dark' }); await p.tap('#lrn-test'); await p.shot('u1-start'); await p.evaluate(q => LEARN.begin('short', q), QS); const small = () => p.evaluate(() => [...document.querySelectorAll('button,select,a,summary')].filter(e => e.offsetParent && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.howto')).map(e => [e.id || e.textContent.trim(), e.getBoundingClientRect()]).filter(([, r]) => r.height < 43.5 || r.width < 43.5).map(x => x[0]).join());
+  for (let i = 0; i < 7; i++) { await p.evaluate(i => LEARN.testQ(i), i); is('small targets ' + i, await small(), ''); } await p.shot('u2-plan'); await p.evaluate(() => LEARN.testQ(5)); await p.shot('u3-points'); await p.evaluate(() => LEARN.finishTest()); is('small targets, results', await small(), ''); is('no sideways scroll', await p.evaluate(() => { const l = document.getElementById('ltest'); return l.scrollWidth <= l.clientWidth; }), true); await p.shot('u4-result');
+  is('tabs fit', await p.evaluate(() => { const t = document.getElementById('lrn-test').getBoundingClientRect(), e = document.querySelector('.top .end').getBoundingClientRect(); return t.right <= e.left + 1 && document.documentElement.scrollWidth <= innerWidth; }), true);
+}
+await Promise.all([whole(), picks(), full(0, 14), full(14, 26), full(26, 60), upright()].map(j => j.catch(e => { bad++; console.log('FAIL ' + e.stack.split('\n').slice(0, 8).join('\n')); })));
+is('console', log.join(' | '), ''); console.log(bad ? `${bad} FAILED of ${n}` : `ok  ${n} Test yourself checks`); await browser.close(); process.exit(bad ? 1 : 0);
