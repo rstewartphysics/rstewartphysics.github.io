@@ -58,7 +58,7 @@ stem: An a.c. supply of negligible internal resistance is connected to a {w1_loa
 options_from: w1
 key: computed
 mi: <var>V</var><sub>peak</sub> = √2 <var>V</var><sub>rms</sub> = √2 × {w1_vrms} = {w1_vpk} V.<br><var>P</var><sub>peak</sub> = <var>V</var><sub>peak</sub><sup>2</sup> / <var>R</var> = {w1_vpk}<sup>2</sup> / {w1_load} = <strong>{w1_ppk} W</strong>.
-wrong: {w1_mean} W uses the r.m.s. voltage, which gives the <em>mean</em> power, not the peak. {w1_root} W multiplies the mean power by √2 instead of by 2.
+wrong: {w1_mean} W uses the r.m.s. voltage, which gives the <em>mean</em> power, not the peak. {w1_root} W multiplies the mean power by √2 instead of by 2. 0·18&nbsp;W is <var>V</var> ÷ <var>R</var>, the current, not a power. 5·0&nbsp;W is twice the peak power: it takes the peak voltage as 2 × <var>V</var><sub>rms</sub> instead of √2 × <var>V</var><sub>rms</sub>.
 @end
 
 @q W2 | warmup | mcq | 1 | auto 1
@@ -69,7 +69,7 @@ stem: The output of a signal generator is displayed on an oscilloscope. The trac
 options_from: w2
 key: computed
 mi: The trace rises {w2_peak_div} divisions above the centre line: <var>V</var><sub>peak</sub> = {w2_peak_div} × {w2_ygain} = {w2_vpk} V.<br><var>V</var><sub>rms</sub> = <var>V</var><sub>peak</sub> / √2 = <strong>{w2_vrms} V</strong>.
-wrong: {w2_vpk} V is the peak voltage. {w2_pp} V is peak-to-peak. {w2_up} V multiplies by √2 instead of dividing.
+wrong: {w2_vpk} V is the peak voltage. {w2_pp} V is peak-to-peak. {w2_up} V multiplies by √2 instead of dividing. 0·25&nbsp;V halves the peak voltage. Divide it by √2, not by 2.
 @end
 
 @q W3 | warmup | mcq | 1 | auto 1
@@ -120,7 +120,7 @@ stem: A {w6_c_uf}&nbsp;μF capacitor is connected to a {w6_v}&nbsp;V d.c. supply
 options_from: w6
 key: computed
 mi: <var>E</var> = ½<var>C</var><var>V</var><sup>2</sup> = ½ × {w6_c_sci} × {w6_v}<sup>2</sup> = <strong>{w6_e} J</strong>.
-wrong: {w6_nohalf} J leaves out the ½. {w6_nosq} J forgets to square the voltage. {w6_nou} J leaves the capacitance in microfarads.
+wrong: {w6_nohalf} J leaves out the ½. {w6_nosq} J forgets to square the voltage. {w6_nou} J leaves the capacitance in microfarads. 2·1 × 10⁻³&nbsp;J is <var>CV</var>, the charge stored, not the energy.
 @end
 
 @q W7 | warmup | mcq | 1 | auto 1
@@ -131,7 +131,7 @@ stem: A capacitor is connected in the circuit shown. The battery has negligible 
 options_from: w7
 key: computed
 mi: The voltmeter reads the p.d. across the capacitor, so <var>Q</var> = <var>C</var><var>V</var> = {w7_c_sci} × {w7_vc} = <strong>{w7_q} C</strong>.
-wrong: {w7_full} C uses the supply voltage — that is the charge once the capacitor is <em>fully</em> charged. {w7_vr} C uses the p.d. across the resistor, {w7_vr_v} V, instead of the p.d. across the capacitor.
+wrong: {w7_full} C uses the supply voltage — that is the charge once the capacitor is <em>fully</em> charged. {w7_vr} C uses the p.d. across the resistor, {w7_vr_v} V, instead of the p.d. across the capacitor. 6·3 × 10⁻⁵&nbsp;C is <var>C</var> ÷ <var>V</var> and 1·6 × 10⁴&nbsp;C is <var>V</var> ÷ <var>C</var>. Multiply <var>C</var> by <var>V</var>.
 @end
 
 @q W8 | warmup | mcq | 1 | auto 1

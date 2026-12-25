@@ -671,11 +671,11 @@
     for (const h of [a, b]) {
       const k = hid(h);
       const pin = top.pins.find(p => hid(p.hole) === k);
-      if (pin) return { ok: false, msg: `${holeName(board, h)} already has ${pin.id} in it ` +
-                                        `— two things cannot go in one hole.` };
+      if (pin) return { ok: false, msg: `${holeName(board, h)} already has ${pin.id} in it. ` +
+                                        `Two things cannot go in one hole.` };
       const l = others.find(o => hid(parseRef(o.a)) === k || hid(parseRef(o.b)) === k);
-      if (l) return { ok: false, msg: `${holeName(board, h)} already has ${linkName(l)} in it ` +
-                                      `— two wires cannot go in one hole.` };
+      if (l) return { ok: false, msg: `${holeName(board, h)} already has ${linkName(l)} in it. ` +
+                                      `Two wires cannot go in one hole.` };
     }
     const over = others.find(o => linksOverlap(cand, o));
     if (over) return { ok: false, msg: `That link would lie on top of ${linkName(over)}. ` +
@@ -687,7 +687,7 @@
        may hold one. */
     const along = a.r === b.r, down = a.c === b.c;
     if (!along && !down)
-      return { ok: false, msg: `A link wire runs straight — along a row, or straight up ` +
+      return { ok: false, msg: `A link wire runs straight: along a row, or up ` +
         `and down a column. ${holeName(board, a)} to ${holeName(board, b)} is diagonal. ` +
         `Pick a hole in the same row or the same column.` };
 
@@ -700,8 +700,8 @@
     for (let i = lo; i <= hi; i++) {
       const body = top.bodyAt.get(hid(along ? { r: a.r, c: i } : { r: i, c: a.c }));
       if (!body) continue;
-      return { ok: false, msg: `That link would run under ${body} — on a real ` +
-        `board you could not solder it there. Take it round the part.` };
+      return { ok: false, msg: `That link would run under ${body}. ${isBread(board) ? "The part is in the way." : "You could not solder it there."} ` +
+        `Take it round the part.` };
     }
     return { ok: true };
   }
@@ -797,9 +797,8 @@
       const a = parseRef(l.a), b = parseRef(l.b);
       if (a.r !== b.r && a.c !== b.c) {
         faults.push({ rank: 0.5, code: "diagonal-link",
-          msg: `The link wire between ${holeName(board, a)} and ${holeName(board, b)} runs diagonally ` +
-               `— link wires must run straight, ${isBread(board) ? "along a rail or straight up and down between columns" : "along a track or straight down between tracks"}, never at an angle. This is a layout-convention ` +
-               `fault: it is never accepted, however the rest of the board reads.`,
+          msg: `The link wire between ${holeName(board, a)} and ${holeName(board, b)} is at an angle. ` +
+               `Run every link wire straight: ${isBread(board) ? "along a row, or straight up and down a column" : "along a track, or straight down between tracks"}.`,
           refs: [l.a, l.b] });
       }
     }
@@ -858,12 +857,12 @@
           faults.push({ rank: 2, code: isBread(board) ? "dil-along-net" : "dil-along-tracks",
             msg: isBread(board)
               ? `All ${side.length} pins down one side of ${p.id} are in ` +
-                `${netName(board, trackOf.hole)} — that is one net, so they are shorted ` +
-                `together. The chip has to lie along the columns, one pin per column, ` +
-                `with its two rows of pins either side of the centre channel.`
+                `${netName(board, trackOf.hole)}. That is one net, so they are shorted ` +
+                `together. Turn the chip so each pin has its own column. ` +
+                `Its two rows of pins go on either side of the centre channel.`
               : `All ${side.length} pins down one side of ${p.id} are on track ` +
-                `${rowLetter(trackOf.hole.r)} — they are shorted together. ` +
-                `The chip has to sit across the tracks, not along them.`,
+                `${rowLetter(trackOf.hole.r)}, so they are shorted together. ` +
+                `Turn the chip to sit across the tracks, not along them.`,
             refs: [p.id] });
           side.forEach(id => explained.add(id));
         }
@@ -892,9 +891,9 @@
         faults.push({ rank: 1, code: isBread(board) ? "dil-not-straddling" : "dil-uncut",
           msg: isBread(board)
             ? `${u.a.replace(".", " pin ")} and ${u.b.replace(".", " pin ")} are both in ` +
-              `${netName(board, u.hole)} — one net, so they are shorted together. ` +
-              `The chip must straddle the centre channel: one row of pins in the ` +
-              `a\u2013e half, the other in the f\u2013j half.`
+              `${netName(board, u.hole)}. That is one net, so they are shorted together. ` +
+              `Put the chip across the centre channel. One row of pins goes in the ` +
+              `a\u2013e half and the other in the f\u2013j half.`
             : `${u.a.replace(".", " pin ")} and ${u.b.replace(".", " pin ")} are on the same ` +
               `track (track ${u.track}). Cut every track the chip crosses, between the two ` +
               `rows of pins.`,
@@ -903,12 +902,11 @@
         const tracks = uncut.map(u => u.track);
         faults.push({ rank: 1, code: isBread(board) ? "dil-not-straddling" : "dil-uncut",
           msg: isBread(board)
-            ? `${p.id} is not across the centre channel: every pin is still joined to the ` +
-              `pin opposite it, ${uncut.length} pairs of them \u2014 pin ${uncut[0].i} to pin ` +
-              `${fp.pinCount + 1 - uncut[0].i}, and so on down the chip. Slide it onto the ` +
-              `channel so one row of pins is in the a\u2013e half and the other in the f\u2013j half.`
-            : `${p.id} has no cuts under it: each pin is still joined to the pin opposite it ` +
-              `on ${uncut.length} tracks (${tracks[0]} to ${tracks[tracks.length - 1]}) — ` +
+            ? `${p.id} is not across the centre channel. All ${uncut.length} pairs of opposite pins are joined: ` +
+              `pin ${uncut[0].i} to pin ${fp.pinCount + 1 - uncut[0].i}, and so on down the chip. ` +
+              `Move it onto the channel. One row of pins goes in the a\u2013e half and the other in the f\u2013j half.`
+            : `${p.id} has no cuts under it. Each pin is still joined to the pin opposite it ` +
+              `on ${uncut.length} tracks (${tracks[0]} to ${tracks[tracks.length - 1]}): ` +
               `pin ${uncut[0].i} to pin ${fp.pinCount + 1 - uncut[0].i}, and so on down the chip. ` +
               `Cut every track the chip crosses, between the two rows of pins.`,
           refs: uncut.reduce((acc, u) => acc.concat([u.a, u.b]), []) });
@@ -978,9 +976,9 @@
         if (ra === undefined || ra !== rb) continue;
         const hole = (top.pins.find(z => z.id === ids[0]) || {}).hole;
         faults.push({ rank: 3, code: "self-short",
-          msg: `Both legs of ${p.id} are on one net \u2014 ${netName(board, hole)}. ` +
-               `Every hole in it is already joined, so ${p.id} is shorted out and the ` +
-               `current goes straight past it.`,
+          msg: `Both legs of ${p.id} are on one net: ${netName(board, hole)}. ` +
+               `${p.id} is shorted out, so no current flows through it. ` +
+               `Move one leg to a different net.`,
           refs: ids });
         ids.forEach(id => explained.add(id));
       }
@@ -1055,26 +1053,24 @@
                  `${term.colour} too: one signal, one colour.`, refs: [l.a, l.b] });
         if (l.colour === "red" && root !== posRoot)
           faults.push({ rank: 0.6, code: "red-not-supply",
-            msg: `The red link ${lname(l)} is not on the +5 V rail. Red is reserved ` +
-                 `for +5 V — pick a different colour for this link.`, refs: [l.a, l.b] });
+            msg: `The red link ${lname(l)} is not on the +5 V rail. Red is only ` +
+                 `for +5 V. Pick a different colour for this link.`, refs: [l.a, l.b] });
         if (l.colour === "black" && root !== negRoot)
           faults.push({ rank: 0.6, code: "black-not-supply",
-            msg: `The black link ${lname(l)} is not on the 0 V rail. Black is reserved ` +
-                 `for 0 V — pick a different colour for this link.`, refs: [l.a, l.b] });
+            msg: `The black link ${lname(l)} is not on the 0 V rail. Black is only ` +
+                 `for 0 V. Pick a different colour for this link.`, refs: [l.a, l.b] });
         /* And the other way round, which is the half that was missing: the
            convention reserves red and black FOR the supply, so a link that
            lands on a supply rail has to use the supply's colour. Reported by a
            pupil testing alpha v0.10 — a blue link onto the 0 V rail passed. */
         if (!railsMerged && l.colour !== "red" && posRoot !== undefined && root === posRoot)
           faults.push({ rank: 0.6, code: "supply-not-red",
-            msg: `The ${l.colour} link ${lname(l)} is on the +5 V rail, so it has to be ` +
-                 `red. Every link carrying +5 V is red, every link carrying 0 V is black, ` +
-                 `and no other link uses either colour.`, refs: [l.a, l.b] });
+            msg: `The ${l.colour} link ${lname(l)} is on the +5 V rail, so make it ` +
+                 `red. Use red only for +5 V and black only for 0 V.`, refs: [l.a, l.b] });
         if (!railsMerged && l.colour !== "black" && negRoot !== undefined && root === negRoot)
           faults.push({ rank: 0.6, code: "supply-not-black",
-            msg: `The ${l.colour} link ${lname(l)} is on the 0 V rail, so it has to be ` +
-                 `black. Every link carrying 0 V is black, every link carrying +5 V is red, ` +
-                 `and no other link uses either colour.`, refs: [l.a, l.b] });
+            msg: `The ${l.colour} link ${lname(l)} is on the 0 V rail, so make it ` +
+                 `black. Use black only for 0 V and red only for +5 V.`, refs: [l.a, l.b] });
 
         if (!byColour.has(l.colour)) byColour.set(l.colour, new Map());
         const byRootForColour = byColour.get(l.colour);
@@ -1219,20 +1215,18 @@
           if (bare.length)
             faults.push({ rank: 2.2, code: "input-floating",
               msg: `${pl.id} ${list(bare)} ${bare.length === 1 ? "is a gate input" :
-                   "are gate inputs"} joined to nothing. A gate input left floating is not a ` +
-                   `logic 0 — it drifts and switches on its own. Every input has to be held: ` +
-                   `take ${bare.length === 1 ? "it" : "them"} to 0 V, through a 10 kΩ ` +
-                   `pull-down resistor if ${bare.length === 1 ? "it is" : "they are"} fed by a ` +
-                   `switch or sensor, or straight to 0 V if ` +
-                   `${bare.length === 1 ? "the gate is spare" : "the gates are spare"}.`,
+                   "are gate inputs"} joined to nothing. A floating input is not a ` +
+                   `logic 0. It drifts between 0 and 1. ` +
+                   `If a switch or sensor feeds ${bare.length === 1 ? "it" : "them"}, use a 10 kΩ pull-down resistor to 0 V. ` +
+                   `If ${bare.length === 1 ? "the gate is spare, join it" : "the gates are spare, join them"} straight to 0 V.`,
               refs: bare.map(pin => pl.id + "." + pin) });
           if (floatingSignal.length)
             faults.push({ rank: 2.2, code: "input-no-pulldown",
               msg: `${pl.id} ${list(floatingSignal)} ${floatingSignal.length === 1 ?
-                   "has" : "have"} no pull-down resistor. An input fed from a switch, a sensor ` +
-                   `or a terminal floats whenever that source is not driving it, so it needs a ` +
-                   `10 kΩ resistor from the input down to 0 V. Only an input driven by another ` +
-                   `gate's output can go without one.`,
+                   "has" : "have"} no pull-down resistor. An input from a switch, a sensor ` +
+                   `or a terminal floats when nothing drives it. ` +
+                   `Add a 10 kΩ resistor from the input to 0 V. Only an input driven by another ` +
+                   `gate's output does not need one.`,
               refs: floatingSignal.map(pin => pl.id + "." + pin) });
         }
       }
@@ -1257,7 +1251,7 @@
         if (distinctInTarget.size > 1) {
           const track = rowLetter(top.pins.find(x => x.id === ids[0]).hole.r);
           faults.push({ rank: 3, code: "self-short",
-            msg: `Both legs of ${comp} are in track ${track} — ${comp} is shorted out.`,
+            msg: `Both legs of ${comp} are in track ${track}, so ${comp} is shorted out.`,
             refs: ids });
           ids.forEach(id => explained.add(id));
         }
@@ -1277,9 +1271,9 @@
         const [a, b] = Array.from(seen.values());
         faults.push({ rank: 4, code: "merged",
           msg: `${label(q, a)} and ${label(q, b)} are joined together, but they are ` +
-               `different parts of the circuit — ` +
-               (isBread(board) ? "you need to keep them on separate columns."
-                               : "you need a cut between them."),
+               `different nets. ` +
+               (isBread(board) ? "Take out the jumper that joins them, or move a leg to another column."
+                               : "Take out the link that joins them, or cut the track between them."),
           refs: [a, b] });
         seen.forEach(id => explained.add(id));
       }
@@ -1310,7 +1304,7 @@
       if (solo) {
         const soloHole = top.pins.find(x => x.id === solo[0]).hole;
         faults.push({ rank: 6, code: "floating",
-          msg: `${label(q, solo[0])} is floating — nothing else is ` +
+          msg: `${label(q, solo[0])} is floating. Nothing else is ` +
                `${isBread(board) ? "in " + netName(board, soloHole) : "on track " + rowLetter(soloHole.r)}.`,
           refs: [solo[0]] });
       } else {
@@ -1320,8 +1314,8 @@
           (FOOTPRINTS[((q.components || []).find(x => x.id === comp0) || {}).footprint] || {}).kind === "dil";
         faults.push({ rank: 5, code: "split",
           msg: `${label(q, picks[0])} and ${label(q, picks[1])} need to be joined but are on ` +
-               (isBread(board) ? "different nets — add a jumper wire."
-                               : "different tracks — add a link wire.") +
+               (isBread(board) ? "different nets. Add a jumper wire."
+                               : "different tracks. Add a link wire.") +
                (sameChip ? " Two pins next to each other on a chip are not connected to each other." : ""),
           refs: picks.slice(0, 2) });
       }
@@ -1332,10 +1326,9 @@
 
     if (chipBroken)
       faults.push({ rank: 2.5, code: "chip-first",
-        msg: (isBread(board) ? "Sort the chip out first — until it is sitting across the "
-                             + "centre channel, "
-                             : "Sort the chip and its track cuts out first — until they are right, ") +
-             "the rest of the board cannot be checked properly.", refs: [] });
+        msg: (isBread(board) ? "Put the chip right first. It must sit across the centre channel. "
+                             : "Put the chip and its track cuts right first. ") +
+             "The rest of the board cannot be checked until then.", refs: [] });
 
     /* rank 8 — test points, only where the question asks for them */
     if (q.tpRequired && q.tpRequired.length) {
@@ -1350,8 +1343,8 @@
       if (uncovered.length) {
         faults.push({ rank: 8, code: "no-testpoint",
           msg: `No test point on ${uncovered.map(p => label(q, p)).join(", ")}. ` +
-               `Qualifications Scotland: each sub-system input and output needs an appropriate test point, ` +
-               `planned on the layout before you build.`,
+               `Qualifications Scotland asks for a test point on each sub-system input and output. ` +
+               `Plan them on the layout before you build.`,
           refs: uncovered });
       }
     }
@@ -1376,8 +1369,7 @@
         if (got !== 0 && got !== 1) {
           faults.push({ rank: 8.5, code: "no-prediction",
             msg: `${tp.id} is on ${label(q, pin)}, but you have not said what it will read. ` +
-                 `Work it out from the inputs — planning the expected reading is what the ` +
-                 `test point is for.`, refs: [pin] });
+                 `Work it out from the inputs, then choose logic 1 or logic 0.`, refs: [pin] });
         } else if (got !== want) {
           faults.push({ rank: 8.5, code: "wrong-prediction",
             msg: `${tp.id} is on ${label(q, pin)}. With ${inputsText(q)}, that point is ` +
@@ -1408,7 +1400,7 @@
       if (left === undefined || right === undefined) continue;
       if (top.dsu.find(left) === top.dsu.find(right)) {
         warnings.push({ rank: 9, code: "pointless-cut",
-          msg: `The cut at ${s} does nothing — both halves are joined again elsewhere.`, refs: [s] });
+          msg: `The cut at ${s} does nothing. Its two halves are joined again somewhere else.`, refs: [s] });
       }
     }
 
@@ -1425,8 +1417,8 @@
       const pupilPair = [pupilIndex(targetNets, tNetOf, ah, netOfPin), pupilIndex(targetNets, tNetOf, al, netOfPin)].join(">");
       if (pupilPair === swapped && swapped !== targetPair) {
         warnings.push({ rank: 10, code: "reversed",
-          msg: `${p.id} is connected to the right two nets but the wrong way round — ` +
-               `check which end is which.`, refs: [p.id] });
+          msg: `${p.id} is connected to the right two nets but the wrong way round. ` +
+               `Check which end is which.`, refs: [p.id] });
       }
     }
 
@@ -1479,16 +1471,16 @@
         const chip = chipAt.get(k), owner = top.bodyAt.get(k);
         if (chip) {
           faults.push({ rank: 11, code: "link-over-chip",
-            msg: `The link ${holeName(board, a)}\u2013${holeName(board, b)} runs straight across ${chip} ` +
-                 `\u2014 a jumper cannot lie flat through the chip. Take it round the end of the chip instead.`,
+            msg: `The link ${holeName(board, a)}\u2013${holeName(board, b)} runs straight across ${chip}. ` +
+                 `A jumper cannot lie flat through the chip. Take it round the end of the chip.`,
             refs: [chip] });
           break;
         }
         if (owner) {
           warnings.push({ rank: 11, code: "link-under-body",
-            msg: `The link ${holeName(board, a)}–${holeName(board, b)} runs under ${owner} — ` +
-                 (isBread(board) ? "you could not lay it there with the part in the way."
-                                 : "on a real board you could not solder that."), refs: [owner] });
+            msg: `The link ${holeName(board, a)}–${holeName(board, b)} runs under ${owner}. ` +
+                 (isBread(board) ? "The part is in the way. Take it round the part."
+                                 : "You could not solder it there. Take it round the part."), refs: [owner] });
           break;
         }
       }
@@ -1503,8 +1495,8 @@
         if (!linksOverlap(ls[i], ls[j])) continue;
         const nm = l => `${holeName(board, parseRef(l.a))}–${holeName(board, parseRef(l.b))}`;
         faults.push({ rank: 11, code: "link-over-link",
-          msg: `The links ${nm(ls[i])} and ${nm(ls[j])} lie on top of each other — ` +
-               `two wires cannot share the same holes. Move one of them.`, refs: [] });
+          msg: `The links ${nm(ls[i])} and ${nm(ls[j])} lie on top of each other. ` +
+               `Two wires cannot share the same holes. Move one of them.`, refs: [] });
       }
 
     faults.sort((x, y) => x.rank - y.rank);

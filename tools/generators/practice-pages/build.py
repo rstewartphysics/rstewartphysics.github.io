@@ -147,10 +147,12 @@ def cloze(c, hint=""):
     n = [0]
 
     def gap(m):
-        opts = m.group(1).split("|")
+        words, _, why = m.group(1).partition("::")   # [[answer|word|word::reason]]
+        opts = words.split("|")
+        fb = f' data-fb="{esc(why)}"' if why else ""
         n[0] += 1
         o = "".join(f"<option>{esc(x)}</option>" for x in sorted(opts, key=str.lower))
-        return (f'<select class="cl-sel" data-answer="{esc(opts[0])}" aria-label="gap {n[0]}">'
+        return (f'<select class="cl-sel" data-answer="{esc(opts[0])}"{fb} aria-label="gap {n[0]}">'
                 f'<option value="">…</option>{o}</select>')
 
     paras = [re.sub(r"\[\[([^\]]+)\]\]", gap, para) for para in c["text"].split("\n\n")]

@@ -2120,9 +2120,9 @@ function check(){
       ? "✓ Stage " + (stage + 1) + " is right — " + Q.stages[stage].name.toLowerCase() + "."
       : "✓ That board builds the circuit.";
     let html = more
-      ? "<p>Everything this stage covers is wired correctly. The next sub-system\u2019s parts " +
+      ? "<p>Every join in this stage is right. The next sub-system\u2019s parts " +
         "are now in the bank.</p>"
-      : "<p>Every net on the circuit diagram is one connected run of copper on your board, and nothing " +
+      : "<p>Every net on the circuit diagram is one net on your board. Nothing " +
         "is joined that should not be.</p>";
     if (res.warnings.length)
       html += "<p class='msnote'>Worth tidying before you build it:</p>" + list(res.warnings, "warn");
@@ -2173,7 +2173,7 @@ function wireFaultButtons(res){
     const k = b.dataset.k, kind = k.startsWith("fault") ? "fault" : "warn";
     const f = all[kind][parseInt(k.replace(kind, ""), 10)];
     b.addEventListener("click", () => {
-      hl = holesFor(f.refs || []).map(h => ({ r: h.r, c: h.c, kind: "hl" }));
+      hl = holesFor(f.code === "unplaced" ? [] : f.refs || []).map(h => ({ r: h.r, c: h.c, kind: "hl" }));
       paint();
       say(f.msg);
     });
@@ -2334,9 +2334,9 @@ function toggleAnswer(){
   if (showingAnswer){
     $("feedback").classList.add("show", "good");
     $("feedback").classList.remove("bad");
-    $("fbHead").textContent = "One correct answer — not the only one";
-    $("fbBody").innerHTML = "<p>Any layout that joins the same things together is right. This one is the " +
-      "reference solution; yours may put the same nets on different tracks.</p>";
+    $("fbHead").textContent = "One correct answer, not the only one";
+    $("fbBody").innerHTML = "<p>Any layout that joins the same points together is right. " +
+      "Yours may put the same nets on different " + (BB ? "columns" : "tracks") + ".</p>";
   } else clearFeedback();
   drawCircuit();
   paint();
@@ -2991,7 +2991,8 @@ function loadTrace(i, keepScroll){
   $("qtitle").textContent = "Trace " + (ti + 1) + ". " + TQ.title;
   $("qsrc").textContent = TQ.board + " · " + boardSize(TQ.board);
   $("qscenario").innerHTML = "<p>This board is already wired — nothing to place or cut here.</p>";
-  $("traceQ").textContent = "Are hole " + TQ.a + " and hole " + TQ.b + " connected?";
+  const printed = h => SBD.holeName(SBD.BOARDS[TQ.board], SBD.parseRef(h));   // the breadboard prints a-j and rails, not our row letters
+  $("traceQ").textContent = "Are hole " + printed(TQ.a) + " and hole " + printed(TQ.b) + " connected?";
 
   clearFeedback();
   drawTraceGrid();
@@ -3035,6 +3036,15 @@ function answerTrace(ans){
    ============================================================ */
 let fi = 0, FI = null, faultPick = null, faultTap = null, faultAnswered = false;
 
+// what was changed to make the fault: tapping the bad link or cut itself is right too
+function changedRefs(was, now){
+  const key = JSON.stringify;
+  const only = (x, y) => (x || []).filter(i => !(y || []).some(j => key(j) === key(i)));
+  const links = only(was.links, now.links).concat(only(now.links, was.links));
+  const cuts = only(was.cuts, now.cuts).concat(only(now.cuts, was.cuts));
+  return links.flatMap(l => [l.a, l.b]).concat(cuts);
+}
+
 // a diagnostic's refs against the FAULT board, not the pupil's own attempt
 function holesForOn(refs, attempt){
   const out = [];
@@ -3066,7 +3076,9 @@ function buildFaultChips(){
 function loadFault(i, keepScroll){
   fi = (i + FAULT_ITEMS.length) % FAULT_ITEMS.length;
   FI = buildFault(FAULT_ITEMS[fi], QUESTIONS, SBD);
-  FI.holes = holesForOn(FI.refs, FI.attempt);
+  // a part left in the bank has no place on the board to tap: its id ("R1") would read as a hole
+  FI.holes = FI.code === "unplaced" ? []
+    : holesForOn((FI.refs || []).concat(changedRefs(FI.q.reference, FI.attempt)), FI.attempt);
   faultPick = null; faultTap = null; faultAnswered = false;
 
   $("qtitle").textContent = "Fault " + (fi + 1) + ". " + FI.q.title;
@@ -3156,6 +3168,7 @@ function answerFault(){
     : placeOK ? "Right place, wrong fault"
     : "Not quite";
   body.innerHTML =
+    (nameOK ? "" : "<p>" + esc(FAULT_ITEMS[fi].not[faultPick] || "") + "</p>") +
     "<p><strong>" + esc(FAULT_NAMES[FI.code]) + ".</strong></p>" +
     "<p>" + esc(FI.msg || "") + "</p>" +
     "<p>" + FAULT_ITEMS[fi].why + "</p>" +
@@ -3281,22 +3294,35 @@ function answerReverse(){
   if (revAnswered) return;
   let correct, detail;
   if (RV.type === "probe"){
-    if (revTaps.length !== 2){ nudge("Tap two holes on the board — one for each probe — then check."); return; }
+    if (revTaps.length !== 2){ nudge("Tap two holes on the board, one for each probe. Then check."); return; }
     const [a, b] = revTaps;
     correct = (onNet(RV.nets[0], a) && onNet(RV.nets[1], b)) ||
               (onNet(RV.nets[1], a) && onNet(RV.nets[0], b));
-    detail = "One probe goes anywhere on <strong>" + esc(RV.pins[0]) + "</strong>'s track " +
-             "and the other anywhere on <strong>" + esc(RV.pins[1]) + "</strong>'s. The two " +
-             "nets are ringed in different colours below.";
+    const same = SBD.sameNet(SBD.BOARDS[RV.q.board], RV.attempt, SBD.ref(a), SBD.ref(b));
+    const oneOK = RV.nets.some(n => onNet(n, a) || onNet(n, b));
+    detail = (correct ? ""
+      : same ? "Both your probes are on one net, so the meter reads 0 V. "
+      : oneOK ? "One of your probes is right. The other is not on " + esc(RV.item.part) + "'s other leg. "
+      : "Neither probe is on a leg of " + esc(RV.item.part) + ". ") +
+      "Put one probe on the net of each leg of <strong>" + esc(RV.item.part) + "</strong>. " +
+      "The board rings the two nets in two colours.";
   } else if (RV.type === "rail"){
     if (!revPicks.length){ nudge("Choose at least one answer first."); return; }
     correct = revPicks.length === RV.answer.length &&
               RV.answer.every(id => revPicks.indexOf(id) >= 0);
-    detail = "On this board the rail reaches <strong>" + esc(RV.answer.join(", ")) + "</strong>.";
+    const extra = revPicks.filter(id => RV.answer.indexOf(id) < 0);
+    const missed = RV.answer.filter(id => revPicks.indexOf(id) < 0);
+    detail = (extra.length ? "Not joined to this rail: " + esc(extra.join(", ")) + ". " : "") +
+             (missed.length ? "You missed: " + esc(missed.join(", ")) + ". " : "") +
+             "On this board the rail reaches <strong>" + esc(RV.answer.join(", ")) + "</strong>.";
   } else {
     if (!revPicks.length){ nudge("Choose an answer first."); return; }
     correct = revPicks[0] === RV.answer;
-    detail = "It reaches <strong>" + esc(pinLabel(RV.answer)) + "</strong>.";
+    const onPin = (RV.q.target.find(n => n.indexOf(revPicks[0]) >= 0) || [])
+      .filter(p => p !== revPicks[0]).map(p => /^IC/.test(p) ? pinLabel(p) : p.split(".")[0]);
+    detail = (correct ? "" : esc(pinLabel(revPicks[0])) + " is joined to " + esc(onPin.join(" and ")) +
+             ", not to " + esc(RV.item.term) + ". ") +
+             "Input " + esc(RV.item.term) + " reaches <strong>" + esc(pinLabel(RV.answer)) + "</strong>.";
   }
 
   revAnswered = true;
@@ -4120,7 +4146,7 @@ function checkFree(){
   const fb = $("feedback"), head = $("fbHead"), body = $("fbBody");
 
   if (!A.placements.length){
-    nudge("Nothing on the board yet — pick a part from the list and tap a hole to put it down.");
+    nudge("There is nothing on the board yet. Pick a part from the list and tap a hole to put it down.");
     return;
   }
 
@@ -4136,10 +4162,10 @@ function checkFree(){
     if (res.counts && res.counts.parts >= 5 && res.counts.nets >= 3) progScored("free");
     head.textContent = "✓ That board could be built";
     body.innerHTML =
-      "<p>Nothing here breaks the layout rules: every part sits in holes it can reach, the cuts do " +
-      "what cuts do, the link wires are legal, and every gate input is held at a definite level. " +
-      "<strong>This does not say the circuit works</strong> " +
-      "\u2014 there is no circuit diagram to check it against. The panel beside the board says " +
+      "<p>Nothing here breaks the layout rules. Every part fits its holes and every link wire runs straight. " +
+      "Every gate input is held at 1 or 0. " +
+      "<strong>This does not say the circuit works.</strong> " +
+      "There is no circuit diagram to check it against. The panel beside the board shows " +
       "what is joined to what.</p>" +
       (res.warnings.length
         ? "<p class='msnote'>Worth looking at before you build it:</p>" + list(res.warnings, "warn")
@@ -4274,9 +4300,9 @@ function checkPoints(){
   fb.classList.toggle("bad", !!mine.length);
   if (!mine.length){
     head.textContent = "\u2713 Those are the test points";
-    body.innerHTML = "<p>Every point a marker looks for is marked, and every reading is right. " +
-      "On the real board that is what tells you whether a fault is in the logic or in the " +
-      "output sub-system \u2014 which is the whole reason for marking them.</p>";
+    body.innerHTML = "<p>Every test point is marked and every reading is right. " +
+      "On the real board, compare each reading with your prediction. A wrong reading means the fault is " +
+      "at that point or before it.</p>";
     if (!pointsAnswered){
       pointsAnswered = true;
       done.add("tp-" + Q.id);

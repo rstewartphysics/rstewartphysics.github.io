@@ -140,11 +140,8 @@
       return { w: 258, h: 244, body: b };
     },
     why: [
-      "The resistor and the LED are in series between +5 V and 0 V, so the board " +
-      "needs three nets and each one becomes a track.",
-      "Both legs of a part must land in <strong>different</strong> tracks, or the part " +
-      "is shorted out — which is why the resistor and the LED both sit across the " +
-      "tracks rather than along one."
+      "The resistor and the LED are in series between +5 V and 0 V. The board needs three nets, so it uses three tracks.",
+      "Both legs of a part must land in <strong>different</strong> tracks. If they share a track, the part is shorted out. That is why the resistor and the LED both sit across the tracks."
     ]
   };
 
@@ -259,23 +256,12 @@
                                        in: ["A", "B", "C"], pulls: ["R2", "R3", "R4"],
                                        led: "LED1" }, o),
     why: [
-      "There is <strong>one chip</strong>, not two. Yenka draws two AND gate symbols, " +
-      "but both live in the same 7408 — sharing pin 7 (0 V) and pin 14 (+5 V).",
-      "The chip sits <strong>across</strong> the tracks, so each opposite pair of pins " +
-      "lands on the same track: pin 1 with pin 14, pin 2 with pin 13, and so on. " +
-      "Every one of the seven tracks it crosses must be cut between the two rows of pins.",
-      "Gate a's output is <strong>pin 3</strong> and gate b's input is <strong>pin 4</strong>. " +
-      "They are next to each other on the package but on different tracks — adjacent " +
-      "pins are <em>not</em> connected, so that join needs a link wire.",
-      "Gates c and d are unused, but <strong>their inputs must still be tied to 0 V</strong> " +
-      "— pins 9, 10, 12 and 13. A floating TTL input is not a logic 0: it drifts, and it makes " +
-      "the chip draw current it should not. Their outputs (8 and 11) drive nothing, so they " +
-      "are left alone.",
-      "R2 and R3 pull <strong>upwards</strong>, onto tracks C and D. Three tracks below pin 1 " +
-      "is pin 4 — which gate a drives — and three below pin 2 is pin 5, which C drives. A " +
-      "resistor either way would tie a live net to 0 V. R4 has clear board below it, so it " +
-      "reaches the rail on its own.",
-      "With <strong>A = 1, B = 1, C = 0</strong> the first gate gives 1, but the second gate ANDs that with C, so <strong>TP1 reads logic 0</strong> — the lift stays put. Writing the expected reading on the layout is what makes the test point worth marking: on the real board, a 1 there tells you the fault is downstream of the chip, and a 0 tells you it is not."
+      "There is <strong>one chip</strong>, not two. Yenka draws two AND gate symbols, but both gates are in the same 7408. They share pin 7 (0 V) and pin 14 (+5 V).",
+      "The chip sits <strong>across</strong> the tracks. Each opposite pair of pins lands on the same track: pin 1 with pin 14, pin 2 with pin 13, and so on. Cut all seven tracks between the two rows of pins.",
+      "Gate a's output is <strong>pin 3</strong>. Gate b's input is <strong>pin 4</strong>. They are side by side on the chip but on different tracks. Join them with a link wire.",
+      "Gates c and d are not used, but <strong>their inputs must still be tied to 0 V</strong>: pins 9, 10, 12 and 13. A floating input is not a logic 0. It drifts, and the chip draws extra current. Leave the spare outputs (8 and 11) alone.",
+      "R2 and R3 go <strong>upwards</strong>, onto tracks C and D. Three tracks below pin 1 is pin 4, driven by gate a. Three tracks below pin 2 is pin 5, driven by C. A resistor there would join the wrong net to 0 V. R4 has clear board below it, so it reaches the 0 V rail on its own.",
+      "With <strong>A = 1, B = 1, C = 0</strong>, the first gate gives 1. The second gate ANDs that with C, so <strong>TP1 reads logic 0</strong> and the lift does not move. Write the expected reading on the layout. If TP1 reads 1 here, the fault is at the chip or its inputs. If TP1 reads 0 but LED1 is on, the fault is after the chip."
     ]
   };
 
@@ -338,15 +324,9 @@
       return { w: 258, h: 256, body: b };
     },
     why: [
-      "There are three nets, so the board needs <strong>three tracks</strong>. The middle " +
-      "one carries three things — the LDR, the resistor and the output — and they all go " +
-      "in the same track.",
-      "The LDR goes <strong>on the board</strong>. Its legs bend, so it spans two, three or " +
-      "four holes \u2014 this answer uses three, but any length that puts one leg on the +5 V " +
-      "track and the other on the middle one is right. A sensor mounted away from the board is " +
-      "the case that needs a terminal block; this one is not.",
-      "No track needs cutting. A cut is only needed where two different nets would otherwise " +
-      "share a track."
+      "There are three nets, so the board needs <strong>three tracks</strong>. The LDR, the resistor and the output all join in the middle track.",
+      "The LDR goes <strong>on the board</strong>. Its legs bend, so it spans two, three or four holes. This answer uses three. Any length is right if the legs reach the +5 V track and the middle track. A sensor away from the board would need a terminal block.",
+      "No track needs cutting. A cut is only needed where two different nets would share a track."
     ]
   };
 
@@ -450,25 +430,12 @@
       return { w: 282, h: 278, body: b };
     },
     why: [
-      "The chip lies <strong>across</strong> the tracks, so pin 1 and pin 14 land on the same " +
-      "track, pin 2 and pin 13 on the next, and so on. Every one of the seven tracks it " +
-      "crosses has to be cut between the two rows of pins.",
-      "Without those cuts, pin 14 (+5 V) is joined straight to pin 1 (an input) and pin 7 " +
-      "(0 V) to pin 8 — the chip would be destroyed and the circuit could never work.",
-      "The cuts go <strong>under the chip</strong>. On your layout sheet they are the column " +
-      "of X's drawn inside the chip outline.",
-      "Each input carries a <strong>10 kΩ pull-down</strong> to 0 V. A guard contact or a " +
-      "start button only ever drives its input HIGH — when it is not pressed the pin is " +
-      "connected to nothing, and a TTL input connected to nothing is not a logic 0. It " +
-      "floats, picks up whatever the tracks beside it are doing, and the machine starts on " +
-      "its own. The pull-down is what makes <em>not pressed</em> mean 0.",
-      "Only one of the four AND gates is used, but <strong>every unused input still has to " +
-      "be tied to 0 V</strong> — pins 4, 5, 9, 10, 12 and 13. A floating input on a spare " +
-      "gate is just as unreliable as one on a gate you are using, and it makes the chip draw " +
-      "current it should not. The spare <em>outputs</em> (6, 8 and 11) drive nothing, so they " +
-      "are left alone.",
-      "On the layout that is one black link per spare track down to the 0 V rail. R2's foot " +
-      "lands on track I, which is where pin 4 already is, so one link holds both."
+      "The chip lies <strong>across</strong> the tracks. Pins 1 and 14 share a track, pins 2 and 13 share the next, and so on. Cut all seven tracks between the two rows of pins.",
+      "Without the cuts, pin 14 (+5 V) is joined to pin 1, an input. Input A would read 1 all the time. Pin 7 (0 V) is joined to pin 8, an output. The circuit could not work, and the chip could be damaged.",
+      "The cuts go <strong>under the chip</strong>. On your layout sheet they are the column of X's inside the chip outline.",
+      "Each input has a <strong>10 kΩ pull-down</strong> to 0 V. The guard switch or start button can only drive its input HIGH. When it is open, the pin would be joined to nothing. It would float, and the machine could start on its own. The pull-down makes <em>not pressed</em> mean 0.",
+      "Only one of the four AND gates is used. <strong>Tie every unused input to 0 V</strong>: pins 4, 5, 9, 10, 12 and 13. A floating input drifts, and the chip draws extra current. Leave the spare <em>outputs</em> (6, 8 and 11) alone.",
+      "On the layout, use black links from the spare tracks down to the 0 V rail. R2's foot lands on track I, the same track as pin 4. One link holds both at 0 V."
     ]
   };
 
@@ -557,22 +524,11 @@
       return { w: 258, h: 262, body: b };
     },
     why: [
-      "The seven cuts are the same as ever — the chip crosses seven tracks and every one of " +
-      "them has to be cut between the rows of pins.",
-      "This time the parts do <strong>not</strong> reach. Pin 2 and pin 7 are five tracks " +
-      "apart, but a resistor spans four holes and an LED two, so the chain stops one track " +
-      "short of 0 V. That last join is a <strong>link wire</strong>.",
-      "That is the normal reason for a link: two things belong on the same net but the " +
-      "components cannot physically bridge the gap. Colour it and number it, so it matches " +
-      "your wiring schedule.",
-      "R2 goes <strong>above</strong> the chip, not below it. A 7404's pins alternate — 1 is " +
-      "an input, 2 an output, 3 an input, 4 an output — so a resistor dropped three tracks " +
-      "from pin 1 would land on pin 4 and short an output to 0 V. Three tracks the other way " +
-      "is track C, which is empty, and one black link brings 0 V up to it.",
-      "The other five inverters are spare, and <strong>every one of their inputs still has to " +
-      "be tied to 0 V</strong> — pins 3, 5, 9, 11 and 13. An input left joined to nothing is " +
-      "not a logic 0: it floats. Their outputs (4, 6, 8, 10 and 12) drive nothing, so they are " +
-      "left alone."
+      "The chip crosses seven tracks. Cut all seven between the two rows of pins.",
+      "This time the parts do <strong>not</strong> reach. Pin 2 and pin 7 are five tracks apart. The resistor crosses three tracks and the LED crosses one, so they stop one track short of 0 V. The last join is a <strong>link wire</strong>.",
+      "Use a link when two points are on the same net but no part can reach between them. Colour it and number it to match your wiring schedule.",
+      "R2 goes <strong>above</strong> the chip, not below it. On a 7404, pins 1 and 3 are inputs. Pins 2 and 4 are outputs. Three tracks below pin 1 is pin 4, so R2 would join an output to 0 V. Three tracks above is track C, an empty track. One black link brings 0 V up to it.",
+      "The other five inverters are spare. <strong>Tie every one of their inputs to 0 V</strong>: pins 3, 5, 9, 11 and 13. An input joined to nothing is not a logic 0: it floats. Leave their outputs (4, 6, 8, 10 and 12) alone."
     ]
   };
 
@@ -661,18 +617,11 @@
                                        in: ["D", "T", "H"], pulls: ["R2", "R3", "R4"],
                                        led: "LED1" }, o),
     why: [
-      "Three conditions, two gates, <strong>one chip</strong>. Gates a and b of the same " +
-      "7408 share pin 7 (0 V) and pin 14 (+5 V).",
-      "Every one of the seven tracks the chip crosses must be cut between its two rows of pins.",
-      "Gate a's output is <strong>pin 3</strong> and gate b's input is <strong>pin 4</strong>. " +
-      "They are next to each other on the package but on different tracks, so that join needs " +
-      "a link wire — adjacent pins are <em>not</em> connected.",
-      "Every input carries a <strong>10 kΩ pull-down</strong>, and the two spare gates have " +
-      "their inputs (9, 10, 12 and 13) tied to 0 V. A TTL input joined to nothing is not a " +
-      "logic 0 — it floats, and a kiln interlock that starts on its own is the worst kind of " +
-      "fault to have.",
-      "You do not have to put the chip where this answer puts it. Any layout that joins the " +
-      "same things together is right."
+      "There are three conditions and two gates, but only <strong>one chip</strong>. Gates a and b of the same 7408 share pin 7 (0 V) and pin 14 (+5 V).",
+      "Cut all seven tracks the chip crosses, between its two rows of pins.",
+      "Gate a's output is <strong>pin 3</strong>. Gate b's input is <strong>pin 4</strong>. They are side by side on the chip but on different tracks. Join them with a link wire.",
+      "Every input has a <strong>10 kΩ pull-down</strong>. The two spare gates have their inputs (9, 10, 12 and 13) tied to 0 V. An input joined to nothing is not a logic 0: it floats. The kiln could then start on its own.",
+      "You do not have to put the chip in the same place. Any layout that joins the same points together is right."
     ]
   };
 
@@ -760,18 +709,12 @@
                                        in: ["S1", "S2", "S3"], pulls: ["R4", "R5", "R6"],
                                        led: "LED1" }, o),
     why: [
-      "“Any one of three” is a 3-input OR, and there is no 3-input OR in the kit — so it is " +
-      "built from <strong>two 2-input OR gates</strong> of one 7432.",
-      "One chip, not two: both gates share pin 7 (0 V) and pin 14 (+5 V), and every track the " +
-      "package crosses must be cut between its two rows of pins.",
-      "Gate a's output, <strong>pin 3</strong>, has to reach gate b's input, <strong>pin 4</strong>. " +
-      "They sit side by side on the package but on different tracks, so it takes a link wire.",
-      "The 7432 has the same pinout as the 7408 — only the logic inside is different.",
-      "The pull-downs are numbered <strong>R4 to R6</strong>, not R2 and R3, because S1 to S3 " +
-      "have already taken those numbers on the sensor board. Item IDs run across the whole " +
-      "sub-system, not per board.",
-      "Both spare gates have their inputs (9, 10, 12 and 13) tied to 0 V. An input joined to " +
-      "nothing is not a logic 0 — it floats, and the FULL sign would light on its own."
+      "“Any one of three” is a 3-input OR. There is no 3-input OR gate in the kit. Use <strong>two 2-input OR gates</strong> from one 7432.",
+      "Use one chip, not two. Both gates share pin 7 (0 V) and pin 14 (+5 V). Cut every track the chip crosses, between its two rows of pins.",
+      "Gate a's output, <strong>pin 3</strong>, must reach gate b's input, <strong>pin 4</strong>. They are side by side on the chip but on different tracks. Join them with a link wire.",
+      "The 7432 has the same pin layout as the 7408. Only the logic inside is different.",
+      "The pull-downs are numbered <strong>R4 to R6</strong>. Item IDs run across the whole system, not one board at a time. No ID is used twice.",
+      "Both spare gates have their inputs (9, 10, 12 and 13) tied to 0 V. An input joined to nothing is not a logic 0: it floats."
     ]
   };
 
@@ -852,16 +795,10 @@
       return { w: 258, h: 260, body: b };
     },
     why: [
-      "The transistor has <strong>three legs in three consecutive holes</strong>, so it must " +
-      "lie across the tracks — one leg per track. Laid along a track, all three legs would be " +
-      "shorted together.",
-      "Look at the order: emitter, base, collector. Which way round it goes decides which " +
-      "track each net lands on.",
-      "The switch and the buzzer are drawn as components but built as <strong>terminal " +
-      "blocks</strong> — the layout shows the connector soldered to the board.",
-      "One track here carries two different nets, so it has to be <strong>cut</strong> even " +
-      "though there is no chip on this board. A cut is needed wherever one strip of copper " +
-      "would otherwise join two things that must stay apart."
+      "The transistor's <strong>three legs go in three neighbouring tracks</strong>, one leg in each. Turned a quarter turn, the collector and the emitter would share one track.",
+      "Read the legs from top to bottom: collector, base, emitter. The way round decides the track for each net.",
+      "The switch and the buzzer are drawn as components but built as <strong>terminal blocks</strong>. The layout shows the connector soldered to the board.",
+      "One track here carries two different nets, so it must be <strong>cut</strong>, even with no chip on the board. Cut a track wherever it would join two points that must stay apart."
     ]
   };
 
@@ -996,19 +933,12 @@
       return { w: 402, h: 310, body: b };
     },
     why: [
-      "The three conditions are a 3-input AND, built from two gates of <strong>one</strong> " +
-      "7408 — the same one-chip idea as before.",
-      "A logic gate cannot drive a pump, so its output goes through a base resistor into a " +
-      "transistor. The transistor's three legs go in three consecutive holes, across the tracks.",
-      "This board needs a <strong>test point</strong> on the process sub-system's output — " +
-      "pin 6, before the transistor. That is what you would put a meter probe on to find out " +
-      "whether the fault is in the logic or in the pump driver.",
-      "Plan the test points on the layout <em>before</em> you build. Adding them afterwards is " +
-      "what the verifiers' reports keep flagging.",
-      "With <strong>SD = 1, TK = 1, EN = 1</strong> all three conditions are met, so <strong>TP1 reads logic 1</strong> and the transistor turns the pump on. If the pump stays off with a 1 at TP1, the fault is in the output sub-system, not the logic.",
-      "The pump block sits <strong>clear of the chip's tracks</strong>. Put it on the same " +
-      "tracks as the chip's right-hand pins and the collector ends up joined to pin 12 — a " +
-      "spare gate input that has to be tied to 0 V, which would short the driver out."
+      "The three conditions make a 3-input AND. Build it from two gates of <strong>one</strong> 7408.",
+      "A logic gate cannot drive a pump. Its output goes through a base resistor into a transistor. The transistor's three legs go in three neighbouring tracks, one leg in each.",
+      "This board needs a <strong>test point</strong> on the output of the process sub-system: pin 6, before the transistor. It tells you if a fault is in the logic or in the pump driver.",
+      "Plan the test points on the layout <em>before</em> you build.",
+      "With <strong>SD = 1, TK = 1, EN = 1</strong>, all three conditions are met. <strong>TP1 reads logic 1</strong> and the transistor turns the pump on. If TP1 reads 1 but the pump stays off, the fault is in the output sub-system.",
+      "The pump block sits <strong>clear of the chip's tracks</strong>. On the tracks of the chip's right-hand pins, the collector would join pin 12. Pin 12 is a spare input tied to 0 V, so the pump could never switch off."
     ]
   };
 
@@ -1163,25 +1093,12 @@
       return { w: 340, h: 316, body: b };
     },
     why: [
-      "A <strong>monostable</strong> has one stable state. Pulling <strong>Trigger</strong> " +
-      "low starts a single output pulse, and the pulse ends by itself once C1 has charged " +
-      "through R1 to two thirds of the supply — nothing has to switch it off.",
-      "<strong>Threshold, Discharge and C1's + leg are one net.</strong> That single " +
-      "connection is what makes it a timer, and it is the one most often missed on the " +
-      "layout: on the board they are two pins on opposite sides of the cut, so it takes " +
-      "two link wires to bring them together.",
-      "<strong>Reset (pin 4) is tied to +5 V.</strong> Left floating it resets at random " +
-      "and the light drops out early — a fault that looks like a duff chip.",
-      "The 555 is drawn the standard way — a square with <strong>555</strong> in it and the " +
-      "<strong>pin number</strong> at every point a wire meets it. The numbers are all you " +
-      "get: page 3 of the data sheet turns them into <strong>2 Trigger, 3 Output, 4 Reset, " +
-      "6 Threshold, 7 Discharge</strong>, with 8 and 1 the supplies and 5 left open.",
-      "Notice that the trigger wire <strong>crosses</strong> the timing chain without a dot. " +
-      "A junction dot is the only thing that means a join — two wires crossing with no dot " +
-      "are not connected, on this diagram and in the exam.",
-      "With the button just pressed the output is high, so <strong>TP1 reads logic 1</strong>. " +
-      "A 0 there while the light is supposed to be on puts the fault in the timing parts, " +
-      "not in the lamp."
+      "A <strong>monostable</strong> has one stable state. Pulling <strong>Trigger</strong> low starts one output pulse. The pulse ends by itself when C1 has charged through R1 to two thirds of the supply.",
+      "<strong>Threshold, Discharge and C1's + leg are one net.</strong> That join makes it a timer. On the board, pins 6 and 7 are side by side on different tracks, so a link wire joins them. A second link takes that net down to C1.",
+      "<strong>Reset (pin 4) is tied to +5 V.</strong> Left floating, it can reset at random and the light goes out early.",
+      "The 555 is drawn as a square with <strong>555</strong> in it and a <strong>pin number</strong> at each wire. Page 3 of the data sheet names the pins: <strong>2 Trigger, 3 Output, 4 Reset, 6 Threshold, 7 Discharge</strong>. Pins 8 and 1 are the supply. Pin 5 is left open.",
+      "The trigger wire <strong>crosses</strong> the timing wires with no dot. Two wires that cross with no dot are not joined, here and in the exam.",
+      "With the button just pressed, the output is high, so <strong>TP1 reads logic 1</strong>. If TP1 reads 0 when the light should be on, the fault is before the LED: the trigger, the timing parts or the chip."
     ]
   };
 
@@ -1317,19 +1234,12 @@
       return { w: 376, h: 310, body: b };
     },
     why: [
-      "Two signals, two gates, <strong>one chip</strong>. The 7404 holds six inverters and " +
-      "these are two of them — a pupil who draws two separate NOT symbols in Yenka must not " +
-      "then put two chips on the board.",
-      "The two signals never meet. They share only the package, pin 7 (0 V) and pin 14 (+5 V) " +
-      "— which is exactly why the seven cuts matter: without them the two outputs would be " +
-      "joined to the two inputs.",
-      "Four inverters are unused, and <strong>every one of their inputs must be tied to 0 V</strong> " +
-      "— pins 5, 9, 11 and 13. Never tie an unused <em>output</em> to anything.",
-      "Both pull-downs go <strong>above</strong> the chip. A 7404's pins alternate input and " +
-      "output, so a resistor dropped three tracks from pin 1 lands on pin 4, and three from " +
-      "pin 3 lands on pin 6 — both outputs.",
-      "Each sub-system output gets its own numbered test point, planned before you build.",
-      "With <strong>S1 = 0, S2 = 1</strong>, the inverters give <strong>TP1 = 1</strong> and <strong>TP2 = 0</strong> — one lamp on, one off. Two test points on one chip is the point of this board: they tell you which of the two signals has gone wrong."
+      "There are two signals and two gates, but only <strong>one chip</strong>. The 7404 holds six inverters, and these are two of them. Two NOT symbols in Yenka do not mean two chips.",
+      "The two signals never meet. They share only the chip, pin 7 (0 V) and pin 14 (+5 V). Make all seven cuts. Without them, S1 joins +5 V, and both outputs join spare inputs tied to 0 V.",
+      "Four inverters are not used. <strong>Tie every one of their inputs to 0 V</strong>: pins 5, 9, 11 and 13. Never tie an unused <em>output</em> to anything.",
+      "Both pull-downs go <strong>above</strong> the chip. On a 7404 the pins go input, output, input, output. Three tracks below pin 1 is pin 4, and three below pin 3 is pin 6. Both are outputs.",
+      "Each sub-system output gets its own numbered test point. Plan them before you build.",
+      "With <strong>S1 = 0, S2 = 1</strong>, the inverters give <strong>TP1 = 1</strong> and <strong>TP2 = 0</strong>: one LED on, one off. Two test points show you which signal has gone wrong."
     ]
   };
 
@@ -1478,21 +1388,11 @@
       return { w: 356, h: 316, body: b };
     },
     why: [
-      "A <strong>comparator</strong> has no feedback: the output slams high when the " +
-      "+ input is above the − input and low when it is below. Two potential dividers, " +
-      "one sensing and one fixed, are all it needs.",
-      "<strong>The thermistor is at the bottom of its divider on purpose.</strong> An NTC " +
-      "gets <em>more</em> resistive as it cools, so putting it at the bottom makes the " +
-      "divider voltage <em>rise</em> when it is cold — which is when the warning has to " +
-      "come on. Swap R1 and TH1 over and the light works back to front.",
-      "R2 and R3 are equal, so the reference sits at half the supply. Changing R3 changes " +
-      "the temperature the warning trips at, and nothing else.",
-      "The diagram marks the inputs <strong>+</strong> and <strong>−</strong>, not 3 and 2 " +
-      "— <strong>the + input is pin 3 and the − input is pin 2</strong>, with the supplies " +
-      "on pins 7 and 4. Page 3 of the data sheet. Pins 1, 5 and 8 are left open, which is " +
-      "normal, so it does not matter what happens to them.",
-      "Cold means the + input is above the reference, so <strong>TP1 reads logic 1</strong>. " +
-      "A 0 there on a frosty morning puts the fault in the sensing divider, not the lamp."
+      "A <strong>comparator</strong> has no feedback. The output goes high when the + input is above the − input. It goes low when the + input is below. It needs two potential dividers: one sensing and one fixed.",
+      "<strong>The thermistor is at the bottom of its divider.</strong> Its resistance goes <em>up</em> as it cools. At the bottom, that makes the divider voltage <em>rise</em> in the cold, so the warning comes on. Swap R1 and TH1 and the light works the wrong way round.",
+      "R2 and R3 are equal, so the reference is half the supply. Change R3 to change the temperature that switches the warning on.",
+      "The diagram marks the inputs <strong>+</strong> and <strong>−</strong>. <strong>The + input is pin 3 and the − input is pin 2.</strong> The supplies are pins 7 and 4: see page 3 of the data sheet. Pins 1, 5 and 8 are left open.",
+      "In the cold the + input is above the reference, so <strong>TP1 reads logic 1</strong>. If TP1 reads 0 in the cold, the fault is before the lamp: a divider or the chip."
     ]
   };
 
@@ -1618,21 +1518,12 @@
       return { w: 380, h: 324, body: b };
     },
     why: [
-      "An <strong>astable</strong> has no stable state. The output on <strong>pin 3</strong> " +
-      "keeps switching between high and low by itself — that is what makes the lights flash.",
-      "<strong>Pins 2 and 6 are joined, and C1's + leg is on them too.</strong> C1 charges " +
-      "through R1 and R2, then empties through R2 into <strong>pin 7</strong>. Miss that " +
-      "join and nothing flashes.",
-      "<strong>R1 is in the mark only.</strong> C1 charges through R1 + R2 but empties " +
-      "through R2 alone, so pin 3 stays high a little longer than it stays low.",
-      "<strong>Two LEDs, one output.</strong> The red LED goes from pin 3 down to 0 V, so it " +
-      "is on when pin 3 is high. The green LED comes from +5 V down to pin 3, so it is on " +
-      "when pin 3 is low. They take turns.",
-      "<strong>Reset (pin 4) is tied to +5 V</strong> and pin 5 is left open, which is " +
-      "normal. The 555 is drawn as a box with pin numbers — page 3 of the data sheet turns " +
-      "each number into a job.",
-      "Pin 3 never sits still, so its test point has no single reading to predict. A logic " +
-      "probe there flashes red and green in time with the LEDs."
+      "An <strong>astable</strong> has no stable state. The output on <strong>pin 3</strong> keeps switching between high and low by itself. That makes the lights flash.",
+      "<strong>Pins 2 and 6 are joined, and C1's + leg is on them too.</strong> C1 charges through R1 and R2. It then discharges through R2 into <strong>pin 7</strong>. Without that join, nothing flashes.",
+      "<strong>R1 is in the mark only.</strong> C1 charges through R1 + R2 but discharges through R2 alone. Pin 3 stays high a little longer than it stays low.",
+      "<strong>Two LEDs, one output.</strong> The red LED goes from pin 3 down to 0 V, so it is on when pin 3 is high. The green LED comes from +5 V down to pin 3, so it is on when pin 3 is low. They take turns.",
+      "<strong>Reset (pin 4) is tied to +5 V</strong> and pin 5 is left open. The 555 is drawn as a box with pin numbers. Page 3 of the data sheet names each pin.",
+      "Pin 3 keeps changing, so its test point has no single reading to predict. A logic probe there flashes red and green in time with the LEDs."
     ]
   };
 
@@ -1767,21 +1658,12 @@
       return { w: 420, h: 324, body: b };
     },
     why: [
-      "A <strong>monostable</strong> has one stable state. Pulling <strong>Trigger " +
-      "(pin 2)</strong> low starts one output pulse. The pulse ends by itself once C1 has " +
-      "charged through R2 to two thirds of the supply.",
-      "<strong>Threshold (pin 6), Discharge (pin 7) and C1's + leg are one net.</strong> " +
-      "That join is what makes it a timer: T = 1.1 × R2 × C1 = 1.1 × 100 kΩ × 100 µF, " +
-      "about 11 s.",
-      "<strong>R1 is a pull-up.</strong> It keeps pin 2 high while the switch is between " +
-      "its two positions, so the timer does not start by itself.",
-      "<strong>Slide SW1 back straight away.</strong> While pin 2 is held low, the output " +
-      "stays high however long the timing is.",
-      "<strong>Reset (pin 4) is tied to +5 V</strong> and pin 5 is left open, which is " +
-      "normal.",
-      "With SW1 at 0 V, <strong>the test point on pin 2 reads logic 0</strong> and " +
-      "<strong>the one on pin 3 reads logic 1</strong>: the pulse has started. A 1 on pin 2 " +
-      "puts the fault in the switch wiring, not the chip."
+      "A <strong>monostable</strong> has one stable state. Pulling <strong>Trigger (pin 2)</strong> low starts one output pulse. The pulse ends by itself when C1 has charged through R2 to two thirds of the supply.",
+      "<strong>Threshold (pin 6), Discharge (pin 7) and C1's + leg are one net.</strong> That join makes it a timer: T = 1.1 × R2 × C1 = 1.1 × 100 kΩ × 100 µF, about 11 s.",
+      "<strong>R1 is a pull-up.</strong> It keeps pin 2 high while the switch is between its two positions. The timer then does not start by itself.",
+      "<strong>Slide SW1 back straight away.</strong> While pin 2 is held low, the output stays high, even after the 11 s.",
+      "<strong>Reset (pin 4) is tied to +5 V</strong> and pin 5 is left open.",
+      "With SW1 at 0 V, <strong>pin 2's test point reads logic 0</strong> and <strong>pin 3's reads logic 1</strong>. The pulse has started. If pin 2 reads 1, the fault is in the switch wiring, not the chip."
     ]
   };
 

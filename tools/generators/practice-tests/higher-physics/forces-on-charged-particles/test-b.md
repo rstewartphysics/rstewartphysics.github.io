@@ -46,7 +46,7 @@ option: X is positive · the force on the electron is downwards
 option: X is positive · the electron feels no force
 key: B
 mi: Field lines run <strong>from the positive plate to the negative plate</strong>, and here they point downwards, so the upper plate X is <strong>positive</strong>. A field line shows the direction of the force on a <em>positive</em> charge, so a <strong>negative</strong> charge is forced the opposite way — the electron is pushed <strong>upwards</strong>, towards X.
-wrong: "The electron feels no force" comes from thinking a charge must be moving to feel an electric force. It does not — that condition belongs to the <em>magnetic</em> force.
+wrong: "The electron feels no force" comes from thinking a charge must be moving to feel an electric force. It does not — that condition belongs to the <em>magnetic</em> force. Rows with X negative read the field lines the wrong way: they run from positive to negative. "X is positive · the force on the electron is downwards" gives the force on a positive charge. An electron is negative.
 @end
 
 @q W2 | warmup | mcq | 1 | auto 1
@@ -61,7 +61,7 @@ option: towards the bottom of the page
 option: towards the left of the page
 key: D
 mi: An alpha particle is <strong>positive</strong>, so the conventional current is in its own direction of travel — to the right. Left hand: first finger out of the page, second finger to the right, and the thumb points <strong>towards the bottom of the page</strong>.
-wrong: "Towards the top" is the answer for a field into the page — check the dots against the crosses before you start. "Into" or "out of the page" cannot be right here: the force is at right angles to the field, and this field is already out of the page.
+wrong: "Towards the top" is the answer for a field into the page — check the dots against the crosses before you start. "Into" or "out of the page" cannot be right here: the force is at right angles to the field, and this field is already out of the page. "Towards the left" is straight back along the path. The force is at right angles to the direction of travel.
 @end
 
 @q W3 | warmup | mcq | 1 | auto 1
@@ -85,7 +85,7 @@ option: I and III only
 option: I, II and III
 key: D
 mi: I and III are the standard statements. II is the wrong way round: <strong>dots</strong> are the tip of an arrow coming <strong>out of</strong> the page, and <strong>crosses</strong> are the tail of an arrow going <strong>into</strong> it.
-wrong: Choosing "I, II and III" means the dots-and-crosses convention has not been fixed. A charge at rest produces an electric field only — it needs to be moving before there is a magnetic field as well.
+wrong: Choosing "I, II and III" means the dots-and-crosses convention has not been fixed. A charge at rest produces an electric field only — it needs to be moving before there is a magnetic field as well. "I only" leaves out III and "III only" leaves out I. Both are true.
 @end
 
 @q W5 | warmup | mcq | 1 | auto 1
@@ -99,7 +99,7 @@ option: II and III only
 option: I, II and III
 key: C
 mi: I and II are correct: the magnetic field only <strong>bends</strong> the proton into a circle, and the alternating supply makes sure the field in the gap is the right way round each time the proton arrives. III is the wrong way round — a <strong>faster</strong> proton follows a path of <strong>larger</strong> radius, which is why the dees have to be big.
-wrong: Anything that includes III has the cyclotron spiralling inwards. It spirals outwards, and the beam is taken off at the rim.
+wrong: Anything that includes III has the cyclotron spiralling inwards. It spirals outwards, and the beam is taken off at the rim. "I only" and "II only" each leave out a true statement.
 @end
 
 @q C1 | core | struct | 5

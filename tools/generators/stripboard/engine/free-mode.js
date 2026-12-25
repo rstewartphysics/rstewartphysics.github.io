@@ -330,17 +330,17 @@
       const shorted = nets.find(n => n.role === "shorted supply");
       if (shorted)
         faults.push({ rank: 0.4, code: "supply-short",
-          msg: "+5 V and 0 V are on the same run of copper (" + shorted.runs.join(", ") +
-               ") — that is a short across the supply. " +
-               (BREAD ? "Move one of them: they must never reach the same net."
-                      : "Cut the track between them."),
+          msg: "+5 V and 0 V are on the same " + (BREAD ? "net" : "run of copper") + " (" + shorted.runs.join(", ") +
+               "). That is a short across the supply. " +
+               (BREAD ? "Take out the jumper that joins them, or move one of them."
+                      : "Take out the link that joins them, or cut the track between them."),
           refs: shorted.holes.slice(0, 2) });
 
       if (comps.length && (!posC || !negC))
         warnings.push({ rank: 20, code: "no-supply",
           msg: "There is no " + (!posC && !negC ? "+5 V or 0 V terminal" :
                !posC ? "+5 V terminal" : "0 V terminal") + " on the board yet. " +
-               "Every sub-system needs both rails before it can do anything.", refs: [] });
+               "Every sub-system needs both to work.", refs: [] });
 
       /* A chip with no supply is the commonest reason an otherwise sensible
          board is dead, and nothing else on this page would say so. */
@@ -393,7 +393,7 @@
                  (users.length === 1 ? "a leg" : users.length + " legs") +
                  " in it, but nothing connects it to the supply. Run a jumper " +
                  "from the " + (rail.pol === "+" ? "+5 V" : "0 V") +
-                 " terminal to it, or that whole rail is at nothing.",
+                 " terminal to it.",
             refs: users.map(pin => SBD.ref(pin.hole)).slice(0, 2) });
         }
       }
@@ -426,7 +426,7 @@
         if (rs[0] !== rs[1]) continue;
         faults.push({ rank: 0.6, code: "part-shorted",
           msg: "Both legs of " + c.id + " are on the same " + track + ", so it is " +
-               "shorted out — the current goes round it, not through it. " +
+               "shorted out. The current goes round it, not through it. " +
                "Its two ends must be on " + (BREAD ? "different nets." : "different tracks."),
           refs: [c.id] });
       }
@@ -449,11 +449,11 @@
         const names = ids.slice(0, -1).join(", ") + " and " + ids[ids.length - 1];
         const allRes = group.every(c => c.key === "res");
         warnings.push({ rank: 19, code: "parts-parallel",
-          msg: names + " are in parallel — both ends of each are on the same two " +
+          msg: names + " are in parallel. Both ends of each are on the same two " +
                (BREAD ? "nets" : "tracks") + ". " +
                (allRes
                  ? "Together they have LESS resistance than any one of them on its own. " +
-                   "If you meant them in series, the join between them needs a " + track +
+                   "To put them in series, give the join between them a " + track +
                    " of its own."
                  : "They see the same voltage. Check that is what you meant."),
           refs: ids });
@@ -476,7 +476,7 @@
           if (ta === tb) {
             warnings.push({ rank: 12, code: "link-same-track",
               msg: "The link " + nm(l) + " has both ends on the same " + track +
-                   ", so it joins copper that is already joined. It does nothing — take it off.",
+                   ", so it joins two points that are already joined. Take it off.",
               refs: [l.a, l.b] });
             continue;
           }
@@ -491,7 +491,7 @@
             msg: "The links " + group.map(nm).join(" and ") + " join the same two " +
                  (BREAD ? "nets" : "tracks") + ", so " +
                  (extra.length > 1 ? "all but the first are" : "the second is") +
-                 " not needed. One wire does the job — take the extra one off.",
+                 " not needed. One wire is enough, so take the " + (extra.length > 1 ? "others" : "extra one") + " off.",
             refs: extra.reduce((r, l) => r.concat([l.a, l.b]), []) });
         }
 
@@ -539,7 +539,7 @@
         const all = legs > 1 && e.labels.length >= legs;
         warnings.push({ rank: 22, code: "lone-pin",
           msg: all
-            ? id + " is not wired up yet — all " + legs + " of its legs are " + (BREAD ? "in columns" : "on tracks") + " with " +
+            ? id + " is not wired up yet: all " + legs + " of its legs are " + (BREAD ? "in columns" : "on tracks") + " with " +
               "nothing else on them."
             : (e.labels.length === 1 ? e.labels[0] + " is" : e.labels.join(", ") + " are") +
               (BREAD ? " in a column with nothing else in it, so joined to nothing."

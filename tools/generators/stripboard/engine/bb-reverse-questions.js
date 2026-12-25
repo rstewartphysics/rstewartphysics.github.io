@@ -11,51 +11,34 @@
 
   const REVERSE_ITEMS = [
     { id: "bb-RV1", type: "probe", from: "led-resistor-bb", part: "R1",
-      why: "The p.d. across a component is measured between the two nets its legs sit " +
-           "in — one probe anywhere in the column the first leg is in, and the other " +
-           "anywhere in the second leg's column. Both probes in one column would read " +
-           "zero, because that is one net." },
+      why: "R1's two legs are in two different nets. Put one probe on each net, so each goes in a different column. Two probes in one column read 0 V, because one column is one net." },
 
     { id: "bb-RV2", type: "probe", from: "led-resistor-bb", part: "LED1",
-      why: "Same idea for the LED: one probe on the anode's column, one on the cathode's. " +
-           "A working red LED reads about 2 V across it, and the rest of the supply is " +
-           "dropped across the resistor." },
+      why: "Put one probe on the anode's column and one on the cathode's. A lit red LED reads about 2 V. The resistor takes the rest of the supply." },
 
     { id: "bb-RV3", type: "rail", from: "led-resistor-bb", rail: "0V",
-      why: "Follow the copper from the 0 V terminal: everything sharing its column, or " +
-           "reached from it by a jumper, is connected to 0 V." },
+      why: "Follow the board from the 0 V terminal. Everything on its rail, or joined to that rail by a jumper, is joined to 0 V." },
 
     { id: "bb-RV4", type: "signal", from: "lift-interlock-bb", term: "A",
-      why: "Input A's column runs straight into the chip. Reading which pin it lands on " +
-           "is the whole of layout-to-circuit: the board says which gate input this is." },
+      why: "Input A's column runs straight to the chip. Follow the column to the pin it meets." },
 
     { id: "bb-RV5", type: "probe", from: "lift-interlock-bb", part: "R1",
-      why: "R1 sits between the chip's output and the LED. Measuring across it tells you " +
-           "whether the gate output is actually driving the LED, which is why the test " +
-           "point goes on that net." },
+      why: "R1 is between the chip's output and LED1. A voltage across R1 shows that current is flowing from the gate output to LED1." },
 
     { id: "bb-RV6", type: "rail", from: "lift-interlock-bb", rail: "0V",
-      why: "The 0 V net on this board reaches more than one thing, and one of them is a " +
-           "chip pin. Every IC needs 0 V, and on the layout that is just another leg " +
-           "sharing the net." },
+      why: "The 0 V net on this board reaches several parts, and one of them is the chip. Every chip needs 0 V. Follow the black jumpers as well as the rail." },
 
     { id: "bb-RV7", type: "signal", from: "lift-interlock-bb", term: "C",
-      why: "Input C skips the first gate entirely and goes to the SECOND one. That is what " +
-           "makes this a 3-input AND built from two 2-input gates — and it is invisible " +
-           "unless you follow the board." },
+      why: "Input C does not go to the first gate. It goes to the SECOND one. That makes a 3-input AND from two 2-input gates." },
 
     { id: "bb-RV8", type: "rail", from: "lift-interlock-bb", rail: "+5V",
-      why: "The +5 V net on this board does only one job: it feeds the chip's supply pin. " +
-           "Nothing else on the board is connected to it." },
+      why: "The +5 V net on this board has one job: it feeds the chip's supply pin. Nothing else is joined to it." },
 
     { id: "bb-RV9", type: "probe", from: "transistor-buzzer-bb", part: "R1",
-      why: "R1 is the transistor's base resistor. Measuring across it shows how much of " +
-           "the switch's voltage is being dropped before the base." },
+      why: "R1 is the transistor's base resistor. The reading shows how much of the switch's voltage R1 takes. The base gets the rest." },
 
     { id: "bb-RV10", type: "signal", from: "lift-interlock-bb", term: "B",
-      why: "Input B reaches gate a's SECOND input — the same gate as input A, not gate b. " +
-           "Two of the three inputs share one gate; the third drives the other gate alone, " +
-           "and only the board shows which is which." }
+      why: "Input B goes to gate a's SECOND input, the same gate as input A. Inputs A and B share gate a. Input C goes to gate b." }
   ];
 
   /* ------------------------------------------------------------------ derive
@@ -126,7 +109,7 @@
       }
       out.options = [pin].concat(pool.slice(0, 3))
         .sort((a, b) => (+a.split(".")[1]) - (+b.split(".")[1]));
-      out.prompt = "Follow the copper: which pin of " + chip + " does input " +
+      out.prompt = "Follow the board: which pin of " + chip + " does input " +
                    item.term + " reach?";
     } else {
       throw new Error(item.id + ": unknown type " + item.type);

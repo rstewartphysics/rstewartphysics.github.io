@@ -47,7 +47,7 @@ option: ammeter in parallel with R, voltmeter in parallel with R
 option: ammeter in series with R, voltmeter in parallel with the ammeter
 key: A
 mi: The ammeter must be in series so the whole current passes through it, and the voltmeter must be in parallel with R so it measures the voltage across R alone. R is then found from <var>R</var> = <var>V</var> ÷ <var>I</var>.
-wrong: An ammeter in parallel short-circuits the component it is meant to measure; a voltmeter in series stops almost all the current.
+wrong: An ammeter in parallel short-circuits the component it is meant to measure; a voltmeter in series stops almost all the current. A voltmeter across the ammeter measures the voltage across the ammeter, not across <var>R</var>.
 @end
 
 @q W2 | warmup | mcq | 1 | auto 1
@@ -61,7 +61,7 @@ option: charge passing a point in the circuit each second
 option: speed of the charges in the wires
 key: C
 mi: Voltage is the energy transferred to each coulomb of charge passing through the supply — that is why one volt is one joule per coulomb.
-wrong: "Charge passing a point each second" is the definition of <em>current</em>, not voltage. Voltage is not a speed: it is the energy given to each coulomb, not how fast the charges move.
+wrong: "Charge passing a point each second" is the definition of <em>current</em>, not voltage. Voltage is not a speed: it is the energy given to each coulomb, not how fast the charges move. Resistance is the opposition to current. Current is the charge passing each second.
 @end
 
 @q W3 | warmup | mcq | 1 | auto 1
@@ -72,7 +72,7 @@ stem: Two resistors are connected as shown. The total resistance between P and Q
 options_from: w3
 key: computed
 mi: 1/R<sub>T</sub> = 1/{w3_r1} + 1/{w3_r2}, so 1/R<sub>T</sub> = {w3_recip}, giving R<sub>T</sub> = {w3_total} Ω. The total is always <em>smaller</em> than the smallest resistor.
-wrong: Stopping at 1/R<sub>T</sub> = {w3_recip} and not inverting gives {w3_uninverted} Ω. Adding them as if in series gives {w3_series} Ω.
+wrong: Stopping at 1/R<sub>T</sub> = {w3_recip} and not inverting gives {w3_uninverted} Ω. 25&nbsp;Ω is the average of the two and 600&nbsp;Ω is the two multiplied together. Adding them as if in series gives {w3_series} Ω.
 @end
 
 @q W4 | warmup | mcq | 1 | auto 1
@@ -82,7 +82,7 @@ stem: A {w4_r} Ω resistor carries a current of {w4_i} A. The voltage across the
 options_from: w4
 key: computed
 mi: V = IR, so V = {w4_i} × {w4_r} = {w4_v} V.
-wrong: Dividing instead of multiplying gives {w4_div} V. The resistance on its own, {w4_r} Ω, is not a voltage.
+wrong: Dividing instead of multiplying gives {w4_div} V. The resistance on its own, {w4_r} Ω, is not a voltage. 0·0027&nbsp;V divides the current by the resistance. 0·84&nbsp;V has the decimal point one place out.
 @end
 
 @q W5 | warmup | mcq | 1 | auto 1
@@ -96,7 +96,7 @@ option: resistance increases, current decreases
 option: resistance stays the same, current stays the same
 key: D
 mi: Heating a metal makes its ions vibrate more, so the electrons collide with them more often and the resistance <strong>increases</strong>. The supply voltage is unchanged, so by V = IR a larger resistance means a <strong>smaller</strong> current.
-wrong: A thermistor's resistance falls as it warms, but a plain metal wire behaves the opposite way. Resistance and current cannot both rise at a fixed voltage.
+wrong: A thermistor's resistance falls as it warms, but a plain metal wire behaves the opposite way. Resistance and current cannot both rise at a fixed voltage. They cannot both fall either. They do not stay the same, because the temperature of the wire changes.
 @end
 
 @q C1 | core | struct | 4

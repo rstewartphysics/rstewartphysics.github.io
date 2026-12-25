@@ -107,11 +107,8 @@
       return { w: 258, h: 244, body: b };
     },
     why: [
-      "The resistor and the LED are in series between +5 V and 0 V, so the board needs " +
-      "three nets and each one becomes a five-hole column.",
-      "Both legs of a part must land in <strong>different</strong> columns, or the part is " +
-      "shorted out — which is why the resistor and the LED both lie along a row, across " +
-      "several columns, rather than down one column."
+      "The resistor and the LED are in series between +5 V and 0 V. The board needs three nets, and columns and rails make them.",
+      "Both legs of a part must land in <strong>different</strong> columns. If they share a column, the part is shorted out. That is why the resistor and the LED both lie along a row."
     ]
   };
 
@@ -211,15 +208,10 @@
                                        in: ["A", "B", "C"], pulls: ["R2", "R3", "R4"],
                                        led: "LED1" }, o),
     why: [
-      "Both gates live in ONE package, so the chip is placed once, straddling the centre " +
-      "channel with its two rows of pins in the a–e and f–j halves — not drawn as two " +
-      "separate ICs.",
-      "Gate a's output (pin 3) has to reach gate b's input (pin 4) by a jumper wire: " +
-      "adjacent pins down one side of a chip are never connected by the board itself.",
-      "Every switched input needs its own 10 kΩ pull-down to 0 V, or the pin floats and " +
-      "reads whatever it likes when the switch is open.",
-      "The two gates not in use still have their inputs tied to 0 V — a spare gate's " +
-      "output is left alone, but its inputs are never left floating."
+      "Both gates are in <strong>one</strong> chip. Place it once, across the centre channel. One row of pins goes in the a–e half and the other in the f–j half.",
+      "Gate a's output (pin 3) must reach gate b's input (pin 4). The board never joins two pins that are side by side. Use a jumper wire.",
+      "Every switched input needs its own 10 kΩ pull-down to 0 V. Without it, the pin floats when the switch is open.",
+      "The two spare gates still have their inputs tied to 0 V. Leave their outputs alone."
     ]
   };
 
@@ -294,16 +286,10 @@
       return { w: 258, h: 260, body: b };
     },
     why: [
-      "The transistor can rotates on a breadboard: turned so its three legs land in three " +
-      "different columns, one net per leg. Left at its default turning two legs would land " +
-      "in the same column and short — the opposite risk from stripboard, where turning it " +
-      "is what causes the short.",
-      "Look at the order the legs come out in: collector, base, emitter. Which way round it " +
-      "goes decides which column each net lands on.",
-      "The switch and the buzzer are drawn as components but built as <strong>terminal " +
-      "blocks</strong> — the layout shows the connector pushed into the board.",
-      "Nothing here needs a cut — a breadboard has no copper to cut. Two nets stay apart " +
-      "simply by not sharing a column."
+      "Turn the transistor so its three legs land in three <strong>different</strong> columns. Not turned, the collector and the emitter share one column and short together.",
+      "Read the legs from left to right: emitter, base, collector. The way round decides the column for each net.",
+      "The switch and the buzzer are drawn as components but built as <strong>terminal blocks</strong>. The layout shows the connector pushed into the board.",
+      "Nothing here needs a cut. Two nets stay apart if they do not share a column."
     ]
   };
 
@@ -430,21 +416,12 @@
       return { w: 380, h: 324, body: b };
     },
     why: [
-      "An <strong>astable</strong> has no stable state. The output on <strong>pin 3</strong> " +
-      "keeps switching between high and low by itself — that is what makes the lights flash.",
-      "<strong>Pins 2 and 6 are joined, and C1's + leg is on them too.</strong> C1 charges " +
-      "through R1 and R2, then empties through R2 into <strong>pin 7</strong>. Miss that " +
-      "join and nothing flashes.",
-      "<strong>R1 is in the mark only.</strong> C1 charges through R1 + R2 but empties " +
-      "through R2 alone, so pin 3 stays high a little longer than it stays low.",
-      "<strong>Two LEDs, one output.</strong> The red LED goes from pin 3 down to 0 V, so it " +
-      "is on when pin 3 is high. The green LED comes from +5 V down to pin 3, so it is on " +
-      "when pin 3 is low. They take turns.",
-      "<strong>Reset (pin 4) is tied to +5 V</strong> and pin 5 is left open, which is " +
-      "normal. The 555 is drawn as a box with pin numbers — page 3 of the data sheet turns " +
-      "each number into a job.",
-      "Pin 3 never sits still, so its test point has no single reading to predict. A logic " +
-      "probe there flashes red and green in time with the LEDs."
+      "An <strong>astable</strong> has no stable state. The output on <strong>pin 3</strong> keeps switching between high and low by itself. That makes the lights flash.",
+      "<strong>Pins 2 and 6 are joined, and C1's + leg is on them too.</strong> C1 charges through R1 and R2. It then discharges through R2 into <strong>pin 7</strong>. Without that join, nothing flashes.",
+      "<strong>R1 is in the mark only.</strong> C1 charges through R1 + R2 but discharges through R2 alone. Pin 3 stays high a little longer than it stays low.",
+      "<strong>Two LEDs, one output.</strong> The red LED goes from pin 3 down to 0 V, so it is on when pin 3 is high. The green LED comes from +5 V down to pin 3, so it is on when pin 3 is low. They take turns.",
+      "<strong>Reset (pin 4) is tied to +5 V</strong> and pin 5 is left open. The 555 is drawn as a box with pin numbers. Page 3 of the data sheet names each pin.",
+      "Pin 3 keeps changing, so its test point has no single reading to predict. A logic probe there flashes red and green in time with the LEDs."
     ]
   };
 
@@ -579,21 +556,12 @@
       return { w: 420, h: 324, body: b };
     },
     why: [
-      "A <strong>monostable</strong> has one stable state. Pulling <strong>Trigger " +
-      "(pin 2)</strong> low starts one output pulse. The pulse ends by itself once C1 has " +
-      "charged through R2 to two thirds of the supply.",
-      "<strong>Threshold (pin 6), Discharge (pin 7) and C1's + leg are one net.</strong> " +
-      "That join is what makes it a timer: T = 1.1 × R2 × C1 = 1.1 × 100 kΩ × 100 µF, " +
-      "about 11 s.",
-      "<strong>R1 is a pull-up.</strong> It keeps pin 2 high while the switch is between " +
-      "its two positions, so the timer does not start by itself.",
-      "<strong>Slide SW1 back straight away.</strong> While pin 2 is held low, the output " +
-      "stays high however long the timing is.",
-      "<strong>Reset (pin 4) is tied to +5 V</strong> and pin 5 is left open, which is " +
-      "normal.",
-      "With SW1 at 0 V, <strong>the test point on pin 2 reads logic 0</strong> and " +
-      "<strong>the one on pin 3 reads logic 1</strong>: the pulse has started. A 1 on pin 2 " +
-      "puts the fault in the switch wiring, not the chip."
+      "A <strong>monostable</strong> has one stable state. Pulling <strong>Trigger (pin 2)</strong> low starts one output pulse. The pulse ends by itself when C1 has charged through R2 to two thirds of the supply.",
+      "<strong>Threshold (pin 6), Discharge (pin 7) and C1's + leg are one net.</strong> That join makes it a timer: T = 1.1 × R2 × C1 = 1.1 × 100 kΩ × 100 µF, about 11 s.",
+      "<strong>R1 is a pull-up.</strong> It keeps pin 2 high while the switch is between its two positions. The timer then does not start by itself.",
+      "<strong>Slide SW1 back straight away.</strong> While pin 2 is held low, the output stays high, even after the 11 s.",
+      "<strong>Reset (pin 4) is tied to +5 V</strong> and pin 5 is left open.",
+      "With SW1 at 0 V, <strong>pin 2's test point reads logic 0</strong> and <strong>pin 3's reads logic 1</strong>. The pulse has started. If pin 2 reads 1, the fault is in the switch wiring, not the chip."
     ]
   };
 

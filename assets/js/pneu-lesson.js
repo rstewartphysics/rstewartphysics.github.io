@@ -268,7 +268,7 @@
       var need = Math.ceil(R.length * 0.8);
       tally.innerHTML = "<strong>" + P.name + ": " + score + " out of " + R.length + " on the first try.</strong> " +
         (score >= need ? "Badge earned." : "Get " + need + " out of " + R.length + " to earn the badge. Try again.");
-      if (res && res.justUnlocked) { tally.innerHTML += " Well done."; }
+      
       ri = 0; score = 0;
       foot.innerHTML = "";
       foot.appendChild(button("pbtn patrol-next", "Play again", function () { tally.innerHTML = ""; round(); }));

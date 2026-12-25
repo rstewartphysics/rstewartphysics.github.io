@@ -77,7 +77,7 @@ option: ⅛
 option: ¹⁄₁₆
 key: C
 mi: <strong>¼.</strong> <var>b</var> = <var>L</var> / (4π<var>d</var><sup>2</sup>). The luminosity is the same, so <var>b</var> ∝ 1 / <var>d</var><sup>2</sup>. Twice the distance gives 1 / 2<sup>2</sup> = ¼ of the brightness.
-wrong: ½ forgets to square the distance. The light spreads over a sphere, and its area grows as <var>d</var><sup>2</sup>. 2 has the ratio upside down: the further star looks fainter. ⅛ cubes the distance and ¹⁄₁₆ uses its fourth power; only the square belongs here.
+wrong: ½ forgets to square the distance. The light spreads over a sphere, and its area grows as <var>d</var><sup>2</sup>. 2 makes the further star look brighter, but it looks fainter. ⅛ cubes the distance and ¹⁄₁₆ uses its fourth power; only the square belongs here.
 @end
 
 @q C1 | core | struct | 6
