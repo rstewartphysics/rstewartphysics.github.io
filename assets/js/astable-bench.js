@@ -320,7 +320,7 @@
       else if ([1000, 0.001, 1e6, 1e-6].some(function (k) { return near(x, q.ans * k); })) { msg = "Check your conversions: kΩ to Ω (× 1000) and µF to F (÷ 1 000 000)."; }
       else if (q.kind === "f" && near(x, t.T)) { msg = "That is the period. The frequency is 1 ÷ T."; }
       else if (q.kind === "f" && near(x, 1 / t.m)) { msg = "You used the mark time only. The period is the mark time plus the space time."; }
-      else if (q.kind === "f" && near(x, 1 / (0.7 * (q.a + q.b) * q.c / 1000 * 2))) { msg = "The period has R2 in it twice: T = 0.7 (R1 + 2R2) C1."; }
+      else if (q.kind === "f" && near(x, 1 / (0.7 * (q.a + q.b) * q.c / 1000 * 2))) { msg = "You counted R1 twice. Only R2 counts twice: T = 0.7 (R1 + 2R2) C1."; }
       else if (q.kind === "m" && near(x, t.s)) { msg = "That is the space time. The mark time uses R1 + R2."; }
       else if (q.kind === "s" && near(x, t.m)) { msg = "That is the mark time. The space time uses R2 only."; }
       else { msg = "Not yet. Change to Ω and F first, then use the relationship for what is asked."; }

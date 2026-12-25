@@ -93,7 +93,7 @@ function sw({ fet, boxes, legs = true, vb, labels }) {
   s += C.res(150, YS, { span: 64, label: "R1", value: "680 Ω" }) + C.wire([[182, YS], qb]);
   s += C.res(XQ, 62, { dir: "v", span: 48, label: "R2", value: "270 Ω" }) + C.wire([[XQ, 86], [XQ, 96]]);
   s += C.led(XQ, 120, { dir: "d", span: 48, label: "LED1", labelSide: "r" }) + C.wire([[XQ, 144], qc]);
-  s += qsvg + C.wire([qe, [XQ, BOT]]) + C.wire([[XD, 272], [XD, BOT]]) + C.rail(26, XQ + 20, BOT) + C.node(XD, BOT);
+  s += qsvg + C.wire([qe, [XQ, BOT]]) + C.wire([[XD, 272], [XD, BOT]]) + C.rail(26, XQ + 20, BOT) + C.node(XD, BOT) + C.node(XQ, TOP) + C.node(XQ, BOT);
   if (legs) s += fet
     ? q(qb[0] - 4, YS - 8, "gate", { anchor: "end" }) + q(XQ + 8, YS - 30, "drain") + q(XQ + 8, YS + 40, "source")
     : "";
@@ -159,6 +159,7 @@ function net({ series = [], par = [], ends = ["A", "B"], ask = "R_T = ?", ohm = 
 function relayDrv({ input = "switch", load = "lamp", diode = true, supply = "+6 V", loadV = "9 V", coilBox = false }) {
   const TOP = 30, BOT = 282, XQ = 236, YS = 206, YC = 110, XS = XQ + 44, CH = 20;
   const t = C.npn(XQ - 10, YS, { label: "Q1" });
+  t.svg = t.svg.replace('x="252"', 'x="257"');
   let s = C.rail(24, XQ + 12, TOP, { pos: true, label: supply }) + C.rail(24, XQ + 12, BOT) + C.node(XQ, TOP) + C.node(XQ, BOT);
   if (input === "switch") {
     const XI = 70;
@@ -166,7 +167,7 @@ function relayDrv({ input = "switch", load = "lamp", diode = true, supply = "+6 
       q(XI - 14, YS - 24, "S1", { anchor: "end" }) + C.wire([[XI, YS - 6], [XI, YS], [128, YS]]);
   } else {
     const XD = 70;
-    s += C.node(XD, TOP) + C.wire([[XD, TOP], [XD, 62]], "sbd-pos") + C.pot(XD, 92, { dir: "v", span: 60 }) + q(XD + 14, 96, "VR") +
+    s += C.node(XD, TOP) + C.wire([[XD, TOP], [XD, 62]], "sbd-pos") + vres(XD, 92, { span: 60, label: "VR" }) +
       C.wire([[XD, 122], [XD, YS]]) + C.node(XD, YS) + C.ldr(XD, YS + 30, { dir: "v", span: 60 }) + q(XD + 14, YS + 46, "LDR") +
       C.wire([[XD, YS + 60], [XD, BOT]]) + C.node(XD, BOT) + C.wire([[XD, YS], [128, YS]]);
   }
@@ -540,7 +541,7 @@ function tjSupply() {
 }
 function tjLogic() {
   const TOP = 26, BOT = 196, XI = 90;
-  const ic = C.icBlock(XI, 111, { w: 70, h: 100, name: "7400", top: [{ num: "14", at: .5 }], bottom: [{ num: "7", at: .5 }], right: [{ num: "3", at: .5 }] });
+  const ic = C.icBlock(XI, 111, { w: 70, h: 100, name: "74HC00", top: [{ num: "14", at: .5 }], bottom: [{ num: "7", at: .5 }], right: [{ num: "3", at: .5 }] });
   let s = C.rail(30, 300, TOP, { pos: true }) + C.rail(30, 300, BOT) + ic.svg +
     C.wire([[XI, TOP], ic.at["14"]], "sbd-pos") + C.node(XI, TOP) + C.wire([ic.at["7"], [XI, BOT]]) + C.node(XI, BOT);
   const [px, py] = ic.at["3"];

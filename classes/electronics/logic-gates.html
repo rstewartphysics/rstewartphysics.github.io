@@ -417,8 +417,8 @@ search_keywords: logic gate, AND, OR, NOT, NAND, NOR, XOR, truth table, combinat
         f: [
           "Right. On these chips pin 14 is Vcc, the positive supply, and pin 7 is Gnd.",
           "Gnd is pin 7, at the other end of the chip.",
-          "Gate outputs are on other pins. Pin 14 powers every gate on the chip.",
-          "Pin 14 is not joined to any gate input. It is the supply pin."
+          "Gate outputs are on other pins. On the 7402 they are pins 1, 4, 10 and 13.",
+          "Pin 14 is not joined to any gate input. Follow the lines on the pin-out."
         ] }
     ],
     crit: ["Name a logic gate from its symbol or its truth table.", "Complete a truth table for each of the six gates.", "Complete a truth table for gates joined together.", "Describe how a half adder adds two binary digits.", "Use the data sheet to find a logic IC and its pins."]
@@ -434,12 +434,12 @@ search_keywords: logic gate, AND, OR, NOT, NAND, NOR, XOR, truth table, combinat
     var BADGE = "thy-li";
 
     var GATES = [
-      { name: "AND",  rows: [[0,0,0],[0,1,0],[1,0,0],[1,1,1]] },
-      { name: "OR",   rows: [[0,0,0],[0,1,1],[1,0,1],[1,1,1]] },
-      { name: "NAND", rows: [[0,0,1],[0,1,1],[1,0,1],[1,1,0]] },
-      { name: "NOR",  rows: [[0,0,1],[0,1,0],[1,0,0],[1,1,0]] },
-      { name: "XOR",  rows: [[0,0,0],[0,1,1],[1,0,1],[1,1,0]] },
-      { name: "NOT",  single: true, rows: [[0,1],[1,0]] }
+      { name: "AND", why: "AND: ask if both inputs are 1.", rows: [[0,0,0],[0,1,0],[1,0,0],[1,1,1]] },
+      { name: "OR", why: "OR: ask if any input is 1.", rows: [[0,0,0],[0,1,1],[1,0,1],[1,1,1]] },
+      { name: "NAND", why: "NAND: work out AND, then flip it.", rows: [[0,0,1],[0,1,1],[1,0,1],[1,1,0]] },
+      { name: "NOR", why: "NOR: work out OR, then flip it.", rows: [[0,0,1],[0,1,0],[1,0,0],[1,1,0]] },
+      { name: "XOR", why: "XOR: ask if the inputs are different.", rows: [[0,0,0],[0,1,1],[1,0,1],[1,1,0]] },
+      { name: "NOT", why: "NOT: flip the input.", single: true, rows: [[0,1],[1,0]] }
     ];
     var TOTAL = GATES.reduce(function(n,g){ return n + g.rows.length; }, 0);
 
@@ -495,6 +495,7 @@ search_keywords: logic gate, AND, OR, NOT, NAND, NOR, XOR, truth table, combinat
         if(ok) score++;
       });
       var msg = "Score: " + score + " / " + TOTAL + (score === TOTAL ? ". All correct." : ". Fix the cells marked ✗ and check again.");
+      GATES.forEach(function(g, i){ if(wrap.children[i].querySelector(".no")) msg += " " + g.why; });
       if(window.Progress){
         var res = Progress.record(BADGE, score, TOTAL);
         if(res.justUnlocked){

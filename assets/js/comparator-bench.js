@@ -94,7 +94,7 @@
       var out = $("cbOut");
       out.textContent = hi ? "high, red" : "low, white";
       out.classList.toggle("is-hi", hi);
-      var tsText = ts === null ? "never" : (ts > 99 || ts < -50) ? "out of range" : "about " + Math.round(ts) + " °C";
+      var tsText = ts === null ? "never" : (ts > 99 || ts < -50) ? "out of range" : "about " + String(Math.round(ts)).replace("-", "−") + " °C";
       $("cbSw").textContent = tsText;
 
       g.line("vin", function (c) { return vIn(c, vr); }, { samples: 140 });
@@ -139,12 +139,12 @@
       var target = hunt.order[hunt.i], ts = switchTemp(sim.state.vr);
       var ok = ts !== null && Math.abs(ts - target) <= TOL;
       if (!hunt.tried) { hunt.tried = true; if (ok) { hunt.score++; } }
-      var at = ts === null ? "never" : "at about " + Math.round(ts) + " °C";
+      var at = ts === null ? "never" : "at about " + String(Math.round(ts)).replace("-", "−") + " °C";
       var msg;
       if (ok) {
         msg = '<p class="is-right"><strong>Right.</strong> LED1 comes on ' + at + ". <var>V</var><sub>in</sub> passes <var>V</var><sub>ref</sub> at the target.</p>";
       } else if (ts === null || ts > target) {
-        msg = '<p class="is-wrong">LED1 comes on ' + at + ", too warm. Turn VR1 <strong>up</strong>. A bigger VR1 makes <var>V</var><sub>in</sub> bigger, so it passes <var>V</var><sub>ref</sub> when it is colder.</p>";
+        msg = '<p class="is-wrong">' + (ts === null ? "LED1 never comes on" : "LED1 comes on " + at + ", too warm") + ". Turn VR1 <strong>up</strong>. A bigger VR1 makes <var>V</var><sub>in</sub> bigger, so it passes <var>V</var><sub>ref</sub> when it is colder.</p>";
       } else {
         msg = '<p class="is-wrong">LED1 comes on ' + at + ", too cold. Turn VR1 <strong>down</strong>. A smaller VR1 makes <var>V</var><sub>in</sub> smaller, so it needs more heat to pass <var>V</var><sub>ref</sub>.</p>";
       }
