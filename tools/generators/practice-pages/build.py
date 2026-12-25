@@ -731,12 +731,19 @@ def whole_lead(lead, held):
     return " ".join(out).strip()
 
 
+# sentences that place a question among the lessons and pages: the tool is not one of those pages
+PAGE_ONLY = re.compile(r"\bLessons? \d|\b(?:practice|lab|light-years|spectra|telescopes) (?:pages?|sheet)\b|\bin class\b|\bnot in S3\b|"
+                       r"\bleft out\b|\bnot shown here\b|\bother lessons?\b|\banother lesson\b|\bthis lesson\b|\byour (?:booklet|worksheets)\b|^Here it is in full|as here\.|"
+                       r"\b(?:is|are)(?: also)? on [A-Z](?!pril|ugust)[^.]*?(?: \d| practice|, data and graphs| from space| as 20\d\d Question [^.]*)\.?$")
+
+
 def tool_lead(lead):
     """A page's lead note as the tool shows it: "this page" means nothing there, and an open-ended question's
     hint that the answer is in "the ideas on this page" gives nothing."""
     lead = re.sub(r"\bThis page (?:uses|shows) (parts?)\b", lambda m: ("These are " if m.group(1) == "parts" else "This is ") + m.group(1), lead)
     lead = lead.replace("not on this page", "not shown here")
-    out = [t for t in SENTENCE.split(lead) if not re.search(r"\b[Tt]his page\b|^Do that part first", t)]
+    lead = re.sub(r",? from Booklet \d\w*", "", lead)
+    out = [t for t in SENTENCE.split(lead) if not re.search(r"\b[Tt]his page\b|^Do that part first", t) and not PAGE_ONLY.search(strip_tags(t))]
     return " ".join(out).strip()
 
 
@@ -918,6 +925,12 @@ def tool_data(key, cfg, specs):
         if sum(x["marks"] for x in e["parts"]) != i["marks"]:
             errs.append(f'tool-items/{key}.json: the parts of {i["id"]} do not add up to {i["marks"]} marks')
         items[i["id"]] = e
+    # a question that sits on one key area's page but is about another ("move"): listed under the other in the tool
+    for i, k in cfg.get("move", {}).items():
+        if i in items and k in kas:
+            items[i]["ka"], items[i]["unit"] = k, kas[k]["unit"]
+        else:
+            errs.append(f'tool/{key}.json: "move" names {i} or "{k}", which is not in the tool')
     # key areas in course order: "ka_order" where the config gives one, then unit by unit as first met
     given = cfg.get("ka_order", [])
     met = list(kas)
