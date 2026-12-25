@@ -66,17 +66,17 @@
       var fp = part && SBD.FOOTPRINTS[part.footprint];
       if (part && ((fp && fp.symmetric) || part.kind === "button" || part.kind === "motor")) (two[c] = two[c] || []).push(p);
     });
-    var at = {}; pins.forEach(function (p) { at[p] = m.pins[p].net; });
+    var at = {}, real = {}; pins.forEach(function (p) { at[p] = m.pins[p].net; real[p] = p; });      // real = the leg on the board that is read as this one
     function faults() {
       var apart = [], joined = [];
       for (var i = 0; i < pins.length; i++) for (var j = i + 1; j < pins.length; j++) {
         var w = want[pins[i]] === want[pins[j]], g = at[pins[i]] === at[pins[j]];
-        if (w && !g) apart.push([pins[i], pins[j]]);
-        if (!w && g) joined.push([pins[i], pins[j]]);
+        if (w && !g) apart.push([real[pins[i]], real[pins[j]]]);
+        if (!w && g) joined.push([real[pins[i]], real[pins[j]]]);
       }
       return { apart: apart, joined: joined, n: apart.length + joined.length };
     }
-    function flip(c) { var t = two[c], x = at[t[0]]; at[t[0]] = at[t[1]]; at[t[1]] = x; }
+    function flip(c) { var t = two[c], x = at[t[0]]; at[t[0]] = at[t[1]]; at[t[1]] = x; x = real[t[0]]; real[t[0]] = real[t[1]]; real[t[1]] = x; }
     var best = faults(), ids = Object.keys(two).filter(function (c) { return two[c].length === 2; }), better = best.n > 0;
     while (better) {
       better = false;

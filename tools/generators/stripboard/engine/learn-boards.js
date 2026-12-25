@@ -10,6 +10,7 @@
           screw terminal on the board (teacher, 25 Dec 2026)
    links  "hole-hole colour"
    add    what this page adds to the circuit in questions.js, which the older pages still use as it is
+   ask    what the Task panel says under the diagram      why  what it says once the board is right
    names  a question's component id or pin -> the id or pin here, where they differ. */
 (function (root) {
   "use strict";
@@ -27,11 +28,19 @@
   root.LEARN_BOARDS = {
     "led-resistor": {
       size: [8, 16], psu: ["B2", "F2"],
-      parts: ["R1 res-4 B6 90 270 \u03a9", "LED1 led-2 E10 90 red 5 mm"], pads: [], links: [], cuts: [], tps: []
+      parts: ["R1 res-4 B6 90 270 \u03a9", "LED1 led-2 E10 90 red 5 mm"], pads: [], links: [], cuts: [], tps: [],
+      ask: ["Plan this circuit on the board.", "Each connection in the diagram gets its own track."],
+      why: ["The circuit has three connections, so the board uses three tracks.",
+            "The two legs of each component go in different tracks. If both legs are on one track, the current goes past the component."]
     },
     "ldr-divider": {
       size: [9, 18], psu: ["B2", "G2"],
       parts: ["LDR1 ldr-3 B6 90 GL5528", "R1 res-4 D10 90 10 k\u03a9"], pads: ["OUT D15"], links: [], cuts: [], tps: [],
+      ask: ["LDR1 and R1 make a potential divider. A wire from OUT goes to the process board.",
+            "The legs of LDR1 bend, so they can be 2, 3 or 4 holes apart."],
+      why: ["The circuit has three connections, so the board uses three tracks.",
+            "The middle track joins three things: LDR1, R1 and OUT.",
+            "No track is cut. A track is only cut when two different connections have to share it."],
       names: { LDR: "LDR1" }
     },
     "and-gate-led": {

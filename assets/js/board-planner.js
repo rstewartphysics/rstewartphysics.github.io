@@ -3,6 +3,10 @@
    from assets/js/stripboard.js + stripboard-project.js.  This file only shows what they return. */
 (function () {
   "use strict";
+  /* Learn Stripboard (learn-stripboard.js) sets window.PL_LESSON before this file loads.  The board, the tools and the
+     keys are then the planner's own; the lesson brings the Components list, the tabs and the right panel, and keeps
+     the pupil's work.  With no lesson, every test of LESSON below is false and this is the planner. */
+  var LESSON = window.PL_LESSON || null;
   var SBD = window.SBD, $ = function (id) { return document.getElementById(id); };
   var esc = function (t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); };
   var ic = function (n) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
@@ -95,9 +99,9 @@
   }
   function palette() {
     var pal = $("palpanel");
-    pal.innerHTML = '<div class="search"><input type="search" id="pl-search" placeholder="Search components" aria-label="Search components" autocomplete="off"></div><div id="pl-palbody"></div>';
-    $("pl-palbody").innerHTML = paletteBody("");
-    $("pl-search").addEventListener("input", function (e) { $("pl-palbody").innerHTML = paletteBody(e.target.value); });
+    if (!LESSON) pal.innerHTML = '<div class="search"><input type="search" id="pl-search" placeholder="Search components" aria-label="Search components" autocomplete="off"></div><div id="pl-palbody"></div>';
+    if (!LESSON) $("pl-palbody").innerHTML = paletteBody("");
+    if (!LESSON) $("pl-search").addEventListener("input", function (e) { $("pl-palbody").innerHTML = paletteBody(e.target.value); });
     pal.addEventListener("click", function (e) {
       var pb = e.target.closest("[data-part]");
       if (pb) { if (dragged) return; startPlace(pb.dataset.part); return; }
@@ -127,11 +131,16 @@
   }
 
   function markPalette() {
+    if (LESSON && state.proj) put($("palpanel"), LESSON.palette());
     [].forEach.call($("palpanel").querySelectorAll("[data-part]"), function (b) { b.setAttribute("aria-pressed", pressed(b.dataset.part)); });
     [].forEach.call(document.querySelectorAll(".lcb"), function (b) { b.setAttribute("aria-pressed", !!(state.tool && state.tool.t === b.dataset.t)); });
   }
 
-  state.ptab = "details"; state.ltab = "parts"; state.side = "top"; state.checked = null; state.renaming = false; state.tcache = {};
+  /* written only when it changes, so the button in use keeps the keyboard */
+  function put(el, html) { if (el.lessonHtml !== html) { el.innerHTML = html; el.lessonHtml = html; } }
+  function toDetails() { if (!LESSON) state.ptab = "details"; }      // a lesson has no Details tab: what is picked is said above the board
+
+  state.ptab = LESSON ? "task" : "details"; state.ltab = "parts"; state.side = "top"; state.checked = null; state.renaming = false; state.tcache = {};
 
   /* ------------------------------------------------------------ project */
   function emptyProject() {
@@ -144,7 +153,7 @@
   function setProject(proj, keep) {
     linkNumbers(proj); state.proj = proj; state.model = SBD.project.build(proj);
     state.board = Math.min(state.board, state.model.boards.length) || 1;
-    if (!keep) { state.view = "board"; state.tool = null; state.sel = null; state.undo = []; state.redo = []; state.msg = ""; state.side = "top"; state.checked = null; state.ptab = "details"; }
+    if (!keep) { state.view = "board"; state.tool = null; state.sel = null; state.undo = []; state.redo = []; state.msg = ""; state.side = "top"; state.checked = null; toDetails(); }
     render(keep);
   }
   function B() { return state.model.boards[state.board - 1]; }
@@ -155,6 +164,7 @@
      change is kept only if the engine finds nothing it cannot build (two things in one hole, a
      part off the edge).  post() may then set colours from the nets the engine found. */
   function tryEdit(fn, post) {
+    if (LESSON && LESSON.locked) return { ok: false, msg: LESSON.locked };
     var p = clone(state.proj), m, r = fn(p);
     if (r === false || typeof r === "string") return { ok: false, msg: r || "" };
     strips(p); linkNumbers(p);
@@ -170,7 +180,7 @@
   function commit(r) {
     state.undo.push({ proj: JSON.stringify(state.proj), board: state.board });
     if (state.undo.length > UNDO_MAX) state.undo.shift();
-    state.redo = []; state.proj = r.proj; state.model = r.model; state.msg = "";
+    state.redo = []; state.proj = r.proj; state.model = r.model; state.msg = ""; state.marks = null;
   }
   function apply(fn, post) {
     var r = tryEdit(fn, post);
@@ -182,7 +192,7 @@
     var s = from.pop();
     to.push({ proj: JSON.stringify(state.proj), board: state.board });
     var sel = state.sel, was = state.board;
-    state.proj = JSON.parse(s.proj); state.model = SBD.project.build(state.proj);
+    state.marks = null; state.proj = JSON.parse(s.proj); state.model = SBD.project.build(state.proj);
     state.board = Math.min(s.board, state.proj.boards.length); state.view = "board"; state.tool = null; state.sel = null; state.msg = "";
     var f = sel && (sel.t === "part" || sel.t === "off") && findPart(state.proj, sel.id);      // what was picked stays picked if it is still there
     if (f && f.bi === state.board - 1 && was === state.board) state.sel = { t: f.off ? "off" : "part", id: sel.id };
@@ -288,6 +298,7 @@
   function defFor(x) {          // the Components row and type a part was made from
     var best = null, chip = /^dip-/.test(x.footprint || "") ? SBD.project.chipOf(x.value) : null;
     Object.keys(PARTS).forEach(function (name) {
+      if (PARTS[name].id && PARTS[name].id !== x.id) return;      // a lesson has one row for each part of its circuit
       PARTS[name].types.forEach(function (t, ti) {
         var score = 0;
         if (x.footprint) {
@@ -314,7 +325,7 @@
 
   /* ------------------------------------------------------------ tools */
   function setTool(t) { if (t && narrow() && (shown.pal || shown.info)) { shown = { pal: false, info: false }; paintFolds(); }      // a tool works on the board: clear the panels off it
-    if (t) { state.ptab = "details"; if (state.side === "copper") { state.side = "top"; state.tool = t; state.sel = null; stage(true); } }
+    if (t) { toDetails(); if (state.side === "copper") { state.side = "top"; state.tool = t; state.sel = null; stage(true); } }
     state.tool = t; state.sel = null; state.ghost = null; state.msg = ""; markPalette(); tabs(); hint(); overlay(); panel(); }
   function stopTool() { if (state.tool) setTool(null); }
   function startPlace(name) {
@@ -329,6 +340,7 @@
     state.tool = tool; state.sel = null; state.ghost = null; state.msg = "";
     retype(ti);
     if (state.tool === tool) setTool(tool);
+    if (LESSON) return;
     var r = RECENT.indexOf(name); if (r >= 0) RECENT.splice(r, 1); RECENT.unshift(name); RECENT.length = Math.min(RECENT.length, 6); used = true;
     if (!$("pl-search").value) { $("pl-palbody").innerHTML = paletteBody(""); }
   }
@@ -365,20 +377,20 @@
     at = atFor(type.fp, rot, h);
     if (!at) { say("It does not fit there. It would hang off the edge of the board."); return; }
     var ok = apply(function (p) {
-      id = nextId(p, def.pre);
+      id = def.id || nextId(p, def.pre);
       var x = { id: id, footprint: type.fp, at: ref(at), rot: rot, value: type.value };
       if (type.type) x.type = type.type;
       if (type.socket) x.socket = true;
       if (type.colour) x.colour = type.colour;
       if (def.pad === "pos") x.value = state.model.supply.label;
-      if (def.pad === "wire") x.value = "Wire";
+      if (def.pad === "wire") x.value = LESSON ? "" : "Wire";
       pb(p).parts.push(x);
     }, function (p, m) {
       var f = findPart(p, id);
       if (def.pad !== "wire") return false;
       var c = autoColour(m, id + ".1", f.x.colour);
       if (c === f.x.colour) return false;
-      f.x.colour = c; f.x.value = c === "red" ? m.supply.label : "0 V"; return true;
+      f.x.colour = c; if (LESSON) return true; f.x.value = c === "red" ? m.supply.label : "0 V"; return true;
     });
     if (ok) { state.tool = null; state.sel = { t: "part", id: id }; markPalette(); render(true); }
   }
@@ -394,7 +406,7 @@
   function finishOff() {
     var t = state.tool, def = PARTS[t.name], type = def.types[t.ti], id;
     var ok = apply(function (p) {
-      id = nextId(p, def.pre);
+      id = def.id || nextId(p, def.pre);
       var o = { id: id, kind: type.off, value: type.value, leads: t.leads.map(function (l) { var x = { pin: l.pin, colour: l.colour }; if (l.at) x.at = l.at; return x; }) };
       if (type.off === "fuse-inline" && t.fuseFrom) {
         var s = findPart(p, t.fuseFrom.id), plus = s.x.leads.filter(function (l) { return l.pin === "+"; })[0];
@@ -640,6 +652,7 @@
 
   /* ------------------------------------------------------------ top bar */
   function tabs() {
+    if (LESSON) { put($("tabs"), LESSON.tabs()); put($("pname"), LESSON.status()); return; }
     var m = state.model, picking = state.tool && state.tool.t === "wire" && state.tool.step === 2;
     var tn = state.view === "board" && state.sel && state.sel.t === "track" ? m.netAt(state.board, state.sel.ref) : null;
     var h = m.boards.map(function (b, i) {
@@ -693,7 +706,7 @@
      Fit shows the whole drawing, however small. */
   function openZoom() { setZoom(Math.max(ZOPEN_MIN, Math.min(ZOPEN_MAX, fitZoom()))); }
   function drawBoard(keep) {
-    var b = SBD.projectRender.board(state.model, state.board, { scale: 1, shortPads: true }), host = $("pl-board");
+    var b = SBD.projectRender.board(state.model, state.board, { scale: 1, shortPads: true, smallSupply: !!LESSON }), host = $("pl-board");
     host.innerHTML = b.svg; state.w = b.w; state.h = b.h;
     host.firstElementChild.insertAdjacentHTML("beforeend", '<g id="pl-ov" pointer-events="none"></g>');
     host.setAttribute("aria-label", "Board " + state.board + ": " + B().name + ", " + B().rows + " tracks by " + B().cols + " holes, component side");
@@ -784,7 +797,7 @@
     $("zoom").querySelector("[data-z=fit]").title = all ? "Show every board" : "Show the whole board";
     $("under").innerHTML = "";
     if (all) { drawAll(keep); if (!keep) $("pl-sheet").scrollTo(0, 0); }
-    else { if (state.side === "copper") drawCopper(keep); else drawBoard(keep); $("bsz").textContent = "Board: " + B().rows + " x " + B().cols; }
+    else { if (state.side === "copper") drawCopper(keep); else drawBoard(keep); if (!LESSON) $("bsz").textContent = "Board: " + B().rows + " x " + B().cols; }
     var fb = $("flipbtn"), cop = state.side === "copper" && !all;
     fb.querySelector("span").textContent = cop ? "Component side" : "Copper side"; fb.setAttribute("aria-pressed", cop); fb.disabled = all;
     fb.title = cop ? "Flip back to the component side" : "Flip to the copper side"; fb.setAttribute("aria-label", fb.title);
@@ -796,10 +809,19 @@
     var s = state.sel, l = s.t === "link" && pb().links[s.i];
     return l ? "Link " + l.n + ", " + l.a + " to " + l.b + "." : s.t === "cut" ? "Track cut at " + s.ref + "." : s.id ? s.id + " picked." : "";
   }
+  /* a lesson says here what the planner says in Details */
+  function pickedWords() {
+    var s = state.sel, n = s.t === "track" ? state.model.netAt(state.board, s.ref) : null, here;
+    if (s.t !== "track") return selWords();
+    if (B().top.cuts.has(hid(parse(s.ref)))) return "The track is cut at " + s.ref + ".";
+    here = n && n.pins.length ? legList(n) : "";
+    return "Track " + s.ref.replace(/\d+$/, "") + (here ? " joins " + esc(here) + "." : ": nothing is joined to it yet.");
+  }
   /* the line above the board: what to do next, or why something did not work */
   function hint() {
     var t = state.tool, s, stop = false, extra = "";
-    if (state.view === "all") s = "All boards, in signal order. Drag to move along. Pick a board to open it.";
+    if (LESSON && !t && state.side === "top") s = LESSON.locked ? LESSON.locked : state.sel ? pickedWords() : isEmpty() ? "Pick a component. Then pick a hole on the board." : "Pick a component on the board to change it.";
+    else if (state.view === "all") s = "All boards, in signal order. Drag to move along. Pick a board to open it.";
     else if (state.side === "copper") s = "Copper side, seen from below. The faint shapes are the components. Nothing can be moved on this side.";
     else if (!t && state.sel && state.sel.t === "track") { s = shown.info ? "Track picked. The Details on the right show what it joins." : "Track picked.";
       if (!shown.info) extra = '<button type="button" class="btn" data-openinfo>Show what it joins</button>'; }
@@ -813,9 +835,9 @@
         if (def.types.length > 4) extra = '<label class="pick"><span>Type</span><select id="pl-type">' + def.types.map(function (x, i) {
           return '<option value="' + i + '"' + (i === t.ti ? " selected" : "") + ">" + esc(x.name) + "</option>"; }).join("") + "</select></label>";
         else if (def.types.length > 1) extra = seg("pl-type", "", def.types.map(function (x, i) { return [i, x.name]; }), t.ti, null, "", "Type");
-        if (type.off && !t.leads[t.i]) s = "Adding " + esc(article(t.name)) + ".";
+        if (type.off && !t.leads[t.i]) s = "Adding " + esc(def.say || article(t.name)) + ".";
         else if (type.off) s = "<b>" + esc(t.name) + "</b> goes off the board. Pick a hole for its " + esc(t.leads[t.i].words) + ".";
-        else s = "Placing " + esc(article(t.name)) + ". Pick a hole on the board." + (type.tip ? " " + esc(type.tip) : "") + (type.fp === "term-1" || touch() || !turnsOf(type.fp) ? "" : " Key R turns it.");
+        else s = "Placing " + esc(def.say || article(t.name)) + ". Pick a hole on the board." + (type.tip ? " " + esc(type.tip) : "") + (type.fp === "term-1" || touch() || !turnsOf(type.fp) ? "" : " Key R turns it.");
       }
       else if (t.t === "move") s = "Moving " + esc(t.id) + ". Pick the new hole for its first leg.";
       else if (t.t === "tpmove") s = "Moving " + esc(t.id) + ". Pick an empty hole.";
@@ -859,6 +881,8 @@
       else if (state.sel.t === "track") trackRuns(state.sel.ref).forEach(function (u) {
         s += '<rect x="' + (X(u[1]) - P * 0.46) + '" y="' + (Y(u[0]) - P * 0.4) + '" width="' + (X(u[2]) - X(u[1]) + P * 0.92) + '" height="' + P * 0.8 + '" rx="' + P * 0.4 + '" fill="#0a8f9a" fill-opacity="0.22" stroke="#0a8f9a" stroke-width="2.4"/>'; });
     }
+    (state.marks || []).forEach(function (h) { h = parse(h);      // white under blue, so it shows on a red LED too
+      s += '<circle cx="' + X(h.c) + '" cy="' + Y(h.r) + '" r="' + P * 0.55 + '" fill="none" stroke="#fff" stroke-width="6"/>' + ring(h, SEL, P * 0.55); });
     if (t && t.t === "link" && t.a) s += ring(parse(t.a), SEL);
     if (t && t.t === "wire" && t.from && t.from.board === state.board) s += ring(parse(t.from.ref), SEL);
     if (t && t.leads) t.leads.forEach(function (l) { if (l.at) s += ring(parse(l.at), SEL); });
@@ -958,7 +982,7 @@
     }
     if (!h && !hit) { if (state.sel) { state.sel = null; render(true); } return; }
     state.sel = !hit ? { t: "track", ref: ref(h) } : hit.t === "part" ? { t: "part", id: hit.id } : hit.t === "off" ? { t: "off", id: hit.id, pin: hit.pin } : hit;
-    state.msg = ""; state.ptab = "details"; state.renaming = false; tabs(); hint(); overlay(); panel();
+    state.marks = null; state.msg = ""; toDetails(); state.renaming = false; tabs(); hint(); overlay(); panel();
   }
 
 
@@ -1253,6 +1277,12 @@
     return h + "</section>";
   }
   function panel() {
+    if (LESSON) {
+      put($("ptabs"), [["task", "Task"], ["checks", "Checks"]].map(function (t) {
+        return '<button type="button" role="tab" id="pl-pt-' + t[0] + '" aria-controls="info" data-ptab="' + t[0] + '" aria-selected="' + (state.ptab === t[0]) + '" tabindex="' + (state.ptab === t[0] ? 0 : -1) + '">' + t[1] + "</button>"; }).join(""));
+      put($("info"), LESSON.panel(state.ptab));
+      return;
+    }
     var n = state.checked ? problems().bad.length : 0;
     $("ptabs").innerHTML = [["details", "Details"], ["checks", "Checks"], ["lists", "Lists"]].map(function (t) {
       return '<button type="button" role="tab" id="pl-pt-' + t[0] + '" aria-controls="info" data-ptab="' + t[0] + '" aria-selected="' + (state.ptab === t[0]) + '" tabindex="' + (state.ptab === t[0] ? 0 : -1) + '">' + t[1] + (t[0] === "checks" && n ? ' <span class="cnt">' + n + "</span>" : "") + "</button>"; }).join("");
@@ -1338,12 +1368,12 @@
      narrow screen both start folded and open over the board, one at a time.  The choice made on a
      wide screen is remembered in this browser. */
   var dragged = false;
-  var UIKEY = "el-sbd-ui-v1", HOWKEY = "el-sbd-how-v1", ui = { pal: true, info: true }, shown = { pal: true, info: true }, wasNarrow = null, beforeAll = null;
+  var UIKEY = LESSON ? "el-sbd-learn-ui-v1" : "el-sbd-ui-v1", HOWKEY = "el-sbd-how-v1", ui = { pal: true, info: true }, shown = { pal: true, info: true }, wasNarrow = null, beforeAll = null;
   function narrow() { return window.innerWidth < 1100; }
   function keepUi(k, v) { ui[k] = v; try { localStorage.setItem(UIKEY, JSON.stringify({ pal: ui.pal, info: ui.info, link: ui.link })); } catch (e) { /* private mode: the choice lasts for this visit */ } }
   function paintFolds() {
     ["pal", "info"].forEach(function (k) {
-      var b = document.querySelector('.fold[data-fold="' + k + '"]'), nm = k === "pal" ? "Components" : "Details, Checks and Lists";
+      var b = document.querySelector('.fold[data-fold="' + k + '"]'), nm = k === "pal" ? "Components" : LESSON ? "Task and Checks" : "Details, Checks and Lists";
       document.body.setAttribute("data-" + k, shown[k] ? "on" : "off");
       b.setAttribute("aria-expanded", shown[k]); b.title = (shown[k] ? "Fold " + nm + " away" : "Show " + nm) + " (key " + (k === "pal" ? "[" : "]") + ")"; b.setAttribute("aria-label", b.title);
     });
@@ -1358,9 +1388,9 @@
   function startFolds() {
     try { ui.how = localStorage.getItem(HOWKEY) === "1"; } catch (e) { /* private mode: How to use opens on each visit */ }
     try { var u = JSON.parse(localStorage.getItem(UIKEY) || "null"); if (u) { ui.pal = u.pal !== false; ui.info = u.info !== false; if (COLOURS.indexOf(u.link) >= 0) ui.link = state.linkColour = u.link; }
-      else if (touch() && window.innerWidth < 1300) ui.info = false;       // a tablet starts with one panel folded, so the holes are big enough for a finger
+      else if (!LESSON && touch() && window.innerWidth < 1300) ui.info = false;       // a tablet starts with one panel folded, so the holes are big enough for a finger
     } catch (e) { /* keep both open */ }
-    wasNarrow = narrow(); shown = wasNarrow ? { pal: false, info: false } : { pal: ui.pal, info: ui.info }; paintFolds();
+    wasNarrow = narrow(); shown = wasNarrow ? { pal: false, info: !!LESSON } : { pal: ui.pal, info: ui.info }; paintFolds();
     [].forEach.call(document.querySelectorAll(".fold"), function (b) { b.addEventListener("click", function () { setFold(b.dataset.fold, !shown[b.dataset.fold]); }); });
   }
 
@@ -1491,6 +1521,7 @@
   /* after every change (render calls it).  A board with nothing on it and no title is not worth a place in the list. */
   function autosave() {
     if (!state.proj) return;
+    if (LESSON) { LESSON.changed(state.proj); return; }
     if (state.look) { saved = true; full = false; return; }
     var e = entry(state.pid), j = JSON.stringify(state.proj);
     if (j === lastJson && saved) { if (e && store.open !== e.id) { store.open = e.id; writeStore(); } return; }
@@ -1896,7 +1927,7 @@
       '<div class="row"><button type="button" class="linkbtn" data-p="rules-how">How to use the planner</button>' + (last ? '<button type="button" class="btn" id="rules-new" data-p="rules-new" disabled>New pupil</button>' : "") + '<button type="button" class="btn primary" id="rules-go" data-p="rules-go" disabled>Start planning</button></div>', "#agree");
   }
   function agreed() { var a = $("agree"); if (!a) return; $("rules-go").disabled = !a.checked; if ($("rules-new")) $("rules-new").disabled = !a.checked; }
-  function boot() { start(); rulesBox(); }
+  function boot() { start(); if (!LESSON) rulesBox(); }
   /* The example takes the place of a board with nothing on it and no title.  Otherwise it is a new project, so
      nothing the pupil has made or named is replaced.  over: the empty project just made for it. */
   function loadExample(title, over) {
@@ -1911,7 +1942,7 @@
       .catch(function (e) { say("The example could not be opened. Check your internet connection, then try again."); if (window.console) console.error(e); });
   }
 
-  function render(keep) { autosave(); state.tcache = {}; tabs(); stage(keep); overlay(); panel(); }
+  function render(keep) { autosave(); state.tcache = {}; if (LESSON) markPalette(); tabs(); stage(keep); overlay(); panel(); }
 
   /* ------------------------------------------------------------ wiring up */
   function typing(e) { var t = e.target; return t && (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) || t.isContentEditable); }
@@ -1922,7 +1953,7 @@
     $("tabs").addEventListener("keydown", function (e) {           // arrow keys move along the tabs
       if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
       var ts = [].slice.call($("tabs").querySelectorAll("[role=tab]")), i = ts.indexOf(document.activeElement); if (i < 0) return;
-      var n = ts[(i + (e.key === "ArrowRight" ? 1 : ts.length - 1)) % ts.length]; e.preventDefault(); e.stopPropagation(); openBoard(n.dataset.board); $(n.id).focus();
+      var n = ts[(i + (e.key === "ArrowRight" ? 1 : ts.length - 1)) % ts.length]; e.preventDefault(); e.stopPropagation(); if (LESSON) n.click(); else openBoard(n.dataset.board); $(n.id).focus();
     });
     var alongTabs = function (box, sel) {                          // the same for the panel's tabs, and the tabs in Lists
       box.addEventListener("keydown", function (e) {
@@ -1943,12 +1974,13 @@
       if (b.dataset.t === "wire" && state.proj.boards.length < 2) { setTool(null); say("A wire goes to another board. Add a board first."); return; }
       setTool(b.dataset.t === "wire" ? { t: "wire", step: 1 } : { t: b.dataset.t });
     });
-    $("boardbtn").addEventListener("click", boardSettings);
+    if (!LESSON) $("boardbtn").addEventListener("click", boardSettings);
     $("pop").addEventListener("click", popClick);
     $("pop").addEventListener("keydown", function (e) {
       if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
       var go = $("pop").querySelector(".btn.primary"); if (go) { e.preventDefault(); go.click(); }
     });
+    if (!LESSON) {                                                  // projects, files and prints are the planner's
     $("projbtn").disabled = false; $("savebtn").disabled = false;
     $("projbtn").addEventListener("click", function () { opener = $("projbtn"); mp.rename = null; myProjects(); });
     $("savebtn").addEventListener("click", savePop);
@@ -1971,6 +2003,7 @@
     var hasFile = function (e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], "Files") >= 0; };
     document.addEventListener("dragover", function (e) { if (hasFile(e)) e.preventDefault(); });
     document.addEventListener("drop", function (e) { if (hasFile(e)) { e.preventDefault(); openFile(e.dataTransfer.files[0], store.projects.length >= MAX_PROJ); } });
+    }
     $("veil").addEventListener("pointerdown", function (e) { if (e.target === $("veil")) closePop(); });
     $("undobtn").addEventListener("click", function () { step(state.undo, state.redo); });
     $("redobtn").addEventListener("click", function () { step(state.redo, state.undo); });
@@ -1999,6 +2032,7 @@
     $("info").addEventListener("change", function (e) { if (e.target.dataset.f) fieldChange(e.target); });
     $("info").addEventListener("click", function (e) {
       var a = e.target.closest("[data-a]"), s = e.target.closest("[data-sel]"), pr = e.target.closest("[data-prob]"), gl = e.target.closest("[data-golink]"), lt = e.target.closest("[data-ltab]"), go = e.target.closest("[data-goto]");
+      if (LESSON) { LESSON.click(e.target); return; }
       if (pr) showProblem(+pr.dataset.prob);
       else if (gl) { var gp = gl.dataset.golink.split(","); openBoard(+gp[0] + 1); state.sel = { t: "link", i: +gp[1] }; hint(); overlay(); intoView(); toBoard(); }
       else if (lt) { state.ltab = lt.dataset.ltab; panel(); var nb = $("info").querySelector('[data-ltab="' + state.ltab + '"]'); if (nb) nb.focus(); }
@@ -2007,7 +2041,7 @@
     });
     $("info").addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "pl-netname") { e.preventDefault(); e.stopPropagation(); saveName(); } });
     $("ptabs").addEventListener("click", function (e) { var b = e.target.closest("[data-ptab]"); if (!b) return; state.ptab = b.dataset.ptab; panel(); $("ptabs").querySelector('[data-ptab="' + state.ptab + '"]').focus(); });
-    $("checkbtn").addEventListener("click", runCheck);
+    $("checkbtn").addEventListener("click", LESSON ? LESSON.check : runCheck);
     $("flipbtn").addEventListener("click", flip);
     $("actbar").addEventListener("click", function (e) { var a = e.target.closest("[data-a]"); if (a) action(a.dataset.a); });
 
@@ -2112,8 +2146,8 @@
       if (mod && (k === "y" || k === "Y")) { e.preventDefault(); step(state.redo, state.undo); return; }
       if (mod || e.altKey) return;
       var low = k.toLowerCase(), arrows = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[k];
-      if (low === "l" || low === "c" || low === "w") { document.querySelector('.lcb[data-t="' + { l: "link", c: "cut", w: "wire" }[low] + '"]').click(); return; }
-      if (k === "/") { e.preventDefault(); if (!shown.pal) setFold("pal", true, true); $("pl-search").focus(); return; }
+      if (low === "l" || low === "c" || (low === "w" && !LESSON)) { document.querySelector('.lcb[data-t="' + { l: "link", c: "cut", w: "wire" }[low] + '"]').click(); return; }
+      if (k === "/" && !LESSON) { e.preventDefault(); if (!shown.pal) setFold("pal", true, true); $("pl-search").focus(); return; }
       if (low === "r") {
         if (state.tool && state.tool.t === "place") {
           var fpn = PARTS[state.tool.name].types[state.tool.ti].fp, tn = fpn ? turnsOf(fpn) : 0; if (!tn) return;
@@ -2145,13 +2179,15 @@
       $("pl-say").textContent = ref(h) + ", " + what + (n && n.name && what !== "track cut" ? ", on " + netWords(n) : "") + (state.ghost && state.tool ? (state.ghost.ok ? ". It fits here" : ". It does not fit here") : "") + ".";
     };
     var t; window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(function () {
-      if (narrow() !== wasNarrow) { wasNarrow = narrow(); shown = wasNarrow ? { pal: false, info: false } : { pal: ui.pal, info: ui.info }; paintFolds(); }
+      if (narrow() !== wasNarrow) { wasNarrow = narrow(); shown = wasNarrow ? { pal: false, info: !!LESSON } : { pal: ui.pal, info: ui.info }; paintFolds(); }
       refit(); }, 120); });
   }
 
   function start() {
     var st = document.createElement("style"); st.textContent = SBD.render.STYLE; document.head.appendChild(st);
-    palette(); startFolds(); wire(); readStore();
+    palette(); startFolds(); wire();
+    if (LESSON) { LESSON.start(window.PL); document.body.setAttribute("data-ready", "1"); return; }
+    readStore();
     var mine = null; try { mine = sessionStorage.getItem(TAB); } catch (e) { /* use the last one opened */ }
     var last = (mine && entry(mine)) || entry(store.open);
     if (last) { try { openEntry(last.id); } catch (e) { state.pid = null; state.from = null; setProject(emptyProject()); } } else setProject(emptyProject());
@@ -2159,7 +2195,7 @@
     document.body.setAttribute("data-ready", "1");
   }
   /* PL: for the tests, and for trying things in the console. */
-  window.PL = { state: state, drawn: drawn, sym: sym, setProject: setProject, openBoard: openBoard, setZoom: setZoom, example: loadExample,
+  window.PL = { render: render, panel: panel, hint: hint, overlay: overlay, say: say, apply: apply, pinWords: pinWords, intoView: intoView, seeInfo: function () { if (!shown.info) setFold("info", true, true); }, state: state, drawn: drawn, sym: sym, setProject: setProject, openBoard: openBoard, setZoom: setZoom, example: loadExample,
     xy: function (r) { var h = parse(r), svg = $("pl-board").firstElementChild, p = new DOMPoint((h.c - 1) * P, h.r * P).matrixTransform(svg.getScreenCTM()); return { x: p.x, y: p.y }; },
     pick: function (r) { boardClick(parse(r), null); }, store: function () { return store; }, openFileText: openFileText, buildPrint: buildPrint, printOpt: printOpt, copperDraw: copperDraw, fold: setFold, shown: function () { return shown; }, pageRoom: function (w, h) { PAGE_W = w; PAGE_H = h; }, pictureText: pictureText, pictureName: pictureName, fileText: fileText, fileName: fileName, fromOld: fromOld, problems: problems, legList: legList, place: startPlace, defFor: defFor, hits: hits, check: runCheck, flip: flip, tool: setTool, type: function (i) { retype(i); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();

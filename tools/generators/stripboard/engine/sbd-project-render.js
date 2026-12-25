@@ -724,6 +724,16 @@
 
   function offBench(c, o, model) {
     var g = new Pen(c), w = 200, h = 104, volts = model.supply.volts, terms = {};
+    if (c.smallSupply) {                   // Learn Stripboard: half the height, so the board can be bigger
+      h = 46; g.rect(0, 0, w, h, "#e9ecee", 6); g.rect(8, 8, 74, 30, INK, 3, 1);
+      g.txt(45, 29, (volts === null || isNaN(volts) ? "" : Number(volts).toFixed(1) + " V"), 15, "middle", 800, "#7fe0a0");
+      [["+", 122, "red", "+"], ["-", 176, "black", "\u2212"]].forEach(function (k) {
+        g.circle(k[1], 23, 11, wireCol(k[2]), 1.4); g.circle(k[1], 23, 4, "#111111", 1);
+        g.txt(k[1] - 21, 28, k[3], 15, "middle", 800, INK);
+        terms[k[0]] = { x: k[1], y: 23, dir: "up" };
+      });
+      return { svg: g.s, w: w, h: h, terms: terms };
+    }
     g.rect(0, 0, w, h, "#e9ecee", 6);
     g.rect(12, 12, 86, 36, INK, 3, 1);
     g.txt(55, 37, (volts === null || isNaN(volts) ? "" : Number(volts).toFixed(1) + " V"), 17, "middle", 800, "#7fe0a0");
@@ -1362,6 +1372,7 @@
     var B = model.boards[index - 1], pb = model.proj.boards[index - 1];
     if (!B) throw new Error("no board " + index);
     var c = new Canvas(), rows = B.rows, cols = B.cols, key = function (h) { return h.r * 1000 + h.c; };
+    c.smallSupply = !!opts.smallSupply;
     c.grid(cols, rows);
 
     B.attempt.cuts.forEach(function (ref) {
