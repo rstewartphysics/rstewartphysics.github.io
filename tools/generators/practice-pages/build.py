@@ -126,8 +126,8 @@ def chip(item):
         if not rated:
             return ""
         chips = "".join(
-            ("" if p["label"] == "(whole)" else f'<span class="band-part">{p["label"]}</span>') + f'<span class="band band-{band(p["facility"]).lower()}">'
-            f'{band(p["facility"])}</span>' for p in rated)
+            '<span class="band-pair">' + ("" if p["label"] == "(whole)" else f'<span class="band-part">{p["label"]}</span>') + f'<span class="band band-{band(p["facility"]).lower()}">'
+            f'{band(p["facility"])}</span></span>' for p in rated)
         pcts = ", ".join(f'{round(p["facility"] * 100)}%' for p in rated)     # in the order of the chips
         return chips + f'<span class="band-note">{pcts} of marks scored in Scotland</span>'
     b = band(item.get("facility"))
