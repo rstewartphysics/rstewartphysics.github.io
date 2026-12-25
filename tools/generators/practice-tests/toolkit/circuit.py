@@ -209,7 +209,10 @@ class Battery(Element):
         return (_line(bx + 6, cy - 15, bx + 6, cy + 15)
                 + _line(bx + 15, cy - 7, bx + 15, cy + 7)
                 + _line(bx + 29, cy - 15, bx + 29, cy + 15)
-                + _line(bx + 38, cy - 7, bx + 38, cy + 7))
+                + _line(bx + 38, cy - 7, bx + 38, cy + 7)
+                # leads right up to the plates: a gap here is a break in the circuit
+                + _line(bx, cy, bx + 6, cy) + _line(bx + 15, cy, bx + 29, cy)
+                + _line(bx + 38, cy, bx + 44, cy))
 
 
 class Switch(Element):
