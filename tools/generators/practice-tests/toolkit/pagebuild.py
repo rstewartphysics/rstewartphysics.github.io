@@ -303,7 +303,7 @@ def part_inputs(qid, part, d):
     # relationship and the final answer with its unit (teacher, 2 Sep 2026).
     if t == "calc":
         return ('<div class="ans-grid">%s%s</div>'
-                % (rel_select(pid, part.get("relationship", "")),
+                % (rel_select(pid, part["relationship"]) if part.get("relationship") else "",
                    num_row(pid, part.get("unit", "Ω"),
                            example=PROFILE["example"] or example_number(d)[0])))
     if t in ("value", "working"):
