@@ -66,5 +66,5 @@ page = await open({ viewport: { width: 820, height: 1106 }, hasTouch: true, colo
 await k.put('Bench supply', 'B2', 'F2'); await k.put('R1', 'B6'); await k.put('LED1', 'F10'); await page.click('#checkbtn'); is('upright: hint is on the board', await k.hint(), /One leg is joined to nothing/); await page.click('#checkbtn'); is('upright: where', await k.hint(), /R1's bottom leg/); await k.shot('7-upright-where');
 page = await open({ viewport: { width: 1180, height: 760 }, hasTouch: true, colorScheme: 'dark' }); k = kit(page, true); await page.click('#lrn-convert'); is('touch: both panels open', await page.locator('body[data-pal=on][data-info=on]').count(), 1);
 await k.put('Bench supply', 'B2', 'F2'); await k.put('R1', 'B6'); await k.put('LED1', 'E10'); await page.click('#checkbtn'); is('touch: right', await k.info(), /right circuit/); await k.shot('8-dark');
-await page.click('#howtobtn'); is('how to use opens', await page.locator('#howto').innerText(), /same as in the Stripboard Planner/); await k.shot('9-howto');
+await page.click('#howtobtn'); is('how to use opens', await page.locator('#howto').innerText(), /same as in Plan Stripboard/); await k.shot('9-howto');
 is('console', log.join(' | '), ''); console.log(bad ? `${bad} of ${n} FAILED` : `ok  ${n} Learn Stripboard checks`); await browser.close(); process.exit(bad ? 1 : 0);

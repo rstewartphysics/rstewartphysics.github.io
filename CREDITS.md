@@ -150,7 +150,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   logic-gate family) and the resistor colour-code table. © Qualifications Scotland (SQA),
   reproduced for educational use.
 
-  Added 22 December 2026: the new **Stripboard Planner** (Beta,
+  Added 22 December 2026: **Plan Stripboard**, the new stripboard planner (Beta,
   `classes/electronics/board-planner-beta.html`) links the same data sheet. Its "What the
   assessment is looking for" notes and its list of common faults come from the National 5
   Electronics (C884 75) course and assessment material and the external verification reports.

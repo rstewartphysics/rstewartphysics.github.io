@@ -1,4 +1,4 @@
-/* Stripboard Planner: the screen (classes/electronics/board-planner-beta.html).
+/* Plan Stripboard: the screen (classes/electronics/board-planner-beta.html).
    The engine does the electronics: SBD.project.build / check / netList and SBD.projectRender,
    from assets/js/stripboard.js + stripboard-project.js.  This file only shows what they return. */
 (function () {
@@ -1661,7 +1661,7 @@
     return [state.proj.title || "Untitled project", state.proj.name, d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate())].filter(Boolean)
       .map(function (t) { return t.replace(/[\\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim(); }).join(" - ");
   }
-  function fileName() { return fileBase() + " - Stripboard Planner.json"; }
+  function fileName() { return fileBase() + " - Plan Stripboard.json"; }
   function fileText() { var p = clone(state.proj); p.app = "board-planner"; p.v = 1; return JSON.stringify(p, null, 1); }
   function download(name, text, type) {
     var a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: type || "application/json" }));
@@ -1868,7 +1868,7 @@
   }
   function printFoot() {
     var p = state.proj, d = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-    return [esc(p.title || "Untitled project"), p.name ? esc(p.name) : "", "Printed " + d, "Made with the Stripboard Planner, mrstewartphysics.co.uk"].filter(Boolean).join(" &middot; ");
+    return [esc(p.title || "Untitled project"), p.name ? esc(p.name) : "", "Printed " + d, "Made with Plan Stripboard, mrstewartphysics.co.uk"].filter(Boolean).join(" &middot; ");
   }
   function printBoard(i, foot, side, n, of) {
     var m = state.model, b = m.boards[i], z = printSize(i, side), k = z.k, w = z.w, h = z.h, turn = z.turn, scale = printOpt.size === "scale";
@@ -1913,7 +1913,7 @@
     var foot = printFoot();
     $("printout").innerHTML = printPlan().pages.map(function (pg) { return printBoard(pg.i, foot, pg.side); }).join("") + printLists(foot);
   }
-  function pictureName() { return fileBase() + " - " + B().name.replace(/[\\\/:*?"<>|]+/g, " ") + (printOpt.side === "copper" ? " copper side" : "") + " - Stripboard Planner.svg"; }
+  function pictureName() { return fileBase() + " - " + B().name.replace(/[\\\/:*?"<>|]+/g, " ") + (printOpt.side === "copper" ? " copper side" : "") + " - Plan Stripboard.svg"; }
   function pictureText() {
     var r = printOpt.side === "copper" ? copperDraw(state.board - 1) : SBD.projectRender.board(state.model, state.board, { scale: 1, shortPads: true }), vb = /viewBox="([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"/.exec(r.svg).slice(1).map(Number);
     return r.svg.replace(/(<svg[^>]*>)/, function (t) { return t + "<style><![CDATA[" + SBD.render.STYLE + "]]></style>"; }).replace(/<\/svg>\s*$/, markTexts(vb[0], vb[1], vb[2], vb[3], 20) + "</svg>");
@@ -1930,7 +1930,7 @@
       '<p class="note">This planner is still being tested. Use <b>Report a problem</b> to tell me what goes wrong.</p>' +
       '<label class="agree"><input type="checkbox" id="agree" autocomplete="off"> I understand these rules.</label>' +
       (last ? '<p class="note" id="rules-last">The last project here is <b>' + esc(last.proj.title || "Untitled project") + "</b>" + (last.proj.name ? ", by <b>" + esc(last.proj.name) + "</b>" : "") + '. If it is not yours, pick <b>New pupil</b>. That starts an empty project and keeps theirs.</p>' : "") +
-      '<div class="row"><button type="button" class="linkbtn" data-p="rules-how">How to use the planner</button>' + (last ? '<button type="button" class="btn" id="rules-new" data-p="rules-new" disabled>New pupil</button>' : "") + '<button type="button" class="btn primary" id="rules-go" data-p="rules-go" disabled>Start planning</button></div>', "#agree");
+      '<div class="row"><button type="button" class="linkbtn" data-p="rules-how">How to use Plan Stripboard</button>' + (last ? '<button type="button" class="btn" id="rules-new" data-p="rules-new" disabled>New pupil</button>' : "") + '<button type="button" class="btn primary" id="rules-go" data-p="rules-go" disabled>Start planning</button></div>', "#agree");
   }
   function agreed() { var a = $("agree"); if (!a) return; $("rules-go").disabled = !a.checked; if ($("rules-new")) $("rules-new").disabled = !a.checked; }
   function boot() { start(); if (!LESSON) rulesBox(); }

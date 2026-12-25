@@ -1,4 +1,4 @@
-/* Stripboard Planner: the parts list (SPEC-ELEC-APPS 5.2).  Data only.
+/* Plan Stripboard: the parts list (SPEC-ELEC-APPS 5.2).  Data only.
 
    Each Components row names one part.  A part has one or more TYPES (the Type menu):
      on the board:   { name, fp, rot, value, type, socket, lengths }   fp = the engine's hole pattern

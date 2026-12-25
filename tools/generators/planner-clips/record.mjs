@@ -1,8 +1,9 @@
-// Records the nine "How to use" clips from the planner itself, so they can be made again when it changes.  Mac only.
+// Records the nine "How to use" clips from the planner itself, so they can be made again when it changes.
+// On a Mac it encodes with encode.swift and sips; anywhere else with ffmpeg (set CHROME to the browser).
 //   node test/planner/run.mjs --serve        (in another tab)
 //   node tools/generators/planner-clips/record.mjs [names...]
 // Writes assets/electronics/planner-clips/<name>.mp4 and <name>.jpg (the still shown before it plays).
-import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { chromium } from 'playwright';
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(here, '../../..'), OUT = path.join(ROOT, 'assets/electronics/planner-clips');
 const url = 'http://127.0.0.1:8123/classes/electronics/board-planner-beta.html', VW = 1180, VH = 700, FPS = 15, W = 960, H = 540;
 const A0 = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/boards/planner/light-alarm.json'), 'utf8'));
@@ -24,8 +25,8 @@ const CLIPS = {
   print: { start: A0, board: 4, cam: cam(190, 0, 800), async run(c) { await c.click('#printbtn'); await c.wait(900); await c.click('.pop [data-f=pr-size][data-v=big]'); await c.wait(800); await c.click('.pop [data-f=pr-side][data-v=both]'); await c.wait(800); await c.click('.pop [data-f=pr-boards][data-v=this]'); await c.wait(1400); } },
 };
 const want = process.argv.slice(2), names = Object.keys(CLIPS).filter(n => !want.length || want.includes(n)), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'clips-')), enc = path.join(tmp, 'encode');
-fs.mkdirSync(OUT, { recursive: true }); execFileSync('swiftc', ['-O', path.join(here, 'encode.swift'), '-o', enc]);
-const browser = await chromium.launch({ executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+fs.mkdirSync(OUT, { recursive: true }); const MAC = process.platform === 'darwin'; if (MAC) execFileSync('swiftc', ['-O', path.join(here, 'encode.swift'), '-o', enc]);
+const browser = await chromium.launch(process.env.CHROME || MAC ? { executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' } : {});
 
 async function record(name) {
   const clip = CLIPS[name], dir = path.join(tmp, name); fs.mkdirSync(dir);
@@ -53,9 +54,13 @@ async function record(name) {
   };
   await c.wait(500); await clip.run(c);
   // encoded in the temporary folder: the encoder leaves scratch files beside its output
-  const made = path.join(tmp, name + '.mp4'), mp4 = path.join(OUT, name + '.mp4'); execFileSync(enc, [dir, made, W, H, FPS].map(String)); fs.copyFileSync(made, mp4);
+  const made = path.join(tmp, name + '.mp4'), mp4 = path.join(OUT, name + '.mp4'); if (MAC) execFileSync(enc, [dir, made, W, H, FPS].map(String));
+  else execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(dir, '%05d.jpg'), '-vf', `scale=${W}:${H}:flags=lanczos:out_range=tv,setsar=1,format=yuv420p`, '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-b:v', '310k', '-maxrate', '900k', '-bufsize', '1800k', '-movflags', '+faststart', made]);
+  fs.copyFileSync(made, mp4);
   // the still is the frame three quarters of the way through: something has happened by then
-  execFileSync('sips', ['-Z', String(W), '-s', 'formatOptions', '70', path.join(dir, String(Math.floor(n * .75)).padStart(5, '0') + '.jpg'), '--out', path.join(OUT, name + '.jpg')], { stdio: 'ignore' });
+  const still = path.join(dir, String(Math.floor(n * .75)).padStart(5, '0') + '.jpg'), jpg = path.join(OUT, name + '.jpg');
+  if (MAC) execFileSync('sips', ['-Z', String(W), '-s', 'formatOptions', '70', still, '--out', jpg], { stdio: 'ignore' });
+  else execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', still, '-vf', `scale=${W}:${H}:flags=lanczos`, '-q:v', '4', jpg]);
   console.log(`${name}: ${(n / FPS).toFixed(1)} s, ${(fs.statSync(mp4).size / 1024).toFixed(0)} KB, ends "${await page.evaluate(() => document.getElementById('hint').innerText.replace(/\s+/g, ' ').slice(0, 90))}"`);
   await page.close();
 }

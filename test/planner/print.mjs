@@ -73,7 +73,7 @@ f.boards.forEach((b, i) => {
   is('board ' + (i + 1) + ' carries the mark, many times', b.marks > 10, true);
   is('board ' + (i + 1) + ': the mark covers the drawing', b.wmCovers, true);
   is('board ' + (i + 1) + ' heading', b.head, new RegExp('^Light alarm \\(example\\) Board ' + (i + 1) + ' of 4: ' + want.names[i] + '\\. \\d+ tracks by \\d+ holes\\. Component side\\. To scale: 2\\.54 mm from hole to hole\\.$'));
-  is('board ' + (i + 1) + ' foot', b.foot, 'Light alarm (example) · Test Pupil · Printed ' + today + ' · Made with the Stripboard Planner, mrstewartphysics.co.uk');
+  is('board ' + (i + 1) + ' foot', b.foot, 'Light alarm (example) · Test Pupil · Printed ' + today + ' · Made with Plan Stripboard, mrstewartphysics.co.uk');
   is('board ' + (i + 1) + ' is not turned or shrunk', b.turn + '|' + b.k, 'false|1');
   is('board ' + (i + 1) + ' ends its page', b.breaks, 'page');
 });
@@ -119,7 +119,7 @@ is('the browser print key builds the print-out too', await page.locator('#printo
 const probs = await page.evaluate(() => [...document.querySelectorAll('#printout .pp-probs li')].map(li => li.textContent));
 is('every problem prints', probs.length, msgs.length);
 is('worst first', JSON.stringify(probs.map(t => t.split('.')[0])), JSON.stringify(msgs.map(m => m.split('|')).sort((a, b) => a[0] - b[0]).map(m => m[1])));
-is('with no name, the foot has none', await page.locator('#printout .pp-board .pp-foot').textContent(), 'Faulty · Printed ' + today + ' · Made with the Stripboard Planner, mrstewartphysics.co.uk');
+is('with no name, the foot has none', await page.locator('#printout .pp-board .pp-foot').textContent(), 'Faulty · Printed ' + today + ' · Made with Plan Stripboard, mrstewartphysics.co.uk');
 
 // ---- the biggest board fits upright.  A wider drawing is turned on its side; one too big even then is made smaller and says so.
 await page.evaluate(() => PL.example()); await page.waitForFunction(() => PL.state.proj.boards.length === 4);
@@ -209,12 +209,12 @@ await page.emulateMedia({ media: 'screen' });
 await page.evaluate(() => PL.example()); await page.waitForFunction(() => /^Light alarm/.test(PL.state.proj.title) && PL.state.proj.boards.length === 4); await page.evaluate(() => PL.openBoard(2));
 await page.click('#printbtn');
 const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-p=pr-pic]')]);
-is('the picture file name', dl.suggestedFilename(), 'Light alarm (example) - Test Pupil - ' + day + ' - Sensor - Stripboard Planner.svg');
+is('the picture file name', dl.suggestedFilename(), 'Light alarm (example) - Test Pupil - ' + day + ' - Sensor - Plan Stripboard.svg');
 const pic = path.join(out, 'picture.svg'); await dl.saveAs(pic); const svg = fs.readFileSync(pic, 'utf8');
 is('the picture is of the open board', /data-board="2"/.test(svg), true);
 is('the picture carries the mark', svg.split(MARK).length - 1 > 3, true);
 is('the picture is sound SVG with its own styles', await page.evaluate(t => { const d = new DOMParser().parseFromString(t, 'image/svg+xml'); return !d.querySelector('parsererror') && d.documentElement.tagName === 'svg' && !!d.querySelector('style'); }, svg), true);
-is('the hint says so', await page.evaluate(() => document.getElementById('hint').innerText), /Picture saved: Light alarm \(example\) - Test Pupil - \S+ - Sensor - Stripboard Planner\.svg/);
+is('the hint says so', await page.evaluate(() => document.getElementById('hint').innerText), /Picture saved: Light alarm \(example\) - Test Pupil - \S+ - Sensor - Plan Stripboard\.svg/);
 
 await Promise.all(later);
 is('no console errors', log.join(' ; '), '');

@@ -184,7 +184,7 @@ async saving() {
   is('C25 it is not saved', [(await titles(p)).length, await p.ev(() => document.getElementById('pname').textContent)], [10, A0.title + ', Ann, only looking']);
   await p.click('#projbtn'); await p.click('#pop .proj >> nth=0 >> [data-p=del]'); await p.click('#pop [data-sure]'); await p.click('#pop [data-p=keep]'); is('C25 Keep it saves it', (await titles(p)).includes(A0.title + ':' + A0.boards[0].parts.length), true); await p.keyboard.press('Escape');
   // C24, W30, C17, P7
-  is('C24 the file name has the name and date', await p.ev(() => PL.fileName()), / - Ann - \d{4}-\d\d-\d\d - Stripboard Planner\.json$/);
+  is('C24 the file name has the name and date', await p.ev(() => PL.fileName()), / - Ann - \d{4}-\d\d-\d\d - Plan Stripboard\.json$/);
   const now = async () => JSON.stringify([await titles(p), await p.ev(() => PL.state.proj.title)]), was = await now();
   is('C17 a part turned by 45 degrees is refused', await p.ev(t => PL.openFileText(t, true), JSON.stringify(blank([R('R1', 'C5', 45)]))), 'This file could not be read.');
   is('P7 a very big file is refused', await p.ev(() => PL.openFileText('x'.repeat(1000001), true)), /too big/); is('C17 a refused file leaves nothing', await now(), was);
@@ -222,7 +222,7 @@ async rules() {
   await p.ev(() => PL.place('Resistor')); await p.hit('C5'); await p.reload(); await p.waitForSelector('body[data-ready]'); await p.check('#agree'); await p.click('#rules-new'); is('New pupil sees How to use full screen', await p.locator('#howto[data-full]').count(), 1); await p.click('#how-go');
   is('C26 New pupil starts empty and keeps the last project', [(await p.b()).parts.length, (await titles(p)).length], [0, 1]);
   // P27, P14, C23, C33, C37
-  is('P27 one h1', await p.ev(() => [...document.querySelectorAll('h1')].map(h => h.textContent)), ['Stripboard Planner']); is('P14 Report opens a new tab', await p.getAttribute('.feedback-btn', 'target'), '_blank');
+  is('P27 one h1', await p.ev(() => [...document.querySelectorAll('h1')].map(h => h.textContent)), ['Plan Stripboard']); is('P14 Report opens a new tab', await p.getAttribute('.feedback-btn', 'target'), '_blank');
   // C23: every clip box has a real clip, the clip plays, and the dialog gives the keyboard back
   is('C23 nine clips, each with its files', await p.ev(async () => { const c = [...document.querySelectorAll('.clip')]; const ok = await Promise.all(c.flatMap(b => ['.mp4', '.jpg'].map(x => fetch('/assets/electronics/planner-clips/' + b.dataset.clip + x, { method: 'HEAD' }).then(r => r.ok)))); return [c.length, ok.every(Boolean), c.every(b => b.dataset.says && b.innerText.trim())]; }), [9, true, true]);
   await p.click('#howtobtn');
@@ -266,7 +266,7 @@ async page() {
   await p.route('**/light-alarm.json*', r => r.abort()); log.length; const l0 = log.length; await p.ev(() => PL.example()); await p.waitForFunction(() => /internet/.test(document.getElementById('hint').innerText)); log.length = l0; is('P8 offline: check your internet', await p.hint(), /Check your internet connection/);
   // P22, C13
   await p.load(A0); await p.ev(() => PL.openBoard(3)); await p.click('#flipbtn'); is('P22 wire joints are named on the copper side', await p.ev(() => [...document.querySelectorAll('[data-jointname]')].some(t => /wire \d/.test(t.textContent))), true); await p.click('#flipbtn');
-  await p.ev(() => { PL.printOpt.side = 'copper'; }); is('C13 the picture follows the side', [await p.ev(() => PL.pictureName()), (await p.ev(() => PL.pictureText())).length > 500], [await p.ev(() => PL.pictureName()), true]); is('C13 and says so in its name', await p.ev(() => PL.pictureName()), /copper side - Stripboard Planner\.svg$/);
+  await p.ev(() => { PL.printOpt.side = 'copper'; }); is('C13 the picture follows the side', [await p.ev(() => PL.pictureName()), (await p.ev(() => PL.pictureText())).length > 500], [await p.ev(() => PL.pictureName()), true]); is('C13 and says so in its name', await p.ev(() => PL.pictureName()), /copper side - Plan Stripboard\.svg$/);
   await ctx.close();
 },
 async polish() {

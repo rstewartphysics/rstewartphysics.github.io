@@ -106,12 +106,12 @@ await page.click('#savebtn'); await page.fill('#sf-name', 'A Pupil');
 const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#pop [data-p=sf-save]')]);
 const tmp = path.join(os.tmpdir(), 'planner-save-test-' + process.pid + '.json'); await dl.saveAs(tmp);
 const title = await page.evaluate(() => PL.state.proj.title);
-is('the file name', dl.suggestedFilename(), title.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() + ' - A Pupil - ' + day() + ' - Stripboard Planner.json');
+is('the file name', dl.suggestedFilename(), title.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() + ' - A Pupil - ' + day() + ' - Plan Stripboard.json');
 const fileText = fs.readFileSync(tmp, 'utf8'), file = JSON.parse(fileText);
 is('the file is a board-planner file, version 1, with the name', file.app + ' ' + file.v + ' ' + file.name + ' ' + file.boards.length, 'board-planner 1 A Pupil 4');
 is('the file is readable (one thing to a line)', fileText.split('\n').length > 50, true);
 is('the name line shows the name', await pname(page), title + ', A Pupil, saved');
-is('the page says where the file went', await hint(page), /^File saved: .* - Stripboard Planner\.json\. Look in your downloads\.$/);
+is('the page says where the file went', await hint(page), /^File saved: .* - Plan Stripboard\.json\. Look in your downloads\.$/);
 const savedProj = await page.evaluate(() => JSON.stringify(PL.state.proj)), savedNets = await page.evaluate(() => JSON.stringify(SBD.project.netList(PL.state.model)));
 await page.close(); await pf.ctx.close();
 // another pupil's machine, or the teacher's: Open a file, through the file picker

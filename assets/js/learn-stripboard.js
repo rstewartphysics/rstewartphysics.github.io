@@ -1,6 +1,6 @@
 /* Learn Stripboard (classes/electronics/stripboard-builder.html).
 
-   The board, the tools and the keys are the Stripboard Planner's own (board-planner.js).  This file is the lesson it
+   The board, the tools and the keys are Plan Stripboard's own (board-planner.js).  This file is the lesson it
    reads from window.PL_LESSON: which circuit, which components, the Task and Checks panel, and "is it the right
    circuit?".  Load order: stripboard.js, stripboard-project.js, stripboard-learn.js, board-planner-parts.js,
    this file, board-planner.js.
