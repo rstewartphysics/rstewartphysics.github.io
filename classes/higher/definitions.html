@@ -596,7 +596,7 @@ description: "Higher Physics definitions and laws: the words the marking instruc
           ul.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
           b.setAttribute('aria-pressed', 'true');
           var ok = o.id === d.id; mark(ok, d);
-          fb.innerHTML = ok ? '<span class="right">Right.</span> This is the meaning of <strong>' + d.t + '</strong>: ' + d.a
+          fb.innerHTML = ok ? '<span class="right">Right.</span> ' + (d.n ? 'The question describes <strong>' + d.t + '</strong>.' : 'This is the meaning of <strong>' + d.t + '</strong>: ' + d.a)
                             : (d.n ? '<span class="wrong">Not this one.</span> ' + (o.n ? o.t + ' is the answer to another question: ' + o.q + ' ' : o.t + ' means: ' + o.a + ' ') + 'The question describes <strong>' + d.t + '</strong>.'
                                    : '<span class="wrong">Not this one.</span> That answer is the meaning of <strong>' + o.t + '</strong>. Read the question again: it asks about <strong>' + d.t + '</strong>. The answer is: ' + d.a);
           nextBtn();
@@ -621,13 +621,13 @@ description: "Higher Physics definitions and laws: the words the marking instruc
       b.addEventListener('click', function () {
         var all = true;
         box.querySelectorAll('input').forEach(function (inp) {
-          var tidy = function (x) { return norm(x).replace(/(\d) (?=\d)/g, '$1'); };
+          var tidy = function (x) { return norm(x).replace(/-/g, ' ').replace(/ ?degrees?\b/g, '°').replace(/(\d) (?=\d)/g, '$1'); };
           var got = tidy(inp.value), alts = inp.dataset.want.split('/').map(tidy);
-          var ok = got && alts.some(function (a) { return got.indexOf(a) >= 0 || (!/\d/.test(a) && a.indexOf(got) === 0 && got.length >= Math.max(4, a.length - 2)); });
+          var ok = got && alts.some(function (a) { return (' ' + got + ' ').indexOf(' ' + a + (/\d/.test(a) ? ' ' : '')) >= 0 || (!/\d/.test(a) && a.indexOf(got) === 0 && got.length >= Math.max(4, a.length - 2)); });
           inp.classList.add(ok ? 'ok' : 'no'); inp.disabled = true; if (!ok) all = false;
         });
         mark(all, d); b.remove();
-        fb.innerHTML = (all ? '<span class="right">Right.</span> ' : '<span class="wrong">Not yet.</span> ') + d.src + ': ' + d.a;
+        fb.innerHTML = (all ? '<span class="right">Right.</span> ' : '<span class="wrong">Not quite.</span> The marker looks for the underlined words. Learn them. ') + d.src + ': ' + d.a;
         nextBtn();
       });
       var bar = el('div', 'bar'); bar.appendChild(b); stage.appendChild(bar); stage.appendChild(fb);

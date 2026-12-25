@@ -727,9 +727,9 @@ description: "National 5 Physics definitions and laws in exam wording, with the 
       b.addEventListener('click', function () {
         var all = true;
         box.querySelectorAll('input').forEach(function (inp) {
-          var tidy = function (x) { return norm(x).replace(/(\d) (?=\d)/g, '$1'); };
+          var tidy = function (x) { return norm(x).replace(/-/g, ' ').replace(/ ?degrees?\b/g, '°').replace(/(\d) (?=\d)/g, '$1'); };
           var got = tidy(inp.value), alts = inp.dataset.want.split('/').map(tidy);
-          var ok = got && alts.some(function (a) { return got.indexOf(a) >= 0 || (!/\d/.test(a) && a.indexOf(got) === 0 && got.length >= Math.max(4, a.length - 2)); });
+          var ok = got && alts.some(function (a) { return (' ' + got + ' ').indexOf(' ' + a + (/\d/.test(a) ? ' ' : '')) >= 0 || (!/\d/.test(a) && a.indexOf(got) === 0 && got.length >= Math.max(4, a.length - 2)); });
           inp.classList.add(ok ? 'ok' : 'no'); inp.disabled = true; if (!ok) all = false;
         });
         mark(all, d); b.remove();
