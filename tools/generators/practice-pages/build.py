@@ -126,7 +126,7 @@ def chip(item):
         if not rated:
             return ""
         chips = "".join(
-            f'<span class="band-part">{p["label"]}</span><span class="band band-{band(p["facility"]).lower()}">'
+            ("" if p["label"] == "(whole)" else f'<span class="band-part">{p["label"]}</span>') + f'<span class="band band-{band(p["facility"]).lower()}">'
             f'{band(p["facility"])}</span>' for p in rated)
         pcts = ", ".join(f'{round(p["facility"] * 100)}%' for p in rated)     # in the order of the chips
         return chips + f'<span class="band-note">{pcts} of marks scored in Scotland</span>'
@@ -149,6 +149,8 @@ def cloze(c, hint=""):
                 f'<option value="">…</option>{o}</select>')
 
     paras = [re.sub(r"\[\[([^\]]+)\]\]", gap, para) for para in c["text"].split("\n\n")]
+    # a full stop or comma straight after a gap stays on the gap's line
+    paras = [re.sub(r"(<select(?:(?!</select>).)*</select>)([.,;:?!)]+)", r'<span style="white-space:nowrap">\1\2</span>', p) for p in paras]
     body = "".join(f'<p class="cl-text">{p}</p>' for p in paras)
     return f'''<div class="prog-cloze" data-prog-challenge="{c["id"]}" aria-label="Fill the gaps">
         <h3>{c["title"]}</h3>{hint}
