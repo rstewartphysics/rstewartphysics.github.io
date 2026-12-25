@@ -3122,4 +3122,13 @@
 
   SBD.projectRender = { board: board, between: between, project: project, strip: strip, hasDrawing: hasDrawing, hasOffDrawing: hasOffDrawing,
                         bandsFor: bandsFor, ohmsOf: ohmsOf, P: P };
+  /* The 555 as every paper draws it (2018 Q9, 2024 Q5, 2025 Q11 MI): the approved symbol, its pin numbers in three rows
+     and "555" reading upwards.  sbd-circuit.js keeps its older box, because the older pages are built from it. */
+  SBD.timer555 = function (x, y) {
+    var C = SBD.circuit, K = C.K, at = {}, e = { 7: [-29.7, -34.72], 6: [-29.7, 1.91], 2: [-29.7, 35.95], 3: [29.7, 0], 4: [0.38, -43.89], 8: [20.38, -43.89], 1: [0, 43.89], 5: [20.38, 43.89] };
+    Object.keys(e).forEach(function (p) { at[p] = [x + e[p][0] * K, y + e[p][1] * K]; });
+    var tx = (x + 3.8 * K).toFixed(2), ty = (y + 1.4 * K).toFixed(2);
+    return { at: at, svg: C.put("ic555", { x: x, y: y }, {}).svg.replace(/<text[^>]*>555<\/text>/, '<text class="sbd-sym" transform="translate(' + tx + " " + ty + ') rotate(-90)" font-size="' + (11 * K).toFixed(2) + '" text-anchor="middle">555</text>') };
+  };
+
 })(typeof globalThis !== "undefined" ? globalThis : this);

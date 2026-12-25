@@ -50,6 +50,7 @@
   }
   var PUSH = C.push(0, 0, {});
   var EXTRA = {
+    "555":       { w: 100, h: 136, d: function () { return SBD.timer555(0, 0).svg.replace(/class="sbd-wire"/g, 'class="sbd-wire" style="stroke-width:2.4"'); } },      // drawn small, so its lines are thickened to match the rest
     "x-battery": { w: 72, h: 34, d: function () { return '<g transform="translate(0 2.9)">' + C.put("battery", { x: 0, y: 0 }).svg + "</g>"; } },
     "x-push":    { w: 64, h: 30, d: function () { return '<g transform="translate(0 -5.5)">' + PUSH + "</g>"; } },
     "x-spst":    { w: 64, h: 26, d: function () { return '<g transform="translate(0 4)">' + C.sw(0, 0, {}) + "</g>"; } },

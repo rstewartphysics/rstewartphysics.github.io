@@ -26,4 +26,8 @@ let hops = 0; for (const id of Object.keys(Y)) { const d = SBD.learn.diagram(SBD
     p.forEach((a, i) => { const b = p[i + 1]; if (!b) return; if (a[1] === b[1]) H.push([a[1], Math.min(a[0], b[0]), Math.max(a[0], b[0])]); else if (a[0] === b[0]) V.push([a[0], Math.min(a[1], b[1]), Math.max(a[1], b[1])]); }); }
   for (const [x, a, b] of V) for (const [y, l, r] of H) if (a < y - 1 && b > y + 1 && l < x - 1 && r > x + 1) ok(dot.has(Math.round(x) + ',' + Math.round(y)), `${id}: wires cross at ${x},${y} with no hop and no dot`); }
 ok(hops === 18, 'hops drawn: ' + hops);
+// The 555 as the papers draw it: box 59.4 x 87.8 pt, pins in three rows, "555" reading upwards, 4 and 8 joined at a dot.
+for (const id of ['timer-555', 'astable-555', 'monostable-555']) { const d = SBD.learn.diagram(SBD.learn.question(QUESTIONS.find(x => x.id === id), Y[id])).body, t = SBD.timer555(0, 0), a = t.at;
+  ok(/rotate\(-90\)"[^>]*>555</.test(d) && !/sbd-cnet/.test(d), id + ': 555 label and pin numbers'); ok(a[7][0] === a[6][0] && a[6][0] === a[2][0] && a[4][1] === a[8][1] && a[1][1] === a[5][1] && a[7][1] < a[6][1] && a[6][1] < a[2][1], id + ': pin rows');
+  ok(Math.abs((a[3][0] - a[7][0]) / SBD.circuit.K - 59.4) < .1 && Math.abs((a[1][1] - a[4][1]) / SBD.circuit.K - 87.78) < .1, id + ': box size'); }
 console.log(`${n} checks, ${bad} failures`); process.exit(bad ? 1 : 0);
