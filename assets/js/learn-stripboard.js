@@ -13,11 +13,14 @@
   var ic = function (n) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
   var copy = function (x) { return JSON.parse(JSON.stringify(x)); };
 
+  /* V output is written with its subscript wherever a pupil reads it; the ID is plain Voutput */
+  var sub = function (html) { return html.replace(/>[^<]+/g, function (t) { return t.replace(/\bVoutput\b/g, "V<sub>output</sub>"); }); };
+
   var READY = ["led-resistor", "ldr-divider"];        // the circuits on the page so far, easy to hard
   var TASKS = [["trace", "Trace"], ["convert", "Convert"], ["fault", "Fault-finder"], ["reverse", "Reverse"], ["points", "Test points"]], OPEN = ["convert"];
   var LIST = READY.map(function (id) {
     var y = window.LEARN_BOARDS[id], q = window.QUESTIONS.filter(function (x) { return x.id === id; })[0];
-    return { id: id, y: y, q: SBD.learn.question(q, y) };
+    return { id: id, y: y, q: SBD.learn.question(q, y), title: y.title || q.title };
   });
 
   /* ------------------------------------------------------------ saved work
@@ -59,9 +62,9 @@
     PARTS["Bench supply"] = { pre: "PSU", id: "PSU1", supply: true, types: psu.types, say: "the bench supply" };
     rows = [{ key: "Bench supply", id: "PSU1", sym: "x-supply", name: "Bench supply", note: "5 V" }];
     SBD.learn.project(e.q, e.y).boards[0].parts.forEach(function (p) {
-      var c = fromCat(p), t = copy(c.t), pad = c.pad === "wire", about = pad ? "Wire pad" : c.name;
+      var c = fromCat(p), t = copy(c.t), pad = c.pad === "wire", about = pad ? "Output wire" : c.name;
       t.value = p.value;
-      PARTS[p.id] = { pre: c.pre, id: p.id, pad: c.pad, types: [t], say: p.id + (pad ? ", a wire pad" : "") };
+      PARTS[p.id] = { pre: c.pre, id: p.id, pad: c.pad, types: [t], say: p.id + (pad ? ", the output wire" : "") };
       rows.push({ key: p.id, id: p.id, sym: SYMS[c.name] || "", name: p.id, note: about + (p.value && !pad && c.name !== "LDR" ? ", " + p.value.replace(" 5 mm", "").replace(/ /g, "\u00a0") : "") });
     });
   }
@@ -115,7 +118,7 @@
     var n = {}; list.forEach(function (p) { p.forEach(function (x) { n[x] = (n[x] || 0) + 1; }); });
     return list.slice().sort(function (a, b) { return Math.max(n[b[0]], n[b[1]]) - Math.max(n[a[0]], n[a[1]]) || n[b[0]] + n[b[1]] - n[a[0]] - n[a[1]]; })[0];
   }
-  function leg(id) { return (id.indexOf("PSU1.") === 0 ? "the " + (id.slice(-1) === "+" ? "+" : "\u2212") + " lead of the supply" : (/ pad$/.test(PL.pinWords(id)) ? "the " : "") + PL.pinWords(id)) + " in hole " + PL.state.model.pins[id].ref; }
+  function leg(id) { return (id.indexOf("PSU1.") === 0 ? "the " + (id.slice(-1) === "+" ? "+" : "\u2212") + " lead of the supply" : (/ pad$/.test(PL.pinWords(id)) ? "the " : "") + PL.pinWords(id).replace(/ pad$/, " wire")) + " in hole " + PL.state.model.pins[id].ref; }
   var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
   var JOIN = "Put both on one track, or add a link wire.";
   function alone(id) { var n = PL.state.model.netOf(id); return !n || n.pins.length < 2; }
@@ -180,11 +183,11 @@
                 : '<a class="btn primary" href="/classes/electronics/board-planner-beta.html">Now plan your own board</a>';
   }
   function taskHtml() {
-    var d = cur.q.circuit(SBD.circuit, {});
+    var d = SBD.learn.diagram(cur.q);
     return '<section class="ltask"><div class="body"><label class="lpick"><span>Circuit</span><select id="lrn-q">' + LIST.map(function (e, i) {
-        return '<option value="' + e.id + '"' + (e === cur ? " selected" : "") + ">" + (i + 1) + ". " + esc(e.q.title) + (isDone(e.id) ? " (done)" : "") + "</option>"; }).join("") + "</select></label>" +
-      '<figure class="lckt"><svg class="sbd-circ" viewBox="0 0 ' + d.w + " " + d.h + '" role="img" aria-label="Circuit diagram: ' + esc(cur.q.title) + '">' + d.body + "</svg></figure>" +
-      (cur.y.ask || []).map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div>" + (lesson.locked ? whyHtml() : "") +
+        return '<option value="' + e.id + '"' + (e === cur ? " selected" : "") + ">" + (i + 1) + ". " + esc(e.title) + (isDone(e.id) ? " (done)" : "") + "</option>"; }).join("") + "</select></label>" +
+      '<figure class="lckt"><svg class="sbd-circ" viewBox="' + d.x + " 0 " + d.w + " " + d.h + '" role="img" aria-label="Circuit diagram: ' + esc(cur.title) + '">' + d.body + "</svg></figure>" +
+      (cur.y.ask || []).map(function (t, i) { return (i ? "<p>" : '<p class="ldo">') + esc(t) + "</p>"; }).join("") + "</div>" + (lesson.locked ? whyHtml() : "") +
       '<div class="body"><div class="row">' + (lesson.locked ? '<button type="button" class="btn" data-l="mine">Back to my board</button>' : '<button type="button" class="btn" data-l="answer">Show the answer</button>') +
       (isDone(cur.id) ? onward() : "") + '</div><p class="lhand">For your practical activity, draw your final layout by hand.</p></div></section>';
   }
@@ -192,7 +195,7 @@
   /* ------------------------------------------------------------ moving between circuits and the answer */
   var mine = null, last = "";
   function fresh() {
-    return { app: "board-planner", v: 1, title: cur.q.title, name: "", boardType: "stripboard", supply: null, strips: [], wires: [], netNames: {},
+    return { app: "board-planner", v: 1, title: cur.title, name: "", boardType: "stripboard", supply: null, strips: [], wires: [], netNames: {},
              boards: [{ name: "Board 1", size: { tracks: cur.y.size[0], holes: cur.y.size[1] }, parts: [], links: [], cuts: [], offBoard: [], testpoints: [] }] };
   }
   /* saved work is only used if it still fits this circuit: its board size and its components */
@@ -228,6 +231,8 @@
 
   var lesson = window.PL_LESSON = {
     locked: "",
+    words: sub,
+    draw: function (svg) { return svg.replace(/>Voutput</g, '>V<tspan dy="3" font-size="75%">output</tspan><'); },
     palette: palette,
     panel: function (tab) { return tab === "checks" ? checksHtml() : taskHtml(); },
     tabs: function () { return TASKS.map(function (t) { var on = t[0] === "convert", open = OPEN.indexOf(t[0]) >= 0;

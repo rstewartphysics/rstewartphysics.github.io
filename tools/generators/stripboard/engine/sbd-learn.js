@@ -89,5 +89,19 @@
     var gone = Object.keys(unplaced);
     return { ok: !best.n && !gone.length, unplaced: gone, apart: best.apart, joined: best.joined };
   }
-  SBD.learn = { question: question, project: project, match: match };
+  /* The diagram as the question papers draw it (2025 Q11 and its marking instructions): each rail starts at an open
+     circle with the voltage beside it, and the output is a solid dot labelled V output, not a box.  Only this page:
+     the older pages keep sbd-circuit.js as it is.  An input is an open circle, like a supply. */
+  function diagram(q) {
+    var C = Object.create(SBD.circuit), t = function (x, y, a, cls, s) { return '<text class="' + cls + '" x="' + x + '" y="' + y + '" text-anchor="' + a + '">' + s + "</text>"; };
+    var ring = function (x, y, cls) { return '<circle class="' + cls + '" cx="' + x + '" cy="' + y + '" r="4" style="fill:#fbfdfc"/>'; };
+    C.rail = function (x1, x2, y, o) { var pos = o && o.pos;
+      return C.wire([[x1, y], [x2, y]], pos ? "sbd-pos" : "sbd-wire") + ring(x1, y, pos ? "sbd-pos" : "sbd-wire") + t(x1 - 9, y + 4, "end", pos ? "sbd-poslab" : "sbd-clab", (o && o.label) || (pos ? "+5 V" : "0 V")); };
+    C.term = function (x, y, o) { o = o || {};
+      if (o.side === "r") return C.wire([[x - 7, y], [x, y]]) + '<circle cx="' + x + '" cy="' + y + '" r="4.5" fill="#10223a"/>' + t(x + 9, y + 4, "start", "sbd-clab", o.label === "OUT" ? 'V<tspan dy="3" font-size="75%">output</tspan>' : o.label);
+      return C.wire([[x, y], [x + 7, y]]) + ring(x, y, "sbd-wire") + t(x - 9, y + 4, "end", "sbd-clab", o.label || ""); };
+    var d = q.circuit(C, {});
+    return { x: -16, w: d.w + 20, h: d.h, body: d.body };
+  }
+  SBD.learn = { diagram: diagram, question: question, project: project, match: match };
 })(typeof globalThis !== "undefined" ? globalThis : this);

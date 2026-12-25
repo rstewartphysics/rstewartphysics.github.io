@@ -12,7 +12,7 @@
   var ic = function (n) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
 
   var EXAMPLE = "/assets/boards/planner/light-alarm.json";
-  var MAX_BOARDS = 4, MAX_TRACKS = 26, ZMIN = 0.4, ZMAX = 2, ZOPEN_MAX = 1.5, ZOPEN_MIN = 0.85, UNDO_MAX = 50;
+  var MAX_BOARDS = 4, MAX_TRACKS = 26, ZMIN = 0.4, ZMAX = 2, ZOPEN_MAX = 1.5, ZOPEN_MIN = LESSON ? 0.75 : 0.85, UNDO_MAX = 50;
   var PARTS = window.PL_PARTS, P = SBD.projectRender.P || 24;
   var COLOURS = ["red", "black", "blue", "green", "yellow", "orange", "purple", "pink", "brown", "grey", "white"];
   var state = { proj: null, model: null, board: 1, view: "board", zoom: 1, w: 0, h: 0,
@@ -137,7 +137,7 @@
   }
 
   /* written only when it changes, so the button in use keeps the keyboard */
-  function put(el, html) { if (el.lessonHtml !== html) { el.innerHTML = html; el.lessonHtml = html; } }
+  function put(el, html) { html = LESSON.words(html); if (el.lessonHtml !== html) { el.innerHTML = html; el.lessonHtml = html; } }
   function toDetails() { if (!LESSON) state.ptab = "details"; }      // a lesson has no Details tab: what is picked is said above the board
 
   state.ptab = LESSON ? "task" : "details"; state.ltab = "parts"; state.side = "top"; state.checked = null; state.renaming = false; state.tcache = {};
@@ -707,7 +707,7 @@
   function openZoom() { setZoom(Math.max(ZOPEN_MIN, Math.min(ZOPEN_MAX, fitZoom()))); }
   function drawBoard(keep) {
     var b = SBD.projectRender.board(state.model, state.board, { scale: 1, shortPads: true, smallSupply: !!LESSON }), host = $("pl-board");
-    host.innerHTML = b.svg; state.w = b.w; state.h = b.h;
+    host.innerHTML = LESSON ? LESSON.draw(b.svg) : b.svg; state.w = b.w; state.h = b.h;
     host.firstElementChild.insertAdjacentHTML("beforeend", '<g id="pl-ov" pointer-events="none"></g>');
     host.setAttribute("aria-label", "Board " + state.board + ": " + B().name + ", " + B().rows + " tracks by " + B().cols + " holes, component side");
     if (keep) setZoom(state.zoom); else { openZoom(); $("pl-sheet").scrollTo(0, 0); }
@@ -760,7 +760,7 @@
   }
   function drawCopper(keep) {
     var b = B(), r = copperDraw(state.board - 1), host = $("pl-board");
-    state.w = r.w; state.h = r.h; host.innerHTML = r.svg;
+    state.w = r.w; state.h = r.h; host.innerHTML = LESSON ? LESSON.draw(r.svg) : r.svg;
     host.setAttribute("aria-label", "Board " + state.board + ": " + b.name + ", copper side, seen from below. " + r.joints + " solder joints, " + r.cuts + " track cuts. Each component shows through as a faint shadow with its ID.");
     if (keep) setZoom(state.zoom); else { openZoom(); $("pl-sheet").scrollTo(0, 0); }
   }
@@ -856,6 +856,7 @@
     $("hint").className = "hint" + (t ? " on" : "") + (warn || (state.msg && !state.good) ? " warn" : "");
     $("hint").innerHTML = ic(warn || (state.msg && !state.good) ? "warn" : "tap") + '<span class="say">' + (state.msg ? "<b>" + esc(state.msg) + "</b> " : "") + (state.msg && !t ? "" : s) + "</span>" + extra +
       (stop ? '<button type="button" class="btn stop" id="pl-stop">Stop' + (touch() ? "" : ' <kbd class="k">Esc</kbd>') + '</button>' : "");
+    if (LESSON) $("hint").innerHTML = LESSON.words($("hint").innerHTML);
     var u = $("undobtn"), r = $("redobtn"); if (u) { u.disabled = !state.undo.length; r.disabled = !state.redo.length; }
   }
 

@@ -1806,6 +1806,7 @@
           screw terminal on the board (teacher, 25 Dec 2026)
    links  "hole-hole colour"
    add    what this page adds to the circuit in questions.js, which the older pages still use as it is
+   title  the name this page gives the circuit, if not the one in questions.js
    ask    what the Task panel says under the diagram      why  what it says once the board is right
    names  a question's component id or pin -> the id or pin here, where they differ. */
 (function (root) {
@@ -1825,19 +1826,20 @@
     "led-resistor": {
       size: [8, 16], psu: ["B2", "F2"],
       parts: ["R1 res-4 B6 90 270 \u03a9", "LED1 led-2 E10 90 red 5 mm"], pads: [], links: [], cuts: [], tps: [],
-      ask: ["Plan this circuit on the board.", "Each connection in the diagram gets its own track."],
-      why: ["The circuit has three connections, so the board uses three tracks.",
+      ask: ["Plan the stripboard layout for this circuit diagram.", "Legs that are joined in the diagram go on the same track."],
+      why: ["Legs are joined at three places in the diagram: +5 V, between R1 and LED1, and 0 V. So the board uses three tracks.",
             "The two legs of each component go in different tracks. If both legs are on one track, the current goes past the component."]
     },
     "ldr-divider": {
       size: [9, 18], psu: ["B2", "G2"],
-      parts: ["LDR1 ldr-3 B6 90 GL5528", "R1 res-4 D10 90 10 k\u03a9"], pads: ["OUT D15"], links: [], cuts: [], tps: [],
-      ask: ["LDR1 and R1 make a potential divider. A wire from OUT goes to the process board.",
-            "The legs of LDR1 bend, so they can be 2, 3 or 4 holes apart."],
-      why: ["The circuit has three connections, so the board uses three tracks.",
-            "The middle track joins three things: LDR1, R1 and OUT.",
+      parts: ["LDR1 ldr-3 B6 90 GL5528", "R1 res-4 D10 90 10 k\u03a9"], pads: ["Voutput D15"], links: [], cuts: [], tps: [],
+      ask: ["Plan the stripboard layout for this circuit diagram.", "LDR1 and R1 are a voltage divider. Voutput is a wire to the next board.",
+            "The legs of LDR1 can be 2, 3 or 4 holes apart."],
+      why: ["Legs are joined at three places in the diagram, so the board uses three tracks.",
+            "The middle track joins LDR1, R1 and Voutput.",
             "No track is cut. A track is only cut when two different connections have to share it."],
-      names: { LDR: "LDR1" }
+      title: "Light sensor",
+      names: { LDR: "LDR1", OUT: "Voutput" }
     },
     "and-gate-led": {
       size: [13, 23], psu: ["D21", "K1"],
@@ -2010,5 +2012,19 @@
     var gone = Object.keys(unplaced);
     return { ok: !best.n && !gone.length, unplaced: gone, apart: best.apart, joined: best.joined };
   }
-  SBD.learn = { question: question, project: project, match: match };
+  /* The diagram as the question papers draw it (2025 Q11 and its marking instructions): each rail starts at an open
+     circle with the voltage beside it, and the output is a solid dot labelled V output, not a box.  Only this page:
+     the older pages keep sbd-circuit.js as it is.  An input is an open circle, like a supply. */
+  function diagram(q) {
+    var C = Object.create(SBD.circuit), t = function (x, y, a, cls, s) { return '<text class="' + cls + '" x="' + x + '" y="' + y + '" text-anchor="' + a + '">' + s + "</text>"; };
+    var ring = function (x, y, cls) { return '<circle class="' + cls + '" cx="' + x + '" cy="' + y + '" r="4" style="fill:#fbfdfc"/>'; };
+    C.rail = function (x1, x2, y, o) { var pos = o && o.pos;
+      return C.wire([[x1, y], [x2, y]], pos ? "sbd-pos" : "sbd-wire") + ring(x1, y, pos ? "sbd-pos" : "sbd-wire") + t(x1 - 9, y + 4, "end", pos ? "sbd-poslab" : "sbd-clab", (o && o.label) || (pos ? "+5 V" : "0 V")); };
+    C.term = function (x, y, o) { o = o || {};
+      if (o.side === "r") return C.wire([[x - 7, y], [x, y]]) + '<circle cx="' + x + '" cy="' + y + '" r="4.5" fill="#10223a"/>' + t(x + 9, y + 4, "start", "sbd-clab", o.label === "OUT" ? 'V<tspan dy="3" font-size="75%">output</tspan>' : o.label);
+      return C.wire([[x, y], [x + 7, y]]) + ring(x, y, "sbd-wire") + t(x - 9, y + 4, "end", "sbd-clab", o.label || ""); };
+    var d = q.circuit(C, {});
+    return { x: -16, w: d.w + 20, h: d.h, body: d.body };
+  }
+  SBD.learn = { diagram: diagram, question: question, project: project, match: match };
 })(typeof globalThis !== "undefined" ? globalThis : this);

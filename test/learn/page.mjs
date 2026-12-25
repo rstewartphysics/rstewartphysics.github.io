@@ -28,10 +28,10 @@ await page.click('#checkbtn'); is('right circuit', await k.info(), /This is the 
 await page.keyboard.press('Control+z'); is('undo works', await page.evaluate(() => PL.state.proj.boards[0].parts[1].at), 'F10'); await page.keyboard.press('Control+Shift+z');
 await page.click('[data-l=check]'); await page.click('[data-l=next]'); is('next circuit', await page.locator('#lrn-q').inputValue(), 'ldr-divider');
 await k.put('Bench supply', 'B2', 'G2'); await k.put('LDR1', 'B6');
-await page.click('[data-l=answer]'); is('answer', await page.evaluate(() => PL.state.proj.boards[0].parts.length), 3); is('answer says why', await k.info(), /The middle track joins three things/); await k.shot('5-answer');
+await page.click('[data-l=answer]'); is('answer', await page.evaluate(() => PL.state.proj.boards[0].parts.length), 3); is('answer says why', await k.info(), /The middle track joins LDR1/); await k.shot('5-answer');
 await k.hole('B6'); await page.keyboard.press('Delete'); is('the answer is locked', await page.evaluate(() => PL.state.proj.boards[0].parts.length), 3);
 await page.click('[data-l=mine]'); is('own board is back', await page.evaluate(() => PL.state.proj.boards[0].parts.length), 1); await page.keyboard.press('Control+z'); is('and its undo', await page.evaluate(() => PL.state.proj.boards[0].parts.length), 0); await page.keyboard.press('Control+Shift+z');
-await k.put('R1', 'D10'); await k.put('OUT', 'E15'); await page.click('#checkbtn'); await page.click('#checkbtn'); is('OUT in the wrong track', await k.info(), /OUT pad in hole E15/);
+await k.put('R1', 'D10'); await k.put('Voutput', 'E15'); await page.click('#checkbtn'); await page.click('#checkbtn'); is('V output in the wrong track', (await k.info()).replace(/\s+/g, ''), /Voutputwireinhole.?E15/);
 await k.hole('E15'); await page.click('#actbar [data-a=move]'); await k.hole('D15'); await page.click('#checkbtn'); is('any legs that fit are right', await k.info(), /This is the right circuit[\s\S]*Now plan your own board/);
 await page.click('#clearbtn'); is('start again', await page.evaluate(() => PL.state.proj.boards[0].parts.length), 0); await page.click('#undobtn'); is('undo brings it back', await page.evaluate(() => PL.state.proj.boards[0].parts.length), 3);
 await page.click('#flipbtn'); await page.click('#checkbtn'); is('check from the copper side', await page.evaluate(() => PL.state.side), 'top');
