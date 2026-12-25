@@ -475,7 +475,7 @@ function tsTher() {
     C.res(160, YS, { span: 64, label: "R1", value: "1 kΩ" }) + C.wire([[192, YS], t.b]) +
     C.res(XQ, 62, { dir: "v", span: 48, label: "R4", value: "680 Ω" }) + C.wire([[XQ, 86], [XQ, 106]]) +
     C.led(XQ, 130, { dir: "d", span: 48, label: "LED1", labelSide: "r" }) + C.wire([[XQ, 154], t.c]) +
-    t.svg + C.wire([t.e, [XQ, BOT]]) + C.wire([[XD, 282], [XD, BOT]]) + C.rail(26, XQ + 30, BOT) + C.node(XD, BOT);
+    t.svg + C.wire([t.e, [XQ, BOT]]) + C.wire([[XD, 282], [XD, BOT]]) + C.rail(26, XQ + 30, BOT) + C.node(XD, BOT) + C.node(XQ, TOP) + C.node(XQ, BOT);
   return { w: 330, h: 326, body: s };
 }
 
@@ -541,8 +541,8 @@ function tjSupply() {
 }
 function tjLogic() {
   const TOP = 26, BOT = 196, XI = 90;
-  const ic = C.icBlock(XI, 111, { w: 70, h: 100, name: "74HC00", top: [{ num: "14", at: .5 }], bottom: [{ num: "7", at: .5 }], right: [{ num: "3", at: .5 }] });
-  let s = C.rail(30, 300, TOP, { pos: true }) + C.rail(30, 300, BOT) + ic.svg +
+  const ic = C.icBlock(XI, 111, { w: 90, h: 100, name: "74HC00", top: [{ num: "14", at: .5 }], bottom: [{ num: "7", at: .5 }], right: [{ num: "3", at: .5 }] });
+  let s = C.rail(30, 320, TOP, { pos: true }) + C.rail(30, 320, BOT) + ic.svg +
     C.wire([[XI, TOP], ic.at["14"]], "sbd-pos") + C.node(XI, TOP) + C.wire([ic.at["7"], [XI, BOT]]) + C.node(XI, BOT);
   const [px, py] = ic.at["3"];
   // the probe: a plain body, tip on pin 3, two LEDs (Hi lit red: logic 1), clips to the two rails
