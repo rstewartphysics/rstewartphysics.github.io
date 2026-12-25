@@ -259,7 +259,9 @@ def ui_topic(c, t, practice_only=False, notes_col=False):
         practice.append((x["href"], label, f"{whox} — practice page", False, "rc-link is-practice"))
         if many:
             anchors.append(f"{tid}-p{k}")
-    more = [(lab["href"], "Lab", f'Lab sheet: {plain(lab["label"])}', False, "rc-link is-more") for lab in t.get("labs", [])]
+    labs = t.get("labs", [])
+    more = [(lab["href"], f"Lab {i}" if len(labs) > 1 else "Lab", f'Lab sheet: {plain(lab["label"])}', False, "rc-link is-more")
+            for i, lab in enumerate(labs, 1)]
     if t.get("sim"):
         s = t["sim"]
         more.append((s["href"], "Simulation", f'{say} — {plain(s["label"]).lower()}', False, "rc-link is-more"))
