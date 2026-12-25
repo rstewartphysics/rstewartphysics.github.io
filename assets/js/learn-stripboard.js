@@ -196,7 +196,7 @@
   }
   function figure() {
     var d = SBD.learn.diagram(cur.q);
-    return '<figure class="lckt"><svg class="sbd-circ" viewBox="' + d.x + " 0 " + d.w + " " + d.h + '" role="img" aria-label="Circuit diagram: ' + esc(cur.title) + '">' + d.body + '</svg><button type="button" class="lbig" data-l="big" aria-label="Make the diagram bigger" title="Make it bigger">' + ic("plus") + "</button></figure>";
+    return '<figure class="lckt"><svg class="sbd-circ" viewBox="' + d.x + " 0 " + d.w + " " + d.h + '" role="img" aria-label="Circuit diagram: ' + esc(cur.title) + '">' + d.body + '</svg><button type="button" class="lbig" data-l="big" aria-label="Make the diagram bigger" title="Make it bigger">' + ic("big") + "</button></figure>";
   }
   function big() {
     var box = $("bigckt"); box.querySelector("h2").textContent = cur.title;
