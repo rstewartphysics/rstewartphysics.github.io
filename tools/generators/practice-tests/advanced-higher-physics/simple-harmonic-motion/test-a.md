@@ -68,7 +68,7 @@ option: Graph C
 option: Graph D
 key: C
 mi: <strong>C.</strong> Critical damping returns the system to the rest position in the <strong>shortest time without oscillating</strong> — the line falls to zero and stays there, without crossing the axis.<br>A is underdamped: it oscillates with a decreasing amplitude. B is overdamped: it also never crosses the axis, but takes noticeably longer to settle. D is undamped SHM, whose amplitude never decreases.
-wrong: B is the answer most often chosen. Both B and C return without oscillating; the difference is <strong>how long it takes</strong>, and the critically damped one is always the quicker of the two. A oscillates, so it is underdamped; D never loses amplitude, so it is undamped.
+wrong: Both B and C return without oscillating; the difference is <strong>how long it takes</strong>, and the critically damped one is always the quicker of the two. A oscillates, so it is underdamped; D never loses amplitude, so it is undamped.
 @end
 
 @q W4 | warmup | mcq | 1 | auto 1

@@ -75,7 +75,7 @@
       // else uses — the wiring is otherwise untouched
       apply: a => { a.links.push({ a: "C23", b: "K23", colour: "grey", num: 21 }); },
       choices: ["link-over-chip", "diagonal-link", "self-short", "split"],
-      why: "A jumper runs straight across the top of the chip. A real jumper cannot lie flat through a chip. Take it round the end.",
+      why: "A jumper runs straight across the top of the chip. A real jumper cannot lie flat through a chip. This circuit does not need it, so take it out.",
       not: {
         "diagonal-link": "Every jumper runs straight. Look at what the grey jumper goes over.",
         "self-short": "Every resistor and LED has its legs on two different nets. Look at the jumper wires.",
@@ -96,8 +96,8 @@
       choices: ["diagonal-link", "split", "merged", "self-short"],
       why: "One jumper is at an angle. Run every jumper straight: along a row, or straight up and down a column. Then the wiring schedule can describe it and anyone can build it.",
       not: {
-        "split": "Look at the orange jumper. Its angle is wrong wherever its ends go.",
-        "merged": "Look at the orange jumper. Its angle is wrong wherever its ends go.",
+        "split": "The orange jumper still joins pin 3 to pin 4. Look at how it runs.",
+        "merged": "The orange jumper joins only pins that should be joined. Look at how it runs.",
         "self-short": "Every resistor and LED has its legs on two different nets. Look at the jumper wires." } }
   ];
 

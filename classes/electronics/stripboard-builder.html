@@ -4768,7 +4768,7 @@ function wireFaultButtons(res){
 function holesFor(refs){
   const out = [];
   for (const r of refs){
-    if (/^[A-Z]\d+$/.test(r)){ out.push(SBD.parseRef(r)); continue; }
+    if (/^[A-Z]\d+$/.test(r) && !A.placements.some(p => p.id === r)){ out.push(SBD.parseRef(r)); continue; }
     const [comp, pin] = r.split(".");
     const p = A.placements.find(x => x.id === comp);
     if (!p) continue;
@@ -5621,7 +5621,7 @@ let fi = 0, FI = null, faultPick = null, faultTap = null, faultAnswered = false;
 
 // what was changed to make the fault: tapping the bad link or cut itself is right too
 function changedRefs(was, now){
-  const key = JSON.stringify;
+  const key = i => typeof i === "string" ? i : i.a + "-" + i.b;
   const only = (x, y) => (x || []).filter(i => !(y || []).some(j => key(j) === key(i)));
   const links = only(was.links, now.links).concat(only(now.links, was.links));
   const cuts = only(was.cuts, now.cuts).concat(only(now.cuts, was.cuts));
@@ -5632,7 +5632,7 @@ function changedRefs(was, now){
 function holesForOn(refs, attempt){
   const out = [];
   for (const r of refs || []){
-    if (/^[A-Z]\d+$/.test(r)){ out.push(SBD.parseRef(r)); continue; }
+    if (/^[A-Z]\d+$/.test(r) && !(attempt.placements || []).some(p => p.id === r)){ out.push(SBD.parseRef(r)); continue; }
     const [comp, pin] = r.split(".");
     const pl = (attempt.placements || []).find(x => x.id === comp);
     if (!pl) continue;                         // e.g. a component left in the bank
@@ -5660,7 +5660,7 @@ function loadFault(i, keepScroll){
   fi = (i + FAULT_ITEMS.length) % FAULT_ITEMS.length;
   FI = buildFault(FAULT_ITEMS[fi], QUESTIONS, SBD);
   // a part left in the bank has no place on the board to tap: its id ("R1") would read as a hole
-  FI.holes = FI.code === "unplaced" ? []
+  FI.holes = (FI.code === "unplaced" || FI.code === "no-testpoint") ? []
     : holesForOn((FI.refs || []).concat(changedRefs(FI.q.reference, FI.attempt)), FI.attempt);
   faultPick = null; faultTap = null; faultAnswered = false;
 
@@ -5804,8 +5804,8 @@ function loadReverse(i, keepScroll){
 
   $("qtitle").textContent = "Reverse " + (ri + 1) + ". " + RV.q.title;
   $("qsrc").textContent = RV.q.board + " · " + boardSize(RV.q.board);
-  $("qscenario").innerHTML = "<p>This board is correct and finished. Read the copper and " +
-    "work out what it does — there is no circuit diagram to look at.</p>";
+  $("qscenario").innerHTML = "<p>This board is correct and finished. Follow the connections and " +
+    "work out what it does. There is no circuit diagram to look at.</p>";
   $("revQ").textContent = RV.prompt;
 
   const opts = $("revOpts");

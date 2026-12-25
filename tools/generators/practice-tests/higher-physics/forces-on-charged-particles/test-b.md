@@ -71,7 +71,7 @@ stem: A charge of {w3_charge} C is moved between two points in an electric field
 options_from: w3
 key: computed
 mi: E<sub>w</sub> = QV, so V = E<sub>w</sub> ÷ Q = {w3_work} ÷ {w3_charge} = <strong>{w3_pd} V</strong>.
-wrong: Multiplying instead of dividing gives {w3_mult} V; dividing the other way round gives {w3_flip} V. {w3_work} V is the work done copied across, not a potential difference. Half the right answer comes from E = ½QV, the energy stored in a capacitor, not the work done moving a charge. Write E<sub>w</sub> = QV down before rearranging it.
+wrong: Multiplying instead of dividing gives {w3_mult} V; dividing the other way round gives {w3_flip} V. {w3_work} V is the work done copied across, not a potential difference. Half the right answer comes from putting an extra 2 in the equation. There is no 2 and no ½ in E<sub>w</sub> = QV. The ½ belongs to the energy stored in a capacitor. Write E<sub>w</sub> = QV down before rearranging it.
 @end
 
 @q W4 | warmup | mcq | 1 | auto 1

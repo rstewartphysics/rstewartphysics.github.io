@@ -43,7 +43,7 @@ option: Q negative · R positive · S positive
 option: Q negative · R negative · S negative
 key: D
 mi: A field line shows the direction of the force on a <strong>positive</strong> charge, so lines point <strong>away from</strong> a positive charge and <strong>towards</strong> a negative one. The arrows on Q point inwards, so Q is negative; the arrows on R and S point outwards, so R and S are both positive.
-wrong: Rows with Q positive come from reading the arrows the wrong way round. Decide the direction from "the force on a positive charge" every time, not from the shape of the pattern. Rows B and E read Q correctly but not R or S: judge each pattern on its own arrows.
+wrong: Rows with Q positive come from reading the arrows the wrong way round. Decide the direction from "the force on a positive charge" every time, not from the shape of the pattern. Rows with Q and R both negative read Q correctly but not R. Judge each pattern on its own arrows.
 @end
 
 @q W2 | warmup | mcq | 1 | auto 1
