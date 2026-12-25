@@ -5657,6 +5657,26 @@ function changedRefs(was, now){
   return links.flatMap(l => [l.a, l.b]).concat(cuts);
 }
 
+// other holes that are just as right to tap: along a changed link, or on the track
+// between the two pins of an uncut chip (the cut works at any of them)
+function faultBetween(FI){
+  if (!FI.holes.length) return [];
+  const pairs = [], key = l => l.a + "-" + l.b;
+  const was = FI.q.reference.links || [], now = FI.attempt.links || [];
+  for (const l of now) if (!was.some(x => key(x) === key(l))) pairs.push([SBD.parseRef(l.a), SBD.parseRef(l.b)]);
+  if (FI.code === "dil-uncut"){
+    const pins = holesForOn((FI.refs || []).filter(r => r.includes(".")), FI.attempt);
+    pins.forEach((p, i) => pins.slice(i + 1).forEach(q => { if (p.r === q.r) pairs.push([p, q]); }));
+  }
+  const out = [];
+  for (const [p, q] of pairs){
+    if (p.r !== q.r && p.c !== q.c) continue;
+    const n = Math.max(Math.abs(p.r - q.r), Math.abs(p.c - q.c));
+    for (let k = 1; k < n; k++) out.push({ r: p.r + (q.r - p.r) * k / n, c: p.c + (q.c - p.c) * k / n });
+  }
+  return out;
+}
+
 // a diagnostic's refs against the FAULT board, not the pupil's own attempt
 function holesForOn(refs, attempt){
   const out = [];
@@ -5691,6 +5711,7 @@ function loadFault(i, keepScroll){
   // a part left in the bank has no place on the board to tap: its id ("R1") would read as a hole
   FI.holes = (FI.code === "unplaced" || FI.code === "no-testpoint") ? []
     : holesForOn((FI.refs || []).concat(changedRefs(FI.q.reference, FI.attempt)), FI.attempt);
+  FI.accept = FI.holes.concat(faultBetween(FI));
   faultPick = null; faultTap = null; faultAnswered = false;
 
   $("qtitle").textContent = "Fault " + (fi + 1) + ". " + FI.q.title;
@@ -5740,7 +5761,7 @@ function paintFault(){
   } else {
     // the real fault in amber; a wrong guess in the second colour beside it
     fmarks = FI.holes.map(h => ({ r: h.r, c: h.c, kind: "hl" }));
-    if (faultTap && !FI.holes.some(h => h.r === faultTap.r && h.c === faultTap.c))
+    if (faultTap && !FI.accept.some(h => h.r === faultTap.r && h.c === faultTap.c))
       fmarks.push({ r: faultTap.r, c: faultTap.c, kind: "hl2" });
   }
   $("liveLayer").innerHTML = R.renderBoard({
@@ -5760,7 +5781,7 @@ function answerFault(){
   faultAnswered = true;
   $("btnFault").disabled = true;
   const placeOK = !needsPlace ||
-    FI.holes.some(h => h.r === faultTap.r && h.c === faultTap.c);
+    FI.accept.some(h => h.r === faultTap.r && h.c === faultTap.c);
   const nameOK = faultPick === FI.code;
   const correct = placeOK && nameOK;
 
@@ -5777,7 +5798,7 @@ function answerFault(){
   fb.classList.toggle("bad", !correct);
   head.textContent = correct ? "✓ Found it"
     : nameOK ? "Right fault, wrong place"
-    : placeOK ? "Right place, wrong fault"
+    : needsPlace && placeOK ? "Right place, wrong fault"
     : "Not quite";
   body.innerHTML =
     (nameOK ? "" : "<p>" + esc(FAULT_ITEMS[fi].not[faultPick] || "") + "</p>") +

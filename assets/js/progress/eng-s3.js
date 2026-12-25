@@ -46,9 +46,9 @@
     { id: "eng-s3-logic-pr", name: "Logic: practice done", emoji: "🔀", section: "S3 Engineering", unlock: "page",
       href: "/classes/s3-engineering/logic-practice.html",
       cond: "Finish the gap-fill on Logic practice" },
-    { id: "eng-s3-control-pr", name: "Computer Control: practice done", emoji: "🤖", section: "S3 Engineering", unlock: "page",
+    { id: "eng-s3-control-pr", name: "Programmable Control: practice done", emoji: "🤖", section: "S3 Engineering", unlock: "page",
       href: "/classes/s3-engineering/computer-control-practice.html",
-      cond: "Finish the gap-fill on Computer Control practice" }
+      cond: "Finish the gap-fill on Programmable Control practice" }
   ];
 
   var ALL_IDS = TOPIC.map(function (t) { return t.id; });
