@@ -107,7 +107,7 @@ def strip_tags(s):
 
 def spoken(alt):
     """E_k in a description is read out as "E underscore k"; say "E k"."""
-    return re.sub(r"(?<![A-Za-z])([A-Za-z])_(\w+)", r"\1 \2", alt)
+    return re.sub(r"([A-Za-z0-9])_(\w+)", r"\1 \2", alt)
 
 
 def img(d, cls="pp-img"):
