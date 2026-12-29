@@ -79,12 +79,12 @@
       links: ["B13-C13 red", "A14-C14 black", "A16-C16 black", "D16-D18 black", "L7-M7 black", "L10-M10 black", "L17-M17 black", "L19-M19 black", "L23-M23 black", FEED], tps: ["L14", "L16"],
       ask: [PLAN, "S1 and S2 are wires from two sensors. Each LED lights when its sensor is logic 0.", CHIP],
       why: ["One 7404 has six NOT gates, so both signals use the same chip.", ACROSS,
-            "R3 and R4 are pull-down resistors. They hold S1 and S2 at logic 0 when the switches are open.", SPARE, RAILS]
+            "R3 and R4 are pull-down resistors. They hold S1 and S2 at logic 0 when the sensors are not joined to +5 V.", SPARE, RAILS]
     },
     "timer-555": {
       parts: ["IC1 dip-8-bb G13 0 555", "R1 res-5 E15 0 100 k\u03a9", "R2 res-5 J15 0 270 \u03a9", "LED1 led-2 H19 0 red 5 mm", "C1 ecap-2 E22 0 10 \u00b5F"], pads: ["TRIG L14"],
       links: ["B13-C13 red", "D14-D15 blue", "B19-C19 red", "F15-F22 blue", "A23-C23 black", "L13-M13 black", "L16-N16 red", "L20-M20 black", FEED, FEED2], tps: ["L15"],
-      ask: [PLAN, "TRIG is a wire from a push button. LED1 lights for a set time, then goes off.", "A wire that crosses with no dot is not joined."],
+      ask: [PLAN, "TRIG is a wire from a push button and its pull-up resistor. LED1 lights for a set time, then goes off.", "A wire that crosses with no dot is not joined."],
       why: ["Pins 6 and 7 and the + leg of C1 are all joined. R1 and C1 set the time.",
             "Pin 4 (reset) is joined to +5 V, so the timer does not reset by itself.", "Pin 5 is not used.", ACROSS, BOTH]
     },

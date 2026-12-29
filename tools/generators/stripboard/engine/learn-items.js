@@ -40,7 +40,7 @@
 
   root.LEARN_KINDS = {
     uncut:  ["A track under IC1 is not cut", "Look at the tracks under IC1. Count the cuts and the pairs of pins."],
-    along:  ["IC1 lies along the tracks", "Look at the pins of IC1. Each pin needs its own track."],
+    along:  ["IC1 lies along the tracks", "Look at the pins of IC1. Each pin needs its own piece of track."],
     apart:  ["A connection is missing", "Follow each line in the diagram and find its track."],
     joined: ["Two separate connections are joined", "Look at each link wire. Check that the diagram joins its two tracks."],
     self:   ["Both legs of a component are on one track", "Look at the two legs of each resistor and LED."],
@@ -63,7 +63,7 @@
     { id: "FF4", on: "lift-interlock", edit: function (b) { b.links.push({ a: "D22", b: "K22", colour: "red" }); }, is: "joined", not: ["apart", "self", "angle"], at: ["D22", "K22"],
       why: "The link wire from D22 to K22 joins +5 V to 0 V. This is a short circuit." },
     { id: "FF5", on: "lift-interlock", edit: function (b) { var r = part(b, "R1"); r.rot = 0; r.at = "I7"; b.testpoints[0].at = "I11"; }, is: "self", not: ["left", "angle", "uncut"], at: ["I7", "I10"],
-      why: "Both legs of R1 are on track I. The current goes along the track and not through R1. Each leg goes on its own track." },
+      why: "Both legs of R1 are on track I, so no current goes through R1. Each leg goes on its own track." },
     { id: "FF6", on: "lift-interlock", edit: function (b) { b.cuts.push("J10"); }, is: "alone", not: ["left", "uncut", "angle"], at: ["J10", "J13"],
       why: "The cut at J10 separates pin 7 from 0 V. IC1 has no power, because pin 7 is its 0 V pin." },
     { id: "FF7", on: "two-inverters", edit: function (b) { drop(b.parts, part(b, "LED2")); }, is: "left", not: ["uncut", "angle", "joined"], at: ["M8", "L11"],
@@ -103,7 +103,7 @@
       why: "Pressing the button makes pin 2 low. The output (pin 3) goes high for a set time." },
     "frost-comparator": { ask: "Place a test point on the output of IC1.", given: "TH1 is cold", read: { "IC1.6": 1 },
       why: "The + input is at a higher voltage than the \u2212 input, so the output (pin 6) is high." },
-    "monostable-555": { ask: "Place a test point on pin 2 (trigger) and on pin 3 (output) of IC1.", given: "SW1 has just been moved to 0 V", read: { "IC1.2": 0, "IC1.3": 1 },
+    "monostable-555": { ask: "Place a test point on pin 2 (trigger) and on pin 3 (output) of IC1.", given: "SW1 has just been moved to 0 V", read: { "IC1.2": 0, "IC1.3": 1 }, hint: "Find pins 2 and 3 on the data sheet.",
       why: "SW1 joins pin 2 to 0 V, so it reads logic 0. This starts the timer, so pin 3 reads logic 1." }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

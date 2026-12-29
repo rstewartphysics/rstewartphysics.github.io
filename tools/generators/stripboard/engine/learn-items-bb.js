@@ -57,7 +57,7 @@
     { id: "FF4", on: "lift-interlock", edit: function (b) { b.links.push({ a: "E13", b: "E14", colour: "red" }); }, is: "joined", not: ["apart", "self", "angle"], at: ["E13", "E14"],
       why: "The jumper wire from h13 to h14 joins +5 V to 0 V. This is a short circuit." },
     { id: "FF5", on: "lift-interlock", edit: function (b) { var r = part(b, "R3"); r.rot = 90; r.at = "H8"; }, is: "self", not: ["left", "angle", "unfed"], at: ["H8", "L8"],
-      why: "Both legs of R3 are in column 8. The current goes along the column and not through R3. Each leg goes in its own column." },
+      why: "Both legs of R3 are in column 8, so no current goes through R3. Each leg goes in its own column." },
     { id: "FF6", on: "lift-interlock", edit: function (b) { drop(b.links, link(b, "L19")); }, is: "alone", not: ["left", "unfed", "angle"], at: ["H19"],
       why: "Nothing joins column 19 to 0 V. IC1 has no power, because pin 7 is its 0 V pin." },
     { id: "FF7", on: "two-inverters", edit: function (b) { drop(b.parts, part(b, "LED2")); }, is: "left", not: ["unfed", "angle", "joined"], at: ["I22", "I23"],
@@ -97,7 +97,7 @@
       why: "Pressing the button makes pin 2 low. The output (pin 3) goes high for a set time." },
     "frost-comparator": { ask: "Place a test point on the output of IC1.", given: "TH1 is cold", read: { "IC1.6": 1 },
       why: "The + input is at a higher voltage than the \u2212 input, so the output (pin 6) is high." },
-    "monostable-555": { ask: "Place a test point on pin 2 (trigger) and on pin 3 (output) of IC1.", given: "SW1 has just been moved to 0 V", read: { "IC1.2": 0, "IC1.3": 1 },
+    "monostable-555": { ask: "Place a test point on pin 2 (trigger) and on pin 3 (output) of IC1.", given: "SW1 has just been moved to 0 V", read: { "IC1.2": 0, "IC1.3": 1 }, hint: "Find pins 2 and 3 on the data sheet.",
       why: "SW1 joins pin 2 to 0 V, so it reads logic 0. This starts the timer, so pin 3 reads logic 1." }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

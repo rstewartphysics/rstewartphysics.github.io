@@ -8,7 +8,7 @@ async function open(o) { const c = await browser.newContext(o), page = await c.n
 const kit = (page, touch) => { const hole = async r => { const q = await page.evaluate(r => PL.xy(r), r); await (touch ? page.touchscreen.tap(q.x, q.y) : page.mouse.click(q.x, q.y)); };
   return { hole, put: async (k, ...h) => { if (await page.locator('body[data-pal=off]').count()) await page.click('.fold[data-fold=pal]'); await page.click(`[data-part="${k}"]`); for (const x of h) await hole(x); },
     link: async (c, a, b) => { await page.evaluate(c => { PL.state.linkColour = c; }, c); await page.click('.lcb[data-t=link]'); await hole(a); await hole(b); await page.keyboard.press('Escape'); },
-    info: () => page.locator('#info').innerText(), hint: () => page.locator('#hint').innerText(), shot: async s => { if (dir) await page.screenshot({ path: `${dir}/${s}.png` }); } }; };
+    info: () => page.locator('#info').innerText().then(t => t.replace(/\u00a0/g, ' ')), hint: () => page.locator('#hint').innerText(), shot: async s => { if (dir) await page.screenshot({ path: `${dir}/${s}.png` }); } }; };
 
 let page = await open({ viewport: { width: 1180, height: 760 } }), k = kit(page);
 is('a new pupil starts with Trace', await page.locator('#lrn-trace[aria-selected=true]').count(), 1); await page.click('#lrn-convert');

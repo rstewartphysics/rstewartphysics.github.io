@@ -1800,7 +1800,7 @@
       ask: [PLAN, "S1 and S2 are wires from two sensors. Each LED lights when its sensor is logic 0.", CHIP],
       why: ["One 7404 has six NOT gates, so both signals use the same chip.",
             CUTS,
-            "R3 and R4 are pull-down resistors. They hold S1 and S2 at logic 0 when the switches are open.",
+            "R3 and R4 are pull-down resistors. They hold S1 and S2 at logic 0 when the sensors are not joined to +5 V.",
             SPARE]
     },
     "timer-555": {
@@ -1809,7 +1809,7 @@
       pads: ["TRIG E2"],
       links: ["D4-K4 black", "A10-G10 red", "A17-D17 red", "E22-F22 blue", "F23-J23 blue"],
       cuts: ["D13", "E13", "F13", "G13"], tps: ["F8"],
-      ask: [PLAN, "TRIG is a wire from a push button. LED1 lights for a set time, then goes off.", "A wire that crosses with no dot is not joined."],
+      ask: [PLAN, "TRIG is a wire from a push button and its pull-up resistor. LED1 lights for a set time, then goes off.", "A wire that crosses with no dot is not joined."],
       why: ["Pins 6 and 7 and the + leg of C1 are all joined. R1 and C1 set the time.",
             "Pin 4 (reset) is joined to +5 V, so the timer does not reset by itself.",
             "Pin 5 is not used.",
@@ -1936,12 +1936,12 @@
       links: ["B13-C13 red", "A14-C14 black", "A16-C16 black", "D16-D18 black", "L7-M7 black", "L10-M10 black", "L17-M17 black", "L19-M19 black", "L23-M23 black", FEED], tps: ["L14", "L16"],
       ask: [PLAN, "S1 and S2 are wires from two sensors. Each LED lights when its sensor is logic 0.", CHIP],
       why: ["One 7404 has six NOT gates, so both signals use the same chip.", ACROSS,
-            "R3 and R4 are pull-down resistors. They hold S1 and S2 at logic 0 when the switches are open.", SPARE, RAILS]
+            "R3 and R4 are pull-down resistors. They hold S1 and S2 at logic 0 when the sensors are not joined to +5 V.", SPARE, RAILS]
     },
     "timer-555": {
       parts: ["IC1 dip-8-bb G13 0 555", "R1 res-5 E15 0 100 k\u03a9", "R2 res-5 J15 0 270 \u03a9", "LED1 led-2 H19 0 red 5 mm", "C1 ecap-2 E22 0 10 \u00b5F"], pads: ["TRIG L14"],
       links: ["B13-C13 red", "D14-D15 blue", "B19-C19 red", "F15-F22 blue", "A23-C23 black", "L13-M13 black", "L16-N16 red", "L20-M20 black", FEED, FEED2], tps: ["L15"],
-      ask: [PLAN, "TRIG is a wire from a push button. LED1 lights for a set time, then goes off.", "A wire that crosses with no dot is not joined."],
+      ask: [PLAN, "TRIG is a wire from a push button and its pull-up resistor. LED1 lights for a set time, then goes off.", "A wire that crosses with no dot is not joined."],
       why: ["Pins 6 and 7 and the + leg of C1 are all joined. R1 and C1 set the time.",
             "Pin 4 (reset) is joined to +5 V, so the timer does not reset by itself.", "Pin 5 is not used.", ACROSS, BOTH]
     },
@@ -2036,7 +2036,7 @@
     { id: "FF4", on: "lift-interlock", edit: function (b) { b.links.push({ a: "E13", b: "E14", colour: "red" }); }, is: "joined", not: ["apart", "self", "angle"], at: ["E13", "E14"],
       why: "The jumper wire from h13 to h14 joins +5 V to 0 V. This is a short circuit." },
     { id: "FF5", on: "lift-interlock", edit: function (b) { var r = part(b, "R3"); r.rot = 90; r.at = "H8"; }, is: "self", not: ["left", "angle", "unfed"], at: ["H8", "L8"],
-      why: "Both legs of R3 are in column 8. The current goes along the column and not through R3. Each leg goes in its own column." },
+      why: "Both legs of R3 are in column 8, so no current goes through R3. Each leg goes in its own column." },
     { id: "FF6", on: "lift-interlock", edit: function (b) { drop(b.links, link(b, "L19")); }, is: "alone", not: ["left", "unfed", "angle"], at: ["H19"],
       why: "Nothing joins column 19 to 0 V. IC1 has no power, because pin 7 is its 0 V pin." },
     { id: "FF7", on: "two-inverters", edit: function (b) { drop(b.parts, part(b, "LED2")); }, is: "left", not: ["unfed", "angle", "joined"], at: ["I22", "I23"],
@@ -2076,7 +2076,7 @@
       why: "Pressing the button makes pin 2 low. The output (pin 3) goes high for a set time." },
     "frost-comparator": { ask: "Place a test point on the output of IC1.", given: "TH1 is cold", read: { "IC1.6": 1 },
       why: "The + input is at a higher voltage than the \u2212 input, so the output (pin 6) is high." },
-    "monostable-555": { ask: "Place a test point on pin 2 (trigger) and on pin 3 (output) of IC1.", given: "SW1 has just been moved to 0 V", read: { "IC1.2": 0, "IC1.3": 1 },
+    "monostable-555": { ask: "Place a test point on pin 2 (trigger) and on pin 3 (output) of IC1.", given: "SW1 has just been moved to 0 V", read: { "IC1.2": 0, "IC1.3": 1 }, hint: "Find pins 2 and 3 on the data sheet.",
       why: "SW1 joins pin 2 to 0 V, so it reads logic 0. This starts the timer, so pin 3 reads logic 1." }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -2088,10 +2088,14 @@
 
      SBD.learn.question(q, layout) -> the question with the layout's `add` in it: use this one for the rest
      SBD.learn.project(q, layout)  -> a planner project of the worked layout
-     SBD.learn.match(q, layout, m) -> { ok, unplaced: [ids], apart: [[pin, pin]], joined: [[pin, pin]] }
+     SBD.learn.match(q, layout, m) -> { ok, unplaced: [ids], apart: [[pin, pin]], joined: [[pin, pin]], unused, spare, order }
                                       m is SBD.project.build()'s model of the pupil's board.
                                       apart  = should be one connection, and is not
                                       joined = should be separate, and is not
+                                      unused = a chip pin the diagram does not use, and what it is joined to
+                                      spare  = an input of a gate that is not used, and is not on 0 V or +5 V
+                                      order  = [id, id] when the only fault is two parts in series the other way about
+     SBD.learn.swapped(q, layout, project) -> are the two supply leads the wrong way about?
 
    A layout with board: "breadboard" (learn-boards-bb.js) makes a breadboard project, and is marked and described as one. */
 (function (root) {
@@ -2175,7 +2179,7 @@
   function match(q, y, m) {
     var want = {}, best = null; q.target.forEach(function (net) { net.forEach(function (id) { if ((q.dontcare || []).indexOf(id) < 0) want[pinHere(y, id)] = 1; }); });
     choices(y, want).some(function (map) {
-      var r = read(q, y, m, map); r.n = r.apart.length + r.joined.length;
+      var r = read(q, y, m, map); r.n = (r.apart.length + r.joined.length) * 100 + r.unused.length + r.spare.length;
       if (!best || r.n < best.n) best = r;
       return !best.n;
     });
@@ -2218,8 +2222,62 @@
     if (best.n) ids.forEach(function (a, i) { ids.slice(i + 1).forEach(function (b) {
       flip(a); flip(b); var f = faults(); if (f.n < best.n) best = f; else { flip(a); flip(b); }
     }); });
-    var gone = Object.keys(unplaced);
-    return { ok: !best.n && !gone.length, unplaced: gone, apart: best.apart, joined: best.joined, want: want, at: at };
+    var gone = Object.keys(unplaced), order = best.n && !gone.length ? otherWay() : null;
+    /* Two parts in series the other way about: the leg that faced one side now faces the middle.  It is one mistake. */
+    function otherWay() {
+      var legs = {}, found = null; pins.forEach(function (p) { var c = p.slice(0, p.lastIndexOf(".")), k = m.parts[c].kind; if (/^(resistor|led|ldr|thermistor|ecap|diode)$/.test(k)) (legs[c] = legs[c] || []).push(p); });
+      var two2 = Object.keys(legs).filter(function (c) { return legs[c].length === 2; });
+      two2.forEach(function (a, i) { two2.slice(i + 1).forEach(function (b) {
+        var am = legs[a].filter(function (p) { return legs[b].some(function (z) { return want[z] === want[p]; }); })[0], bm = am && legs[b].filter(function (z) { return want[z] === want[am]; })[0]; if (found || !am) return;
+        var ae = legs[a][legs[a][0] === am ? 1 : 0], be = legs[b][legs[b][0] === bm ? 1 : 0], was = [at[ae], at[am], at[be], at[bm]];
+        [0, 1, 2, 3].some(function (k) {                          // each may also be turned round, if its legs are alike
+          if ((k & 1 && !two[a]) || (k & 2 && !two[b])) return false;
+          at[k & 2 ? be : bm] = was[k & 1 ? 1 : 0]; at[k & 2 ? bm : be] = was[k & 1 ? 0 : 1]; at[ae] = was[3]; at[am] = was[2];
+          if (!faults().n) { found = [a, b]; return true; }
+          at[ae] = was[0]; at[am] = was[1]; at[be] = was[2]; at[bm] = was[3]; return false;
+        });
+      }); });
+      return found;
+    }
+    /* The chip pins the diagram does not use.  Pin 8 of a 741 is joined to nothing inside, so it can go anywhere. */
+    var unused = [], spare = [];
+    Object.keys(m.parts).forEach(function (id) {
+      var part = m.parts[id], gates = GATES[part.chip], free = function (n) { return want[id + "." + n] === undefined; }; if (part.kind !== "chip") return;
+      var on = function (n) { var p = m.netOf(id + "." + n); return p ? p.pins.filter(function (x) { return x !== id + "." + n; }) : []; };
+      if (!gates) { (q.dontcare || []).forEach(function (x) { x = pinHere(y, x); if (x === id + ".8" && part.chip === "741") return; var n = x.slice(id.length + 1), o = on(n); if (x.indexOf(id + ".") === 0 && o.length) unused.push({ pin: x, to: o[0], rail: m.isPos(x) ? "+" : m.isNeg(x) ? "-" : "" }); }); return; }
+      var ins = {}, outs = {}; gates.forEach(function (g) { if (!g.every(free)) return; g.forEach(function (n, i) { (i < g.length - 1 ? ins : outs)[id + "." + n] = 1; }); });
+      Object.keys(ins).forEach(function (x) { if (m.isPos(x) || m.isNeg(x)) return; var o = on(x.slice(id.length + 1)), rail = [want["PSU1.+"], want["PSU1.-"]];
+        if (o.some(function (z) { return want[z] !== undefined && rail.indexOf(want[z]) >= 0; })) return;      // with legs that belong on a rail: that is the fault to name
+        spare.push({ pin: x, to: o.filter(function (z) { return outs[z]; })[0] || null }); });
+      Object.keys(outs).forEach(function (x) { var o = on(x.slice(id.length + 1)).filter(function (z) { return !ins[z]; }); if (o.length) unused.push({ pin: x, to: o.filter(function (z) { return !outs[z]; })[0] || o[0], rail: m.isPos(x) ? "+" : m.isNeg(x) ? "-" : "", out: true }); });
+    });
+    return { ok: !best.n && !gone.length && !unused.length && !spare.length, unplaced: gone, apart: best.apart, joined: best.joined, unused: unused, spare: spare, order: order, want: want, at: at };
+  }
+  /* Are the supply leads the wrong way about?  Judged by the leads and by what can only go one way round: a breadboard's
+     marked rails, the chips, LEDs and transistors on each lead's track, and red and black links.  Parts that work either
+     way round say nothing, so an LED before its resistor is not taken for a swapped supply. */
+  function sided(r, m) {
+    var plus = m.pins["PSU1.+"], minus = m.pins["PSU1.-"], score = 0; if (!plus || !minus || plus.net === minus.net) return 0;
+    var b = m.proj.boards[0], real = m.boards[0].board;
+    if (real.real) {
+      var pol = [plus, minus].map(function (p) { var x = p.hole && real.rails.filter(function (q) { return q.r === p.hole.r; })[0]; return x ? (x.pol === "+" ? 1 : -1) : 0; });
+      if (pol[0] && pol[1] && pol[0] !== pol[1]) return pol[0] > 0 ? -1 : 1;
+    }
+    Object.keys(r.want).forEach(function (p) {
+      var c = p.slice(0, p.lastIndexOf(".")), part = m.parts[c]; if (!m.pins[p] || c === "PSU1" || !/^(chip|led|ecap|diode|npn|buzzer|motor)$/.test(part.kind)) return;
+      var w = r.want[p] === r.want["PSU1.+"] ? 1 : r.want[p] === r.want["PSU1.-"] ? -1 : 0, is = m.pins[p].net === plus.net ? 1 : m.pins[p].net === minus.net ? -1 : 0;
+      if (w && is) score += w === is ? -1 : 1;
+    });
+    b.links.forEach(function (l) { var n = (l.colour === "red" || l.colour === "black") && (m.netAt(1, l.a) || m.netAt(1, l.b)), is = n ? n.i === plus.net ? "red" : n.i === minus.net ? "black" : "" : ""; if (is) score += is === l.colour ? -1 : 1; });
+    return score;
+  }
+  function swapPsu(p) { var x = copy(p); x.boards[0].offBoard.forEach(function (o) { if (o.id === "PSU1" && o.leads.length === 2) { var t = o.leads[0].at; o.leads[0].at = o.leads[1].at; o.leads[1].at = t; } }); return x; }
+  /* Two parts that work either way round, such as an LDR and a resistor, do not settle it.  Then + below 0 V is the
+     sign, as + goes at the top, but only if turning the leads round makes the whole board right. */
+  function upside(m, z) { var a = m.pins["PSU1.+"], b = m.pins["PSU1.-"]; return !!(z.ok && a && b && a.hole && b.hole && a.hole.r > b.hole.r && !m.boards[0].board.real); }
+  function swapped(q, y, p) {
+    var m = SBD.project.build(copy(p)), r = match(q, y, m), z = match(q, y, SBD.project.build(swapPsu(p))), s = sided(r, m); if (r.ok) return false;
+    return (s > 0 && (z.ok || r.apart.length + r.joined.length - z.apart.length - z.joined.length >= 2)) || (!s && upside(m, z));
   }
 
   /* Test yourself: the marks for a planned board (scheme agreed with the teacher, 25 Dec 2026).
@@ -2231,7 +2289,7 @@
 
      One mistake is not marked twice.  So a swapped supply, a turned chip and a missing cut each lose their own mark, and
      the rest is marked as if they were right; and a mistake that loses the safe mark is not taken off connections too. */
-  var DANGER = /^C(1|3|4|5|6|7|24|25|31|32|34)$/, copy = function (x) { return JSON.parse(JSON.stringify(x)); };
+  var DANGER = /^C(1|3|4|5|6|7|24|25|31|32|34|41)$/, copy = function (x) { return JSON.parse(JSON.stringify(x)); };
   function lost(r, skip, turn) {
     var at = {}, by = {}, total = 0, pins = Object.keys(r.want).filter(function (p) { return !skip(p); });
     pins.forEach(function (p) { at[p] = r.at[p] === undefined ? "none " + p : "n" + r.at[p]; (by[r.want[p]] = by[r.want[p]] || []).push(p); });
@@ -2292,7 +2350,8 @@
     var psu = ids.PSU1, sup = "right";
     if (!psu) sup = "none";
     else {
-      if (psu.leads.length === 2) { better = alter(function (B) { B.offBoard.forEach(function (o) { if (o.id === "PSU1") { var t = o.leads[0].at; o.leads[0].at = o.leads[1].at; o.leads[1].at = t; } }); }); if (better.n <= now.n - 2) { sup = "swapped"; now = better; } }
+      var side = psu.leads.length === 2 && !now.r.ok ? sided(now.r, now.m) : -1;
+      if (side >= 0) { better = see(swapPsu(now.p)); if (side ? better.n <= now.n - 2 || better.r.ok : upside(now.m, better.r)) { sup = "swapped"; now = better; } }
     }
     if (chip) {
       var c = ids.IC1, bread = onBread(y), way = !c ? "none" : (bread ? !across(c) : c.rot % 180) ? "along" : "right", cut = c && (bread || way === "right") ? "right" : "none";
@@ -2322,16 +2381,18 @@
       if (!/ res-/.test(s) || ends.indexOf(zero) < 0) return;
       var o = ends[0] === zero ? ends[1] : ends[0]; if (y.pads.some(function (d) { return r.want[d.split(" ")[0] + ".1"] === o; })) pull[id] = 1;
     });
-    var of = function (id) { return id.split(".")[0]; }, bad = all && msgs.filter(function (x) { return DANGER.test(x.code); })[0];
-    var L = lost(r, function (id) { return pull[of(id)] || (sup !== "right" && of(id) === "PSU1"); }, turn), n = Math.max(0, L.lost - (bad ? 1 : 0)), max = chip ? (logic ? 5 : 6) : 4;
+    // an output that is not used, joined to an input wire, can be damaged when that input changes
+    var hurt = r.unused.some(function (u) { return u.out; });
+    var of = function (id) { return id.split(".")[0]; }, bad = all && (msgs.filter(function (x) { return DANGER.test(x.code); })[0] || hurt);
+    // two parts in series the other way about are one mistake, and so is a pin that should be joined to nothing
+    var L = lost(r, function (id) { return pull[of(id)] || (sup !== "right" && of(id) === "PSU1"); }, turn), n = Math.max(0, Math.min(L.total, L.lost + (r.order ? 1 : 0) + (r.unused.length ? 1 : 0)) - (bad ? 1 : 0)), max = chip ? (logic ? 5 : 6) : 4;
     row("joins", !n ? max : Math.min(max - 1, Math.round(max * (L.total - n) / L.total)), max, [L.total - n, L.total]);
     if (logic) {                                                 // the last pin in a gate's list is its output
       var ok = Object.keys(r.want).filter(function (x) { return pull[of(x)]; }).every(function (x) { return r.at[x] !== undefined && Object.keys(r.want).some(function (z) { return !pull[of(z)] && r.want[z] === r.want[x] && r.at[z] === r.at[x]; }); });
       // a pull-down that never reaches 0 V holds nothing, even with other legs on its track
-      if (msgs.some(function (x) { return x.code === "C10" && /pull-down/.test(x.text); })) ok = false;
-      var loose = []; logic.forEach(function (g) { g.slice(0, -1).forEach(function (z) { if (r.want["IC1." + z] === undefined) loose.push("IC1." + z); }); });
-      var spare = msgs.some(function (x) { return x.code === "C21"; }) || loose.some(function (id) { return now.m.pins[id] && now.m.netOf(id).pins.every(function (x) { return loose.indexOf(x) >= 0; }); }); got = ids.IC1 && ok && !spare;
-      row("inputs", got ? 1 : 0, 1, got ? "right" : !ids.IC1 ? "none" : !ok ? "pull" : "spare");
+      if (msgs.some(function (x) { return x.code === "C10" && /pull-down|other end/.test(x.text); })) ok = false;
+      var wrong = r.spare.some(function (x) { return x.to; }), spare = r.spare.length || msgs.some(function (x) { return x.code === "C21"; }); got = ids.IC1 && ok && !spare;
+      row("inputs", got ? 1 : 0, 1, got ? "right" : !ids.IC1 ? "none" : !ok ? "pull" : wrong ? "output" : "spare");
     }
     row("safe", all && !bad ? 1 : 0, 1, !all ? "none" : bad ? "danger" : sup === "swapped" || (chip && (way !== "right" || cut !== "right")) ? "else" : "right");
     return { rows: rows, got: rows.reduce(function (a, x) { return a + x.got; }, 0), of: rows.reduce(function (a, x) { return a + x.of; }, 0) };
@@ -2392,5 +2453,5 @@
     return { ask: "Input " + it.of + " goes to which pin of " + home[0] + "?", options: near.map(function (p) { return "Pin " + p; }), right: ["Pin " + home[1]], at: m.pins[it.of + ".1"].ref,
              why: "Input " + it.of + (B.real ? " is in " + P.netWords(B, m.pins[it.of + ".1"].ref) + ". This column goes to pin " : " is on track " + m.pins[it.of + ".1"].ref.charAt(0) + ". This track goes to pin ") + home[1] + " of " + home[0] + "." };
   }
-  SBD.learn = { mark: mark, reverse: reverse, diagram: diagram, question: question, project: project, match: match };
+  SBD.learn = { mark: mark, reverse: reverse, diagram: diagram, question: question, project: project, match: match, swapped: swapped };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -25,6 +25,7 @@
   /* Everything a pupil reads that names the board.  The stripboard words do not change. */
   var SAY = {
     strip: {
+      swapped: "Red (+) goes to +5 V and black (\u2212) goes to 0 V.", unused: "Look for a track or link that joins too much.",
       hole: function (r) { return "hole " + r; }, leg: function (r) { return "hole " + r; }, holes: function (a) { return "Holes " + a.join(" and "); },
       joinedQ: function (a, b) { return "Are holes " + a + " and " + b + " joined?"; },
       join: "Put both on one track, or add a link wire.", move: "Move one of them to another track.", links: "The numbers are on the links.",
@@ -40,6 +41,7 @@
       oneEach: function (a, b) { return "One probe on the track of hole " + a + ", one on the track of hole " + b; }
     },
     bread: {
+      swapped: "Red goes in the + rail and black goes in the \u2212 rail.", unused: "Look for a column or jumper wire that joins too much.",
       hole: bh, leg: function (r) { return onRail(r) ? "the " + SP.holeWords(BB, r).replace(/ \d+$/, "") : bh(r); },
       holes: function (a) { return a.some(onRail) ? cap(a.map(bh).join(" and ")) : "Holes " + a.map(function (r) { return SP.holeWords(BB, r); }).join(" and "); },
       joinedQ: function (a, b) { return "Is " + bh(a) + " joined to " + bh(b) + "?"; },
@@ -57,7 +59,7 @@
   }[BREAD ? "bread" : "strip"];
 
   /* V output is written with its subscript wherever a pupil reads it; the ID is plain Voutput */
-  var sub = function (html) { return html.replace(/>[^<]+/g, function (t) { return t.replace(/\bVoutput\b/g, "V<sub>output</sub>"); }); };
+  var sub = function (html) { return html.replace(/>[^<]+/g, function (t) { return t.replace(/(\d) V\b/g, "$1\u00a0V").replace(/\bVoutput\b/g, "V<sub>output</sub>"); }); };
 
   var TASKS = [["trace", "Trace"], ["convert", "Convert"], ["fault", "Fault-finder"], ["reverse", "Reverse"], ["points", "Test points"], ["test", "Test yourself"]];
   var LIST = window.QUESTIONS.map(function (q) {                  // easy to hard
@@ -80,17 +82,33 @@
     try { old = JSON.parse(localStorage.getItem(OLD) || "null"); } catch (e) { /* no ticks to carry over */ }
     if (old && Array.isArray(old.done)) store.done = old.done.filter(function (x) { return typeof x === "string" && (!BREAD || /-bb$/.test(x)); }).map(function (x) { return BREAD ? x.slice(0, -3) : x; });      // circuits finished on the page before this one
   }
-  /* Two tabs can be open.  Ticks from both are kept, and a board this tab has not changed is taken from the saved copy. */
-  var touched = {}, unsaved = false;
+  /* Two tabs can be open.  Ticks from both are kept.  A board or a test that this tab has not changed since its last
+     save is taken from the saved copy, so an older tab never writes over newer work. */
+  var touched = {}, testTouched = false, rereading = false, unsaved = false;
+  function kept() { var raw = null; try { raw = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { /* damaged: written over */ } return raw && raw.v === 1 ? raw : null; }
+  function merge(raw) {
+    if (Array.isArray(raw.done)) raw.done.forEach(function (x) { if (typeof x === "string" && store.done.indexOf(x) < 0) store.done.push(x); });
+    if (raw.work && typeof raw.work === "object") Object.keys(raw.work).forEach(function (k) { if (!touched[k]) store.work[k] = raw.work[k]; });
+  }
   function save() {
-    var raw = null, was = unsaved;
-    try { raw = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { /* damaged: written over */ }
-    if (raw && raw.v === 1) {
-      if (Array.isArray(raw.done)) raw.done.forEach(function (x) { if (typeof x === "string" && store.done.indexOf(x) < 0) store.done.push(x); });
-      if (raw.work && typeof raw.work === "object") Object.keys(raw.work).forEach(function (k) { if (!touched[k]) store.work[k] = raw.work[k]; });
-    }
-    try { localStorage.setItem(KEY, JSON.stringify(store)); unsaved = false; } catch (e) { unsaved = true; }
+    if (rereading) return;
+    var raw = kept(), was = unsaved, out = {}; if (raw) merge(raw);
+    Object.keys(store).forEach(function (k) { out[k] = store[k]; });
+    if (raw && !testTouched) { out.test = goodTest(raw.test); if (!exam && mode !== "end") store.test = out.test; }
+    try { localStorage.setItem(KEY, JSON.stringify(out)); unsaved = false; touched = {}; testTouched = false; } catch (e) { unsaved = true; }
     if (unsaved && !was) window.setTimeout(function () { PL.say("This browser cannot save your work. Keep this page open until you finish."); PL.render(true); }, 0);
+  }
+  function saveTest() { testTouched = true; save(); }
+  /* Another tab has saved, or this one is back on the screen: show the newer work. */
+  function reread() {
+    var raw = kept(), id = it ? it.id : cur && cur.id, had, test; if (!raw || !PL || !cur || unsaved) return;
+    had = JSON.stringify(store.work[id]); test = JSON.stringify(store.test); merge(raw); if (!testTouched) store.test = goodTest(raw.test);
+    rereading = true;
+    try {
+      if (exam || task === "test") { if (JSON.stringify(store.test) !== test) testHome(); }
+      else if ((task === "convert" || task === "points") && JSON.stringify(store.work[id]) !== had) { if (it) ask(task, id); else open(id); }
+      else PL.render(true);
+    } finally { rereading = false; }
   }
   var isDone = function (id) { return store.done.indexOf(id) >= 0; };
 
@@ -174,8 +192,15 @@
     C30: "One link wire does nothing. Look for a link with both ends on one track.",
     C31: "A transistor has no load. Look at the diagram for what goes between +5 V and the collector.",
     C32: "A diode makes a short circuit. Look at its band and follow the track from each leg.",
+    C38: "Part of the circuit is not joined to a supply rail. Follow each line in the diagram to +5 V and to 0 V.",
+    C39: "The timer cannot run. Look at its pins, the resistors and the capacitor in the diagram.",
+    C41: "A component goes straight across the supply. Look at the diagram for what is in series with it.",
+    C43: "A switch changes nothing. Look at the diagram for the resistor beside it.",
     C35: "A component is joined straight to a chip. Look at the diagram for the transistor.",
     C33: "One track cut is in the wrong place. Look at the +5 V and 0 V tracks.",
+    unused: "A chip pin that the diagram does not use is joined to something. ",
+    order: "Two components are in the other order from the diagram. Follow the diagram from +5 V to 0 V.",
+    diode: "The diode is not in the right place. Look at the diagram for what joins each end of it.",
     joined: "Two connections are joined, but the diagram keeps them separate. Look for a track or link that joins too much.",
     apart: "One connection in the diagram is not on your board. Follow each line in the diagram and find its track."
   };
@@ -197,6 +222,7 @@
   });
   /* one code can cover two kinds of problem, and the hint has to be true of the board */
   function hintFor(x) {
+    if (x.code === "C10" && /other end/.test(x.text)) return "One end of a resistor is loose. Look at the diagram for what joins each end.";
     if (x.code === "C10" && /resistor/.test(x.text)) return "A chip input needs a resistor. Look at the diagram for the resistor joined to each input.";
     if (x.code === "C23" && /collector|emitter/.test(x.text)) return "A transistor is the wrong way round. Look at its letters: c, b and e.";
     if (x.code === "C24" && /discharge/.test(x.text)) return "A chip pin is joined straight to +5 V. Look at the diagram for the resistor.";
@@ -208,18 +234,41 @@
     var n = {}; list.forEach(function (p) { p.forEach(function (x) { n[x] = (n[x] || 0) + 1; }); });
     return list.slice().sort(function (a, b) { return Math.max(n[b[0]], n[b[1]]) - Math.max(n[a[0]], n[a[1]]) || n[b[0]] + n[b[1]] - n[a[0]] - n[a[1]]; })[0];
   }
-  function leg(id) { return (id.indexOf("PSU1.") === 0 ? "the " + (id.slice(-1) === "+" ? "+" : "\u2212") + " lead of the supply" : (/ pad$/.test(PL.pinWords(id)) ? "the " : "") + PL.pinWords(id).replace(/ pad$/, " wire")) + " in " + SAY.leg(PL.state.model.pins[id].ref); }
+  /* a motor has no hole of its own: its leads go to a terminal strip */
+  function refOf(id) { var p = PL.state.model.pins, q = p[id]; return q ? q.ref || (q.to && p[q.to] && p[q.to].ref) || null : null; }
+  function leg(id) { var r = refOf(id); return (id.indexOf("PSU1.") === 0 ? "the " + (id.slice(-1) === "+" ? "+" : "\u2212") + " lead of the supply" : (/ pad$/.test(PL.pinWords(id)) ? "the " : "") + PL.pinWords(id).replace(/ pad$/, " wire")) + (r ? " in " + SAY.leg(r) : ""); }
   var JOIN = SAY.join;
   function alone(id) { var n = PL.state.model.netOf(id); return !n || n.pins.length < 2; }
   function findProblem() {
     var m = PL.state.model, t = SBD.learn.match(cur.q, cur.y, m), on = placed();
     var left = rows.filter(function (r) { return !on[r.id]; });
     if (left.length) return { key: "left", shown: true, text: "Still to place: " + left.map(function (r) { return r.name; }).join(", ") + "." };
-    var msgs = SBD.project.check(m).messages.filter(function (x) { return x.level < 4 && !(x.code === "C20" && /^TB/.test(x.part)); }), bad = msgs.filter(function (x) { return x.level < 3; })[0];
+    if (SBD.learn.swapped(cur.q, cur.y, PL.state.proj)) return { key: "swapped", hint: KIND.C29, text: "The supply leads are swapped. " + SAY.swapped, at: { part: "PSU1" } };
+    if (t.order) return { key: "order", hint: KIND.order, pair: Object.keys(m.pins).filter(function (p) { return t.order.indexOf(m.pins[p].comp) >= 0; }), text: (/^LED/.test(t.order[0]) ? [t.order[1], t.order[0]] : t.order).join(" and ") + " are in the other order from the diagram. " +
+      (/LED/.test(t.order.join()) ? "The LED still lights, but a layout must match its diagram." : "Swap them over.") };
+    var used = function (id) { return t.want[id] !== undefined; }; var pinOf = function (x) { return x.part + "." + x.key.split("|")[3]; };
+    var msgs = SBD.project.check(m).messages.filter(function (x) {
+      if (x.level > 3 || (x.code === "C20" && /^TB/.test(x.part))) return false;
+      if (/^C(10|11)$/.test(x.code) && /^IC/.test(x.part) && !used(pinOf(x))) return false;      // a gate the diagram does not use is said below
+      if (/^C(10|11)$/.test(x.code) && used(pinOf(x)) && alone(pinOf(x))) return true;
+      if ((/^C(10|11|38|39|43)$/.test(x.code) || /cannot light/.test(x.text)) && (t.apart.length || t.joined.length)) return false;      // every component is on the board, so the connection that is wrong says more
+      return !(x.code === "C21" && t.spare.length);
+    }), bad = msgs.filter(function (x) { return x.level < 3; })[0];
     var plain = function (x) { return x.text.replace(/ \(board 1\)/g, "").replace(/ on board 1\b/g, ""); };
     var of = function (x) { return { key: x.key, hint: hintFor(x) || plain(x), text: plain(x), at: x }; }, pair;
     // a component on the wrong tracks can take the load out of the circuit: say that first
     if (bad && bad.code === "C31") bad = msgs.filter(function (x) { return /^C(14|27)$/.test(x.code); })[0] || bad;
+    if (bad && /^C(10|11)$/.test(bad.code) && used(pinOf(bad)) && alone(pinOf(bad))) {
+      pair = worst(t.apart.filter(function (p) { return p.indexOf(pinOf(bad)) >= 0; }));
+      if (pair) { if (pair[1] === pinOf(bad)) pair = [pair[1], pair[0]];
+        return { key: bad.code + "|" + pair[0], hint: hintFor(bad), text: cap(leg(pair[0])) + " is joined to nothing. In the diagram it joins " + leg(pair[1]) + ". " + JOIN, pair: pair }; }
+    }
+    if (bad && /^C(5|31)$/.test(bad.code)) {              // the load or its diode is on the board, so a loose leg is the fault to name
+      pair = worst(t.apart.filter(function (p) { return p.some(alone); }));
+      if (pair) { if (!alone(pair[0])) pair = [pair[1], pair[0]];
+        return { key: "C9|" + pair[0], hint: KIND.C9, text: cap(leg(pair[0])) + " is joined to nothing. In the diagram it joins " + leg(pair[1]) + ". " + JOIN, pair: pair }; }
+      if (bad.code === "C5" && on.D1) return { key: "diode", hint: KIND.diode, text: "D1 is not across the pump. Check the wire from D1's band to +5 V and the two pump leads.", at: { part: "D1" } };
+    }
     if (bad && bad.code === "C9") {                       // here the circuit is known, so say what the leg should join
       pair = worst(t.apart.filter(function (p) { return p.some(function (id) { return id.split(".")[0] === bad.part && alone(id); }); }));
       if (pair) { if (!(pair[0].split(".")[0] === bad.part && alone(pair[0]))) pair = [pair[1], pair[0]];
@@ -227,10 +276,17 @@
     }
     if (bad) return of(bad);
     if (t.joined.length) { pair = worst(t.joined); return { key: "joined|" + pair.join(), hint: KIND.joined, text: cap(leg(pair[0])) + " is joined to " + leg(pair[1]) + ". In the diagram they are separate. " + SAY.move, pair: pair }; }
+    if (t.unused.length) { pair = t.unused[0]; return { key: "unused|" + pair.pin, hint: KIND.unused + SAY.unused, text: cap(leg(pair.pin)) + " is joined to " + (pair.rail ? pair.rail === "+" ? "+5 V" : "0 V" : leg(pair.to)) + ". In the diagram it is joined to nothing. " + SAY.unused, pair: pair.rail ? [pair.pin] : [pair.pin, pair.to] }; }
     if (t.apart.length) { pair = worst(t.apart); return { key: "apart|" + pair.join(), hint: KIND.apart, text: cap(leg(pair[0])) + " is not joined to " + leg(pair[1]) + ". In the diagram they are joined. " + JOIN, pair: pair }; }
+    if (t.spare.length) return spares(t.spare);
     var tint = msgs.filter(function (x) { return x.code === "C20" && x.link; });
     if (tint.length > 1 && msgs[0].code === "C20") return colours(tint);
     return msgs.length ? of(msgs[0]) : null;
+  }
+  function spares(s) {
+    var to = s.filter(function (x) { return x.to; })[0], n = s.map(function (x) { return +x.pin.split(".")[1]; }).sort(function (a, b) { return a - b; }), ic = s[0].pin.split(".")[0];
+    if (to) return { key: "spare|" + to.pin, hint: KIND.C21, text: PL.pinWords(to.pin) + " is a spare input. It joins to 0 V, not to pin " + to.to.split(".")[1] + ".", pair: [to.pin, to.to] };
+    return { key: "spare|" + n.join(), hint: KIND.C21, pair: s.map(function (x) { return x.pin; }), text: ic + (n.length === 1 ? " pin " + n[0] + " is a spare input. Join it to 0 V." : " pins " + n.slice(0, -1).join(", ") + " and " + n[n.length - 1] + " are spare inputs. Join them to 0 V.") };
   }
   /* A new link is blue until its colour is chosen, so there can be many to change.  They are said together, not one for each check. */
   function colours(tint) {
@@ -244,7 +300,7 @@
     var s = PL.state, b = s.proj.boards[0], x = p.at, li = -1;
     s.sel = null; s.marks = null;
     if (p.tp) { s.sel = { t: "tp", id: p.tp }; return; }
-    if (p.pair) s.marks = p.pair.map(function (id) { return s.model.pins[id].ref; });
+    if (p.pair) s.marks = p.pair.map(refOf).filter(Boolean);
     else if (x) {
       if (x.link) b.links.forEach(function (l, i) { if (l.a === x.link.a && l.b === x.link.b) li = i; });
       s.sel = x.part && b.parts.some(function (q) { return q.id === x.part; }) ? { t: "part", id: x.part } : x.part && b.offBoard.some(function (q) { return q.id === x.part; }) ? { t: "off", id: x.part } :
@@ -417,8 +473,9 @@
     if (task !== "reverse" || it.type !== "probe" || ans.over) return true;
     if (s.proj.boards[0].cuts.indexOf(h) >= 0) { PL.say("The track is cut at " + h + ". Pick another hole."); return true; }
     if (exam && ans.picks.length === 2) ans.picks = [];
+    if (ans.picks[0] === h) { PL.say("Pick a different hole for the second probe."); return true; }
     ans.picks.push(h); s.marks = ans.picks.slice(); ans.note = ""; s.msg = "";
-    if (exam) { exam.picks = ans.picks.slice(); save(); }
+    if (exam) { exam.picks = ans.picks.slice(); saveTest(); }
     else if (ans.picks.length === 2) {
       n = ans.picks.map(function (r) { var x = s.model.netAt(1, r); return x ? x.i : -1; });
       if (n.slice().sort().join() === ans.key.nets.slice().sort().join()) finish(true);
@@ -442,13 +499,13 @@
   function choose(v) {
     if (ans.over) return;
     ans.last = v;
-    if (exam) { exam.a = v; save(); PL.render(true); return; }
+    if (exam) { exam.a = v; saveTest(); PL.render(true); return; }
     if (task === "trace") return finish((v === "yes") === it.joined);
     if (task === "fault") { if (v === it.is) return finish(true); ans.out.push(v); miss(KINDS[v][1]); }
     else { if (ans.key.right.indexOf(v) >= 0) return finish(true); ans.out.push(v); miss("Start at " + SAY.hole(ans.key.at) + SAY.toPin); }
     PL.render(true);
   }
-  function tickBox(v) { var i = ans.boxes.indexOf(v); if (i < 0) ans.boxes.push(v); else ans.boxes.splice(i, 1); ans.note = ""; if (exam) { exam.boxes = ans.boxes.slice(); save(); } PL.render(true); }
+  function tickBox(v) { var i = ans.boxes.indexOf(v); if (i < 0) ans.boxes.push(v); else ans.boxes.splice(i, 1); ans.note = ""; if (exam) { exam.boxes = ans.boxes.slice(); saveTest(); } PL.render(true); }
   function sum() {
     if (!ans.boxes.length) { PL.say("Choose one or more components first."); return; }
     if (ans.boxes.slice().sort().join() === ans.key.right.slice().sort().join()) return finish(true);
@@ -470,7 +527,7 @@
     bad = tps.filter(function (t) { return t.desc !== "0" && t.desc !== "1"; })[0];
     if (bad) return { key: "left", shown: true, text: "Choose logic 0 or logic 1 for " + bad.id + "." };
     bad = tps.filter(function (t) { return +t.desc !== k[on(t)]; })[0];
-    if (bad) return { key: "read|" + bad.id, hint: "One reading is wrong. Work out each output from the inputs.", text: "The reading for " + bad.id + " is wrong. It is on " + say(on(bad)) + ".", tp: bad.id };
+    if (bad) return { key: "read|" + bad.id, hint: "A reading is wrong. Follow each test point to what it joins.", text: "The reading for " + bad.id + " is wrong. It is on " + say(on(bad)) + ".", tp: bad.id };
     return null;
   }
   /* ------------------------------------------------------------ Test yourself
@@ -481,7 +538,7 @@
   var NAME = { trace: "Trace", fault: "Fault-finder", reverse: "Reverse", points: "Test points", convert: "Convert" };
   function into(ex) { exam = ex || null; if (!ex) looking = false; asking = false; mode = ""; $("ltest").hidden = true; document.body.classList.toggle("lexam", !!ex); document.body.classList.toggle("llook", looking); }
   function goodTest(t) {
-    try { return t && t.qs.length && t.qs.every(function (x) { return x.t === "convert" ? LIST.some(function (e) { return e.id === x.id; }) : SETS[x.t].some(function (e) { return e.id === x.id; }); }) && (!t.done || t.qs.every(function (x) { return x.r && x.r.of; })) ? t : null; }
+    try { return t && t.qs.length && t.qs.every(function (x) { return x.t === "convert" ? LIST.some(function (e) { return e.id === x.id; }) : SETS[x.t].some(function (e) { return e.id === x.id; }); }) && (!t.done || t.qs.every(function (x) { return x.r && x.r.of; })) ? (t.qs[t.at] || (t.at = 0), t) : null; }
     catch (e) { return null; }
   }
   function mix(a) { a = a.slice(); for (var i = a.length - 1, j, x; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
@@ -494,9 +551,9 @@
     got.sort(function (a, b) { return ORDER.indexOf(a.t) - ORDER.indexOf(b.t); });
     return got.concat(plans.map(function (e) { return { t: "convert", id: e.id }; }));
   }
-  function begin(len, qs) { store.test = { len: len, qs: qs || choose4(len), at: 0, done: false }; looking = false; testQ(0); }
+  function begin(len, qs) { store.test = { len: len, qs: qs || choose4(len), at: 0, done: false }; testTouched = true; looking = false; testQ(0); }
   function testQ(i, look) {
-    var x = store.test.qs[i]; store.test.at = i; looking = !!look;
+    var x = store.test.qs[i]; store.test.at = i; looking = !!look; if (!look && !rereading) testTouched = true;
     if (x.t === "convert") open(x.id, x); else ask(x.t, x.id, x);
   }
   function testHome() { var t = store.test; if (t && !t.done) testQ(t.at); else screen(t ? "end" : "start"); }
@@ -522,7 +579,7 @@
     supply: { right: "The supply leads are on the right tracks.", swapped: "The supply leads are swapped. Red goes to +5 V and black goes to 0 V.", loose: "A supply lead is on the wrong track.", none: "The bench supply is not on the board." },
     chip: { right: "The chip goes across the tracks.", along: "The chip lies along the tracks. Its two rows of pins go on opposite sides of the cuts.", turned: "The chip is the wrong way round. Look at its notch.", none: "The chip is not on the board." },
     cuts: { right: "Every track under the chip is cut.", uncut: "A track under the chip is not cut.", none: "This mark needs the chip across the tracks." },
-    inputs: { right: "The pull-down resistors and the spare inputs are right.", pull: "A pull-down resistor is missing or on the wrong track.", spare: "A spare input is joined to nothing. Join it to 0 V.", none: "The chip has no inputs on the board yet." },
+    inputs: { right: "The pull-down resistors and the spare inputs are right.", pull: "A pull-down resistor is missing or on the wrong track.", spare: "A spare input is joined to nothing. Join it to 0 V.", output: "A spare input is joined to an output. Join it to 0 V.", none: "The chip has no inputs on the board yet." },
     safe: { right: "The board is safe to switch on.", "else": "Nothing else on the board could be damaged.", danger: "Do not switch this board on. It could damage a component.", none: "This mark needs every component on the board." }
   };
   if (BREAD) {
@@ -532,13 +589,15 @@
     MARK.inputs.pull = "A pull-down resistor is missing or in the wrong column."; delete MARK.cuts;
   }
   function marksHtml(r) {
-    return '<ul class="lmarks">' + r.rows.map(function (x) { return "<li>" + ic(x.got === x.of ? "ok" : "l2") + "<span>" + esc(x.key === "joins" ? x.why[0] + " of " + x.why[1] + " connections " + (x.why[0] === 1 ? "is" : "are") + " right." : MARK[x.key][x.why]) + "</span><b>" + x.got + "<i>/</i>" + x.of + "</b></li>"; }).join("") + "</ul>" +
+    var uncut = r.rows.some(function (x) { return x.key === "cuts" && x.why === "uncut"; });
+    return '<ul class="lmarks">' + r.rows.map(function (x) { return "<li>" + ic(x.got === x.of ? "ok" : "l2") + "<span>" + esc(x.key === "joins" ? (uncut ? "With the tracks cut, " : "") + x.why[0] + " of " + x.why[1] + " connections " + (uncut ? "would be" : x.why[0] === 1 ? "is" : "are") + " right." : uncut && x.key === "safe" && x.why !== "danger" && x.why !== "none" ? "Do not switch this board on until the tracks are cut." : MARK[x.key][x.why]) + "</span><b>" + x.got + "<i>/</i>" + x.of + "</b></li>"; }).join("") + "</ul>" +
       (r.fix ? '<p><b>First thing to fix:</b> ' + esc(r.fix) + "</p>" : "");
   }
   function markOne(x) {
     var i = item(x), of = outOf(x), m, k, r = { of: of, got: 0 }, say = function (a) { return a && a.length ? a.join(" and ") : "No answer"; };
     if (x.t === "convert") {
-      open(x.id, x); m = SBD.learn.mark(cur.q, cur.y, PL.state.proj); k = findProblem();
+      open(x.id, x); m = SBD.learn.mark(cur.q, cur.y, PL.state.proj); k = null;
+      try { k = findProblem(); } catch (e) { /* the marks stand without the line on what to fix */ }
       return { got: m.got, of: m.of, rows: m.rows, fix: k ? k.text : "" };
     }
     ask(x.t, x.id, x);
@@ -565,7 +624,7 @@
   }
   function finishTest() {
     var t = store.test; looking = false;
-    t.qs.forEach(function (x) { x.r = markOne(x); }); t.done = true; t.at = 0; screen("end");
+    t.qs.forEach(function (x) { x.r = markOne(x); }); t.done = true; t.at = 0; testTouched = true; screen("end");
   }
   function total(t) { return t.qs.reduce(function (a, x) { return [a[0] + x.r.got, a[1] + x.r.of]; }, [0, 0]); }
   function score(t) { var a = total(t); return a[0] + " out of " + a[1]; }
@@ -651,7 +710,7 @@
     changed: function (p) {
       if (lesson.locked || !cur || (task !== "convert" && task !== "points")) return;
       var j = JSON.stringify(p); if (j === last) return;
-      last = j; if (exam) exam.work = copy(p); else { touched[it ? it.id : cur.id] = 1; store.work[it ? it.id : cur.id] = copy(p); } if (res) res.stale = true; save();
+      last = j; if (exam) { exam.work = copy(p); testTouched = true; } else { touched[it ? it.id : cur.id] = 1; store.work[it ? it.id : cur.id] = copy(p); } if (res) res.stale = true; save();
     },
     check: check,
     click: function (el) {
@@ -670,6 +729,8 @@
     },
     start: function (pl) {
       PL = pl; load();
+      window.addEventListener("storage", function (e) { if (e.key === KEY) reread(); });
+      window.addEventListener("pageshow", function (e) { if (e.persisted) reread(); });
       $("info").addEventListener("change", function (e) { if (e.target.id === "lrn-q") { if (it) ask(task, e.target.value); else open(e.target.value); $("lrn-q").focus(); } });
       $("info").addEventListener("toggle", function (e) { if (e.target.className === "lsheet") sheetOpen = e.target.open; }, true);
       // the board is under the start and the results, so its keys do nothing there

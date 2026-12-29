@@ -122,7 +122,7 @@
       ask: [PLAN, "S1 and S2 are wires from two sensors. Each LED lights when its sensor is logic 0.", CHIP],
       why: ["One 7404 has six NOT gates, so both signals use the same chip.",
             CUTS,
-            "R3 and R4 are pull-down resistors. They hold S1 and S2 at logic 0 when the switches are open.",
+            "R3 and R4 are pull-down resistors. They hold S1 and S2 at logic 0 when the sensors are not joined to +5 V.",
             SPARE]
     },
     "timer-555": {
@@ -131,7 +131,7 @@
       pads: ["TRIG E2"],
       links: ["D4-K4 black", "A10-G10 red", "A17-D17 red", "E22-F22 blue", "F23-J23 blue"],
       cuts: ["D13", "E13", "F13", "G13"], tps: ["F8"],
-      ask: [PLAN, "TRIG is a wire from a push button. LED1 lights for a set time, then goes off.", "A wire that crosses with no dot is not joined."],
+      ask: [PLAN, "TRIG is a wire from a push button and its pull-up resistor. LED1 lights for a set time, then goes off.", "A wire that crosses with no dot is not joined."],
       why: ["Pins 6 and 7 and the + leg of C1 are all joined. R1 and C1 set the time.",
             "Pin 4 (reset) is joined to +5 V, so the timer does not reset by itself.",
             "Pin 5 is not used.",
