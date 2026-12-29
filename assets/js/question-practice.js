@@ -373,7 +373,7 @@
     frame.appendChild(hold);
     frame.insertBefore(side, frame.firstChild);
     function paint() {
-      hold.hidden = !wide() || frame.scrollHeight - frame.clientHeight - frame.scrollTop < 24;
+      hold.hidden = !wide() || frame.scrollHeight - frame.clientHeight - frame.scrollTop <= 24;
       if (frame.scrollLeft > 30) { frame.setAttribute("data-swiped", "1"); }
       var w = !wide() && frame.scrollWidth - frame.clientWidth > 24 && !frame.hasAttribute("data-swiped");
       if (side.hidden === w) { side.hidden = !w; }
@@ -1868,12 +1868,20 @@
     if (e.key !== KEY || !e.newValue || !rec || !D) { return; }
     var exam = run && run.mode === "paper" && !run.review && !run.over, other;
     try { other = tidy(JSON.parse(e.newValue)); } catch (err) { return; }
+    /* a tab still sitting a paper saves its clock, and that save can land just after the paper was finished here:
+       it is the older copy, so put this one back */
+    var old = other.exam, mine = rec.exam;
+    if (old && old.stage === "sit" && (old.id === rec.sat || (mine && mine.id === old.id && mine.stage === "mark"))) { saveRec(); return; }
     rec = other;
     rec.cur = run && run.ids && !run.qs && !run.review && !run.over ? run : tidyRun(rec.cur);
     /* this paper was finished, or its marking begun, in the other tab: let it go here, or it would come back unfinished */
     var x = tidyExam(rec.exam);
     if (exam && (rec.sat === run.id || (x && x.id === run.id && x.stage === "mark" && run.stage === "sit"))) {
-      rec.exam = x; home(); say("This paper is open in another tab."); return;
+      rec.exam = x;
+      /* this tab's last save may have landed on top of the finished copy, and the other tab may be shut by now */
+      var kept = loadRec().exam;
+      if (kept && kept.id === run.id && kept.stage === "sit") { saveRec(); }
+      home(); say("This paper is open in another tab."); return;
     }
     rec.exam = exam ? run : tidyExam(rec.exam);
     if (document.hidden && document.getElementById("qpGoRandom")) { home(); }
