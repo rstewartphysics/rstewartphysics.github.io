@@ -130,7 +130,8 @@ def fm(x, sf=3, strip=True):
     if x == 0:
         return "0"
     from decimal import Decimal
-    q = float("%.*g" % (sf, x))
+    # 0.95 / 0.20 is stored as 4.7499…: tidy it, then round half up, so it gives 4·8
+    q = float("%.*g" % (sf, round_sig(float("%.12g" % x), sf)))
     s = ("%.10f" % q).rstrip("0").rstrip(".") if abs(q) >= 1e-4 else repr(q)
     if strip and s.endswith(".0"):
         s = s[:-2]
