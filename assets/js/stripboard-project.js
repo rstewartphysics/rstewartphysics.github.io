@@ -755,7 +755,7 @@
 
   var LEVEL = { C1: 1, C2: 1, C3: 1, C4: 1, C5: 1, C6: 1, C7: 1, C16: 1,
                 C8: 2, C9: 2, C10: 2, C11: 2, C15: 2, C22: 2, C20: 3, C21: 2,
-                C12: 2, C13: 1, C14: 2, C17: 2, C18: 3, C23: 2, C24: 1, C25: 1, C26: 2, C27: 2, C28: 3, C29: 1, C30: 3, C31: 1, C32: 1, C33: 2, C34: 1, C35: 2, C36: 3, C38: 2, C39: 2, C40: 2, C41: 1, C42: 3, C43: 2, C44: 2, C45: 2, N: 4 };
+                C12: 2, C13: 1, C14: 2, C17: 2, C18: 3, C23: 2, C24: 1, C25: 1, C26: 2, C27: 2, C28: 3, C29: 1, C30: 3, C31: 1, C32: 1, C33: 2, C34: 1, C35: 2, C36: 3, C38: 2, C39: 2, C40: 2, C41: 1, C42: 3, C43: 2, C44: 2, C45: 2, C46: 3, N: 4 };
   var LEVEL_BREAD = { C37: 2 };      // the check only a breadboard has
 
   /* ---------------------------------------------------------------- words
@@ -807,6 +807,7 @@
            npn: "{id} is the wrong way round. Its {leg} is on {rail}. Turn it round: the collector goes to the load and the emitter goes to 0 V.",
            npnLeg: "{id}'s {leg} is on {rail}. The collector goes to the load and the emitter goes to 0 V. Check your circuit diagram.",
            mosfetLeg: "{id}'s {leg} is on {rail}. The drain goes to the load and the source goes to 0 V. Check your circuit diagram.",
+           mosfetGate: "{id} is the wrong way round. Its gate is on 0 V. Turn it round: the gate goes to the signal and the source goes to 0 V.",
            mosfet: "{id} is the wrong way round. Its {leg} is on {rail}. Turn it round: the drain goes to the load and the source goes to 0 V." },
 
     C24: { rail: "{id} pin {pin} is an output, but it is joined straight to {rail}. This can damage the chip.",
@@ -842,6 +843,7 @@
 
     // a turned 74-series chip puts pin 14 and pin 7 on the wrong rails; a turned 555 does not (pins 4 and 5 land there)
     C2: { logic: "{id} is the wrong way round. Pin {vcc} is on 0 V and pin {gnd} is on {V}. Turn it round: the notch goes the other way.",
+          power: "{id}'s supply is the wrong way round. Pin {vcc} is on 0 V and pin {gnd} is on {V}. This can damage the chip. Pin {vcc} goes to {V} and pin {gnd} goes to 0 V.",
           other: "{id} is the wrong way round. Turn it round so the notch is at the other end. Pin {vcc} goes to {V} and pin {gnd} goes to 0 V." },
 
     C3: { reverse: "{id}'s stripe (\u2212 leg) can be at a higher voltage than its + leg. This can damage {id}. The stripe goes to the 0 V side. Check where both its legs go.",
@@ -851,7 +853,8 @@
           minus: "{id}'s stripe (\u2212 leg) is on {V}. This can damage {id}. The stripe goes to the 0 V side." },
 
     C31: { all: "{id} has no load. When {id} switches on, it joins {V} straight to 0 V. There must be a load between {V} and the {leg} of {id}." },
-    C32: { diode: "{id} joins {V} straight to 0 V. This is a short circuit. Check which way round {id} goes and where its legs go.",
+    C32: { both: "{load} can run both ways, so {id} must not go straight across it. When {load} runs one way, {id} joins {V} straight to 0 V. This is a short circuit. Take {id} out.",
+           diode: "{id} joins {V} straight to 0 V. This is a short circuit. Check which way round {id} goes and where its legs go.",
            preset: "{id} can be turned down to 0 \u03a9, and then it joins {V} straight to 0 V. Check where its legs go. If they are right, it needs a fixed resistor in series.",
            presetOn: "{id} can be turned down to 0 \u03a9, and then {q} joins {V} straight to 0 V when it switches on. Check where the legs of {id} go. If they are right, it needs a fixed resistor in series.",
            speaker: "{id} is straight across the supply. Too much current will flow. Check your circuit diagram for what goes in series with it." },
@@ -864,6 +867,10 @@
     C4: { preset: "{id} has no fixed resistor in series. {vr} can be turned down to 0 \u03a9, and then {id} will burn out. Put a resistor in series too.",
           led:    "{id} has no resistor in series. Too much current will flow and it will burn out.",
           colour: "{id}'s {colour} leg has no resistor in series. Too much current will flow and the {colour} part will burn out." },
+
+    C46: { hot:  "{id} is a {rated} V relay, but its coil gets about {v} V. The coil will get hot. Use a relay that matches your supply.",
+           coil: "{id} is a {rated} V relay, but its coil gets about {v} V. This can damage it. Use a relay that matches your supply.",
+           lamp: "{id} is a {rated} V lamp, but it gets about {v} V. It can burn out. Use a lamp that matches your supply." },
 
     C5: { relay: "{id} has no diode across its coil. When the relay switches off, the coil can damage the transistor. Fit a diode across the coil, with the band to {V}.",
           load:  "{id} has no diode across it. When {id} switches off, it can damage the transistor. Fit a diode across {id}, with the band to {V}.",
@@ -1300,6 +1307,7 @@
       var level = (x && x.level) || LEVEL[code], m = { code: code, level: level, label: P.LEVELS[level], text: text,
                  tab: boardName(board), board: board, part: part || null, phase: phase, seq: seq++ };
       if (x && x.soft) m.soft = 1;
+      if (x && x.near) m.near = x.near;
       if (code === "C44" && part && /^(npn|mosfet)$/.test(parts[part].kind)) m.fixed = (x && x.fixed) || "on";      // the page heads the list with it
       if (code === "C44" && x && x.fixed && !m.fixed) m.fixed = x.fixed;
       if (x) ["link", "wire", "cut", "slot"].forEach(function (k) { if (x[k]) m[k] = x[k]; });
@@ -1308,14 +1316,22 @@
     function note(board, part, text, slot, link) {
       notes.push({ code: "N", level: 4, label: "Note", text: text, tab: boardName(board), board: board, part: part || null, slot: slot, link: link });
     }
+    /* The parts on the same track as this one, and on the next one along.  The rails are left out. */
+    function beside(id) {
+      var near = {}, on = function (p, fn) { parts[p].pins.forEach(function (q) { if (!model.isPos(q) && !model.isNeg(q)) netPins(q).forEach(function (y) { if (pins[y].comp !== id) fn(pins[y].comp); }); }); };
+      on(id, function (c) { near[c] = 1; if (parts[c].kind !== "chip") on(c, function (d) { near[d] = 1; }); });
+      return near;
+    }
     function done() {
+      /* what is worked out about a capacitor depends on the parts beside it, so it waits until they are right */
+      out = out.filter(function (m) { return !m.near || !out.some(function (x) { return x.code !== "C3" && x.level < 3 && m.near[x.part]; }); });
       if (out.some(function (m) { return m.code === "C9" && m.level < 3; })) out = out.filter(function (m) { return !m.soft; });
       // these say more about the same fault: where the way to the rail is missing, or that an input or an output is wrong
       if (out.some(function (m) { return /^C(24|38|39)$/.test(m.code); })) out = out.filter(function (m) { return m.code !== "C44"; });
       if (out.some(function (m) { return m.code === "C23" && /^(npn|mosfet)$/.test((parts[m.part] || {}).kind); })) out = out.filter(function (m) { return m.code !== "C44"; });
       out = out.filter(function (m) { return m.code !== "C44" || !m.soft || !out.some(function (x) { return x.code === "C10" && x.part === m.part; }); });
       out.sort(function (a, b) { return a.level - b.level || a.phase - b.phase || a.seq - b.seq; });
-      out.forEach(function (m) { delete m.phase; delete m.seq; delete m.soft; });
+      out.forEach(function (m) { delete m.phase; delete m.seq; delete m.soft; delete m.near; });
       return { messages: out, notes: notes, faces: trial ? null : faces() };
     }
     /* Which way round the supply is, as the polarised parts say.  Every part with a + and a - side is asked, whatever it is, with the
@@ -1384,12 +1400,12 @@
       if (trial) return {}; var o = {}; o[id + "." + leg] = rail; var t = tryOut(o);
       return { turn: turnHelps(id), move: !!t.said && t.goes(id) && !t.said.some(function (m) { return m.part === id && m.level < 3; }) };
     }
-    function ends(id) { var p = parts[id], n = p.pins.length, o = {}, ci = chipInfo(p); p.pins.forEach(function (q) { var x = pins[q].pin; o[q] = id + "." + (ci ? ci.turned(x) : ({ a: "k", k: "a", "+": "-", "-": "+", c: "e", e: "c", d: "s", s: "d", g: "g", b: "b" })[x]); }); return o; }
+    function ends(id) { var p = parts[id], n = p.pins.length, o = {}, ci = chipInfo(p); p.pins.forEach(function (q) { var x = pins[q].pin; o[q] = id + "." + (ci ? ci.turned(x) : (p.footprint === "mosfet-3" ? { g: "s", d: "d", s: "g" } : { a: "k", k: "a", "+": "-", "-": "+", c: "e", e: "c", d: "s", s: "d", g: "g", b: "b" })[x]); }); return o; }
     /* Turning this part puts it right: its own fault goes, no new damage comes, and `works` (parts) pass a current. */
     function turnHelps(id, works) {
       if (trial) return true;
       var t = tryOut(ends(id)); if (!t.said) return false;
-      return !t.said.some(function (m) { return (m.part === id && m.level < 3) || (m.level === 1 && !out.some(function (x) { return x.code === m.code && x.part === m.part; }) && m.code !== "C5"); }) &&
+      return !t.said.some(function (m) { return (m.part === id && m.level < 3) || (m.level === 1 && !out.some(function (x) { return x.code === m.code && x.part === m.part; }) && m.code !== "C5" && !(m.code === "C3" && coupled(m.part, true))); }) &&
              (works || [id]).every(t.goes);
     }
 
@@ -1604,7 +1620,7 @@
           if (hit || c === o.own) return;
           switch (k) {
             case "resistor": case "ldr": case "thermistor": case "preset": case "lamp": case "motor": case "solenoid": case "loudspeaker": case "fuse": case "led-bi": all(); return;
-            case "capacitor": case "ecap": if (o.rest) hit = true; else all(); return;
+            case "capacitor": case "ecap": if (o.steady) return; if (o.rest) hit = true; else all(); return;
             case "led": case "diode": if (c === o.either || (up ? pn === "k" : pn === "a")) all(); return;
             case "buzzer": if (up ? pn !== "+" : pn === "+") all(); return;
             case "led-rgb": var com = (MULTI_LED[p.footprint] || {}).common, minus = p.footprint !== "led-rgb-sq"; if ((pn === com) === (up === minus)) { if (pn === com) all(); else go(com); } return;
@@ -1782,7 +1798,8 @@
       } else if (!unfed[b]) {
         var far = function (rail) { return supplyBoard !== b ? fill(WORDS.C8.wire, { rail: rail, b: supplyBoard }) : ""; };
         // one line per chip (rule 6)
-        if (!model.isPos(vcc)) add("C8", 1, b, id, fill(WORDS.C8.vcc, { id: id, pin: ci.vcc, V: V }) + far(V));
+        if (model.isNeg(vcc) && model.isPos(gnd) && !swapped[b]) add("C2", 1, b, id, fill(WORDS.C2.power, { id: id, vcc: ci.vcc, gnd: ci.gnd, V: V }));
+        else if (!model.isPos(vcc)) add("C8", 1, b, id, fill(WORDS.C8.vcc, { id: id, pin: ci.vcc, V: V }) + far(V));
         else if (!model.isNeg(gnd)) add("C8", 1, b, id, fill(WORDS.C8.gnd, { id: id, pin: ci.gnd }) + far("0 V"));
         else powered = true;
       }
@@ -1968,24 +1985,53 @@
       "led-bi-3":   { common: "2", colours: [["1", "red"], ["3", "green"]] }
     };
     var diodes = Object.keys(parts).filter(function (id) { return parts[id].kind === "diode"; });
+    /* Can this end of a load be joined to that rail with nothing in the way but switches, relay contacts and transistors? */
+    function joins(pinId, up, own) {
+      var seen = {}, hit = false;
+      (function walk(id) {
+        var root = model.closedOf(id); if (hit || seen[root]) return; seen[root] = 1;
+        if (model.isPos(id) || model.isNeg(id)) { hit = up ? model.isPos(id) : model.isNeg(id); return; }
+        byRoot[root].forEach(function (q) {
+          var c = pins[q].comp, k = parts[c].kind, pn = pins[q].pin; if (c === own) return;
+          if (k === "fuse") parts[c].pins.forEach(walk);
+          else if (k === "npn" && pn === (up ? "e" : "c")) walk(c + (up ? ".c" : ".e"));
+          else if (k === "mosfet" && pn === (up ? "s" : "d")) walk(c + (up ? ".d" : ".s"));
+        });
+        throws.forEach(function (t) { if (model.closedOf(t[0]) === root) walk(t[1]); else if (model.closedOf(t[1]) === root) walk(t[0]); });
+      })(pinId);
+      return hit;
+    }
+    function railed(x) { return model.isPos(x) || model.isNeg(x); }
+    function eitherRail(x, own) { return !railed(x) && !alone(x) && joins(x, true, own) && joins(x, false, own); }
+    // a motor that can be made to run both ways.  A diode across it would short the supply one way; four diodes to the rails are right.
+    var twoWay = {}; Object.keys(parts).forEach(function (id) { var p = parts[id]; if (/^(motor|solenoid)$/.test(p.kind) && p.pins.length === 2 && eitherRail(p.pins[0], id) && eitherRail(p.pins[1], id)) twoWay[id] = p.pins; });
+    // the motor whose lead this diode joins to a rail
+    function clamp(d) { return Object.keys(twoWay).filter(function (id) { return twoWay[id].some(function (x) { return (model.sameNet(d + ".a", x) && railed(d + ".k")) || (model.sameNet(d + ".k", x) && railed(d + ".a")); }); })[0]; }
     function loadChecks(id, p, a, k) {
       var across = diodes.filter(function (d) {
         return (model.sameNet(d + ".a", a) && model.sameNet(d + ".k", k)) || (model.sameNet(d + ".a", k) && model.sameNet(d + ".k", a));
       });
+      if (twoWay[id]) {
+        across.forEach(function (d) { add("C32", 1, parts[d].board, d, fill(WORDS.C32.both, { id: d, load: id, V: V })); });
+        diodes.forEach(function (d) { if (clamp(d) === id && (model.isNeg(d + ".k") || model.isPos(d + ".a"))) add("C32", 1, parts[d].board, d, fill(WORDS.C32.diode, { id: d, V: V })); });
+        return;
+      }
+      // one end can go to both rails and the other is not on a rail: it may be a motor to run both ways that is not finished
+      if (!across.length && ((eitherRail(a, id) && !railed(k)) || (eitherRail(k, id) && !railed(a)))) return;
       var driver = [a, k].some(function (x) { return netPins(x).some(function (q) { return /^(npn|pnp|mosfet)$/.test(partOf(q).kind); }); });
       if (!across.length) {
         if (alone(a) || alone(k)) return;            // C9 names the loose leg: whether a diode is across it cannot be told yet
         /* a diode that has one leg on this load and the other somewhere else.  A leg on a rail is shared by others, so it does not count. */
-        var near = diodes.filter(function (d) { return ["a", "k"].some(function (x) { var q = d + "." + x; return !model.isPos(q) && !model.isNeg(q) && (model.sameNet(q, a) || model.sameNet(q, k)); }); })[0] ||
-                   diodes.filter(function (d) { return alone(d + ".a") !== alone(d + ".k") && ["a", "k"].some(function (x) { return model.sameNet(d + "." + x, a) || model.sameNet(d + "." + x, k); }); })[0];
+        var own = diodes.filter(function (d) { return !clamp(d); }), near = own.filter(function (d) { return ["a", "k"].some(function (x) { var q = d + "." + x; return !model.isPos(q) && !model.isNeg(q) && (model.sameNet(q, a) || model.sameNet(q, k)); }); })[0] ||
+                   own.filter(function (d) { return alone(d + ".a") !== alone(d + ".k") && ["a", "k"].some(function (x) { return model.sameNet(d + "." + x, a) || model.sameNet(d + "." + x, k); }); })[0];
         /* on a rail with this load, and only ever blocking: it is there for a load, and it is across none */
-        near = near || diodes.filter(function (d) {
+        near = near || own.filter(function (d) {
           return ((model.isPos(d + ".k") && (model.isPos(a) || model.isPos(k))) || (model.isNeg(d + ".a") && (model.isNeg(a) || model.isNeg(k)))) && !Object.keys(parts).some(function (o) {
             var l = parts[o]; if (!/^(motor|relay|solenoid)$/.test(l.kind)) return false;
             var x = o + "." + (l.kind === "relay" ? "2" : pins[l.pins[0]].pin), y = o + "." + (l.kind === "relay" ? "9" : pins[l.pins[1]].pin);
             return (model.sameNet(d + ".a", x) && model.sameNet(d + ".k", y)) || (model.sameNet(d + ".a", y) && model.sameNet(d + ".k", x)); });
         })[0];
-        var idle = !near && diodes.filter(function (d) { return !Object.keys(parts).some(function (o) { var l = parts[o]; if (!/^(motor|relay|solenoid)$/.test(l.kind)) return false;
+        var idle = !near && own.filter(function (d) { return !Object.keys(parts).some(function (o) { var l = parts[o]; if (!/^(motor|relay|solenoid)$/.test(l.kind)) return false;
           var x = o + "." + (l.kind === "relay" ? "2" : pins[l.pins[0]].pin), y = o + "." + (l.kind === "relay" ? "9" : pins[l.pins[1]].pin); return (model.sameNet(d + ".a", x) && model.sameNet(d + ".k", y)) || (model.sameNet(d + ".a", y) && model.sameNet(d + ".k", x)); }); })[0];
         if (idle) add("C5", 1, p.board, id, fill(WORDS.C5.none, { d: idle, id: id }));
         else if (near) add("C5", 1, p.board, near, fill(WORDS.C5.half, { d: near, id: id }), { slot: id, soft: 1 });
@@ -2005,6 +2051,13 @@
     var solved; function dc() { if (solved === undefined) solved = trial ? null : P.solve(model); return solved; }
     function reversed(t, id) { return !!t.dc && t.dc.states.some(function (st) { return st.fixed(id + ".+") && st.fixed(id + ".-") && st.v(id + ".-") - st.v(id + ".+") > 1.2; }); }
 
+    /* From one transistor's collector or drain to another's base, as in a two-transistor astable.  The base stays under 1 V and the
+       collector goes up to the supply, so the + leg goes to the collector.  No steady state of the circuit shows this.
+       wait: whether or not the collector can get to the supply yet. */
+    function coupled(id, wait) {
+      var base = netPins(id + ".+").filter(function (q) { return partOf(q).kind === "npn" && pins[q].pin === "b" && model.isNeg(pins[q].comp + ".e"); })[0];
+      return !!base && netPins(id + ".-").some(function (q) { return /^(npn|mosfet)$/.test(partOf(q).kind) && /^[cd]$/.test(pins[q].pin) && pins[q].comp !== pins[base].comp; }) && (wait || reach(id + ".-", true, { own: id }));
+    }
     // turned round, it has its voltage the right way in every state, and a timer that needs it has it
     function turnsWell(id) { if (trial) return true; var t = tryOut(ends(id)); return turnHelps(id, []) && !reversed(t, id) && !(t.said || []).some(function (m) { return m.code === "C39"; }); }
     // a transistor with its load on the emitter side: the load limits the base current, so the base needs no resistor of its own
@@ -2029,8 +2082,9 @@
           if (swapped[b]) break;
           if (model.isNeg(pin("+"))) add("C3", 1, b, id, fill(!alone(pin("-")) && reach(pin("-"), true, { own: id }) && turnsWell(id) ? WORDS.C3.plus : WORDS.C3.check, { id: id, V: V }));
           else if (model.isPos(pin("-"))) add("C3", 1, b, id, fill(WORDS.C3.minus, { id: id, V: V }));
-          else if (facesBack(id, "+", "-") && turnsWell(id)) add("C3", 1, b, id, fill(WORDS.C3.between, { id: id, V: V }), { soft: 1 });
-          else if (reversed({ dc: dc() }, id)) add("C3", 1, b, id, fill(WORDS.C3.reverse, { id: id, V: V }));
+          else if (facesBack(id, "+", "-") && turnsWell(id)) add("C3", 1, b, id, fill(WORDS.C3.between, { id: id, V: V }), { soft: 1, near: beside(id) });
+          else if (coupled(id)) add("C3", 1, b, id, fill(WORDS.C3.between, { id: id, V: V }), { soft: 1, near: beside(id) });
+          else if (reversed({ dc: dc() }, id)) add("C3", 1, b, id, fill(WORDS.C3.reverse, { id: id, V: V }), { near: beside(id) });
           break;
         case "led":
           /* with its anode on 0 V or its cathode on +V it can never light, whatever is in series with it */
@@ -2103,6 +2157,7 @@
             add("C23", 1, b, id, fill(model.isNeg(pin("d")) && !model.isNeg(pin("s")) && !alone(pin("s")) && reach(pin("s"), true, { own: id, off: true }) && turnHelps(id) ? WORDS.C23.mosfet : WORDS.C23.mosfetLeg, { id: id, leg: model.isNeg(pin("d")) ? "drain" : "source", rail: model.isNeg(pin("d")) ? "0 V" : V }));
           var gate = pin("g"), at = { rest: true, sw: [] };
           if (joined("g", "d", "gate", "drain")) { /* said */ }
+          else if (model.isNeg(gate) && p.footprint === "mosfet-3" && !railed(pin("s")) && !alone(pin("s")) && turnHelps(id)) add("C23", 1, b, id, fill(WORDS.C23.mosfetGate, { id: id }));
           else if (model.isPos(gate) || model.isNeg(gate)) add("C44", 1, b, id, fill(WORDS.C44.tied, { id: id, leg: "gate", rail: model.isPos(gate) ? V : "0 V", way: model.isPos(gate) ? "off" : "on" }), { slot: "g" });
           else if (driven(gate)) add("C7", 1, b, id, fill(WORDS.C7.gate, { id: id }), { level: 3 });
           if (model.sameNet(gate, pin("d")) || alone(gate) || model.isPos(gate) || model.isNeg(gate) || stuck(gate, "g")) { /* said already */ }
@@ -2206,12 +2261,12 @@
         if (on.length) {
           // two transistors one above the other are not always on together, unless nothing else is joined between them
           for (var i = 0; i < way.length - 1; i++) if (on.length > 1 && model.nets.some(function (n) { return model.closedOf(n.pins[0]) === way[i].b && n.pins.length > 2; }) && !(way[i + 1].kind === "base")) return;
-          var q = on[0].id; if (told[q] || had("C23", q) || had("C45", q)) return; told[q] = 1;
+          var q = on[0].id; if (told[q] || had("C23", q) || had("C45", q) || of("diode").some(function (j) { return had("C32", j.id); })) return; told[q] = 1;
           var by = of("switch")[0], lg = parts[q].kind === "npn" ? "collector" : "drain", dn = q + "." + lg.charAt(0);
           if (by) { add("C45", 1, parts[q].board, q, fill(netPins(dn).some(function (x) { return pins[x].comp !== q && partOf(x).pins.length === 2 && partOf(x).pins.some(model.isPos); }) ? WORDS.C45.past : WORDS.C45.bare, { sw: by.id, V: V, id: q, leg: lg }), { slot: "past", level: 1 }); return; }
           add("C31", 1, parts[q].board, q, fill(WORDS.C31.all, { id: q, V: V, leg: parts[q].kind === "npn" ? "collector" : "drain" })); return;
         }
-        var d = of("diode")[0]; if (!d || of("base").length || told[d.id] || had("C6", d.id)) return; told[d.id] = 1;
+        var d = of("diode")[0]; if (!d || of("base").length || told[d.id] || had("C6", d.id) || had("C32", d.id)) return; told[d.id] = 1;
         add("C32", 1, parts[d.id].board, d.id, fill(WORDS.C32.diode, { id: d.id, V: V }));
       }
       Object.keys(high).forEach(function (from) {
@@ -2361,6 +2416,7 @@
     });
 
     noPath();
+    ratings();
     strain();
     linkChecks();
     tips();
@@ -2385,7 +2441,7 @@
         var up = function (e, o) { return reach(x(ends[e]), true, { own: id, either: o }); }, dn = function (e, o) { return reach(x(ends[e]), false, { own: id, either: o }); };
         var flows = function (o) { return (up(0, o) && dn(1, o)) || (!oneWay && up(1, o) && dn(0, o)); };
         if (flows()) return;
-        if (oneWay && up(1) && dn(0)) return;                         // the wrong way round: C23 says so
+        if (oneWay && up(1) && dn(0) && !(reach(x(ends[0]), true, { own: id }) === false && !reach(x(ends[1]), true, { own: id, steady: true }))) return;                         // the wrong way round: C23 says so
         /* a diode straight from a rail to a transistor's collector or drain is there for a load, and the load is what is missing */
         var guard = function (d) { return ["a", "k"].some(function (e) { var z = d + "." + e, y = d + "." + (e === "a" ? "k" : "a"); return (model.isPos(z) || model.isNeg(z)) && netPins(y).some(function (q) { return /^(npn|pnp|mosfet)$/.test(partOf(q).kind) && /^[cd]$/.test(pins[q].pin); }); }); };
         var turned = diodes.filter(function (d) { return !dead[d] && !guard(d) && !["a", "k"].some(function (e) { return netPins(d + "." + e).some(function (q) { return /^[cd]$/.test(pins[q].pin) && /^(npn|mosfet)$/.test(partOf(q).kind); }) && netPins(d + "." + (e === "a" ? "k" : "a")).some(function (q) { return /^[bg]$/.test(pins[q].pin); }); }) && flows(d); })[0];
@@ -2407,7 +2463,7 @@
         if (g.turned) { var t = parts[g.turned]; if (!out.some(function (m) { return m.part === g.turned && m.code === "C23"; })) add("C23", 1, t.board, g.turned, fill(turnHelps(g.turned, g.list.map(function (d) { return d.id; })) ? WORDS.C23.diode : WORDS.C23.diodeLegs, { id: g.turned, list: listOf(g.list.map(function (d) { return d.id; })) }), { soft: 1 }); return; }
         // another message about a part in this group says more: it comes back when that is put right
         var mine = {}; Object.keys(g.nets).forEach(function (r) { byRoot[r].forEach(function (q) { mine[pins[q].comp] = 1; }); });
-        if (out.some(function (m) { return m.level < 3 && m.code !== "C44" && mine[m.part]; })) return;
+        if (out.some(function (m) { return m.level < 3 && m.code !== "C44" && !m.near && mine[m.part]; })) return;
         var far = {}, step = byRoot[g.miss === "-" ? sup.pos : sup.neg] || [], n = 0, W = WORDS.C38;
         while (step.length) { n++; step = step.reduce(function (a, q) { if (partOf(q).kind === "chip" || partOf(q).kind === "supply") return a; partOf(q).pins.forEach(function (y) { var r = model.closedOf(y); if (g.nets[r] && !far[r]) { far[r] = n; a = a.concat(byRoot[r]); } }); return a; }, []); }
         var like = g.miss === "-" ? /\.(e|s|k|-)$/ : /\.(c|d|a|\+)$/, not = g.miss === "-" ? /\.(b|g|c|d|a)$/ : /\.(b|g|e|s|k)$/;
@@ -2435,14 +2491,29 @@
        The limits are well past what a right class circuit takes: an LED 36 mA (most are rated 20 mA to 30 mA), a gate output 45 mA
        (74HC: 25 mA), a 555 output 200 mA and its pin 7 60 mA (NE555 data sheet), a preset 60 mA, a resistor 0.32 W (0.25 W parts),
        an LDR 0.25 W (ORP12: 0.2 W), a BC547 type 0.6 W (0.5 W).  A 741 limits its own current, so it is left out. */
+    // a base resistor on a 741: the 741 limits its own current
+    function opampFed(id) { return netPins(id + ".b").some(function (q) { return partOf(q).kind === "resistor" && partOf(q).pins.some(function (y) { return y !== q && netPins(y).some(function (z) { return partOf(z).chip === "741" && isOutput(z); }); }); }); }
+    /* C46: a relay coil or a lamp on well over the voltage in its own name.  1.35 lets a 5 V relay run from 6 V.  Omron's G5V-1 sheet
+       gives 200% of the rated voltage as the most the coil may have. */
+    function ratings() {
+      if (trial || !dc()) return;
+      Object.keys(parts).forEach(function (id) {
+        var p = parts[id], g = /(?:^|[^A-Za-z\d.])(\d+(?:\.\d+)?)\s*V(?![A-Za-z])/.exec(" " + (p.value || "")); if (!g || dead[id] || (p.kind !== "relay" && p.kind !== "lamp") || !+g[1]) return;
+        var ends = p.kind === "relay" ? [id + ".2", id + ".9"] : p.pins, most = dc().states.reduce(function (m, st) { return Math.max(m, Math.abs(st.v(ends[0]) - st.v(ends[1])) || 0); }, 0), by = most / g[1];
+        if (by > 1.35) add("C46", 1, p.board, id, fill(p.kind === "lamp" ? WORDS.C46.lamp : by > 2 ? WORDS.C46.coil : WORDS.C46.hot, { id: id, rated: g[1], v: Math.round(most) }), { level: p.kind === "lamp" || by > 2 ? 1 : 3 });
+      });
+    }
     function strain() {
       if (trial || out.some(function (m) { return m.level < 3; }) || !dc()) return;
       var worst = null;
-      dc().states.forEach(function (st) { Object.keys(st.i).forEach(function (k) {
+      dc().states.forEach(function (st) {
+        // two buttons at once short a right motor bridge, so a bigger transistor is only asked about with one pressed
+        var one = Object.keys(st.set).filter(function (k) { return /^(button|switch)$/.test((parts[k] || {}).kind) && st.set[k]; }).length < 2;
+        Object.keys(st.i).forEach(function (k) {
         var id = k.split(/[.:]/)[0], pn = k.split(".")[1], p = parts[id], i = Math.abs(st.i[k]), r = P.ohms(p.value), most;
         if (p.kind === "chip") most = p.chip === "741" ? 0 : p.chip === "555" ? (pn === "7" ? 0.06 : 0.2) : 0.045;
         else if (/^led/.test(p.kind)) most = 0.036;
-        else if (p.kind === "npn") most = pn === "b" ? BASE_MAX : /BC/i.test(String(p.value || "")) ? 0.6 / Math.max(Math.abs(st.v(id + ".c") - st.v(id + ".e")), 0.1) : 0;
+        else if (p.kind === "npn") most = pn === "b" ? (opampFed(id) ? 0 : BASE_MAX) : /BC/i.test(String(p.value || "")) ? 0.6 / Math.max(Math.abs(st.v(id + ".c") - st.v(id + ".e")), 0.1) : one ? 1 : 0;
         else most = p.kind === "preset" ? 0.06 : p.kind === "resistor" && r > 0 ? Math.sqrt(0.32 / r) : p.kind === "ldr" ? Math.sqrt(0.25 / 400) : 0;
         if (most && i > most && (!worst || i / most > worst.by)) worst = { by: i / most, id: id, pin: p.kind === "chip" ? pn : null };
       }); });

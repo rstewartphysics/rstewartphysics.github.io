@@ -137,7 +137,7 @@
   test("good: MOSFET with a gate resistor", mosfet("IRL540", true), ["C44"], ["never switches off"]);
   test("good: RGB LED, a resistor on each colour leg", rgb(null), []);
   test("good: relay with its diode", relay(270), ["C44"], ["Nothing can switch TR3 off"]);
-  test("good: IRF520 on 12 V", (function () { var f = mosfet("IRF520", true); f.supply = 12; return f; })(), ["C44"], ["never switches off"]);
+  test("good: IRF520 on 12 V", (function () { var f = mosfet("IRF520", true); f.supply = 12; f.boards[0].offBoard[1].value = "12 V lamp"; return f; })(), ["C44"], ["never switches off"]);
   function timer(outputJoined) {   // a 555 with its timing pins wired, C2 on pins 6 and 7; pin 3 feeds R11
     var f = mini(
       [{ id: "IC2", footprint: "dip-8", at: "C5", value: "555" }, { id: "R9", footprint: "res-4", at: "A9", rot: 90, value: "1 k\u03a9" },

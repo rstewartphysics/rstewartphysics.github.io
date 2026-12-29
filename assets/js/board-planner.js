@@ -645,11 +645,13 @@
     if (!r.ok) { say(f.x.id + " does not fit when it is turned here. Move it first."); return; }
     commit(r); render(true);
   }
-  /* A part with two legs that only works one way round can be turned round in the same two holes. */
-  function canTurn(x) { return /^(led-\d|ecap-|diode-|buzzer-)/.test(x.footprint) && FP[x.footprint].pins.length === 2; }
+  /* A part that only works one way round can be turned round in the same holes.  The middle leg of a transistor stays on its track. */
+  function canTurn(x) { return (/^(led-\d|ecap-|diode-|buzzer-)/.test(x.footprint) && FP[x.footprint].pins.length === 2) || /^(npn|pnp|mosfet)-/.test(x.footprint); }
   function turnRound() {
     var f = selPart(); if (!f || f.off || !canTurn(f.x)) return;
     var rot = ((f.x.rot || 0) + 180) % 360, at = f.x.at;
+    // a metal can over the middle gap: turned here, its legs would change halves
+    if (BREAD && /-can$/.test(f.x.footprint)) { var top = cellsFor(f.x).pins.filter(function (z) { return /^[A-E]/i.test(ref(z.hole)); }).length; if (top % 3) { say(f.x.id + " cannot be turned over the middle gap. Move it first."); return; } }
     if (!BREAD) {
       var low = function (hs, k) { return Math.min.apply(null, hs.map(function (z) { return z.hole[k]; })); }, now = cellsFor(f.x).pins, half = SBD.cellsOf(FP[f.x.footprint], { r: 50, c: 50 }, rot).pins;
       at = ref({ r: 50 + low(now, "r") - low(half, "r"), c: 50 + low(now, "c") - low(half, "c") });

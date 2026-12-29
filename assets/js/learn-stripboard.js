@@ -198,6 +198,7 @@
     C43: "A switch changes nothing. Look at the diagram for the resistor beside it.",
     C44: "Something never switches, because it cannot get to both rails. Follow each line in the diagram to +5 V and to 0 V.",
     C45: "Two things are joined that must not be, or the current goes past a component. Compare each connection with the diagram.",
+    C46: "A relay or a lamp gets more than its own voltage. Look at the supply voltage and the component's name.",
     C35: "A component is joined straight to a chip. Look at the diagram for the transistor.",
     C33: "One track cut is in the wrong place. Look at the +5 V and 0 V tracks.",
     unused: "A chip pin that the diagram does not use is joined to something. ",
