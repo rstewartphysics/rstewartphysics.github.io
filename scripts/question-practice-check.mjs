@@ -767,10 +767,27 @@ for (const course of courses) {
         await B.evaluate(([k, i]) => { const r = JSON.parse(localStorage.getItem(k)); r.cur = { mode: "set", ids: [i], i: 0, ans: {}, target: 10 }; localStorage.setItem(k, JSON.stringify(r)); }, [key, id]);
         await A.waitForTimeout(150); await A.click("#qpHide");
         if (!(await rec()).cur) bad("a set begun in a second tab is lost while a paper is sat in the first");
+        const late = await A.evaluate((k) => localStorage.getItem(k), key);
         await B.reload(); await B.click("#qpExam"); await B.click("#qpEnd"); await B.click("#qpFinishYes");
         await A.waitForTimeout(150);
         if (await A.$("#qpClock")) bad("a paper finished in one tab is still being sat in the other");
         if (((await rec()).exam || { stage: "mark" }).stage !== "mark") bad("a paper finished in one tab comes back unfinished from the other");
+        /* the first tab's clock saves every 10 s; that save can land just after the other tab finished */
+        await A.evaluate(([k, was]) => localStorage.setItem(k, was), [key, late]);
+        await B.waitForFunction((k) => (JSON.parse(localStorage.getItem(k)).exam || {}).stage !== "sit", key, { timeout: 3000 })
+          .catch(() => bad("a late save from the first tab brings a finished paper back unfinished"));
+        /* the same with every other tab shut (its own context): the tab that lets the paper go must put it right */
+        const done = await B.evaluate((k) => localStorage.getItem(k), key);
+        const alone = await browser.newContext({ viewport: { width: view.width, height: view.height } }), C = await alone.newPage();
+        await C.goto(base); await C.evaluate(([k, was]) => localStorage.setItem(k, was), [key, late]);
+        await C.reload(); await C.click("#qpExam"); await C.waitForSelector("#qpEnd");
+        const stage = await C.evaluate(([k, was, now]) => {
+          localStorage.setItem(k, was);
+          window.dispatchEvent(new StorageEvent("storage", { key: k, newValue: now }));
+          return (JSON.parse(localStorage.getItem(k)).exam || {}).stage;
+        }, [key, late, done]);
+        if (stage === "sit") bad("a finished paper comes back unfinished once every other tab is shut");
+        await alone.close();
         await A.close(); await B.close();
       }
       await v.page.click((await v.page.$("#qpEnd")) ? "#qpEnd" : "#qpNext");

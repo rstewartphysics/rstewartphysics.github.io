@@ -30,7 +30,7 @@ COURSE = {
     "theme_dark": "#0a0f1f",
 }
 CSS_V = "qp-20261224d"
-JS_V = "qp-20261224d"
+JS_V = "qp-20261229a"
 
 
 def esc(s):
