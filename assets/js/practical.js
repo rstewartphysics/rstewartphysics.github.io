@@ -905,6 +905,19 @@
     var box = el("div", "pr-comeback");
     box.appendChild(el("p", "pr-q", b.q || "Come back to these:"));
     var ids = Object.keys(S.miss);
+    var todo = TODO.filter(function (t) { return !t.done(); });
+    var line = "";
+    if (todo.length) {
+      var steps = todo.map(function (t) { return t.k; }).filter(function (k, i, a) { return a.indexOf(k) === i; });
+      var last = steps.pop();
+      var names = steps.length ? "steps " + steps.join(", ") + " and " + last : "step " + last;
+      line = todo.length + (todo.length === 1 ? " question is" : " questions are") + " still to do, in " + names + ".";
+      if (!ids.length) {
+        box.textContent = "";
+        box.appendChild(el("p", "pr-p", line));
+        return box;
+      }
+    }
     if (!ids.length) {
       box.appendChild(el("p", "pr-p", b.none || "Nothing to come back to. Everything was right first time."));
       return box;
@@ -924,6 +937,7 @@
       ul.appendChild(li);
     });
     box.appendChild(ul);
+    if (line) { box.appendChild(el("p", "pr-p", line)); }
     return box;
   };
 
@@ -1542,6 +1556,18 @@
 
   // where each saved answer lives, for the "come back to" list
   var WHERE = {}, PART = {};
+  // the questions every pupil is asked (not Help, Waiting? or Challenge), for "still to do" on Look back
+  var TODO = [];
+  function addTodo(list, k, base) {
+    (list || []).forEach(function (b, j) {
+      var id = b.id || base + "-" + j;
+      if (b.items && (b.type === "set" || b.type === "read" || b.type === "row")) { addTodo(b.items, k, id); }
+      if (!b.back) { return; }
+      if (b.type === "tap") { TODO.push({ k: k, done: function () { return typeof S.choice[id] === "number"; } }); }
+      if (b.type === "cloze") { TODO.push({ k: k, done: function () { return Object.keys(S.cloze[id] || {}).length >= b.lines.length; } }); }
+      if (b.type === "write") { TODO.push({ k: k, done: function () { return typeof S.marks[id] === "number" || !!(S.text[id] || "").trim(); } }); }
+    });
+  }
   function mapIds(list, k, base, pi) {
     (list || []).forEach(function (b, j) {
       var id = b.id || base + "-" + j;
@@ -1553,6 +1579,8 @@
   }
   DATA.screens.forEach(function (sc, k) {
     mapIds(sc.main, k, sc.id + "-m");
+    addTodo(sc.main, k, sc.id + "-m");
+    (sc.parts || []).forEach(function (pt, pi) { addTodo(pt.main, k, sc.id + "-p" + pi); });
     (sc.parts || []).forEach(function (pt, pi) { mapIds(pt.main, k, sc.id + "-p" + pi, pi); });
     mapIds(sc.after, k, sc.id + "-a");
     mapIds(sc.help, k, sc.id + "-help");
