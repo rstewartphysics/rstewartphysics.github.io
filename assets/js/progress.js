@@ -417,13 +417,13 @@
   }
   /* "6 mV" is not 6 V: a unit typed after the number has to be the one printed after the gap */
   function unitOf(t) {
-    var m = /^(milli|micro|nano|pico|kilo|mega|giga|[mu\u00b5\u03bcnpkKMG])?\s*(volts?|v|amps?|amperes?|a|ohms?|\u03a9|\u2126|\u03c9|seconds?|secs?|s|farads?|f|hertz|hz|watts?|w)?(?![a-z])/i.exec(String(t || "").trim());
+    var m = /^(milli|micro|nano|pico|kilo|mega|giga|[mu\u00b5\u03bcnpkKMG])?\s*(volts?|v|amps?|amperes?|a|ohms?|r|\u03a9|\u2126|\u03c9|seconds?|secs?|s|farads?|f|hertz|hz|watts?|w)?(?![a-z])/i.exec(String(t || "").trim());
     if (!m || (!m[1] && !m[2])) { return null; }
     var p = m[1] || "", b = (m[2] || "").toLowerCase();
     p = p.length > 1 ? { milli: "m", micro: "u", nano: "n", pico: "p", kilo: "k", mega: "M", giga: "G" }[p.toLowerCase()] : p;
     if (p === "\u00b5" || p === "\u03bc") { p = "u"; }
     if (p === "K") { p = "k"; }
-    b = /^(o|\u03a9|\u2126|\u03c9)/.test(b) ? "ohm" : b.charAt(0) === "h" ? "hz" : b.charAt(0);
+    b = /^(o|r|\u03a9|\u2126|\u03c9)/.test(b) ? "ohm" : b.charAt(0) === "h" ? "hz" : b.charAt(0);
     return { p: p, b: b };
   }
   /* "10 × 10⁻⁶", "3 x 10^-3" and "3x10-3" are read as 10e-6 and 3e-3 */

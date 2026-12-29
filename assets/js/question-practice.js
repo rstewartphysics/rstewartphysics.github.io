@@ -612,6 +612,7 @@
     /* left: the question in its own scrolling frame; the marking joins it when shown, each part's under the part */
     var frame = el("div", { "class": "qp-frame", id: "qpFrame", tabindex: "0", role: "region", "aria-label": "The question. Scroll to see all of it." });
     if (hits) { frame.appendChild(el("p", { "class": "qp-topicpart", id: "qpTopic", text: hits.text })); }
+    if (sc.whole && sc.q.order) { frame.appendChild(el("p", { "class": "qp-lead", text: sc.q.order })); }
     var miBoxes = its.map(function (x, n) {
       var lead = sitting ? (sc.q.sit || {})[x.id] : sc.whole ? sc.leads[x.id] : x.lead;
       var hold = el("div", { "class": "qp-item" + (hits && hits.ids.indexOf(x.id) >= 0 ? " is-hit" : "") });
@@ -1481,7 +1482,7 @@
         var its = itemsOf(q);
         return el("div", { "class": "qpp-q" }, its.map(function (it, n) {
           var lead = its.length > 1 ? (q.leads || {})[it.id] : it.lead;
-          return printPic(it.q, [n ? null : el("h2", { text: q.ref + " (" + plural(marksOf(its), "mark") + ")" }), lead ? el("p", { html: lead }) : null]);
+          return printPic(it.q, [n ? null : el("h2", { text: q.ref + " (" + plural(marksOf(its), "mark") + ")" }), !n && its.length > 1 && q.order ? el("p", { text: q.order }) : null, lead ? el("p", { html: lead }) : null]);
         }));
       }))));
     }
@@ -1665,7 +1666,7 @@
   function askFinish() {
     var n = unanswered();
     var close = popup("Finish and mark", [
-      el("p", { "class": "qp-stat", text: (n ? plural(n, "multiple choice question") + (n === 1 ? " has" : " have") + " no answer. " : "") + "The marking opens now, and you cannot change your multiple choice answers after this." }),
+      el("p", { "class": "qp-stat", text: (n ? plural(n, "multiple choice question") + (n === 1 ? " has" : " have") + " no answer. " : "") + (run.ids.some(function (id) { return byId[id] && byId[id].type === "mc"; }) ? "The marking opens now, and you cannot change your multiple choice answers after this." : "The marking opens now.") }),
       el("div", { "class": "qp-links" }, [
         btn("Finish and mark", function () { close(true); toMarking(); }, "primary", { id: "qpFinishYes" }),
         btn("Carry on with the paper", function () { close(); }, "", { id: "qpPopClose" })

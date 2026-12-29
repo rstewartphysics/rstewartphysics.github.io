@@ -752,9 +752,10 @@ def tool_lead(lead):
 
 def sit_lead(lead):
     """What is left of a note while a whole paper is being sat: only what a screen cannot give (a drawing's
-    true size, paper to draw on), never the working."""
+    true size, paper to draw on) or the tool's data sheet does not (a value from that year's own sheet),
+    never the working."""
     out = [re.sub(r": \d+ × [^.]*|, so [^.]*| \d+ × [^=]*= [^.]*\.", "", t) for t in SENTENCE.split(lead)
-           if re.search(r"true size|measures (about )?\d|graph paper|jotter to the scale", t)]
+           if re.search(r"^Data sheet values? you need|^The charge on a |true size|measures (about )?\d|graph paper|jotter to the scale", t)]
     return " ".join(out).strip()
 
 
@@ -821,6 +822,9 @@ def exam_questions(key, cfg, items):
         sit = {e["id"]: sit_lead(e.get("lead", "")) for e in best}
         if any(sit.values()):
             q["sit"] = {i: t for i, t in sit.items() if t}
+        run = [x for e in best for x in keys[e["id"]]]
+        if [part_order(x) for x in run] != sorted(part_order(x) for x in run):
+            q["order"] = "The parts are in this order here: " + ", ".join(bracket(x) for x in run) + "."
         q["at"] = {i: t for i, t in said.items() if t}
         other = [e["id"] for e in its if e not in best]
         if other:
