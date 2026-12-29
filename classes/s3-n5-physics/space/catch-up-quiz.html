@@ -83,12 +83,12 @@ description: "Fifteen National 5 Physics questions on Space Lessons 1 to 6, with
 
     <section class="quiz-intro" aria-label="About this quiz">
       <h1>Space catch-up quiz: Lessons 1 to 6</h1>
-      <p>15 questions from National 5 Physics papers. Two of them are from the specimen paper. They follow the lessons in order.</p>
+      <p>15 questions from National 5 Physics papers. Two of them are from the specimen paper. They follow the lessons in order. Lesson 3 has no multiple choice questions: do its practice page.</p>
       <ol>
         <li>Read the question. Work it out in your jotter if you need to.</li>
         <li>Tap your answer. If it is wrong, read why, then try again.</li>
         <li>Only your <strong>first try</strong> counts for your score.</li>
-        <li>At the end, write your score on the front of your Space booklet.</li>
+        <li>At the end, write your score in your jotter.</li>
       </ol>
       <p>You need g on other planets. It is given with each question that needs it.</p>
     </section>
@@ -100,7 +100,7 @@ description: "Fifteen National 5 Physics questions on Space Lessons 1 to 6, with
     <section class="q-score" id="score" aria-label="Your score" hidden>
       <h2>Your score</h2>
       <p class="big" id="scoreBig"></p>
-      <p>Write this score on the front of your Space booklet, for example "Quiz 11/15".</p>
+      <p>Write this score in your jotter, for example "Quiz 11/15".</p>
       <p>For every question you got wrong first time, write one line in your jotter: the right idea in your own words. The lesson link under that question helps.</p>
       <button type="button" class="q-reset" id="reset">Start again</button>
       <p class="q-next"><a class="backlink" href="/classes/s3-n5-physics/space/l7-big-bang.html">Next: Lesson 7, The Big Bang <span aria-hidden="true">→</span></a></p>
@@ -114,11 +114,11 @@ description: "Fifteen National 5 Physics questions on Space Lessons 1 to 6, with
 (function () {
   var IMG = "/assets/s3-n5-physics/space/quiz/";
   var LESSON = {
-    1: ["Lesson 1: The Solar System and Beyond", "/assets/s3-n5-physics/space/rs-space-n5-2026.pdf", "the Space booklet, Lesson 1"],
-    2: ["Lesson 2: Mass and Weight", "/classes/s3-n5-physics/space/l2-mass-and-weight-notes.html", "the Lesson 2 notes"],
-    4: ["Lesson 4: Getting Around in Space", "/classes/s3-n5-physics/space/l4-getting-around-notes.html", "the Lesson 4 notes"],
+    1: ["Lesson 1: Our place in space", "/classes/s3-n5-physics/space/l1-our-place-in-space-notes.html", "the Lesson 1 notes"],
+    2: ["Lesson 2: Mass and weight", "/classes/s3-n5-physics/space/l2-mass-and-weight-notes.html", "the Lesson 2 notes"],
+    4: ["Lesson 4: Getting around in space", "/classes/s3-n5-physics/space/l4-getting-around-notes.html", "the Lesson 4 notes"],
     5: ["Lesson 5: Satellites", "/classes/s3-n5-physics/space/l5-satellites-notes.html", "the Lesson 5 notes"],
-    6: ["Lesson 6: Forces on Rockets", "/classes/s3-n5-physics/space/l6-forces-on-rockets-notes.html", "the Lesson 6 notes"]
+    6: ["Lesson 6: Forces on rockets", "/classes/s3-n5-physics/space/l6-forces-on-rockets-notes.html", "the Lesson 6 notes"]
   };
   var MARS = "Use g on Mars = 3.7 N kg<sup>−1</sup> (from the data sheet).";
   var Q = [
@@ -303,11 +303,12 @@ description: "Fifteen National 5 Physics questions on Space Lessons 1 to 6, with
       b.type = "button";
       b.dataset.opt = o;
       b.setAttribute("aria-label", "Answer " + o);
-      b.addEventListener("click", function () {
+      b.addEventListener("click", function (ev) {
         if (done(i)) return;
         (picks[i] = picks[i] || []).push(o); save();
         paint(card, q, i);
         update();
+        if (ev.detail === 0) { fb.tabIndex = -1; fb.focus(); }   // keyboard: the pressed button is now off, so move on to the feedback
       });
       opts.appendChild(b);
     });
