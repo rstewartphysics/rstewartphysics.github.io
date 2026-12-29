@@ -1,4 +1,4 @@
-// The Planner says "The wiring is safe and joined up" when it finds nothing.  So: boards that could burn something out must be found,
+// The Planner says "No unsafe wiring or gaps were found" when it finds nothing.  So: boards that could burn something out must be found,
 // and sound circuits of the same kinds must not be.  Each circuit was worked out by hand (audit, December 2026).   node test/planner/unsafe.mjs
 import { board, SBD, check } from '../fixtures/wire.mjs';
 let n = 0, bad = 0; const R = 'res-4', L = 'led-2', C = 'ecap-2', Q = 'npn-can', PAD = ['term-1', ''], CHIP7 = ['IC1.7', 'IC1.4', 'IC1.5', 'IC1.9', 'IC1.10', 'IC1.12', 'IC1.13'];

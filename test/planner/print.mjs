@@ -77,7 +77,7 @@ f.boards.forEach((b, i) => {
   is('board ' + (i + 1) + ' is not turned or shrunk', b.turn + '|' + b.k, 'false|1');
   is('board ' + (i + 1) + ' ends its page', b.breaks, 'page');
 });
-is('the lists', JSON.stringify(f.tables), JSON.stringify([['Components', want.parts], ['Link wires', want.links], ['Track cuts', want.cuts], ['Connections', want.nets], ['Wires between boards', want.wires], ['Testing', want.tps], ['Checks', 'No problems found. The wiring is safe and joined up on all 4 boards. This does not mean it is the right circuit. The check cannot see every mistake, so compare the board with your circuit diagram before you switch on.']]));
+is('the lists', JSON.stringify(f.tables), JSON.stringify([['Components', want.parts], ['Link wires', want.links], ['Track cuts', want.cuts], ['Connections', want.nets], ['Wires between boards', want.wires], ['Testing', want.tps], ['Checks', 'No problems found. No unsafe wiring or gaps were found on any of the 4 boards. This does not mean it is the right circuit. The check cannot see every mistake, so compare the board with your circuit diagram before you switch on.']]));
 is('the lists foot', f.lfoot, f.boards[0].foot);
 
 // ---- the PDF itself, measured

@@ -1332,7 +1332,7 @@
       '<span class="lv"><span class="lv-w">' + (fixed ? "Fixed" : esc(x.label)) + '</span></span><span class="t">' + esc(x.text) + '</span><span class="tag">' + esc(onBoard(x.tab).replace(/^o/, "O")) + "</span></button>";
   }
   function bare() { return !state.proj.boards.some(function (b) { return b.parts.length || (b.offBoard || []).length; }); }
-  function safeWords(nb) { return "The wiring is safe and joined up on " + (nb === 1 ? "this board" : nb === 2 ? "both boards" : "all " + nb + " boards") + "."; }
+  function safeWords(nb) { return "No unsafe wiring or gaps were found on " + (nb === 1 ? "this board" : nb === 2 ? "either board" : "any of the " + nb + " boards") + "."; }
   function tidyCount(n) { return n + (n === 1 ? " thing" : " things") + " to tidy up"; }
   /* An output that never changes has a heading of its own: "No problems found" would be wrong, and it may be the only thing wrong. */
   function fixedWords(r) {

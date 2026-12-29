@@ -91,7 +91,7 @@ await click(await ev(() => PL.state.proj.boards[0].parts[0].at)); is('picking a 
 await load(A0); await page.click('#ptabs [data-ptab=checks]');
 is('Checks before a check', await info(), /^Not checked yet\. Pick Check my board/);
 await page.click('#checkbtn');
-is('a good project: no problems, and the caution', await info(), /^No problems found\. The wiring is safe and joined up on all 4 boards\. This does not mean it is the right circuit\./);
+is('a good project: no problems, and the caution', await info(), /^No problems found\. No unsafe wiring or gaps were found on any of the 4 boards\. This does not mean it is the right circuit\./);
 is('no count on the Checks tab', await ev(() => !!document.querySelector('#ptabs .cnt')), false);
 
 const haveS4 = fs.existsSync(path.join(S4, 'projects', 'A3.json'));

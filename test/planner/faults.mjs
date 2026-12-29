@@ -46,7 +46,7 @@ await set(board([{ id: 'LED1', footprint: 'led-rgb-rd', at: AT, rot: BREAD ? 0 :
 // P3: an output that never changes has its own heading.  And a board with nothing wrong says what the check cannot do
 { const { board: make } = BREAD ? await import('../learn-bb/wire.mjs') : await import('../fixtures/wire.mjs'), put = async (a, k) => { const p = BREAD ? make(a, k, () => 0) : make(a, k); await set({ ...blank, ...JSON.parse(JSON.stringify(p)), title: 'Heading' }); await page.click('#checkbtn'); return (await text('#info')).replace(/\s+/g, ' '); };
   const LEDS = { R3: ['res-4', '330 Ω'], LED1: ['led-2', 'red'] }, stuck = await put({ VR1: ['pot-3', '10 kΩ'], R2: ['res-4', '1 kΩ'], TR1: ['npn-92', 'BC547B'], ...LEDS }, [['+', 'VR1.1', 'R3.1'], ['VR1.w', 'VR1.2', 'R2.1'], ['R2.2', 'TR1.b'], ['R3.2', 'LED1.a'], ['LED1.k', 'TR1.c'], ['TR1.e', '-']]);
-  is('P3: its own heading', stuck, /^The output never changes\./); is('P3: not "no problems"', /No problems found|safe and joined up/.test(stuck), false); if (dir) await page.screenshot({ path: `${dir}/stuck.png` });
+  is('P3: its own heading', stuck, /^The output never changes\./); is('P3: not "no problems"', /No problems found|gaps were found/.test(stuck), false); if (dir) await page.screenshot({ path: `${dir}/stuck.png` });
   is('a right board: what the check cannot do', await put(LEDS, [['+', 'R3.1'], ['R3.2', 'LED1.a'], ['LED1.k', '-']]), /^No problems found.*The check cannot see every mistake, so compare the board with your circuit diagram before you switch on\./); if (dir) await page.screenshot({ path: `${dir}/none.png` }); }
 
 if (dir) { await page.click('#projbtn'); await page.screenshot({ path: `${dir}/projects.png` }); await page.click('#pop [data-b=cancel]'); }
