@@ -202,8 +202,12 @@ class Cell(Element):
 
 
 class Battery(Element):
-    """Battery of cells — two cell pairs with the standard gap."""
+    """Battery of cells — two cell pairs with the standard gap.
+
+    The marking instructions (N5 Physics 2015 S2 Q1(a)) refuse two cells joined by a solid line. A test sets
+    dashed = True to join them with a dashed one."""
     body = 44
+    dashed = False
 
     def symbol(self, bx, cy):
         return (_line(bx + 6, cy - 15, bx + 6, cy + 15)
@@ -211,7 +215,9 @@ class Battery(Element):
                 + _line(bx + 29, cy - 15, bx + 29, cy + 15)
                 + _line(bx + 38, cy - 7, bx + 38, cy + 7)
                 # leads right up to the plates: a gap here is a break in the circuit
-                + _line(bx, cy, bx + 6, cy) + _line(bx + 15, cy, bx + 29, cy)
+                + _line(bx, cy, bx + 6, cy)
+                + ("".join(_line(bx + x, cy, bx + x + 3, cy) for x in (17, 21, 25)) if self.dashed
+                   else _line(bx + 15, cy, bx + 29, cy))
                 + _line(bx + 38, cy, bx + 44, cy))
 
 

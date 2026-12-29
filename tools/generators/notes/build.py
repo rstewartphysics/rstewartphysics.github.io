@@ -72,7 +72,7 @@ def figure(f):
         body = (HERE / "figures" / f'{f["svg"]}.svg').read_text(encoding="utf-8").strip()
     else:
         body = (f'<img src="{f["img"]}" width="{f["w"]}" height="{f["h"]}" loading="lazy" alt="{esc(f["alt"])}">')
-    cls = "np-fig" + (" np-wide" if f.get("wide") else "") + (" np-paper" if f.get("paper") else "")
+    cls = "np-fig" + (" np-wide" if f.get("wide") else "") + (" np-paper" if f.get("paper") else "") + (" np-swipe" if f.get("swipe") else "")
     return f'<figure class="{cls}">{body}</figure>'
 
 
@@ -185,7 +185,8 @@ def page(d):
         look = json.loads((HERE.parent / "practice-pages" / "src" / f'{d["chrome"]}.json').read_text(encoding="utf-8"))
     c = {**practice.COURSE, **look.get("course", {}), **d.get("course", {})}
     kicker, theme, anchor = (d.get(k) or look[k] for k in ("kicker", "theme_color", "lessons_anchor"))
-    hrefs = [d["practice_href"]] if d.get("practice_href") else [f'/{x["out"]}' for x in pages]
+    own = d.get("practice_href") or []   # one address or a list
+    hrefs = (own if isinstance(own, list) else [own]) if own else [f'/{x["out"]}' for x in pages]
     labels = d.get("practice_label", []) if isinstance(d.get("practice_label", []), list) else [d["practice_label"]]
     assert len(hrefs) == len(labels) or not hrefs, d["_id"] + ": one practice_label for each practice page"
     href = hrefs[0] if hrefs else None
