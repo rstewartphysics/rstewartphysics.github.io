@@ -29,7 +29,7 @@ export const ROUND5 = [
   ['R4-3 a capacitor back to front', 6, PAIR, swap(pair, 'C1.+', 'C1.-'), [/^1 C3 C1's stripe/]],
   ['R4-3 a capacitor and an LED back to front: the LED first', 6, PAIR, swap(swap(pair, 'C1.+', 'C1.-'), 'LED1.a', 'LED1.k'), [/^2 C23 LED1 is the wrong way round.*Turn it round/], [/C3 /]],
   ['R4-4 5 V relay on 5 V', 5, ...relay, []], ['R4-4 5 V relay on 6 V', 6, ...relay, []],
-  ['R4-4 5 V relay on 9 V', 9, ...relay, [/^3 C46 RLY1 is a 5 V relay, but its coil gets about 9 V/]],
+  ['R4-4 5 V relay on 9 V', 9, ...relay, [/^1 C46 RLY1 is a 5 V relay, but its coil gets about 9 V\. The coil can overheat and burn out/]],
   ['R4-4 5 V relay on 12 V', 12, ...relay, [/^1 C46 RLY1 is a 5 V relay, but its coil gets about 12 V/]],
   ['R4-4 6 V lamp on 6 V', 6, ...lamp, []], ['R4-4 6 V lamp on 9 V', 9, ...lamp, [/^1 C46 LP1 is a 6 V lamp, but it gets about 9 V/]],
   ['R4-4 two 6 V lamps in series on 12 V', 12, { S1: BTN, LP1: LP, LP2: LP }, [['+', 'S1.1'], ['S1.3', 'LP1.1'], ['LP1.2', 'LP2.1'], ['LP2.2', '-']], []],
