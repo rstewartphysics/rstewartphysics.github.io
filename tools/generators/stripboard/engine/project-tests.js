@@ -275,7 +275,7 @@
   // W19: the wire that makes the short, not a good one that feeds a board
   test("W19: a new wire across the rails is the one named", change(function (f) { board(f, 1).parts.push({ id: "P20", footprint: "term-1", at: "A9", value: "" }); board(f, 2).parts.push({ id: "P21", footprint: "term-1", at: "I3", value: "" }); f.wires.push({ n: 6, from: "P20.1", to: "P21.1", colour: "blue" }); }), ["C1"], ["through wire 6"]);
   // W21
-  test("W21: supply leads swapped", change(function (f) { var o = board(f, 1).offBoard[0].leads; o[0].at = "C2"; o[1].at = "A2"; }), null, ["Check the supply leads: + and 0 V look swapped"]);
+  test("W21: supply leads swapped", change(function (f) { var o = board(f, 1).offBoard[0].leads; o[0].at = "C2"; o[1].at = "A2"; }), ["C29"], ["The supply leads look swapped, so"]);
   // links
   test("links: diagonal", change(function (f) { board(f, 1).links.push(L("B9", "D11")); }), null, ["The link B9-D11 (board 1) runs at an angle"]);
   test("links: both ends on one track", change(function (f) { board(f, 1).links.push(L("A6", "A8", "red")); }), ["C30"], ["The link A6-A8 (board 1) has both ends on the same track"]);

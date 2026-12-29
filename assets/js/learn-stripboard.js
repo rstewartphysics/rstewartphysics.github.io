@@ -197,6 +197,7 @@
     C41: "A component goes straight across the supply. Look at the diagram for what is in series with it.",
     C43: "A switch changes nothing. Look at the diagram for the resistor beside it.",
     C44: "Something never switches, because it cannot get to both rails. Follow each line in the diagram to +5 V and to 0 V.",
+    C45: "Two things are joined that must not be, or the current goes past a component. Compare each connection with the diagram.",
     C35: "A component is joined straight to a chip. Look at the diagram for the transistor.",
     C33: "One track cut is in the wrong place. Look at the +5 V and 0 V tracks.",
     unused: "A chip pin that the diagram does not use is joined to something. ",
@@ -253,7 +254,7 @@
       if (x.level > 3 || (x.code === "C20" && /^TB/.test(x.part))) return false;
       if (/^C(10|11)$/.test(x.code) && /^IC/.test(x.part) && !used(pinOf(x))) return false;      // a gate the diagram does not use is said below
       if (/^C(10|11)$/.test(x.code) && used(pinOf(x)) && alone(pinOf(x))) return true;
-      if ((/^C(10|11|38|39|43|44)$/.test(x.code) || /cannot light/.test(x.text)) && (t.apart.length || t.joined.length)) return false;      // every component is on the board, so the connection that is wrong says more
+      if ((/^C(10|11|38|39|43|44|45)$/.test(x.code) || /cannot light/.test(x.text)) && (t.apart.length || t.joined.length)) return false;      // every component is on the board, so the connection that is wrong says more
       return !(x.code === "C21" && t.spare.length);
     }), bad = msgs.filter(function (x) { return x.level < 3; })[0];
     var plain = function (x) { return x.text.replace(/ \(board 1\)/g, "").replace(/ on board 1\b/g, ""); };

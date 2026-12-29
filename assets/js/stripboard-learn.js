@@ -2282,7 +2282,7 @@
     });
     // an output that is not used, joined to an input wire, can be damaged when that input changes
     var hurt = r.unused.some(function (u) { return u.out; });
-    var of = function (id) { return id.split(".")[0]; }, bad = all && (msgs.filter(function (x) { return DANGER.test(x.code); })[0] || hurt);
+    var of = function (id) { return id.split(".")[0]; }, bad = all && (msgs.filter(function (x) { return DANGER.test(x.code) || (x.code === "C45" && x.level === 1); })[0] || hurt);
     // two parts in series the other way about are one mistake, and so is a pin that should be joined to nothing
     var L = lost(r, function (id) { return pull[of(id)] || (sup !== "right" && of(id) === "PSU1"); }, turn), n = Math.max(0, Math.min(L.total, L.lost + (r.order ? 1 : 0) + (r.unused.length ? 1 : 0)) - (bad ? 1 : 0)), max = chip ? (logic ? 5 : 6) : 4;
     row("joins", !n ? max : Math.min(max - 1, Math.round(max * (L.total - n) / L.total)), max, [L.total - n, L.total]);

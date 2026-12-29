@@ -1325,7 +1325,7 @@
     state.checked = []; state.ptab = "checks"; state.tool = null; markPalette(); tabs();
     if (!shown.info) setFold("info", true, true);
     var r = problems();
-    say(bare() && !r.open.length ? "There is nothing to check yet." : r.bad.length ? "Pick a problem to find it on the board. The list updates as you work." : r.tidy.length ? "Checked. No problems found, but there is something to tidy up." : "Checked. No problems found.", true); panel();
+    say(bare() && !r.open.length ? "There is nothing to check yet." : r.bad.length ? "Pick a problem to find it on the board. The list updates as you work." : fixedWords(r) ? "Checked. " + fixedWords(r) + "." : r.tidy.length ? "Checked. No problems found, but there is something to tidy up." : "Checked. No problems found.", true); panel();
   }
   function probRow(x, i, fixed) {
     return '<button type="button" class="prob ' + (fixed ? "fixed" : "l" + x.level) + '"' + (fixed ? " disabled" : ' data-prob="' + i + '"') + ">" + ic(fixed ? "ok" : x.level > 2 ? "info" : "warn") +
@@ -1334,12 +1334,17 @@
   function bare() { return !state.proj.boards.some(function (b) { return b.parts.length || (b.offBoard || []).length; }); }
   function safeWords(nb) { return "The wiring is safe and joined up on " + (nb === 1 ? "this board" : nb === 2 ? "both boards" : "all " + nb + " boards") + "."; }
   function tidyCount(n) { return n + (n === 1 ? " thing" : " things") + " to tidy up"; }
-  function countWords(r) { return (r.bad.length ? r.bad.length + (r.bad.length === 1 ? " problem" : " problems") + " found" : "No problems found") + (r.tidy.length ? ", and " + tidyCount(r.tidy.length) : ""); }
+  /* An output that never changes has a heading of its own: "No problems found" would be wrong, and it may be the only thing wrong. */
+  function fixedWords(r) {
+    var on = r.bad.concat(r.tidy).filter(function (x) { return x.fixed; }); if (!on.length || r.bad.some(function (x) { return !x.fixed; })) return "";
+    return on.some(function (x) { return x.fixed === "on"; }) ? "The output never changes" : "The output may never change";
+  }
+  function countWords(r) { var f = fixedWords(r), n = r.tidy.length; if (f) f += ". "; if (f && !r.bad.length) return f + n + (n === 1 ? " thing" : " things") + " to look at"; return f + (r.bad.length ? r.bad.length + (r.bad.length === 1 ? " problem" : " problems") + " found" : "No problems found") + (r.tidy.length ? ", and " + tidyCount(r.tidy.length) : ""); }
   function checksHtml() {
     if (!state.checked) return '<section class="checks"><div class="body"><p class="sum">Not checked yet.</p><p>Pick <b>Check my board</b> to look for problems on every board.</p></div></section>';
     if (bare() && !problems().open.length) return '<section class="checks"><div class="body"><p class="sum">There is nothing to check yet.</p><p>Place a component first.</p></div></section>';
     var r = problems(), nb = state.model.boards.length, h = '<section class="checks">', more = r.fixed.length - FIXED_MAX;
-    if (!r.bad.length) h += '<div class="okbox">' + ic("ok") + '<div><p class="sum">' + countWords(r) + ".</p><p>" + safeWords(nb) + "</p><p><b>This does not mean it is the right circuit.</b> Check it against your circuit diagram.</p></div></div>";
+    if (!r.bad.length && !fixedWords(r)) h += '<div class="okbox">' + ic("ok") + '<div><p class="sum">' + countWords(r) + ".</p><p>" + safeWords(nb) + "</p><p><b>This does not mean it is the right circuit.</b> The check cannot see every mistake, so compare the board with your circuit diagram before you switch on.</p></div></div>";
     else h += '<div class="body"><p class="sum">' + countWords(r) + ". Pick one to see it.</p><p>" + (r.shorted ? "Fix this short circuit first. The other checks cannot run until it has gone." : "The list updates as you work.") + "</p></div>";
     return h + r.open.map(function (x, i) { return probRow(x, i, false); }).join("") + r.fixed.slice(-FIXED_MAX).map(function (x) { return probRow(x, 0, true); }).join("") +
       (more > 0 ? '<div class="body"><p class="note">' + more + " more fixed.</p></div>" : "") + "</section>";
@@ -2035,7 +2040,7 @@
       " (" + (plan.pages.length === 1 ? "1 page" : plan.pages.length + " pages") + ")</li>" + each +
       (o.size === "scale" ? "<li>To scale means 2.54 mm from hole to hole. A 50 mm check line prints on each board page." + (BREAD ? " The rails are drawn a little nearer the columns than they really are." : "") + "</li>" : "") +
       "<li>Components list</li><li>" + W.linksPrint + "</li>" + (allTps(state.proj).length ? "<li>Testing table</li>" : "") +
-      "<li>Checks: " + (bare() && !res.bad.concat(res.tidy, res.notes).length ? "nothing to check yet" : countWords(res).replace(/^N/, "n")) + "</li></ul></div>" +
+      "<li>Checks: " + (bare() && !res.bad.concat(res.tidy, res.notes).length ? "nothing to check yet" : countWords(res).replace(/^N/, "n").replace(/^T/, "t")) + "</li></ul></div>" +
       '<label for="pr-name">Your name (prints at the foot of each page)</label><input type="text" id="pr-name" value="' + esc(name) + '" maxlength="40" autocomplete="off">' +
       '<p class="note">A4 paper. ' + (o.size === "scale" ? "Keep the print scale at 100%, so the boards print at real size. " : "") + 'Every page says "' + MARK + '". <b>Save the picture</b> saves the board you have open, ' + esc(B().name) + (BREAD ? "" : ", " + (o.side === "copper" ? "copper" : "component") + " side") + '.</p>' +
       '<div class="row end"><button type="button" class="btn" data-b="cancel">Cancel</button><button type="button" class="btn" data-p="pr-pic" title="Save a picture of ' + esc(B().name) + '">Save the picture</button>' +
@@ -2078,7 +2083,7 @@
     if (tps.length) h += "<h2>Testing</h2><table>" + th(["Point", "Where", "Should read", "I measured"]).replace("<th>I measured", '<th class="pp-write">I measured') + "<tbody>" + tps.map(function (e) { var n = m.netAt(e.bi + 1, e.t.at);
       return "<tr><td>" + esc(e.t.id) + "</td><td>" + esc(p.boards[e.bi].name) + " " + W.hw(e.t.at) + (n && n.name ? ", " + esc(netWords(n)) : "") + "</td><td>" + esc(e.t.desc || "") + "</td><td></td></tr>"; }).join("") + "</tbody></table>";
     var res = split(SBD.project.check(m)), msgs = res.bad.concat(res.tidy, res.notes);
-    h += "<h2>Checks</h2>" + (bare() && !msgs.length ? "<p>There is nothing to check yet.</p>" : res.bad.length ? "<p><b>" + countWords(res) + ".</b></p>" : "<p><b>" + countWords(res) + ".</b> " + safeWords(nb) + " This does not mean it is the right circuit. Check it against your circuit diagram.</p>") + (msgs.length ? '<ul class="pp-probs">' + msgs.map(function (x) {
+    h += "<h2>Checks</h2>" + (bare() && !msgs.length ? "<p>There is nothing to check yet.</p>" : res.bad.length || fixedWords(res) ? "<p><b>" + countWords(res) + ".</b></p>" : "<p><b>" + countWords(res) + ".</b> " + safeWords(nb) + " This does not mean it is the right circuit. The check cannot see every mistake, so compare the board with your circuit diagram before you switch on.</p>") + (msgs.length ? '<ul class="pp-probs">' + msgs.map(function (x) {
       return "<li><b>" + esc(x.label) + ".</b> " + esc(x.text) + " <i>" + esc(onBoard(x.tab).replace(/^o/, "O")) + ".</i></li>"; }).join("") + "</ul>" : "");
     return '<section class="pp pp-lists"><table class="pp-wrap"><thead><tr><td><p class="pp-mark">' + MARK + '</p></td></tr></thead><tbody><tr><td><p class="pp-head"><b>' + esc(p.title || "Untitled project") + "</b> Lists and checks.</p>" + h +
       '</td></tr></tbody><tfoot><tr><td><p class="pp-foot">' + foot + "</p></td></tr></tfoot></table></section>";
