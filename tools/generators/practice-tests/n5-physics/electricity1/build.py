@@ -16,7 +16,7 @@ import circuit as C
 import graphs as G
 import pagebuild as P
 
-C.Battery.dashed = True
+C.Battery = C.DashedBattery
 
 # Site standard (site audit 2027, N5 batch C): Electricity unit banner, accent and the shared sheets.
 P.use(bb="electricity", bb_art="electricity", body_class="unit-electricity theme-electricity ui",

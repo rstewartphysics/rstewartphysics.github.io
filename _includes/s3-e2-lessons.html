@@ -1,0 +1,18 @@
+{%- comment -%} The Electricity 2 lesson notes, one row each. Used by electricity.html and electricity-2.html. {%- endcomment -%}
+{%- for a in site.data["s3-n5"].hub.areas %}{% if a.id == "electricity" %}{% assign e2_block = a.blocks[1] %}{% endif %}{% endfor -%}
+      <div class="ruled is-decks is-np">
+        <div class="ruled-row ruled-head" aria-hidden="true"><span>No.</span><span>Lesson</span><span class="rc-c">Notes</span><span class="rc-c">Practice</span></div>
+      {%- for l in e2_block.lessons %}
+        <article class="ruled-row" id="{{ l.id }}" aria-labelledby="{{ l.id }}-title">
+          <span class="rc-num" aria-hidden="true">L{{ l.n }}</span>
+          <h3 class="rc-name" id="{{ l.id }}-title"><span class="visually-hidden">Lesson {{ l.n }}: </span>{{ l.name }}</h3>
+          {%- assign pdf = l.deck | prepend: "/classes/s3-n5-physics/slides/" | append: ".pdf" %}
+          <a class="rc-link" href="{{ site.data["notes-pages"][pdf] }}">Notes<span class="visually-hidden"> for lesson {{ l.n }}</span></a>
+        {%- if l.practice %}
+          <a class="rc-link is-practice" href="{{ l.practice.href }}">Practice<span class="visually-hidden"> for lesson {{ l.n }}</span></a>
+        {%- else %}
+          <span class="rc-none" aria-hidden="true">–</span>
+        {%- endif %}
+        </article>
+      {%- endfor %}
+      </div>
