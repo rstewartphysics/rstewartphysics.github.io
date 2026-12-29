@@ -2766,7 +2766,7 @@
         // a part whose leads leave by its right-hand end sits to the left of where they go
         if (!gr.strip && xs.length && gr.parts[0].art.exit === "right") gr.want = Math.min.apply(null, xs) - gr.w / 2 - 44;
       });
-      var order = groups.slice().sort(function (a, b) { return a.want - b.want; }), right = -Infinity;
+      var order = groups.slice().sort(function (a, b) { return a.want - b.want; }), right = c.board ? c.LX - GAP : -Infinity;   // under a breadboard, which is wide enough already
       order.forEach(function (gr) {
         gr.x = Math.max(gr.want - gr.w / 2, right + GAP);
         right = gr.x + gr.w;

@@ -11,8 +11,41 @@
   var esc = function (t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); };
   var ic = function (n) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
 
-  var EXAMPLE = "/assets/boards/planner/light-alarm.json";
-  var MAX_BOARDS = 4, MAX_TRACKS = 26, ZMIN = 0.4, ZMAX = 2, ZOPEN_MAX = 1.5, ZOPEN_MIN = LESSON ? 0.6 : 0.85, UNDO_MAX = 50;
+  /* The board type is one line in the page: window.PL_BOARD = "breadboard".  With no line it is stripboard.  Everything a
+     pupil reads that names the board is in WORDS, one column for each type.  The rest of this file is shared. */
+  var BREAD = window.PL_BOARD === "breadboard", SP = SBD.project;
+  var BBS = BREAD ? { 30: SP.boardFor("breadboard", 14, 30), 63: SP.boardFor("breadboard", 14, 63) } : null, BB = BREAD ? BBS[30] : null;
+  var WORDS = {
+    stripboard: {
+      tool: "Plan Stripboard", file: "Plan Stripboard", other: "This file is a breadboard project. Open it in Plan Breadboard.",
+      link: "link", Link: "Link", linkWire: "link wire", LinkWire: "Link wire", linksTab: "Links and cuts", linksPrint: "Links, cuts, connections and wires",
+      hw: function (r) { return r; }, hole: function (r) { return "hole " + r; }, Hole: function (r) { return "Hole " + r; },
+      net: function (r) { return "Track " + r.replace(/\d+$/, ""); }, thisNet: "this track", netPicked: "Track you picked", netTab: "The track you picked joins this board too", picked: "Track picked.",
+      size: function (b) { return b.rows + " tracks by " + b.cols + " holes"; }, chip: function (b) { return b.rows + " x " + b.cols; }, side: ", component side",
+      noFit: "It does not fit there. It would hang off the edge of the board.", offEdge: " would hang off the edge of the board.",
+      oneWay: " only works one way round on stripboard, so it cannot be turned.",
+      tpWhere: "A test point goes in an empty hole on the track you want to test.", tpPick: "Test point. Pick an empty hole on the track you want to test.",
+      ecap: "Check the track it is on.", mm: function (b) { return [b.cols * 2.54, b.rows * 2.54]; }, printSide: "Component side. ",
+      example: "Open the example to see a finished project with four boards.", oldNote: ""
+    },
+    breadboard: {
+      tool: "Plan Breadboard", file: "Breadboard Planner", other: "This file is a stripboard project. Open it in Plan Stripboard.",
+      link: "jumper wire", Link: "Jumper wire", linkWire: "jumper wire", LinkWire: "Jumper wire", linksTab: "Jumper wires", linksPrint: "Jumper wires, connections and wires between boards",
+      hw: function (r) { return SP.holeWords(BB, r); }, hole: function (r) { var w = SP.holeWords(BB, r); return / /.test(w) ? "the " + w.replace(/ (\d+)$/, ", column $1") : "hole " + w; }, Hole: function (r) { return cap(W.hole(r)); },
+      net: function (r) { return cap(SP.netWords(BB, r).replace(/^the /, "")); }, thisNet: "it", netPicked: "Holes you picked", netTab: "The holes you picked join this board too", picked: "Joined holes picked.",
+      size: function (b) { return (b.cols > 30 ? "Full" : "Half") + " board, " + b.cols + " columns"; }, chip: function (b) { return b.cols > 30 ? "full" : "half"; }, side: "",
+      noFit: "It does not fit there. A leg would miss the holes.", offEdge: " does not fit there. A leg would miss the holes.",
+      oneWay: " only works one way round on a breadboard, so it cannot be turned.",
+      tpWhere: "A test point goes in an empty hole in the column or rail you want to test.", tpPick: "Test point. Pick an empty hole in the column or rail you want to test.",
+      ecap: "Check the column it is in.", mm: function (b) { return [(b.cols * P + 52) * 2.54 / P, (18 * P + 24) * 2.54 / P]; }, printSide: "",
+      example: "Open the example to see a finished board.", oldNote: "Row a is now at the bottom, as it is on a real board, so the holes have new names."
+    }
+  };
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  var W = WORDS[BREAD ? "breadboard" : "stripboard"];
+
+  var EXAMPLE = BREAD ? "/assets/boards/planner/breadboard-light-alarm.json" : "/assets/boards/planner/light-alarm.json";
+  var MAX_BOARDS = 4, MAX_TRACKS = 26, ZMIN = 0.4, ZMAX = 2, ZOPEN_MAX = 1.5, ZOPEN_MIN = LESSON || BREAD ? 0.6 : 0.85, UNDO_MAX = 50;
   var PARTS = window.PL_PARTS, P = SBD.projectRender.P || 24;
   var COLOURS = ["red", "black", "blue", "green", "yellow", "orange", "purple", "pink", "brown", "grey", "white"];
   var state = { proj: null, model: null, board: 1, view: "board", zoom: 1, w: 0, h: 0,
@@ -39,6 +72,10 @@
       ["cap", "Capacitor", "", "cap, ceramic"], ["ecap", "Electrolytic capacitor", "", "cap, electrolytic"]]],
     ["Connectors", [["tb", "Screw terminal", "2-way, 3-way"], ["x-pad", "Wire pad", "", "wire, flying lead"], ["tb", "Terminal strip", "1 to 12 ways", "connector block, choc block"], ["x-tp", "Test point", "", "TP, probe, meter"]]]
   ];
+  if (BREAD) GROUPS.forEach(function (g) {              // only what a breadboard takes, with the number of types it has
+    g[1] = g[1].filter(function (p) { return !!PARTS[p[1]]; });
+    g[1].forEach(function (p) { var n = PARTS[p[1]].types.length; if (/^\d+ types$/.test(p[2] || "")) p[2] = n > 1 ? n + " types" : ""; });
+  });
   var used = false;                       // the short list is only "Recently used" once something has been used
   var RECENT = ["Resistor", "LED", "Diode 1N4001", "npn transistor", "Preset", "555 timer"];
   var SYM_SCALE = 0.62;                       // one scale for every symbol, so their sizes compare as they do in a circuit
@@ -145,10 +182,10 @@
 
   /* ------------------------------------------------------------ project */
   function emptyProject() {
-    return { app: "board-planner", v: 1, title: "", name: "", boardType: "stripboard", supply: null,
+    return { app: "board-planner", v: 1, title: "", name: "", boardType: BREAD ? "breadboard" : "stripboard", supply: null,
              boards: [newBoard(1)], strips: [], wires: [], netNames: {} };
   }
-  function newBoard(n) { return { name: "Board " + n, size: { tracks: 9, holes: 25 }, parts: [], links: [], cuts: [], offBoard: [], testpoints: [] }; }
+  function newBoard(n) { return { name: "Board " + n, size: BREAD ? { tracks: 14, holes: 30 } : { tracks: 9, holes: 25 }, parts: [], links: [], cuts: [], offBoard: [], testpoints: [] }; }
   var clone = function (x) { return JSON.parse(JSON.stringify(x)); };
   function isEmpty() { return !state.proj.boards.some(function (b) { return b.parts.length || (b.offBoard || []).length || b.links.length || b.cuts.length || (b.testpoints || []).length; }); }
   function setProject(proj, keep) {
@@ -208,15 +245,15 @@
     p.boards.forEach(function (b) {
       if (msg || !(b.testpoints || []).length) return;
       var used = {};
-      b.parts.forEach(function (x) { cellsFor(x).pins.forEach(function (q) { used[hid(q.hole)] = x.id; }); });
+      b.parts.forEach(function (x) { cellsFor(x, b).pins.forEach(function (q) { used[hid(q.hole)] = x.id; }); });
       (b.offBoard || []).forEach(function (o) { o.leads.forEach(function (l) { if (l.at) used[hid(parse(l.at))] = o.id; }); });
-      b.links.forEach(function (l) { used[hid(parse(l.a))] = used[hid(parse(l.b))] = "a link wire"; });
+      b.links.forEach(function (l) { used[hid(parse(l.a))] = used[hid(parse(l.b))] = "a " + W.linkWire; });
       b.cuts.forEach(function (c) { used[hid(parse(c))] = "a track cut"; });
       b.testpoints.forEach(function (t) {
         var h = parse(t.at);
         var sz = Array.isArray(b.size) ? { tracks: b.size[0], holes: b.size[1] } : b.size;
-        if (h.r >= sz.tracks || h.c > sz.holes) msg = "Test point " + t.id + " would be off the board. Move or delete it first.";
-        else if (used[hid(h)]) msg = "Test point " + t.id + " is in hole " + t.at + ". That hole cannot take " + used[hid(h)] + " as well.";
+        if (h.r >= sz.tracks || h.c > sz.holes || (BREAD && !SBD.isHole(BBS[sz.holes] || BB, h))) msg = "Test point " + t.id + " would be off the board. Move or delete it first.";
+        else if (used[hid(h)]) msg = "Test point " + t.id + " is in " + W.hole(t.at) + ". That hole cannot take " + used[hid(h)] + " as well.";
       });
     });
     return msg;
@@ -277,11 +314,23 @@
 
   /* ------------------------------------------------------------ what is where */
   var FP = SBD.FOOTPRINTS, hid = SBD.hid, ref = SBD.ref, parse = SBD.parseRef;
-  function cellsFor(x) { return SBD.cellsOf(FP[x.footprint], parse(x.at), x.rot || 0); }
+  function cellsFor(x, b) { return SBD.cellsOf(FP[x.footprint], parse(x.at), x.rot || 0, BREAD ? BBS[(b || pb()).size.holes] || BB : null); }
+  /* A stripboard's rows are one pitch apart.  A breadboard has its channel and the gaps beside its rails. */
+  function rowY(r) { return (BREAD ? BB.rowY[r] : r) * P; }
+  function rowAt(y) { return BREAD ? BB.rowY.indexOf(y) : y; }
+  /* the next hole that way, over the channel and the gaps in a rail; the same hole if there is none */
+  function stepHole(h, dr, dc) {
+    if (!BREAD) return { r: Math.max(0, Math.min(B().rows - 1, h.r + dr)), c: Math.max(1, Math.min(B().cols, h.c + dc)) };
+    for (var k = 1; k < 5; k++) for (var j = 0; j < (dr ? 3 : 1); j++) {
+      var n = { r: h.r + dr * k, c: h.c + dc * k + [0, -1, 1][j] }; if (inBoard(n)) return n;
+    }
+    return h;
+  }
   function hits() {
     var map = {}, b = pb();
     b.parts.forEach(function (x) {
       var c = cellsFor(x);
+      if (BREAD) c.pins = c.pins.filter(function (q) { return q.hole.r >= 0; });
       c.pins.forEach(function (q) { map[hid(q.hole)] = { t: "part", id: x.id, pin: true }; });
       c.body.forEach(function (h) { if (!map[hid(h)]) map[hid(h)] = { t: "part", id: x.id }; });
     });
@@ -291,11 +340,28 @@
     (b.testpoints || []).forEach(function (t) { map[hid(parse(t.at))] = { t: "tp", id: t.id }; });
     return map;
   }
-  function inBoard(h) { return h.r >= 0 && h.r < B().rows && h.c >= 1 && h.c <= B().cols; }
+  function inBoard(h) { return BREAD ? SBD.isHole(B().board, h) : h.r >= 0 && h.r < B().rows && h.c >= 1 && h.c <= B().cols; }
   /* where a part goes so that its first leg is in hole h */
   function atFor(fp, rot, h) {
+    if (BREAD) {                          // legs are counted in pitches down the real board; at is the top left of the legs
+      if (FP[fp].straddle && rot % 180 === 0 && (h.r === 6 || h.r === 7)) return atLeg(fp, rot, { r: (FP[fp].pins[0].dr === 1) !== !!rot ? 7 : 6, c: h.c });      // either side of the channel puts it across
+      return atLeg(fp, rot, h);
+    }
     var c = SBD.cellsOf(FP[fp], { r: 50, c: 50 }, rot), q = c.pins[0].hole, at = { r: h.r - (q.r - 50), c: h.c - (q.c - 50) };
     return at.r < 0 || at.c < 1 ? null : at;
+  }
+  function atLeg(fp, rot, h) {
+    var deep = FP[fp].straddle ? 3 : 1, o = FP[fp].pins.map(function (p) { var r = p.dr * deep, c = p.dc; return rot === 90 ? [c, -r] : rot === 180 ? [-r, -c] : rot === 270 ? [-c, r] : [r, c]; });
+    var least = function (k) { return Math.min.apply(null, o.map(function (z) { return z[k]; })); }, r = rowAt(BB.rowY[h.r] - (o[0][0] - least(0))), c = h.c - (o[0][1] - least(1));
+    return r < 0 || c < 1 ? null : { r: r, c: c };
+  }
+  /* Where a part goes when its first leg, or the hole it was held by, moves to hole h. */
+  function atMoved(x, h, grab) {
+    var o = parse(x.at), first = cellsFor(x).pins[0].hole;
+    if (!BREAD) { var at = grab ? { r: h.r - grab.r, c: h.c - grab.c } : { r: h.r - (first.r - o.r), c: h.c - (first.c - o.c) }; return at.r < 0 || at.c < 1 ? null : at; }
+    if (!grab) return atFor(x.footprint, x.rot || 0, h);
+    var r = rowAt(BB.rowY[o.r] + BB.rowY[h.r] - BB.rowY[grab.h.r]), c = o.c + h.c - grab.h.c;
+    return r < 0 || c < 1 ? null : { r: r, c: c };
   }
   function defFor(x) {          // the Components row and type a part was made from
     var best = null, chip = /^dip-/.test(x.footprint || "") ? SBD.project.chipOf(x.value) : null;
@@ -377,7 +443,7 @@
     if (type.off) { leadPick(h); return; }
     var rot = (type.rot + (t.turn || 0)) % 360;
     at = atFor(type.fp, rot, h);
-    if (!at) { say("It does not fit there. It would hang off the edge of the board."); return; }
+    if (!at) { say(W.noFit); return; }
     var ok = apply(function (p) {
       id = def.id || nextId(p, def.pre);
       var x = { id: id, footprint: type.fp, at: ref(at), rot: rot, value: type.value };
@@ -450,7 +516,7 @@
     }
     if (t.t === "tp") {
       if (hit && hit.t === "tp") { apply(function (p) { var e = findTp(p, hit.id); e.b.testpoints.splice(e.i, 1); }); return; }
-      if (hit) { say("That hole is in use. A test point goes in an empty hole on the track you want to test."); return; }
+      if (hit) { say("That hole is in use. " + W.tpWhere); return; }
       var tid;
       if (apply(function (p) { tid = "TP" + lowest(allTps(p).map(function (e) { return +(/^TP(\d+)$/.exec(e.t.id) || [])[1]; })); var b = pb(p); (b.testpoints || (b.testpoints = [])).push({ id: tid, at: here, desc: "" }); })) {
         state.tool = null; state.sel = { t: "tp", id: tid }; markPalette(); render(true); }
@@ -464,7 +530,7 @@
       return;
     }
     if (t.t === "link") {
-      if (hit) { say("That hole is in use. A link wire goes in two empty holes."); return; }
+      if (hit) { say("That hole is in use. A " + W.linkWire + " goes in two empty holes."); return; }
       if (!t.a) { t.a = here; state.msg = ""; hint(); overlay(); return; }
       if (t.a === here) { t.a = null; hint(); overlay(); return; }
       var a = t.a, n, no = SBD.project.linkProblem(state.model, state.board, a, here);
@@ -511,9 +577,8 @@
   /* ------------------------------------------------------------ changing what is there */
   function selPart() { return state.sel && (state.sel.t === "part" || state.sel.t === "off") ? findPart(state.proj, state.sel.id) : null; }
   function moveTo(id, h, grab) {
-    var f = findPart(state.proj, id), c = cellsFor(f.x), first = c.pins[0].hole, o = parse(f.x.at);
-    var at = grab ? { r: h.r - grab.r, c: h.c - grab.c } : { r: h.r - (first.r - o.r), c: h.c - (first.c - o.c) };
-    if (at.r < 0 || at.c < 1) { say(id + " would hang off the edge of the board."); return false; }
+    var f = findPart(state.proj, id), at = atMoved(f.x, h, grab);
+    if (!at) { say(id + W.offEdge); return false; }
     if (ref(at) === f.x.at) { state.tool = null; markPalette(); render(true); return true; }
     var ok = apply(function (p) { findPart(p, id).x.at = ref(at); });
     if (ok) { state.tool = null; state.sel = { t: "part", id: id }; markPalette(); render(true); }
@@ -521,30 +586,35 @@
   }
   function nudge(dr, dc) {
     if (state.sel && state.sel.t === "tp") {
-      var e = findTp(state.proj, state.sel.id), q = parse(e.t.at), to = { r: q.r + dr, c: q.c + dc };
+      var e = findTp(state.proj, state.sel.id), q = parse(e.t.at), to = BREAD ? stepHole(q, dr, dc) : { r: q.r + dr, c: q.c + dc };
       if (inBoard(to)) apply(function (p) { findTp(p, state.sel.id).t.at = ref(to); });
       return;
     }
     var f = selPart(); if (!f) return;
     if (f.off) {
       var l = f.x.leads.filter(function (z) { return z.pin === state.sel.pin && z.at; })[0]; if (!l) return;
-      var g = parse(l.at), k = { r: g.r + dr, c: g.c + dc }; if (!inBoard(k)) return;
-      if (hits()[hid(k)]) { say("Hole " + ref(k) + " is in use."); return; }
+      var g = parse(l.at), k = BREAD ? stepHole(g, dr, dc) : { r: g.r + dr, c: g.c + dc }; if (!inBoard(k) || ref(k) === l.at) return;
+      if (hits()[hid(k)]) { say(W.Hole(ref(k)) + " is in use."); return; }
       apply(function (p) { findPart(p, f.x.id).x.leads.filter(function (z) { return z.pin === l.pin; })[0].at = ref(k); });
       return;
     }
     var o = parse(f.x.at), at = { r: o.r + dr, c: o.c + dc };
+    if (BREAD) for (var hop = 1; hop < 13; hop++) {      // to the next place where every leg meets a hole
+      at = { r: o.r + dr * hop, c: o.c + dc * hop }; if (at.r < 0 || at.r > 13 || at.c < 1 || at.c > B().cols) return;
+      if (cellsFor({ footprint: f.x.footprint, rot: f.x.rot, at: ref(at) }).pins.every(function (z) { return z.hole.r >= 0; })) break;
+    }
     if (at.r < 0 || at.c < 1) return;
     apply(function (p) { findPart(p, f.x.id).x.at = ref(at); });
   }
   /* How many ways round a part can go: 4, 2 (a half turn), or 0.  A quarter turn puts legs of these on one track,
      and a relay's track cuts and a push switch's pairs only suit one way. */
-  function turnsOf(fp) { return !FP[fp] || !FP[fp].fixedRot ? (/^npn-can|^pnp-can/.test(fp) ? 2 : 4) : fp === "led-rgb-sq" ? 2 : 0; }
+  function turnsOf(fp) { if (BREAD) return fp === "button-4" ? 0 : /^dip-|-can$/.test(fp) ? 2 : 4; return !FP[fp] || !FP[fp].fixedRot ? (/^npn-can|^pnp-can/.test(fp) ? 2 : 4) : fp === "led-rgb-sq" ? 2 : 0; }
   /* A turn keeps leg 1 in its hole.  Near an edge the part is slid back on to the board. */
   function rotate() {
     var f = selPart(); if (!f || f.off || f.x.footprint === "term-1") return;
     var turns = turnsOf(f.x.footprint);
-    if (!turns && !f.x.rot) { say(f.x.id + " only works one way round on stripboard, so it cannot be turned."); return; }
+    if (!turns && !f.x.rot) { say(f.x.id + W.oneWay); return; }
+    if (BREAD) { turnBread(f, turns); return; }
     if (turns < 4) {                       // a half turn, about the middle of its legs
       var want = turns ? ((f.x.rot || 0) + 180) % 360 : 0, box = function (rt) { return SBD.cellsOf(FP[f.x.footprint], { r: 50, c: 50 }, rt).pins.map(function (z) { return z.hole; }); };
       var low = function (hs, k) { return Math.min.apply(null, hs.map(function (z) { return z[k]; })); }, cur = cellsFor(f.x).pins.map(function (z) { return z.hole; });
@@ -566,6 +636,18 @@
       r = tryEdit(function (p) { var x = findPart(p, f.x.id).x; x.rot = (rot + 90) % 360; x.at = ref(at2); });
     }
     if (!r.ok) { say(f.x.id + " does not fit when it is turned here. Move it first."); return; }
+    commit(r); render(true);
+  }
+  /* On a breadboard: about leg 1, or else about the corner of its legs, or else a half turn in the same holes. */
+  function turnBread(f, turns) {
+    var was = f.x.rot || 0, tries = [], first = cellsFor(f.x).pins[0].hole, corner = parse(f.x.at), r = null;
+    if (turns === 4) { var q = (was + 90) % 360; tries.push([q, first.r >= 0 ? atLeg(f.x.footprint, q, first) : null], [q, corner], [q, { r: corner.r - 1, c: corner.c }], [q, { r: corner.r - 2, c: corner.c }]); }
+    tries.push([turns ? (was + 180) % 360 : 0, corner]);
+    tries.some(function (t) {
+      if (!t[1] || t[1].r < 0) return false;
+      r = tryEdit(function (p) { var x = findPart(p, f.x.id).x; x.rot = t[0]; x.at = ref(t[1]); }); return r.ok;
+    });
+    if (!r || !r.ok) { say(f.x.id + " does not fit when it is turned here. Move it first."); return; }
     commit(r); render(true);
   }
   function stretch(d) {
@@ -651,7 +733,7 @@
       var tn = 0;
       p.boards.forEach(function (b) { (b.testpoints || []).sort(function (a, c) { var x = parse(a.at), y = parse(c.at); return x.r - y.r || x.c - y.c; }).forEach(function (t) { t.id = "TP" + (++tn); }); });
     });
-    state.sel = null; render(true); state.checked = null; panel(); say("Components, links and wires are numbered in order again.", true);
+    state.sel = null; render(true); state.checked = null; panel(); say(BREAD ? "Components, jumper wires and wires between boards are numbered in order again." : "Components, links and wires are numbered in order again.", true);
   }
 
   /* ------------------------------------------------------------ top bar */
@@ -662,7 +744,7 @@
     var h = m.boards.map(function (b, i) {
       var on = state.view === "board" && i + 1 === state.board, dot = tn && !on && tn.boards.indexOf(i + 1) >= 0;
       return '<button type="button" role="tab" id="pl-tab-' + (i + 1) + '" aria-selected="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-board="' + (i + 1) +
-        '"' + (picking && !on ? ' data-pick=""' : "") + ' title="Board ' + (i + 1) + ": " + esc(b.name) + (dot ? ". The track you picked joins this board too" : "") + '"><span class="tn">' + esc(b.name) + "</span>" + (dot ? '<i class="dot" aria-hidden="true"></i>' : "") + "</button>";
+        '"' + (picking && !on ? ' data-pick=""' : "") + ' title="Board ' + (i + 1) + ": " + esc(b.name) + (dot ? ". " + W.netTab : "") + '"><span class="tn">' + esc(b.name) + "</span>" + (dot ? '<i class="dot" aria-hidden="true"></i>' : "") + "</button>";
     }).join("");
     if (m.boards.length > 1) h += '<button type="button" role="tab" class="fix" id="pl-tab-all" aria-selected="' + (state.view === "all") + '" tabindex="' + (state.view === "all" ? 0 : -1) + '" data-board="all">All boards</button>';
     h += '<button type="button" class="fix" id="pl-addboard" title="' + (m.boards.length >= MAX_BOARDS ? "4 boards is the most" : "Add a board (up to 4)") + '" aria-label="Add a board"' +
@@ -713,7 +795,7 @@
     var b = SBD.projectRender.board(state.model, state.board, { scale: 1, shortPads: true, smallSupply: !!LESSON }), host = $("pl-board");
     host.innerHTML = LESSON ? LESSON.draw(b.svg) : b.svg; state.w = b.w; state.h = b.h;
     host.firstElementChild.insertAdjacentHTML("beforeend", '<g id="pl-ov" pointer-events="none"></g>');
-    host.setAttribute("aria-label", "Board " + state.board + ": " + B().name + ", " + B().rows + " tracks by " + B().cols + " holes, component side");
+    host.setAttribute("aria-label", "Board " + state.board + ": " + B().name + ", " + W.size(B()) + W.side);
     if (keep) setZoom(state.zoom); else { openZoom(); $("pl-sheet").scrollTo(0, 0); }
   }
   /* The copper side is the same board turned over left to right: what the pupil sees when soldering.  A view only.
@@ -801,8 +883,9 @@
     $("zoom").querySelector("[data-z=fit]").title = all ? "Show every board" : "Show the whole board";
     $("under").innerHTML = "";
     if (all) { drawAll(keep); if (!keep) $("pl-sheet").scrollTo(0, 0); }
-    else { if (state.side === "copper") drawCopper(keep); else drawBoard(keep); if (!LESSON) $("bsz").textContent = "Board: " + B().rows + " x " + B().cols; }
+    else { if (state.side === "copper") drawCopper(keep); else drawBoard(keep); if (!LESSON) $("bsz").textContent = "Board: " + W.chip(B()); }
     var fb = $("flipbtn"), cop = state.side === "copper" && !all;
+    if (!fb) { hint(); return; }                    // a breadboard has no copper side to turn to
     fb.querySelector("span").textContent = cop ? "Component side" : "Copper side"; fb.setAttribute("aria-pressed", cop); fb.disabled = all;
     fb.title = cop ? "Flip back to the component side" : "Flip to the copper side"; fb.setAttribute("aria-label", fb.title);
     hint();
@@ -811,7 +894,7 @@
   function touch() { return !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches); }
   function selWords() {
     var s = state.sel, l = s.t === "link" && pb().links[s.i];
-    return l ? "Link " + l.n + ", " + l.a + " to " + l.b + "." : s.t === "cut" ? "Track cut at " + s.ref + "." : s.id ? s.id + " picked." : "";
+    return l ? W.Link + " " + l.n + ", " + W.hw(l.a) + " to " + W.hw(l.b) + "." : s.t === "cut" ? "Track cut at " + s.ref + "." : s.id ? s.id + " picked." : "";
   }
   /* a lesson says here what the planner says in Details */
   function pickedWords() {
@@ -819,7 +902,7 @@
     if (s.t !== "track") return selWords();
     if (B().top.cuts.has(hid(parse(s.ref)))) return "The track is cut at " + s.ref + ".";
     here = n && n.pins.length ? legList(n) : "";
-    return "Track " + s.ref.replace(/\d+$/, "") + (here ? " joins " + esc(here) + "." : ": nothing is joined to it yet.");
+    return W.net(s.ref) + (here ? " joins " + esc(here) + "." : ": nothing is joined to it yet.");
   }
   /* the line above the board: what to do next, or why something did not work */
   function hint() {
@@ -827,8 +910,8 @@
     if (LESSON && !t && state.side === "top") s = LESSON.line() || (state.sel ? pickedWords() : isEmpty() ? "Pick a component. Then pick a hole on the board." : "Pick a component on the board to change it.");
     else if (state.view === "all") s = "All boards, in signal order. Drag to move along. Pick a board to open it.";
     else if (state.side === "copper") s = "Copper side, seen from below. The faint shapes are the components. Nothing can be moved on this side.";
-    else if (!t && state.sel && state.sel.t === "track") { s = shown.info ? "Track picked. The Details on the right show what it joins." : "Track picked.";
-      if (!shown.info) extra = '<button type="button" class="btn" data-openinfo>Show what it joins</button>'; }
+    else if (!t && state.sel && state.sel.t === "track") { s = shown.info ? W.picked + (BREAD ? " The Details on the right show what they join." : " The Details on the right show what it joins.") : W.picked;
+      if (!shown.info) extra = '<button type="button" class="btn" data-openinfo>Show what ' + (BREAD ? "they join" : "it joins") + '</button>'; }
     else if (state.look && !t && !state.sel) { s = "You are only looking at this file. It is not saved here."; extra = '<button type="button" class="btn" data-keepfile>Keep it</button>'; }
     else if (!t && !state.sel && !shown.info && state.view === "board" && isEmpty() && state.proj.boards.length === 1) { s = "Pick a component to start."; extra = '<button type="button" class="btn" data-a="example" data-openexample>Open the example</button>'; }
     else if (!t) s = isEmpty() ? "Pick a component. Then pick a hole on the board." : state.sel ? selWords() + (shown.info ? "" : " Open Details for more.") : "Pick a component on the board to change it.";
@@ -846,11 +929,11 @@
       else if (t.t === "move") s = "Moving " + esc(t.id) + ". Pick the new hole for its first leg.";
       else if (t.t === "tpmove") s = "Moving " + esc(t.id) + ". Pick an empty hole.";
       else if (t.t === "lead") s = "Pick the new hole for " + esc(t.id) + "'s lead.";
-      else if (t.t === "link") { s = t.a ? "Link wire from " + t.a + ". Pick the second hole." : "Link wire. Pick the first hole."; extra = colBtn("linkcolour", state.linkColour, "Colour: " + esc(state.linkColour), null, null, "btn"); }
-      else if (t.t === "tp") s = "Test point. Pick an empty hole on the track you want to test.";
+      else if (t.t === "link") { s = t.a ? W.LinkWire + " from " + W.hw(t.a) + ". Pick the second hole." : W.LinkWire + ". Pick the first hole."; extra = colBtn("linkcolour", state.linkColour, "Colour: " + esc(state.linkColour), null, null, "btn"); }
+      else if (t.t === "tp") s = W.tpPick;
       else if (t.t === "cut") s = "Cut a track. Pick the hole where the copper is cut. Pick a cut again to mend it.";
       else if (t.t === "wire") s = t.step === 1 ? "Wire to another board, step 1 of 3. Pick a hole on this board."
-        : t.step === 2 ? "Step 2 of 3. Which board does the wire go to?" : "Step 3 of 3. Pick the hole on this board. The wire comes from board " + t.from.board + ", hole " + t.from.ref + ".";
+        : t.step === 2 ? "Step 2 of 3. Which board does the wire go to?" : "Step 3 of 3. Pick the hole on this board. The wire comes from board " + t.from.board + ", " + W.hole(t.from.ref) + ".";
     }
     if (t && t.t === "wire" && t.step === 2) extra = '<div class="seg" role="group" aria-label="Boards">' + state.model.boards.map(function (bd, i) {
       return i + 1 === t.from.board ? "" : '<button type="button" data-board="' + (i + 1) + '"><span>' + esc(bd.name) + "</span></button>"; }).join("") + "</div>";
@@ -867,7 +950,7 @@
   /* The marks drawn over the board: the hole under the pointer, what is picked, and the bar beside it. */
   function overlay() {
     var g = document.getElementById("pl-ov"), bar = $("actbar"); if (!g) { bar.hidden = true; return; }
-    var s = "", X = function (c) { return (c - 1) * P; }, Y = function (r) { return r * P; }, t = state.tool, box = null;
+    var s = "", X = function (c) { return (c - 1) * P; }, Y = rowY, t = state.tool, box = null;
     var ring = function (h, col, r) { return '<circle cx="' + X(h.c) + '" cy="' + Y(h.r) + '" r="' + (r || P * 0.36) + '" fill="none" stroke="' + col + '" stroke-width="2.6"/>'; };
     var frame = function (hs, col, dash) {
       var xs = hs.map(function (h) { return X(h.c); }), ys = hs.map(function (h) { return Y(h.r); }), k = P * 0.5;
@@ -878,12 +961,13 @@
     var SEL = "#1f5fbf", OK = "#1d8a4e", BAD = "#c0392b";
     if (state.sel && state.view === "board") {
       var f = selPart();
-      if (state.sel.t === "part" && f && f.bi === state.board - 1) { var c = cellsFor(f.x); box = frame(c.pins.map(function (q) { return q.hole; }).concat(c.body), SEL, true); }
+      if (state.sel.t === "part" && f && f.bi === state.board - 1) { var c = cellsFor(f.x); box = frame(c.pins.map(function (q) { return q.hole; }).concat(c.body).filter(function (q) { return q.r >= 0; }), SEL, true); }
       else if (state.sel.t === "off" && f) { f.x.leads.forEach(function (l) { if (l.at) s += ring(parse(l.at), SEL, l.pin === state.sel.pin ? P * 0.5 : 0); }); box = true; }
       else if (state.sel.t === "link" && pb().links[state.sel.i]) { var l = pb().links[state.sel.i]; box = frame([parse(l.a), parse(l.b)], SEL, true); }
       else if (state.sel.t === "cut") box = frame([parse(state.sel.ref)], SEL, true);
       else if (state.sel.t === "tp" && findTp(state.proj, state.sel.id)) box = frame([parse(findTp(state.proj, state.sel.id).t.at)], SEL, true);
       else if (state.sel.t === "track") trackRuns(state.sel.ref).forEach(function (u) {
+        if (BREAD) { s += '<rect data-net="1" x="' + (X(u[1]) - P * 0.45) + '" y="' + (Y(u[0]) - P * 0.45) + '" width="' + (X(u[3]) - X(u[1]) + P * 0.9) + '" height="' + (Y(u[2]) - Y(u[0]) + P * 0.9) + '" rx="' + P * 0.45 + '" fill="#0a8f9a" fill-opacity="0.22" stroke="#0a8f9a" stroke-width="2.4"/>'; return; }
         s += '<rect x="' + (X(u[1]) - P * 0.46) + '" y="' + (Y(u[0]) - P * 0.4) + '" width="' + (X(u[2]) - X(u[1]) + P * 0.92) + '" height="' + P * 0.8 + '" rx="' + P * 0.4 + '" fill="#0a8f9a" fill-opacity="0.22" stroke="#0a8f9a" stroke-width="2.4"/>'; });
     }
     (state.marks || []).forEach(function (h) { h = parse(h);      // white under blue, so it shows on a red LED too
@@ -918,6 +1002,15 @@
   function trackRuns(r0) {
     var key = state.board + "|" + r0; if (state.tcache[key]) return state.tcache[key];
     var m = state.model, n = m.netAt(state.board, r0), runs = [], b = B();
+    if (BREAD) {                          // [top row, first column, bottom row, last column] of each column or rail that is joined
+      var at0 = parse(r0), sets = b.board.rails.map(function (q) { var c1 = 0, c2 = 0; for (var k = 1; k <= b.cols; k++) if (b.board.hole(q.r, k)) { c1 = c1 || k; c2 = k; } return [q.r, c1, q.r, c2]; });
+      b.board.bands.forEach(function (q) { for (var k = 1; k <= b.cols; k++) sets.push([q[0], k, q[1], k]); });
+      runs = sets.filter(function (u) {
+        if (at0.r >= u[0] && at0.r <= u[2] && at0.c >= u[1] && at0.c <= u[3]) return true;
+        var z = n && m.netAt(state.board, ref({ r: u[0], c: u[1] })); return !!z && z.i === n.i;
+      });
+      return (state.tcache[key] = runs);
+    }
     if (!n) {
       var h0 = parse(r0), cut = {}, lo = h0.c, hi = h0.c;
       pb().cuts.forEach(function (k) { var q = parse(k); if (q.r === h0.r) cut[q.c] = 1; });
@@ -938,7 +1031,8 @@
     var m = svg.getScreenCTM(); if (!m) return null;
     var pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
     var h = { r: Math.round(pt.y / P), c: Math.round(pt.x / P) + 1 };
-    if (!inBoard(h) || Math.abs(pt.y - h.r * P) > P * 0.6 || Math.abs(pt.x - (h.c - 1) * P) > P * 0.6) return null;
+    if (BREAD) { for (var k = 0, best = 99; k < 14; k++) { var far = Math.abs(BB.rowY[k] - pt.y / P); if (far < best) { best = far; h.r = k; } } }
+    if (!inBoard(h) || Math.abs(pt.y - rowY(h.r)) > P * 0.6 || Math.abs(pt.x - (h.c - 1) * P) > P * 0.6) return null;
     return h;
   }
   /* what the pointer would do in this hole: green if it fits, red if not */
@@ -949,8 +1043,7 @@
     if (grab || (t && (t.t === "move" || (t.t === "place" && !PARTS[t.name].types[t.ti].off)))) {
       var x, at, id = grab ? grab.id : t.id;
       if (grab || t.t === "move") {
-        var f = findPart(state.proj, id), c0 = cellsFor(f.x), first = c0.pins[0].hole, o = parse(f.x.at);
-        at = grab ? { r: h.r - grab.r, c: h.c - grab.c } : { r: h.r - (first.r - o.r), c: h.c - (first.c - o.c) };
+        var f = findPart(state.proj, id); at = atMoved(f.x, h, grab);
         x = { footprint: f.x.footprint, rot: f.x.rot || 0 };
       } else { var type = PARTS[t.name].types[t.ti]; x = { footprint: type.fp, rot: (type.rot + (t.turn || 0)) % 360 }; at = atFor(type.fp, x.rot, h); }
       if (!at || at.r < 0 || at.c < 1) g = { hole: h, ok: false };
@@ -961,6 +1054,7 @@
           if (id) findPart(p, id).x.at = x.at; else pb(p).parts.push({ id: "\u0001new", footprint: x.footprint, at: x.at, rot: x.rot });
         }).ok;
         g = { cells: cells, pins: c.pins.map(function (q) { return q.hole; }), ok: ok };
+        if (BREAD && !ok) { g.cells = cells.filter(inBoard); g.pins = g.pins.filter(inBoard); if (!g.cells.length) g = { hole: h, ok: false }; }
       }
     } else if (t) {
       var hit = hits()[hid(h)];
@@ -995,6 +1089,8 @@
   /* ---- choosers (teacher, 22 Dec 2026).  A colour is a row of swatches.  Two to four options are
      labelled buttons.  A number has minus and plus.  A list is kept only for long sets. ---- */
   var SIZES = [["small", "Small", "9 tracks by 25 holes"], ["large", "Large", "24 tracks by 37 holes"], ["own", "My own size", "4 to 26 by 10 to 64"]];
+  if (BREAD) SIZES = [["half", "Half board", "30 columns"], ["full", "Full board", "63 columns"]];
+  function sizeOf(pick, t, h) { return pick === "half" ? [14, 30] : pick === "full" ? [14, 63] : pick === "small" ? [9, 25] : pick === "large" ? [24, 37] : [Math.round(+$(t).value), Math.round(+$(h).value)]; }
   var printOpt = { size: "scale", side: "top", boards: "all" };
   var HEX = { red: "#c0392b", black: "#2b2b2b", blue: "#2668b8", green: "#1d8a4e", yellow: "#d3a017", orange: "#d2691e", purple: "#8e44ad", pink: "#d9659b", brown: "#7b4a2a", grey: "#607078", white: "#ffffff" };
   var LEDHEX = { red: "#d8322b", green: "#2fa84f", yellow: "#f2c230", blue: "#2f6fd6" };
@@ -1060,7 +1156,7 @@
     var m = state.model, s = state.sel, t = state.tool, h = "";
     if (state.view === "all") return '<section><h2>Whole project</h2><div class="body"><p class="big">' + esc(state.proj.title || "Untitled project") + "</p><p>" + m.boards.length + " boards, " +
       state.proj.wires.length + " wires between them, " + Object.keys(m.parts).filter(function (id) { return m.parts[id].footprint !== "term-1"; }).length + " components.</p><p>Pick a board to open it.</p></div></section>";
-    if (t && t.t === "link") return '<section><h2>Link wire</h2><div class="body">' + swatches("linkcolour", COLOURS, state.linkColour, "Colour of the next link") +
+    if (t && t.t === "link") return '<section><h2>' + W.LinkWire + '</h2><div class="body">' + swatches("linkcolour", COLOURS, state.linkColour, "Colour of the next " + W.link) +
       '<p class="help-t">Red is for +V. Black is for 0 V.</p></div></section>';
     var f = selPart();
     if (s && (s.t === "part" || s.t === "off") && f) {
@@ -1068,7 +1164,7 @@
       h = '<section><h2>' + esc(wire ? "Wire " + wire.n : d ? d.name : "Component") + '</h2><div class="body">';
       if (wire) {
         var other = (wire.from === x.id + ".1" ? wire.to : wire.from).split(".")[0], ob = findPart(state.proj, other);
-        h += '<p class="big">Wire ' + wire.n + ": " + esc(B().name) + " to " + esc(state.proj.boards[ob.bi].name) + '</p><p class="joined">From hole ' + x.at + " here to hole " + ob.x.at + " " + esc(onBoard(state.proj.boards[ob.bi].name)) +
+        h += '<p class="big">Wire ' + wire.n + ": " + esc(B().name) + " to " + esc(state.proj.boards[ob.bi].name) + '</p><p class="joined">From ' + W.hole(x.at) + " here to " + W.hole(ob.x.at) + " " + esc(onBoard(state.proj.boards[ob.bi].name)) +
           (wire.via ? ", through " + esc(wire.via.replace(".", " way ")) : "") + ".</p>";
       }
       h += field("Name", '<input type="text" data-f="id" value="' + esc(x.id) + '" maxlength="8" autocomplete="off">');
@@ -1091,7 +1187,7 @@
         h += '<h3 class="sub3">Leads</h3>';
         x.leads.forEach(function (l, i) {
           var words = d && d.def.strip ? "way " + l.pin : d2 && d2.leads[i] ? d2.leads[i][2] : "lead " + l.pin;
-          var where = l.at ? "hole " + l.at : l.to ? "to " + l.to.replace(".", " way ").replace(/ way ([+-])$/, " $1") : "not joined";
+          var where = l.at ? W.hole(l.at) : l.to ? "to " + l.to.replace(".", " way ").replace(/ way ([+-])$/, " $1") : "not joined";
           var fixed = kindOf(x) === "fuse-inline" && i === 0, col = l.colour || "blue";
           h += '<div class="lead2"><div class="hd"><b>' + esc(words) + "</b><span>" + esc(where) + "</span></div>" +
             (many ? "" : swatches("leadcolour", COLOURS, col, "Colour", { pin: l.pin })) + '<div class="seg goes" role="group" aria-label="Where ' + esc(words) + ' goes">' +
@@ -1110,8 +1206,8 @@
         if (L && li >= 0) h += '<div class="ch"><b>Legs<span>' + (parseInt(x.footprint.split("-").pop(), 10) || "") + ' holes apart</span></b><span class="stp" role="group" aria-label="Legs"><button type="button" data-a="legs-" aria-label="Legs closer together"' + (li <= 0 ? " disabled" : "") + ">" + ic("minus") +
           '</button><output>' + (parseInt(x.footprint.split("-").pop(), 10) || "") + '</output><button type="button" data-a="legs+" aria-label="Legs further apart"' + (li >= L.length - 1 ? " disabled" : "") + ">" + ic("plus") + "</button></span></div>";
         if (!pad && legs.length <= 4) h += (d && d.type.tip && (x.rot || 0) === d.type.rot ? '<p class="note">' + esc(d.type.tip) + "</p>" : "") + '<dl class="legs">' + legs.map(function (pid) { var q = m.pins[pid], net = m.netOf(pid);
-          return "<dt>" + esc(SBD.project.legWords ? SBD.project.legWords(m, pid) : "leg " + q.pin) + "</dt><dd>hole " + q.ref + (net && net.name ? ", " + esc(netWords(net)) : "") + "</dd>"; }).join("") + "</dl>";
-        if (x.footprint.indexOf("dip-") === 0 && !(d && d.def.types.length > 1)) h += seg("socket", "Fitted", [["1", "In a socket"], ["0", "Soldered in"]], x.socket ? "1" : "0");
+          return "<dt>" + esc(SBD.project.legWords ? SBD.project.legWords(m, pid) : "leg " + q.pin) + "</dt><dd>" + (q.ref ? W.hole(q.ref) : "not in a hole") + (net && net.name ? ", " + esc(netWords(net)) : "") + "</dd>"; }).join("") + "</dl>";
+        if (!BREAD && x.footprint.indexOf("dip-") === 0 && !(d && d.def.types.length > 1)) h += seg("socket", "Fitted", [["1", "In a socket"], ["0", "Soldered in"]], x.socket ? "1" : "0");
       }
       h += '<div class="row">' + (wire ? '<button type="button" class="btn" data-goto="' + esc((wire.from === x.id + ".1" ? wire.to : wire.from).split(".")[0]) + '">Go to the other end</button>' : "") +
         (!f.off && !pad ? '<button type="button" class="btn" data-a="rotate">' + ic("rot") + "Rotate</button>" : "") +
@@ -1119,19 +1215,19 @@
       return h;
     }
     if (s && s.t === "link" && pb().links[s.i]) { var l2 = pb().links[s.i];
-      return '<section><h2>Link wire ' + l2.n + '</h2><div class="body"><p class="big">' + l2.a + " to " + l2.b + "</p>" + swatches("thislink", COLOURS, l2.colour || "blue", "Colour") +
-        '<p class="help-t">Red is for +V. Black is for 0 V.</p><div class="row"><button type="button" class="btn danger" data-a="delete">' + ic("del") + "Delete this link</button></div></div></section>"; }
+      return '<section><h2>' + W.LinkWire + " " + l2.n + '</h2><div class="body"><p class="big">' + W.hw(l2.a) + " to " + W.hw(l2.b) + "</p>" + swatches("thislink", COLOURS, l2.colour || "blue", "Colour") +
+        '<p class="help-t">Red is for +V. Black is for 0 V.</p><div class="row"><button type="button" class="btn danger" data-a="delete">' + ic("del") + "Delete this " + W.link + "</button></div></div></section>"; }
     if (s && s.t === "tp" && findTp(state.proj, s.id)) { var tp = findTp(state.proj, s.id).t, tnet = m.netAt(state.board, tp.at);
-      return '<section><h2>Test point</h2><div class="body"><p class="big">' + esc(tp.id) + ", hole " + tp.at + "</p>" + (tnet && tnet.name ? "<p>On the connection <b>" + esc(netWords(tnet)) + "</b>.</p>" : "") +
+      return '<section><h2>Test point</h2><div class="body"><p class="big">' + esc(tp.id) + ", " + W.hole(tp.at) + "</p>" + (tnet && tnet.name ? "<p>On the connection <b>" + esc(netWords(tnet)) + "</b>.</p>" : "") +
         field("Should read", '<input type="text" data-f="tpdesc" data-tp="' + esc(tp.id) + '" value="' + esc(tp.desc || "") + '" maxlength="40" autocomplete="off">') +
         '<p class="help-t">Write what a meter should show here, such as 5 V or 0 V.</p><div class="row"><button type="button" class="btn danger" data-a="delete">' + ic("del") + "Delete " + esc(tp.id) + "</button></div></div></section>"; }
     if (s && s.t === "track") return trackHtml(s.ref);
     if (s && s.t === "cut") return '<section><h2>Track cut</h2><div class="body"><p class="big">Hole ' + s.ref + '</p><p>The copper is cut away under this hole.</p><div class="row"><button type="button" class="btn danger" data-a="delete">' + ic("del") + "Mend this cut</button></div></div></section>";
 
     var b = pb(), offs = b.offBoard || [];
-    h = '<section><h2>This board</h2><div class="body"><p class="big">Board ' + state.board + ": " + esc(B().name) + "</p><p>" + B().rows + " tracks by " + B().cols + " holes. " + onIt(b) + " on it.</p>";
+    h = '<section><h2>This board</h2><div class="body"><p class="big">Board ' + state.board + ": " + esc(B().name) + "</p><p>" + W.size(B()) + ". " + onIt(b) + " on it.</p>";
     if (offs.length) h += '<h3 class="sub3">Off the board</h3><ul class="offlist">' + offs.map(function (o) { return '<li><button type="button" class="btn" data-sel="' + esc(o.id) + '">' + esc(o.id + (o.value ? " " + o.value : "")) + "</button></li>"; }).join("") + "</ul>";
-    if (isEmpty() && state.proj.boards.length === 1) h += '<div class="emptycard"><p><b>New here?</b> Open the example to see a finished project with four boards.</p><div class="row"><button type="button" class="btn" data-a="example">Open the example</button></div></div>';
+    if (isEmpty() && state.proj.boards.length === 1) h += '<div class="emptycard"><p><b>New here?</b> ' + W.example + '</p><div class="row"><button type="button" class="btn" data-a="example">Open the example</button></div></div>';
     return h + "</div></section>";
   }
   function onIt(b) { var n = b.parts.filter(function (x) { return x.footprint !== "term-1"; }).length; return n + (n === 1 ? " component" : " components"); }
@@ -1155,14 +1251,14 @@
   function wireOf(pinId) { return state.proj.wires.filter(function (w) { return w.from === pinId || w.to === pinId; })[0]; }
   function boardNameOf(pinId) { var q = state.model.pins[pinId]; return q ? state.model.boards[q.board - 1].name : ""; }
   function trackHtml(r0) {
-    var m = state.model, n = m.netAt(state.board, r0), h = '<section><h2>Track you picked</h2><div class="body"><p class="big">Track ' + r0.replace(/\d+$/, "") + ", " + esc(bword(B().name)) + "</p>";
+    var m = state.model, n = m.netAt(state.board, r0), h = '<section><h2>' + W.netPicked + '</h2><div class="body"><p class="big">' + W.net(r0) + ", " + esc(bword(B().name)) + "</p>";
     if (pb().cuts.indexOf(r0) >= 0) return h + "<p>The copper is cut at hole " + r0 + ".</p></div></section>";
-    if (!n || !n.pins.length) return h + "<p>Nothing is joined to this track yet.</p></div></section>";
+    if (!n || !n.pins.length) return h + "<p>Nothing is joined to " + W.thisNet + " yet.</p></div></section>";
     var here = n.pins.filter(function (x) { return m.pins[x].board === state.board; });
     h += "<p>On this board it joins:</p><ul class=\"joined\">";
     here.forEach(function (x) { var w = wireOf(x);
       if (w) { var far = w.from === x ? w.to : w.from; h += '<li><button type="button" class="linkbtn" data-goto="' + esc(far.split(".")[0]) + '">Wire ' + w.n + ", " + esc(toBoardWords(boardNameOf(far))) + "</button></li>"; }
-      else h += "<li>" + esc(pinWords(x)) + (m.pins[x].ref ? " (hole " + m.pins[x].ref + ")" : "") + "</li>"; });
+      else h += "<li>" + esc(pinWords(x)) + (m.pins[x].ref ? " (" + W.hole(m.pins[x].ref) + ")" : "") + "</li>"; });
     h += "</ul><p>Name of this connection:</p>";
     var fixed = n.kind === "pos" || n.kind === "neg";
     if (state.renaming && !fixed && n.kind !== "alone") h += '<div class="nameline edit"><input type="text" id="pl-netname" value="' + esc(netWords(n)) + '" maxlength="24" autocomplete="off" aria-label="Name of this connection"><button type="button" class="btn" data-a="savename">Save</button></div>';
@@ -1248,7 +1344,7 @@
       return { b: b, cuts: c.sort(function (x, y) { return x - y; }).map(function (k) { return ref({ r: Math.floor(k / 1000), c: k % 1000 }); }) }; }).filter(function (e) { return e.cuts.length; });
   }
   function listsHtml() {
-    var m = state.model, t = state.ltab, h = '<section><div class="ltabs" role="tablist">' + [["parts", "Components"], ["conn", "Connections"], ["links", "Links and cuts"], ["wires", "Wires"], ["test", "Testing"]].map(function (x) {
+    var m = state.model, t = state.ltab, h = '<section><div class="ltabs" role="tablist">' + [["parts", "Components"], ["conn", "Connections"], ["links", W.linksTab], ["wires", "Wires"], ["test", "Testing"]].map(function (x) {
       return '<button type="button" role="tab" data-ltab="' + x[0] + '" aria-selected="' + (x[0] === t) + '" tabindex="' + (x[0] === t ? 0 : -1) + '">' + x[1] + "</button>"; }).join("") + "</div>";
     if (t === "parts") {
       var rows = "";
@@ -1262,10 +1358,10 @@
         (n.wires.length ? ". Wires " + n.wires.join(", ") : "") + "</span><span>" + esc(legList(n)) + "</span></div>"; }).join("") : '<div class="body"><p>Nothing is joined yet.</p></div>'; }
     if (t === "links") {
       var many = state.proj.boards.length > 1, lr = linkRows(), cr = cutRows();
-      h += lr.length ? '<table class="ltable"><thead><tr><th>Link</th><th>From</th><th>To</th><th>Colour</th>' + (many ? "<th>Board</th>" : "") + "</tr></thead><tbody>" + lr.map(function (e) {
-        return '<tr><td><button type="button" class="linkbtn" data-golink="' + e.bi + "," + e.i + '" aria-label="Find link ' + e.l.n + ' on the board">' + e.l.n + "</button></td><td>" + e.l.a + "</td><td>" + e.l.b + "</td><td>" + esc(e.l.colour || "blue") + "</td>" + (many ? "<td>" + esc(e.b.name) + "</td>" : "") + "</tr>"; }).join("") + "</tbody></table>"
-        : '<div class="body"><p>No link wires yet.</p></div>';
-      h += '<div class="body"><h3 class="sub3">Track cuts</h3>' + (cr.length ? cr.map(function (e) { return "<p>" + (many ? "<b>" + esc(e.b.name) + ":</b> " : "") + e.cuts.length + (e.cuts.length === 1 ? " cut, " : " cuts, ") + e.cuts.join(", ") + ".</p>"; }).join("") : "<p>No track cuts yet.</p>") + "</div>";
+      h += lr.length ? '<table class="ltable"><thead><tr><th>' + (BREAD ? "Wire" : "Link") + '</th><th>From</th><th>To</th><th>Colour</th>' + (many ? "<th>Board</th>" : "") + "</tr></thead><tbody>" + lr.map(function (e) {
+        return '<tr><td><button type="button" class="linkbtn" data-golink="' + e.bi + "," + e.i + '" aria-label="Find ' + W.link + " " + e.l.n + ' on the board">' + e.l.n + "</button></td><td>" + W.hw(e.l.a) + "</td><td>" + W.hw(e.l.b) + "</td><td>" + esc(e.l.colour || "blue") + "</td>" + (many ? "<td>" + esc(e.b.name) + "</td>" : "") + "</tr>"; }).join("") + "</tbody></table>"
+        : '<div class="body"><p>No ' + W.linkWire + "s yet.</p></div>";
+      if (!BREAD) h += '<div class="body"><h3 class="sub3">Track cuts</h3>' + (cr.length ? cr.map(function (e) { return "<p>" + (many ? "<b>" + esc(e.b.name) + ":</b> " : "") + e.cuts.length + (e.cuts.length === 1 ? " cut, " : " cuts, ") + e.cuts.join(", ") + ".</p>"; }).join("") : "<p>No track cuts yet.</p>") + "</div>";
     }
     if (t === "wires") {
       h += '<div class="body">' + (state.proj.wires.length ? '<ul class="wires">' + state.proj.wires.map(function (w) {
@@ -1275,7 +1371,7 @@
     }
     if (t === "test") { var tps = allTps(state.proj);
       h += tps.length ? '<table class="ltable tptable"><thead><tr><th>Point</th><th>Where</th><th>Should read</th></tr></thead><tbody>' + tps.map(function (e) { var n = m.netAt(e.bi + 1, e.t.at);
-        return "<tr><td>" + esc(e.t.id) + "</td><td>" + esc(state.proj.boards[e.bi].name) + " " + e.t.at + (n && n.name ? "<br><span class=\"carries\">" + esc(netWords(n)) + "</span>" : "") +
+        return "<tr><td>" + esc(e.t.id) + "</td><td>" + esc(state.proj.boards[e.bi].name) + " " + W.hw(e.t.at) + (n && n.name ? "<br><span class=\"carries\">" + esc(netWords(n)) + "</span>" : "") +
           '</td><td><input type="text" data-f="tpdesc" data-tp="' + esc(e.t.id) + '" value="' + esc(e.t.desc || "") + '" maxlength="40" autocomplete="off" aria-label="What ' + esc(e.t.id) + ' should read"></td></tr>'; }).join("") + "</tbody></table>"
         : '<div class="body"><p>No test points yet. A test point marks a hole you will test with a meter.</p></div>';
       h += '<div class="body"><div class="row"><button type="button" class="btn" data-a="addtp">' + ic("plus") + "Add a test point</button></div></div>";
@@ -1317,7 +1413,7 @@
           var r = tryEdit(function (p) { var x = findPart(p, id).x; x.value = v; x.footprint = want; });
           if (r.ok) {
             var last = cellsFor({ footprint: want, at: f.x.at, rot: f.x.rot }).pins[1].hole; commit(r); render(true);
-            say(id + (big ? " is a bigger can now" : " is a small can now") + ", so its \u2212 leg has moved to hole " + ref(last) + ". Check the track it is on.", true); return;
+            say(id + (big ? " is a bigger can now" : " is a small can now") + ", so its \u2212 leg has moved to " + W.hole(ref(last)) + ". " + W.ecap, true); return;
           }
           setField(id, function (x) { x.value = v; }); say("The " + (big ? "bigger" : "small") + " can does not fit here. Move " + id + ", then type its value again.");
           return;
@@ -1374,7 +1470,7 @@
      narrow screen both start folded and open over the board, one at a time.  The choice made on a
      wide screen is remembered in this browser. */
   var dragged = false;
-  var UIKEY = LESSON ? "el-sbd-learn-ui-v1" : "el-sbd-ui-v1", HOWKEY = "el-sbd-how-v1", ui = { pal: true, info: true }, shown = { pal: true, info: true }, wasNarrow = null, beforeAll = null;
+  var UIKEY = BREAD ? (LESSON ? "el-bb-learn-ui-v1" : "el-bb-ui-v1") : LESSON ? "el-sbd-learn-ui-v1" : "el-sbd-ui-v1", HOWKEY = BREAD ? "el-bb-how-v1" : "el-sbd-how-v1", ui = { pal: true, info: true }, shown = { pal: true, info: true }, wasNarrow = null, beforeAll = null;
   function narrow() { return window.innerWidth < 1100; }
   function keepUi(k, v) { ui[k] = v; try { localStorage.setItem(UIKEY, JSON.stringify({ pal: ui.pal, info: ui.info, link: ui.link })); } catch (e) { /* private mode: the choice lasts for this visit */ } }
   function paintFolds() {
@@ -1422,8 +1518,8 @@
     opener = $("boardbtn"); $("pop").dataset.kind = "board";
     $("pop").innerHTML = '<h2 id="pop-h">Board ' + state.board + " settings</h2>" +
       '<label for="bs-name">Name</label><input type="text" id="bs-name" value="' + esc(b.name) + '" maxlength="14" autocomplete="off">' +
-      seg("size", "Size", SIZES, small ? "small" : large ? "large" : "own", null, "col2", "bs-size") +
-      '<div class="ownsize"' + (small || large ? " hidden" : "") + '><div><b>Tracks</b>' + stepper("bs-t", "Tracks", 4, Math.max(MAX_TRACKS, sz.tracks), sz.tracks) + "</div><div><b>Holes</b>" + stepper("bs-h", "Holes", 10, 64, sz.holes) + "</div></div>" +
+      seg("size", "Size", SIZES, BREAD ? (sz.holes > 30 ? "full" : "half") : small ? "small" : large ? "large" : "own", null, "col2", "bs-size") +
+      (BREAD ? "" : '<div class="ownsize"' + (small || large ? " hidden" : "") + '><div><b>Tracks</b>' + stepper("bs-t", "Tracks", 4, Math.max(MAX_TRACKS, sz.tracks), sz.tracks) + "</div><div><b>Holes</b>" + stepper("bs-h", "Holes", 10, 64, sz.holes) + "</div></div>") +
       '<p class="err" id="bs-err" role="alert" hidden></p>' +
       '<div class="row end"><button type="button" class="btn" data-b="cancel">Cancel</button><button type="button" class="btn primary" data-b="save">Save</button></div>' +
       '<h3 class="sub3">Whole board</h3><div class="row"><button type="button" class="btn" data-b="renumber">Renumber components</button><button type="button" class="btn" data-b="clear">Clear this board</button>' +
@@ -1454,11 +1550,11 @@
       commit(r); state.sel = null; state.tool = null; state.board = Math.min(state.board, state.proj.boards.length); closePop(); render(false); return;
     }
     if (a === "save") {
-      var pick = (document.querySelector('[name=bs-size][aria-checked="true"]') || {}).value, t = pick === "small" ? 9 : pick === "large" ? 24 : Math.round(+$("bs-t").value), h = pick === "small" ? 25 : pick === "large" ? 37 : Math.round(+$("bs-h").value);
+      var pick = (document.querySelector('[name=bs-size][aria-checked="true"]') || {}).value, th = sizeOf(pick, "bs-t", "bs-h"), t = th[0], h = th[1];
       var name = $("bs-name").value.trim() || "Board " + state.board;
       if (!(t >= 4 && (t <= MAX_TRACKS || t === pb().size.tracks) && h >= 10 && h <= 64)) return fail("Tracks go from 4 to 26. Holes go from 10 to 64.");
       var out = pb().cuts.filter(function (c) { var q = parse(c); return q.r >= t || q.c > h; });
-      var shrink = function (p) { var bd = p.boards[bi]; bd.name = name; bd.size = { tracks: t, holes: h }; bd.cuts = bd.cuts.filter(function (c) { return out.indexOf(c) < 0; }); };
+      var shrink = function (p) { var bd = p.boards[bi]; bd.name = name; if (BREAD && h !== bd.size.holes) shiftBoard(bd, h > bd.size.holes ? 2 : -2); bd.size = { tracks: t, holes: h }; bd.cuts = bd.cuts.filter(function (c) { return out.indexOf(c) < 0; }); };
       var r2 = tryEdit(shrink);
       if (!r2.ok) return fail("The board cannot be that small yet. " + (r2.msg || "A component is in the way.") + " Move or delete it first.");
       if (out.length && btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.textContent = "Save and lose " + (out.length === 1 ? "that cut" : "those cuts"); return fail((out.length === 1 ? "The track cut at " : "The track cuts at ") + out.join(", ") + " would be off the board."); }
@@ -1466,9 +1562,17 @@
     }
   }
 
+  /* The rails of a full board start two columns further in than a half board's, so a changed board moves along two columns
+     and every leg in a rail still has a hole. */
+  function shiftBoard(b, d) {
+    var on = function (v) { var q = v && parse(v); return q ? ref({ r: q.r, c: Math.max(1, q.c + d) }) : v; };
+    b.parts.forEach(function (x) { x.at = on(x.at); }); b.links.forEach(function (l) { l.a = on(l.a); l.b = on(l.b); });
+    b.testpoints.forEach(function (q) { q.at = on(q.at); }); b.offBoard.forEach(function (o) { o.leads.forEach(function (l) { l.at = on(l.at); }); });
+  }
+
   /* ------------------------------------------------------------ saving (SPEC-ELEC-APPS 9)
      One key of its own holds up to 10 projects.  The old planner's keys are read, never written. */
-  var KEY = "el-sbd-proj-v1", OLD_KEY = "el-sbd-v1", MAX_PROJ = 10;
+  var KEY = BREAD ? "el-bb-proj-v1" : "el-sbd-proj-v1", OLD_KEY = "el-sbd-v1", MAX_PROJ = 10;
   var BIG_FILE = "This file is too big to be a planner file.", FILE_MAX = 1000000;
   var BAD_FILE = "This file could not be read.", NEWER_FILE = "This file was made by a newer planner. Refresh the page and try again.";
   var FULL = "You have 10 projects. Delete one first.";
@@ -1476,7 +1580,7 @@
   /* Two tabs can be open at once, so what is in the browser is the truth and this page's list is a copy of it.
      Every write reads it again and changes only the projects this tab changed or deleted.  If the other tab has
      changed the same project since this one last read it, both are kept: this tab's work goes in as a second copy. */
-  var dirty = {}, gone = {}, seen = {}, good = {}, hurt = 0, full = false, TAB = "el-sbd-open", BROKEN = KEY + "-damaged";
+  var dirty = {}, gone = {}, seen = {}, good = {}, hurt = 0, full = false, TAB = BREAD ? "el-bb-open" : "el-sbd-open", BROKEN = KEY + "-damaged";
   function readRaw() {
     var t = null;
     try { t = localStorage.getItem(KEY); var raw = JSON.parse(t || "null"); if (raw && raw.v === 1 && Array.isArray(raw.projects)) return raw; } catch (e) { /* damaged: dealt with below */ }
@@ -1588,8 +1692,8 @@
   function newProjectPop() {
     showPop("new", opener || $("projbtn"), '<h2 id="pop-h">New project</h2>' +
       '<label for="np-title">Project title</label><input type="text" id="np-title" placeholder="Light alarm" maxlength="40" autocomplete="off">' +
-      seg("size", "Size of your first board", SIZES, "small", null, "col2", "np-size") +
-      '<div class="ownsize" hidden><div><b>Tracks</b>' + stepper("np-t", "Tracks", 4, MAX_TRACKS, 9) + "</div><div><b>Holes</b>" + stepper("np-h", "Holes", 10, 64, 25) + "</div></div>" +
+      seg("size", "Size of your first board", SIZES, SIZES[0][0], null, "col2", "np-size") +
+      (BREAD ? "" : '<div class="ownsize" hidden><div><b>Tracks</b>' + stepper("np-t", "Tracks", 4, MAX_TRACKS, 9) + "</div><div><b>Holes</b>" + stepper("np-h", "Holes", 10, 64, 25) + "</div></div>") +
       '<p class="note">You can change the size later, and add up to 4 boards.</p>' +
       '<p class="err" id="np-err" role="alert" hidden></p>' +
       '<div class="row end"><button type="button" class="btn" data-p="np-example">Open the example</button><button type="button" class="btn" data-b="cancel">Cancel</button><button type="button" class="btn primary" data-p="np-start">Start</button></div>', "#np-title");
@@ -1631,7 +1735,7 @@
     else if (a === "keep") { if (store.projects.length >= MAX_PROJ) return again(FULL); keepFile(); again(); }
     else if (a === "old") { if (store.projects.length >= MAX_PROJ) return again(FULL); closePop(); openOld(); }
     else if (a === "np-start" || a === "np-example") {
-      var pick = (document.querySelector('[name=np-size][aria-checked="true"]') || {}).value, tr = pick === "small" ? 9 : pick === "large" ? 24 : Math.round(+$("np-t").value), ho = pick === "small" ? 25 : pick === "large" ? 37 : Math.round(+$("np-h").value);
+      var pick = (document.querySelector('[name=np-size][aria-checked="true"]') || {}).value, th = sizeOf(pick, "np-t", "np-h"), tr = th[0], ho = th[1];
       if (a === "np-start" && !(tr >= 4 && tr <= MAX_TRACKS && ho >= 10 && ho <= 64)) { $("np-err").textContent = "Tracks go from 4 to 26. Holes go from 10 to 64."; $("np-err").hidden = false; return; }
       var p = emptyProject(); p.title = $("np-title").value.trim().slice(0, 40);
       if (a === "np-start") p.boards[0].size = { tracks: tr, holes: ho };
@@ -1661,7 +1765,7 @@
     return [state.proj.title || "Untitled project", state.proj.name, d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate())].filter(Boolean)
       .map(function (t) { return t.replace(/[\\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim(); }).join(" - ");
   }
-  function fileName() { return fileBase() + " - Plan Stripboard.json"; }
+  function fileName() { return fileBase() + " - " + W.file + ".json"; }
   function fileText() { var p = clone(state.proj); p.app = "board-planner"; p.v = 1; return JSON.stringify(p, null, 1); }
   function download(name, text, type) {
     var a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: type || "application/json" }));
@@ -1672,15 +1776,19 @@
     fileNotes = []; if (String(text).length > FILE_MAX) return BIG_FILE;
     var p, arr = function (o, k) { if (!Array.isArray(o[k])) o[k] = []; }, str = function (v, n) { return typeof v === "string" ? v.trim().slice(0, n) : ""; };
     try { p = JSON.parse(text); } catch (e) { return BAD_FILE; }
-    if (p && typeof p === "object" && p.tool === "stripboard-planner" && p.a && SBD.BOARDS[p.board] && SBD.BOARDS[p.board].topo === "strip") {
-      try { p = fromOld(p); } catch (e) { return BAD_FILE; }      // a file saved by the old Stripboard Planner: one board
+    if (p && typeof p === "object" && p.tool === "stripboard-planner" && p.a && SBD.BOARDS[p.board]) {
+      if ((SBD.BOARDS[p.board].topo === "bread") !== BREAD) return W.other;
+      try { p = fromOld(p); } catch (e) { return BAD_FILE; }      // a file saved by the old planner: one board
       return sound(p) ? p : BAD_FILE;
     }
     if (!p || typeof p !== "object" || p.app !== "board-planner") return BAD_FILE;
     if (+p.v > 1) return NEWER_FILE;
     if (!Array.isArray(p.boards)) return BAD_FILE;
+    if (p.boardType === undefined || p.boardType === null) p.boardType = "stripboard";
+    if (p.boardType !== "stripboard" && p.boardType !== "breadboard") return BAD_FILE;
+    if ((p.boardType === "breadboard") !== BREAD) return W.other;
     if (typeof p.title === "string" && p.title.trim().length > 40) fileNotes.push("Its title was cut to 40 letters.");
-    p.v = 1; p.title = str(p.title, 40); p.name = str(p.name, 40); p.boardType = "stripboard";
+    p.v = 1; p.title = str(p.title, 40); p.name = str(p.name, 40);
     arr(p, "strips"); arr(p, "wires"); if (!p.netNames || typeof p.netNames !== "object") p.netNames = {};
     if (p.supply === undefined) p.supply = null;
     for (var i = 0; i < p.boards.length; i++) {
@@ -1697,6 +1805,7 @@
       if (!Array.isArray(p.boards) || !p.boards.length || p.boards.length > MAX_BOARDS) return false;
       var ok = p.boards.every(function (b) {
         var sz = b && b.size, t = Array.isArray(sz) ? sz[0] : sz && sz.tracks, h = Array.isArray(sz) ? sz[1] : sz && sz.holes;
+        if (BREAD && (t !== 14 || !BBS[h] || (b.cuts || []).length || !b.parts.every(function (x) { return x && SP.breadPart(x.footprint) === x.footprint; }))) return false;
         return t >= 1 && t <= 40 && h >= 1 && h <= 64 && t === Math.round(t) && h === Math.round(h) &&
           (b.parts || []).every(function (x) { return x && typeof x.id === "string" && x.id && FP[x.footprint] && hole(x.at) && turn(x.rot); }) &&
           (b.links || []).every(function (l) { return l && hole(l.a) && hole(l.b); }) &&
@@ -1745,15 +1854,44 @@
   var OLD_OFF = { mot: "Motor", sol: "Solenoid", buz: "Buzzer", lp: "Lamp", spk: "Loudspeaker", fuse: "Fuse" };
   function oldBoard() {
     try {
-      var raw = JSON.parse(localStorage.getItem(OLD_KEY) || "null"), rec = raw && raw.work && raw.work.__free, bd = rec && SBD.BOARDS[rec.board], a = rec && rec.a;
-      if (!a || !bd || bd.topo !== "strip") return null;
+      var raw = JSON.parse(localStorage.getItem(OLD_KEY) || "null"), rec = raw && raw.work && raw.work[BREAD ? "__free_bread" : "__free"], bd = rec && SBD.BOARDS[rec.board], a = rec && rec.a;
+      if (!a || !bd || (bd.topo === "bread") !== BREAD) return null;
       var n = 0; ["placements", "links", "cuts", "testpoints"].forEach(function (k) { n += Array.isArray(a[k]) ? a[k].length : 0; });
       return n ? rec : null;
     } catch (e) { return null; }
   }
+  /* A board from the old Breadboard Planner.  Its picture had a at the top, a hole in every column of a rail, and + above
+     minus.  Every part keeps its place in the picture, so the circuit is the same.  The holes take the real board's names,
+     each rail its real place, and a leg in a rail goes to the nearest hole there is. */
+  var OLD_BREAD_ROW = [1, 0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 12];
+  function oldHoles(cols) {
+    var bd = BBS[cols], taken = {}, net = function (h) { return SP.netWords(bd, ref(h)); };
+    var map = function (h) {
+      h = { r: OLD_BREAD_ROW[h.r], c: h.c };
+      for (var d = 0; d < cols; d++) for (var k = 0; k < 2; k++) { var n = { r: h.r, c: h.c + (k ? d : -d) }; if (SBD.isHole(bd, n) && (h.r > 1 && h.r < 12 || !taken[hid(n)])) return n; }
+      return h;
+    };
+    return {
+      hole: function (v) { var n = map(typeof v === "string" ? parse(v) : v); taken[hid(n)] = 1; return ref(n); },
+      /* the same part with each leg in the same column or rail: perhaps another length, or another hole of that column */
+      part: function (fp, at, rot) {
+        var want = {}, hit = null, now = SP.breadPart(fp); if (!now) return null;
+        SBD.cellsOf(FP[fp], parse(at), rot).pins.forEach(function (q) { want[q.pin] = map(q.hole); });
+        var lens = [now]; Object.keys(PARTS).forEach(function (n) { PARTS[n].types.forEach(function (t) { if (t.lengths && t.lengths.indexOf(now) >= 0) lens = lens.concat(t.lengths); }); });
+        var first = want[FP[now].pins[0].pin], rows = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].sort(function (a, b) { return Math.abs(a - first.r) - Math.abs(b - first.r); });
+        lens.some(function (f) { return rows.some(function (r) {
+          var a = atLeg(f, rot, { r: r, c: first.c }); if (!a) return false;
+          var pins = SBD.cellsOf(FP[f], a, rot, bd).pins;
+          if (!pins.every(function (q) { return q.hole.r >= 0 && !taken[hid(q.hole)] && net(q.hole) === net(want[q.pin]); })) return false;
+          pins.forEach(function (q) { taken[hid(q.hole)] = 1; }); hit = { footprint: f, at: ref(a) }; return true;
+        }); });
+        return hit;
+      }
+    };
+  }
   function fromOld(rec) {
     var bd = SBD.BOARDS[rec.board], p = emptyProject(), b = p.boards[0], comps = {}, psu = {}, a = rec.a, list = function (k) { return Array.isArray(a[k]) ? a[k] : []; };
-    var at = function (v) { return typeof v === "string" ? v : ref(v); };
+    var at = function (v) { return typeof v === "string" ? v : ref(v); }, old = BREAD ? oldHoles(bd.cols) : null, lost = [];
     var long = typeof rec.title === "string" ? rec.title.trim() : "", cutNotes = 0, swap = [];
     fileNotes = []; if (long.length > 40) fileNotes.push("Its title was cut to 40 letters.");
     p.title = long.slice(0, 40) || "My old board";
@@ -1761,6 +1899,7 @@
     (Array.isArray(rec.comps) ? rec.comps : []).forEach(function (c) { if (c && c.id) comps[c.id] = c; });
     list("placements").forEach(function (q) {
       var c = q && comps[q.id]; if (!c || !FP[q.footprint]) return;
+      if (BREAD && q.footprint === "term-1") q = { id: q.id, footprint: q.footprint, at: old.hole(q.at), rot: 0 };
       var x = { id: q.id, footprint: q.footprint, at: at(q.at), rot: q.rot || 0, value: c.part || String(c.name || "").split(" \u2014 ")[1] || "" };
       if (q.footprint === "term-1") {
         // The old planner's supply was its first + and first 0 V terminal.  Here they are the two leads of a bench supply,
@@ -1774,14 +1913,19 @@
         if (t) { x.value = t.value; if (t.type) x.type = t.type; if (t.socket) x.socket = true; }
         if (c.key === "led" && t && PARTS.LED.colours.indexOf(c.colour) >= 0) x.value = c.colour + " " + t.type;
         if (q.footprint === "term-2" && OLD_OFF[c.key]) {
-          var od = PARTS[OLD_OFF[c.key]].types.filter(function (y) { return y.off; })[0], holes = cellsFor(x).pins.map(function (z) { return ref(z.hole); });
+          var od = PARTS[OLD_OFF[c.key]].types.filter(function (y) { return y.off; })[0], holes = SBD.cellsOf(FP["term-2"], parse(x.at), x.rot).pins.map(function (z) { return BREAD ? old.hole(z.hole) : ref(z.hole); });
           b.offBoard.push({ id: x.id, kind: od.off, value: od.value, leads: od.leads.map(function (l, i) { return { pin: l[0], colour: l[1], at: holes[i] }; }) });
           return;
         }
         if (c.key === "rly" || /^trp/.test(c.key || "")) swap.push(q.id + (c.key === "rly" ? " (relay)" : " (pnp transistor)"));
       }
+      if (BREAD && x.footprint !== "term-1") {
+        var fit = old.part(x.footprint, x.at, x.rot); if (!fit) { lost.push(x.id); return; }
+        x.footprint = fit.footprint; x.at = fit.at;
+      }
       b.parts.push(x);
     });
+    if (BREAD) at = old.hole;
     if (psu["+"] && psu["-"]) {
       p.supply = 5;
       b.offBoard.push({ id: "PSU1", kind: "bench-supply", value: "Bench supply 5 V",
@@ -1793,6 +1937,8 @@
     list("cuts").forEach(function (c) { if (c) b.cuts.push(at(c)); });
     list("testpoints").forEach(function (t, i) { if (t && t.at) b.testpoints.push({ id: "TP" + (i + 1), at: at(t.at), desc: typeof t.desc === "string" ? t.desc.trim().slice(0, 40) : "" }); if (t && typeof t.desc === "string" && t.desc.trim().length > 40) cutNotes++; });
     if (cutNotes) fileNotes.push(cutNotes === 1 ? "One test point note was cut to 40 letters." : cutNotes + " test point notes were cut to 40 letters.");
+    if (lost.length) { fileNotes.push("Put " + lost.join(" and ") + " on again. " + (lost.length > 1 ? "They do" : "It does") + " not fit this board as " + (lost.length > 1 ? "they were." : "it was.")); swap = swap.filter(function (t) { return lost.indexOf(t.split(" ")[0]) < 0; }); }
+    if (W.oldNote) fileNotes.push(W.oldNote);
     if (swap.length) fileNotes.push("Replace " + swap.join(" and ") + ". This planner does not have the old one.");
     SBD.project.build(p);
     return p;
@@ -1850,25 +1996,25 @@
     var plan = printPlan(), sideWords = o.side === "both" ? "both sides" : o.side === "copper" ? "copper side" : "component side";
     var each = plan.list.map(function (i) { var b = m.boards[i], z = printSize(i, plan.sides[0]);
       return "<li><b>" + esc(b.name) + ":</b> " + (o.size === "scale"
-        ? (z.k < 1 ? "too big for the page at real size, so it prints at " + Math.round(z.k * 100) + "%" : "real size, " + Math.round(b.cols * 2.54) + " mm by " + Math.round(b.rows * 2.54) + " mm")
-        : (Math.round(z.k * 10) / 10) + " times real size, " + Math.round(b.cols * 2.54 * z.k) + " mm by " + Math.round(b.rows * 2.54 * z.k) + " mm") + (z.turn ? ", turned on its side" : "") + "</li>"; }).join("");
+        ? (z.k < 1 ? "too big for the page at real size, so it prints at " + Math.round(z.k * 100) + "%" : "real size, " + Math.round(W.mm(b)[0]) + " mm by " + Math.round(W.mm(b)[1]) + " mm")
+        : (Math.round(z.k * 10) / 10) + " times real size, " + Math.round(W.mm(b)[0] * z.k) + " mm by " + Math.round(W.mm(b)[1] * z.k) + " mm") + (z.turn ? ", turned on its side" : "") + "</li>"; }).join("");
     showPop("print", $("printbtn"), '<h2 id="pop-h">Print planning copy</h2>' +
       seg("pr-size", "Size on the paper", [["scale", "To scale", "real size, to lay the board on"], ["big", "Enlarged", "fills the page, to mark up"]], o.size, null, "col2") +
-      seg("pr-side", "Which side", [["top", "Component side"], ["copper", "Copper side"], ["both", "Both sides"]], o.side) +
+      (BREAD ? "" : seg("pr-side", "Which side", [["top", "Component side"], ["copper", "Copper side"], ["both", "Both sides"]], o.side)) +
       (nb > 1 ? seg("pr-boards", "Which boards", [["this", "This board", B().name], ["all", "All " + nb + " boards"]], o.boards, null, "col2") : "") +
-      '<div class="getbox" id="pr-get" aria-live="polite"><b>What you will get</b><ul class="plist"><li>' + (plan.list.length === 1 ? "1 board" : plan.list.length + " boards") + (o.size === "scale" ? " to scale" : " enlarged") + ", " + sideWords +
+      '<div class="getbox" id="pr-get" aria-live="polite"><b>What you will get</b><ul class="plist"><li>' + (plan.list.length === 1 ? "1 board" : plan.list.length + " boards") + (o.size === "scale" ? " to scale" : " enlarged") + (BREAD ? "" : ", " + sideWords) +
       " (" + (plan.pages.length === 1 ? "1 page" : plan.pages.length + " pages") + ")</li>" + each +
-      (o.size === "scale" ? "<li>To scale means 2.54 mm from hole to hole. A 50 mm check line prints on each board page.</li>" : "") +
-      "<li>Components list</li><li>Links, cuts, connections and wires</li>" + (allTps(state.proj).length ? "<li>Testing table</li>" : "") +
+      (o.size === "scale" ? "<li>To scale means 2.54 mm from hole to hole. A 50 mm check line prints on each board page." + (BREAD ? " The rails are drawn a little nearer the columns than they really are." : "") + "</li>" : "") +
+      "<li>Components list</li><li>" + W.linksPrint + "</li>" + (allTps(state.proj).length ? "<li>Testing table</li>" : "") +
       "<li>Checks: " + countWords(res).replace(/^N/, "n") + "</li></ul></div>" +
       '<label for="pr-name">Your name (prints at the foot of each page)</label><input type="text" id="pr-name" value="' + esc(name) + '" maxlength="40" autocomplete="off">' +
-      '<p class="note">A4 paper. ' + (o.size === "scale" ? "Keep the print scale at 100%, so the boards print at real size. " : "") + 'Every page says "' + MARK + '". <b>Save the picture</b> saves the board you have open, ' + esc(B().name) + ", " + (o.side === "copper" ? "copper" : "component") + ' side.</p>' +
+      '<p class="note">A4 paper. ' + (o.size === "scale" ? "Keep the print scale at 100%, so the boards print at real size. " : "") + 'Every page says "' + MARK + '". <b>Save the picture</b> saves the board you have open, ' + esc(B().name) + (BREAD ? "" : ", " + (o.side === "copper" ? "copper" : "component") + " side") + '.</p>' +
       '<div class="row end"><button type="button" class="btn" data-b="cancel">Cancel</button><button type="button" class="btn" data-p="pr-pic" title="Save a picture of ' + esc(B().name) + '">Save the picture</button>' +
       '<button type="button" class="btn primary" data-p="pr-print">' + ic("print") + "Print</button></div>", keep ? null : '[data-f="pr-size"][aria-checked="true"]');
   }
   function printFoot() {
     var p = state.proj, d = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-    return [esc(p.title || "Untitled project"), p.name ? esc(p.name) : "", "Printed " + d, "Made with Plan Stripboard, mrstewartphysics.co.uk"].filter(Boolean).join(" &middot; ");
+    return [esc(p.title || "Untitled project"), p.name ? esc(p.name) : "", "Printed " + d, "Made with " + W.tool + ", mrstewartphysics.co.uk"].filter(Boolean).join(" &middot; ");
   }
   function printBoard(i, foot, side, n, of) {
     var m = state.model, b = m.boards[i], z = printSize(i, side), k = z.k, w = z.w, h = z.h, turn = z.turn, scale = printOpt.size === "scale";
@@ -1879,7 +2025,7 @@
     var rule = scale && k === 1 ? '<div class="pp-rule"><svg width="54mm" height="6mm" viewBox="0 0 54 6" aria-hidden="true"><path d="M2 3h50M2 .5v5M52 .5v5M27 1.5v3" fill="none" stroke="#000" stroke-width=".3"/></svg>' +
       "<span>Check line: 50 mm. If it measures something else, print again with the scale at 100%.</span></div>" : "";
     return '<section class="pp pp-board" data-k="' + k.toFixed(4) + '" data-side="' + side + '" data-size="' + printOpt.size + '"' + (turn ? " data-turn" : "") + '><p class="pp-head"><b>' + esc(state.proj.title || "Untitled project") + "</b> Board " + (i + 1) + " of " + m.boards.length + ": " + esc(b.name) +
-      ". " + b.rows + " tracks by " + b.cols + " holes. " + (side === "copper" ? "Copper side, seen from below. The faint shapes are the components on the other side. " : "Component side. ") + sizeWords +
+      ". " + W.size(b) + ". " + (side === "copper" ? "Copper side, seen from below. The faint shapes are the components on the other side. " : W.printSide) + sizeWords +
       (turn ? " Turned on its side to fit the page." : "") + '</p><div class="pp-body"><div class="pp-draw" style="width:' + mm(turn ? h : w) + ";height:" + mm(turn ? w : h) + '">' + svg + "</div>" + rule +
       '<svg class="pp-wm" aria-hidden="true">' + markTexts(0, 0, 720, 920, 22) + '</svg></div><p class="pp-foot">' + foot + "</p></section>";
   }
@@ -1890,9 +2036,9 @@
     p.strips.forEach(function (x) { rows += "<tr><td>" + esc(x.id) + "</td><td>Terminal strip</td><td>" + esc(x.value) + "</td><td>Between boards</td></tr>"; });
     var h = '<h2>Components</h2>' + (rows ? "<table>" + th(["ID", "Component", "Value", "Board"]) + "<tbody>" + rows + "</tbody></table>" : "<p>No components yet.</p>");
     var lr = linkRows(), cr = cutRows();
-    h += "<h2>Link wires</h2>" + (lr.length ? "<table>" + th(["Link", "From", "To", "Colour", "Board"]) + "<tbody>" + lr.map(function (e) {
-      return "<tr><td>" + e.l.n + "</td><td>" + e.l.a + "</td><td>" + e.l.b + "</td><td>" + esc(e.l.colour || "blue") + "</td><td>" + esc(e.b.name) + "</td></tr>"; }).join("") + "</tbody></table>" : "<p>No link wires yet.</p>");
-    h += "<h2>Track cuts</h2>" + (cr.length ? "<table>" + th(["Board", "How many", "Holes"]) + "<tbody>" + cr.map(function (e) {
+    h += "<h2>" + W.LinkWire + "s</h2>" + (lr.length ? "<table>" + th([BREAD ? "Wire" : "Link", "From", "To", "Colour", "Board"]) + "<tbody>" + lr.map(function (e) {
+      return "<tr><td>" + e.l.n + "</td><td>" + W.hw(e.l.a) + "</td><td>" + W.hw(e.l.b) + "</td><td>" + esc(e.l.colour || "blue") + "</td><td>" + esc(e.b.name) + "</td></tr>"; }).join("") + "</tbody></table>" : "<p>No " + W.linkWire + "s yet.</p>");
+    if (!BREAD) h += "<h2>Track cuts</h2>" + (cr.length ? "<table>" + th(["Board", "How many", "Holes"]) + "<tbody>" + cr.map(function (e) {
       return "<tr><td>" + esc(e.b.name) + "</td><td>" + e.cuts.length + "</td><td>" + e.cuts.join(", ") + "</td></tr>"; }).join("") + "</tbody></table>" : "<p>No track cuts yet.</p>");
     var nets = SBD.project.netList(m);
     h += "<h2>Connections</h2>" + (nets.length ? "<table>" + th(["Connection", "Boards", "What it joins"]) + "<tbody>" + nets.map(function (n) {
@@ -1901,7 +2047,7 @@
       return "<tr><td>" + w.n + "</td><td>" + esc(boardNameOf(w.from)) + "</td><td>" + esc(boardNameOf(w.to)) + "</td><td>" + esc(w.colour || "") + "</td><td>" + esc(w.signal || "") + "</td></tr>"; }).join("") + "</tbody></table>" : "<p>No wires between boards.</p>");
     var tps = allTps(p);
     if (tps.length) h += "<h2>Testing</h2><table>" + th(["Point", "Where", "Should read", "I measured"]).replace("<th>I measured", '<th class="pp-write">I measured') + "<tbody>" + tps.map(function (e) { var n = m.netAt(e.bi + 1, e.t.at);
-      return "<tr><td>" + esc(e.t.id) + "</td><td>" + esc(p.boards[e.bi].name) + " " + e.t.at + (n && n.name ? ", " + esc(netWords(n)) : "") + "</td><td>" + esc(e.t.desc || "") + "</td><td></td></tr>"; }).join("") + "</tbody></table>";
+      return "<tr><td>" + esc(e.t.id) + "</td><td>" + esc(p.boards[e.bi].name) + " " + W.hw(e.t.at) + (n && n.name ? ", " + esc(netWords(n)) : "") + "</td><td>" + esc(e.t.desc || "") + "</td><td></td></tr>"; }).join("") + "</tbody></table>";
     var res = split(SBD.project.check(m)), msgs = res.bad.concat(res.tidy, res.notes);
     h += "<h2>Checks</h2>" + (res.bad.length ? "<p><b>" + countWords(res) + ".</b></p>" : "<p><b>" + countWords(res) + ".</b> " + safeWords(nb) + " This does not mean it is the right circuit. Check it against your circuit diagram.</p>") + (msgs.length ? '<ul class="pp-probs">' + msgs.map(function (x) {
       return "<li><b>" + esc(x.label) + ".</b> " + esc(x.text) + " <i>" + esc(onBoard(x.tab).replace(/^o/, "O")) + ".</i></li>"; }).join("") + "</ul>" : "");
@@ -1913,7 +2059,7 @@
     var foot = printFoot();
     $("printout").innerHTML = printPlan().pages.map(function (pg) { return printBoard(pg.i, foot, pg.side); }).join("") + printLists(foot);
   }
-  function pictureName() { return fileBase() + " - " + B().name.replace(/[\\\/:*?"<>|]+/g, " ") + (printOpt.side === "copper" ? " copper side" : "") + " - Plan Stripboard.svg"; }
+  function pictureName() { return fileBase() + " - " + B().name.replace(/[\\\/:*?"<>|]+/g, " ") + (printOpt.side === "copper" ? " copper side" : "") + " - " + W.file + ".svg"; }
   function pictureText() {
     var r = printOpt.side === "copper" ? copperDraw(state.board - 1) : SBD.projectRender.board(state.model, state.board, { scale: 1, shortPads: true }), vb = /viewBox="([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"/.exec(r.svg).slice(1).map(Number);
     return r.svg.replace(/(<svg[^>]*>)/, function (t) { return t + "<style><![CDATA[" + SBD.render.STYLE + "]]></style>"; }).replace(/<\/svg>\s*$/, markTexts(vb[0], vb[1], vb[2], vb[3], 20) + "</svg>");
@@ -1924,13 +2070,13 @@
     var last = state.pid && entry(state.pid);
     showPop("rules", null, '<h2 id="pop-h">Before you start <span class="betatag">Beta</span></h2><ol>' +
       "<li>This planner helps you plan. It is not your hand-in.</li>" +
-      '<li class="keyrule"><b>Your Qualifications Scotland practical activity:</b> you must draw your final stripboard layout by hand. A print from this planner can\'t be handed in.</li>' +
+      (BREAD ? "" : '<li class="keyrule"><b>Your Qualifications Scotland practical activity:</b> you must draw your final stripboard layout by hand. A print from this planner can\'t be handed in.</li>') +
       '<li>Every print says "' + MARK + '".</li>' +
       "<li><b>Check my board</b> finds wiring that could damage parts or will not work. It does not tell you if your circuit is the right one.</li></ol>" +
       '<p class="note">This planner is still being tested. Use <b>Report a problem</b> to tell me what goes wrong.</p>' +
       '<label class="agree"><input type="checkbox" id="agree" autocomplete="off"> I understand these rules.</label>' +
       (last ? '<p class="note" id="rules-last">The last project here is <b>' + esc(last.proj.title || "Untitled project") + "</b>" + (last.proj.name ? ", by <b>" + esc(last.proj.name) + "</b>" : "") + '. If it is not yours, pick <b>New pupil</b>. That starts an empty project and keeps theirs.</p>' : "") +
-      '<div class="row"><button type="button" class="linkbtn" data-p="rules-how">How to use Plan Stripboard</button>' + (last ? '<button type="button" class="btn" id="rules-new" data-p="rules-new" disabled>New pupil</button>' : "") + '<button type="button" class="btn primary" id="rules-go" data-p="rules-go" disabled>Start planning</button></div>', "#agree");
+      '<div class="row"><button type="button" class="linkbtn" data-p="rules-how">How to use ' + W.tool + '</button>' + (last ? '<button type="button" class="btn" id="rules-new" data-p="rules-new" disabled>New pupil</button>' : "") + '<button type="button" class="btn primary" id="rules-go" data-p="rules-go" disabled>Start planning</button></div>', "#agree");
   }
   function agreed() { var a = $("agree"); if (!a) return; $("rules-go").disabled = !a.checked; if ($("rules-new")) $("rules-new").disabled = !a.checked; }
   function boot() { start(); if (!LESSON) rulesBox(); }
@@ -2048,13 +2194,13 @@
     $("info").addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "pl-netname") { e.preventDefault(); e.stopPropagation(); saveName(); } });
     $("ptabs").addEventListener("click", function (e) { var b = e.target.closest("[data-ptab]"); if (!b) return; state.ptab = b.dataset.ptab; panel(); $("ptabs").querySelector('[data-ptab="' + state.ptab + '"]').focus(); });
     $("checkbtn").addEventListener("click", LESSON ? LESSON.check : runCheck);
-    $("flipbtn").addEventListener("click", flip);
+    if ($("flipbtn")) $("flipbtn").addEventListener("click", flip);
     $("actbar").addEventListener("click", function (e) { var a = e.target.closest("[data-a]"); if (a) action(a.dataset.a); });
 
     /* the board: a short press picks a hole; a drag moves the picked part, or else moves the view */
     var sheet = $("pl-sheet"), down = null, pinch = null;
     var grabOf = function (hit, h) {
-      if (hit.t === "part") { var o = parse(findPart(state.proj, hit.id).x.at); return { id: hit.id, r: h.r - o.r, c: h.c - o.c }; }
+      if (hit.t === "part") { var o = parse(findPart(state.proj, hit.id).x.at); return { id: hit.id, r: h.r - o.r, c: h.c - o.c, h: h }; }
       return hit.t === "off" ? { tool: { t: "lead", id: hit.id, pin: hit.pin } } : hit.t === "tp" ? { tool: { t: "tpmove", id: hit.id } } : null;
     };
     /* zoom about a point on the screen, so what is under the pointer or the fingers stays there */
@@ -2099,7 +2245,7 @@
     });
     window.addEventListener("pointercancel", function () { down = null; sheet.classList.remove("drag"); });
     sheet.addEventListener("pointerleave", function () { if (state.ghost && !down) { state.ghost = null; overlay(); } });
-    sheet.addEventListener("focus", function () { if (!state.cur) state.cur = { r: 0, c: 1 }; overlay(); });
+    sheet.addEventListener("focus", function () { if (!state.cur) state.cur = { r: BREAD ? 2 : 0, c: 1 }; overlay(); });
     sheet.addEventListener("blur", overlay);
 
     var howto = $("howto"), hb = $("howtobtn");
@@ -2152,6 +2298,7 @@
       if (mod && (k === "y" || k === "Y")) { e.preventDefault(); step(state.redo, state.undo); return; }
       if (mod || e.altKey) return;
       var low = k.toLowerCase(), arrows = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[k];
+      if (low === "c" && BREAD) return;                              // nothing to cut
       if (low === "l" || low === "c" || (low === "w" && !LESSON)) { document.querySelector('.lcb[data-t="' + { l: "link", c: "cut", w: "wire" }[low] + '"]').click(); return; }
       if (k === "/" && !LESSON) { e.preventDefault(); if (!shown.pal) setFold("pal", true, true); $("pl-search").focus(); return; }
       if (low === "r") {
@@ -2167,7 +2314,7 @@
       if (arrows && !state.tool && state.sel && (state.sel.t === "part" || state.sel.t === "tp" || (state.sel.t === "off" && state.sel.pin)) && free) { e.preventDefault(); nudge(arrows[0], arrows[1]); return; }
       if (arrows && onSheet) {
         e.preventDefault();
-        var c = state.cur || { r: 0, c: 1 }; c = { r: Math.max(0, Math.min(B().rows - 1, c.r + arrows[0])), c: Math.max(1, Math.min(B().cols, c.c + arrows[1])) };
+        var c = stepHole(state.cur || { r: BREAD ? 2 : 0, c: 1 }, arrows[0], arrows[1]);
         state.cur = c; if (state.tool) ghostAt(c); else overlay();
         tell(c);
         return;
@@ -2179,10 +2326,10 @@
       var here = hits()[hid(h)], n = state.model.netAt(state.board, ref(h)), what = "empty", pid = "";
       if (here && here.t === "part") { Object.keys(state.model.pins).forEach(function (id) { var q = state.model.pins[id]; if (q.board === state.board && q.ref === ref(h)) pid = id; }); what = here.pin && pid ? pinWords(pid) : "under " + here.id; }
       else if (here && here.t === "off") what = pinWords(here.id + "." + here.pin);
-      else if (here && here.t === "link") { var l = pb().links[here.i]; what = "link " + l.n + ", " + (l.colour || "blue") + ", " + l.a + " to " + l.b; }
+      else if (here && here.t === "link") { var l = pb().links[here.i]; what = W.link + " " + l.n + ", " + (l.colour || "blue") + ", " + W.hw(l.a) + " to " + W.hw(l.b); }
       else if (here && here.t === "cut") what = "track cut";
       else if (here && here.t === "tp") what = "test point " + here.id;
-      $("pl-say").textContent = ref(h) + ", " + what + (n && n.name && what !== "track cut" ? ", on " + netWords(n) : "") + (state.ghost && state.tool ? (state.ghost.ok ? ". It fits here" : ". It does not fit here") : "") + ".";
+      $("pl-say").textContent = W.hw(ref(h)) + ", " + what + (n && n.name && what !== "track cut" ? ", on " + netWords(n) : "") + (state.ghost && state.tool ? (state.ghost.ok ? ". It fits here" : ". It does not fit here") : "") + ".";
     };
     var t; window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(function () {
       if (narrow() !== wasNarrow) { wasNarrow = narrow(); shown = wasNarrow ? { pal: false, info: !!LESSON } : { pal: ui.pal, info: ui.info }; paintFolds(); }
@@ -2202,7 +2349,7 @@
   }
   /* PL: for the tests, and for trying things in the console. */
   window.PL = { render: render, panel: panel, hint: hint, overlay: overlay, say: say, apply: apply, pinWords: pinWords, intoView: intoView, seeInfo: function () { if (!shown.info) setFold("info", true, true); }, state: state, drawn: drawn, sym: sym, setProject: setProject, openBoard: openBoard, setZoom: setZoom, example: loadExample,
-    xy: function (r) { var h = parse(r), svg = $("pl-board").firstElementChild, p = new DOMPoint((h.c - 1) * P, h.r * P).matrixTransform(svg.getScreenCTM()); return { x: p.x, y: p.y }; },
+    xy: function (r) { var h = parse(r), svg = $("pl-board").firstElementChild, p = new DOMPoint((h.c - 1) * P, rowY(h.r)).matrixTransform(svg.getScreenCTM()); return { x: p.x, y: p.y }; },
     pick: function (r) { boardClick(parse(r), null); }, store: function () { return store; }, openFileText: openFileText, buildPrint: buildPrint, printOpt: printOpt, copperDraw: copperDraw, fold: setFold, shown: function () { return shown; }, pageRoom: function (w, h) { PAGE_W = w; PAGE_H = h; }, pictureText: pictureText, pictureName: pictureName, fileText: fileText, fileName: fileName, fromOld: fromOld, problems: problems, legList: legList, place: startPlace, defFor: defFor, hits: hits, check: runCheck, flip: flip, tool: setTool, type: function (i) { retype(i); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
