@@ -45,7 +45,7 @@
       size: [9, 18], psu: ["B2", "G2"],
       parts: ["LDR1 ldr-3 B6 90 GL5528", "R1 res-4 D10 90 10 k\u03a9"], pads: ["Voutput D15"], links: [], cuts: [], tps: [],
       ask: [PLAN, "LDR1 and R1 are a voltage divider. Voutput is a wire to the next board.",
-            "The legs of LDR1 can be 2, 3 or 4 holes apart."],
+            "LDR1 can cover 2, 3 or 4 holes."],
       why: ["Legs are joined at three places in the diagram, so the board uses three tracks.",
             "The middle track joins LDR1, R1 and Voutput.",
             "No track is cut. A track is only cut when two different connections have to share it."],

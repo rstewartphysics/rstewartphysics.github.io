@@ -124,6 +124,9 @@
       // the start of a word counts, so "ic" finds chips and not "ceramic"; "op-amp" and "op amp" are one word
       var hits = [], plain = function (t) { return " " + t.toLowerCase().replace(/[^a-z0-9+/.]+/g, " "); }, qp = plain(q).replace(/ $/, "");
       GROUPS.forEach(function (g) { g[1].forEach(function (p) { if (plain(p[1] + " " + (p[3] || "") + " " + g[0]).indexOf(qp) >= 0) hits.push(p); }); });
+      // the name itself first, then its other names, then its group
+      var rank = function (p) { var n = plain(p[1]).indexOf(qp); return !n ? 0 : n > 0 ? 1 : plain(p[3] || "").indexOf(qp) >= 0 ? 2 : 3; };
+      hits = hits.map(function (p, i) { return [rank(p), i, p]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
       return '<p class="sub" role="status">' + hits.length + ' found for "' + esc(q) + '"</p>' +
         (hits.length ? '<ul class="results">' + hits.map(function (p) { return row(p, true); }).join("") + "</ul>"
                      : '<p class="nomatch">Try another word, or open a group.</p>');
@@ -140,6 +143,10 @@
     if (!LESSON) pal.innerHTML = '<div class="search"><input type="search" id="pl-search" placeholder="Search components" aria-label="Search components" autocomplete="off"></div><div id="pl-palbody"></div>';
     if (!LESSON) $("pl-palbody").innerHTML = paletteBody("");
     if (!LESSON) $("pl-search").addEventListener("input", function (e) { $("pl-palbody").innerHTML = paletteBody(e.target.value); });
+    if (!LESSON) $("pl-search").addEventListener("keydown", function (e) {
+      var top = e.key === "Enter" && e.target.value.trim() && $("pl-palbody").querySelector(".results [data-part]"); if (!top) return;
+      e.preventDefault(); startPlace(top.dataset.part); if (state.tool) toBoard();
+    });
     pal.addEventListener("click", function (e) {
       var pb = e.target.closest("[data-part]");
       if (pb) { if (dragged) return; startPlace(pb.dataset.part); if (!e.detail && state.tool) toBoard(); return; }      // picked by keyboard: the arrow keys work at once
@@ -455,10 +462,10 @@
       pb(p).parts.push(x);
     }, function (p, m) {
       var f = findPart(p, id);
-      if (def.pad !== "wire") return false;
+      if (def.pad !== "wire" || LESSON) return false;      // in a lesson an input wire can share a track with a rail until the track is cut
       var c = autoColour(m, id + ".1", f.x.colour);
       if (c === f.x.colour) return false;
-      f.x.colour = c; if (LESSON) return true; f.x.value = c === "red" ? m.supply.label : "0 V"; return true;
+      f.x.colour = c; f.x.value = c === "red" ? m.supply.label : "0 V"; return true;
     });
     if (ok) { state.tool = null; state.sel = { t: "part", id: id }; markPalette(); render(true); }
   }
@@ -637,6 +644,17 @@
     }
     if (!r.ok) { say(f.x.id + " does not fit when it is turned here. Move it first."); return; }
     commit(r); render(true);
+  }
+  /* A part with two legs that only works one way round can be turned round in the same two holes. */
+  function canTurn(x) { return /^(led-\d|ecap-|diode-|buzzer-)/.test(x.footprint) && FP[x.footprint].pins.length === 2; }
+  function turnRound() {
+    var f = selPart(); if (!f || f.off || !canTurn(f.x)) return;
+    var rot = ((f.x.rot || 0) + 180) % 360, at = f.x.at;
+    if (!BREAD) {
+      var low = function (hs, k) { return Math.min.apply(null, hs.map(function (z) { return z.hole[k]; })); }, now = cellsFor(f.x).pins, half = SBD.cellsOf(FP[f.x.footprint], { r: 50, c: 50 }, rot).pins;
+      at = ref({ r: 50 + low(now, "r") - low(half, "r"), c: 50 + low(now, "c") - low(half, "c") });
+    }
+    if (!apply(function (p) { var x = findPart(p, f.x.id).x; x.rot = rot; x.at = at; })) say(f.x.id + " does not fit when it is turned here. Move it first.");
   }
   /* On a breadboard: about leg 1, or else about the corner of its legs, or else a half turn in the same holes. */
   function turnBread(f, turns) {
@@ -894,7 +912,7 @@
   function touch() { return !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches); }
   function selWords() {
     var s = state.sel, l = s.t === "link" && pb().links[s.i];
-    return l ? W.Link + " " + l.n + ", " + W.hw(l.a) + " to " + W.hw(l.b) + "." : s.t === "cut" ? "Track cut at " + s.ref + "." : s.id ? s.id + " picked." : "";
+    return l ? W.Link + " " + l.n + ", " + W.hw(l.a) + " to " + W.hw(l.b) + "." : s.t === "cut" ? "Track cut at " + s.ref + "." : s.id ? (LESSON && s.id === "PSU1" ? "Bench supply" : s.id) + " picked." : "";
   }
   /* a lesson says here what the planner says in Details */
   function pickedWords() {
@@ -904,6 +922,8 @@
     here = n && n.pins.length ? legList(n) : "";
     return W.net(s.ref) + (here ? " joins " + esc(here) + "." : ": nothing is joined to it yet.");
   }
+  /* the leg that goes in the hole that is picked, for a part whose legs have names */
+  function tapLeg(fp) { var n = { c: "collector", b: "base", e: "emitter", d: "drain", g: "gate", s: "source" }, p = fp && FP[fp] && FP[fp].pins.length === 3 && FP[fp].pins[0].pin; return p && n[p] ? n[p] + " (" + p + ")" : ""; }
   /* the line above the board: what to do next, or why something did not work */
   function hint() {
     var t = state.tool, s, stop = false, extra = "";
@@ -924,9 +944,9 @@
         else if (def.types.length > 1) extra = seg("pl-type", "", def.types.map(function (x, i) { return [i, x.name]; }), t.ti, null, "", "Type");
         if (type.off && !t.leads[t.i]) s = "Adding " + esc(def.say || article(t.name)) + ".";
         else if (type.off) s = "<b>" + esc(t.name) + "</b> goes off the board. Pick a hole for its " + esc(t.leads[t.i].words) + ".";
-        else s = "Placing " + esc(def.say || article(t.name)) + ". Pick a hole on the board." + (type.tip ? " " + esc(type.tip) : "") + (type.fp === "term-1" || touch() || !turnsOf(type.fp) ? "" : " Key R turns it.");
+        else s = "Placing " + esc(def.say || article(t.name)) + ". " + (tapLeg(type.fp) ? "Pick the hole for its " + tapLeg(type.fp) + "." : "Pick a hole on the board.") + (type.tip ? " " + esc(type.tip) : "") + (type.fp === "term-1" || touch() || !turnsOf(type.fp) ? "" : " Key R turns it.");
       }
-      else if (t.t === "move") s = "Moving " + esc(t.id) + ". Pick the new hole for its first leg.";
+      else if (t.t === "move") s = "Moving " + esc(t.id) + ". Pick the new hole for its " + (tapLeg((findPart(state.proj, t.id) || { x: {} }).x.footprint) || "first leg") + ".";
       else if (t.t === "tpmove") s = "Moving " + esc(t.id) + ". Pick an empty hole.";
       else if (t.t === "lead") s = "Pick the new hole for " + esc(t.id) + "'s lead.";
       else if (t.t === "link") { s = t.a ? W.LinkWire + " from " + W.hw(t.a) + ". Pick the second hole." : W.LinkWire + ". Pick the first hole."; extra = colBtn("linkcolour", state.linkColour, "Colour: " + esc(state.linkColour), null, null, "btn"); }
@@ -941,7 +961,7 @@
     var warn = !state.msg && !saved && !t;
     if (warn) s = "<b>" + esc(saveWords()) + "</b>";
     $("hint").className = "hint" + (t ? " on" : "") + (warn || (state.msg && !state.good) ? " warn" : "");
-    $("hint").innerHTML = ic(warn || (state.msg && !state.good) ? "warn" : "tap") + '<span class="say">' + (state.msg ? "<b>" + esc(state.msg) + "</b> " : "") + (state.msg && !t ? "" : s) + "</span>" + extra +
+    $("hint").innerHTML = ic(warn || (state.msg && !state.good) ? "warn" : "tap") + '<span class="say">' + (state.msg ? "<b>" + esc(state.msg) + (/[.?!]$/.test(state.msg) ? "" : ".") + "</b> " : "") + (state.msg && !t ? "" : s) + "</span>" + extra +
       (stop ? '<button type="button" class="btn stop" id="pl-stop">Stop' + (touch() ? "" : ' <kbd class="k">Esc</kbd>') + '</button>' : "");
     if (LESSON) $("hint").innerHTML = LESSON.words($("hint").innerHTML);
     var u = $("undobtn"), r = $("redobtn"); if (u) { u.disabled = !state.undo.length; r.disabled = !state.redo.length; }
@@ -991,6 +1011,7 @@
     var colHtml = lk0 ? colBtn("thislink", lk0.colour || "blue", "Colour") : pad ? colBtn("colour", f2.x.colour || "blue", "Colour")
       : ledCols ? colBtn("ledcolour", ledCols.filter(function (c) { return String(f2.x.value).indexOf(c) >= 0; })[0] || "red", "Colour", null, LEDHEX) : "";
     var html = colHtml + (part && !pad && (turnsOf(f2.x.footprint) || f2.x.rot) ? '<button type="button" data-a="rotate" title="Rotate (key R)">' + ic("rot") + "<span>Rotate</span></button>" : "") +
+      (part && canTurn(f2.x) ? '<button type="button" data-a="turn" title="Turn round: the legs swap holes">' + ic("turn") + "<span>Turn round</span></button>" : "") +
       (L ? '<span class="legs-s"><button type="button" data-a="legs-" aria-label="Legs closer together"' + (li <= 0 ? " disabled" : "") + ">" + ic("minus") + '</button><span>Legs</span><button type="button" data-a="legs+" aria-label="Legs further apart"' + (li >= L.length - 1 ? " disabled" : "") + ">" + ic("plus") + "</button></span>" : "") +
       (part || state.sel.t === "tp" ? '<button type="button" data-a="move" title="Move: then pick the new hole">' + ic("move") + "<span>Move</span></button>" : "") +
       (state.sel.t === "off" && state.sel.pin && f2.x.leads.some(function (l) { return l.pin === state.sel.pin && l.at; }) ? '<button type="button" data-a="movelead" title="Move this lead: then pick the new hole">' + ic("move") + "<span>Move this lead</span></button>" : "") +
@@ -1152,6 +1173,9 @@
   /* ------------------------------------------------------------ right panel */
   var opt = function (list, now) { return list.map(function (c) { return '<option' + (c === now ? " selected" : "") + ">" + esc(c) + "</option>"; }).join(""); };
   var field = function (label, html) { return '<label class="field"><span>' + label + "</span>" + html + "</label>"; };
+  /* what each leg does, for parts whose drawing shows only the pin numbers */
+  var JOBS = { "relay-g5v1": { 2: "coil", 9: "coil", 5: "common (joined to 6)", 6: "common (joined to 5)", 1: "normally closed contact", 10: "normally open contact" },
+    "led-bi-3": { 1: "red +", 2: "common \u2212", 3: "green +" }, "led-rgb-rd": { 1: "red +", 2: "common \u2212", 3: "blue +", 4: "green +" }, "led-rgb-sq": { 1: "common +", 2: "blue \u2212", 3: "green \u2212", 4: "red \u2212" } };
   function detailsHtml() {
     var m = state.model, s = state.sel, t = state.tool, h = "";
     if (state.view === "all") return '<section><h2>Whole project</h2><div class="body"><p class="big">' + esc(state.proj.title || "Untitled project") + "</p><p>" + m.boards.length + " boards, " +
@@ -1203,14 +1227,15 @@
         if (d && d.def.strip) h += '<div class="row"><button type="button" class="btn" data-a="way-"' + (x.leads.length <= 1 ? " disabled" : "") + '>Remove a way</button><button type="button" class="btn" data-a="way+"' + (x.leads.length >= 12 ? " disabled" : "") + ">Add a way</button></div>";
       } else {
         var legs = m.parts[x.id] ? m.parts[x.id].pins : [], L = d && d.type && d.type.lengths, li = L ? L.indexOf(x.footprint) : -1;
-        if (L && li >= 0) h += '<div class="ch"><b>Legs<span>' + (parseInt(x.footprint.split("-").pop(), 10) || "") + ' holes apart</span></b><span class="stp" role="group" aria-label="Legs"><button type="button" data-a="legs-" aria-label="Legs closer together"' + (li <= 0 ? " disabled" : "") + ">" + ic("minus") +
+        if (L && li >= 0) h += '<div class="ch"><b>Legs<span>covers ' + (parseInt(x.footprint.split("-").pop(), 10) || "") + ' holes</span></b><span class="stp" role="group" aria-label="Legs"><button type="button" data-a="legs-" aria-label="Legs closer together"' + (li <= 0 ? " disabled" : "") + ">" + ic("minus") +
           '</button><output>' + (parseInt(x.footprint.split("-").pop(), 10) || "") + '</output><button type="button" data-a="legs+" aria-label="Legs further apart"' + (li >= L.length - 1 ? " disabled" : "") + ">" + ic("plus") + "</button></span></div>";
-        if (!pad && legs.length <= 4) h += (d && d.type.tip && (x.rot || 0) === d.type.rot ? '<p class="note">' + esc(d.type.tip) + "</p>" : "") + '<dl class="legs">' + legs.map(function (pid) { var q = m.pins[pid], net = m.netOf(pid);
-          return "<dt>" + esc(SBD.project.legWords ? SBD.project.legWords(m, pid) : "leg " + q.pin) + "</dt><dd>" + (q.ref ? W.hole(q.ref) : "not in a hole") + (net && net.name ? ", " + esc(netWords(net)) : "") + "</dd>"; }).join("") + "</dl>";
+        var job = JOBS[x.footprint] || {};
+        if (!pad && (legs.length <= 4 || JOBS[x.footprint])) h += (d && d.type.tip && (x.rot || 0) === d.type.rot ? '<p class="note">' + esc(d.type.tip) + "</p>" : "") + '<dl class="legs">' + legs.map(function (pid) { var q = m.pins[pid], net = m.netOf(pid);
+          return "<dt>" + esc((SBD.project.legWords ? SBD.project.legWords(m, pid) : "leg " + q.pin) + (job[q.pin] ? ", " + job[q.pin] : "")) + "</dt><dd>" + (q.ref ? W.hole(q.ref) : "not in a hole") + (net && net.name ? ", " + esc(netWords(net)) : "") + "</dd>"; }).join("") + "</dl>";
         if (!BREAD && x.footprint.indexOf("dip-") === 0 && !(d && d.def.types.length > 1)) h += seg("socket", "Fitted", [["1", "In a socket"], ["0", "Soldered in"]], x.socket ? "1" : "0");
       }
       h += '<div class="row">' + (wire ? '<button type="button" class="btn" data-goto="' + esc((wire.from === x.id + ".1" ? wire.to : wire.from).split(".")[0]) + '">Go to the other end</button>' : "") +
-        (!f.off && !pad ? '<button type="button" class="btn" data-a="rotate">' + ic("rot") + "Rotate</button>" : "") +
+        (!f.off && !pad ? '<button type="button" class="btn" data-a="rotate">' + ic("rot") + "Rotate</button>" : "") + (!f.off && canTurn(x) ? '<button type="button" class="btn" data-a="turn">' + ic("turn") + "Turn round</button>" : "") +
         '<button type="button" class="btn danger" data-a="delete">' + ic("del") + "Delete " + esc(wire ? "wire " + wire.n : x.id) + "</button></div></div></section>";
       return h;
     }
@@ -1300,17 +1325,19 @@
     state.checked = []; state.ptab = "checks"; state.tool = null; markPalette(); tabs();
     if (!shown.info) setFold("info", true, true);
     var r = problems();
-    say(r.bad.length ? "Pick a problem to find it on the board. The list updates as you work." : r.tidy.length ? "Checked. No problems found, but there is something to tidy up." : "Checked. No problems found.", true); panel();
+    say(bare() && !r.open.length ? "There is nothing to check yet." : r.bad.length ? "Pick a problem to find it on the board. The list updates as you work." : r.tidy.length ? "Checked. No problems found, but there is something to tidy up." : "Checked. No problems found.", true); panel();
   }
   function probRow(x, i, fixed) {
     return '<button type="button" class="prob ' + (fixed ? "fixed" : "l" + x.level) + '"' + (fixed ? " disabled" : ' data-prob="' + i + '"') + ">" + ic(fixed ? "ok" : x.level > 2 ? "info" : "warn") +
       '<span class="lv"><span class="lv-w">' + (fixed ? "Fixed" : esc(x.label)) + '</span></span><span class="t">' + esc(x.text) + '</span><span class="tag">' + esc(onBoard(x.tab).replace(/^o/, "O")) + "</span></button>";
   }
+  function bare() { return !state.proj.boards.some(function (b) { return b.parts.length || (b.offBoard || []).length; }); }
   function safeWords(nb) { return "The wiring is safe and joined up on " + (nb === 1 ? "this board" : nb === 2 ? "both boards" : "all " + nb + " boards") + "."; }
   function tidyCount(n) { return n + (n === 1 ? " thing" : " things") + " to tidy up"; }
   function countWords(r) { return (r.bad.length ? r.bad.length + (r.bad.length === 1 ? " problem" : " problems") + " found" : "No problems found") + (r.tidy.length ? ", and " + tidyCount(r.tidy.length) : ""); }
   function checksHtml() {
     if (!state.checked) return '<section class="checks"><div class="body"><p class="sum">Not checked yet.</p><p>Pick <b>Check my board</b> to look for problems on every board.</p></div></section>';
+    if (bare() && !problems().open.length) return '<section class="checks"><div class="body"><p class="sum">There is nothing to check yet.</p><p>Place a component first.</p></div></section>';
     var r = problems(), nb = state.model.boards.length, h = '<section class="checks">', more = r.fixed.length - FIXED_MAX;
     if (!r.bad.length) h += '<div class="okbox">' + ic("ok") + '<div><p class="sum">' + countWords(r) + ".</p><p>" + safeWords(nb) + "</p><p><b>This does not mean it is the right circuit.</b> Check it against your circuit diagram.</p></div></div>";
     else h += '<div class="body"><p class="sum">' + countWords(r) + ". Pick one to see it.</p><p>" + (r.shorted ? "Fix this short circuit first. The other checks cannot run until it has gone." : "The list updates as you work.") + "</p></div>";
@@ -1446,6 +1473,7 @@
   function action(a) {
     var f = selPart();
     if (a === "rotate") rotate();
+    else if (a === "turn") turnRound();
     else if (a === "legs-") stretch(-1);
     else if (a === "legs+") stretch(1);
     else if (a === "move") { var id = state.sel.id; setTool({ t: state.sel.t === "tp" ? "tpmove" : "move", id: id }); toBoard(); }
@@ -1682,7 +1710,7 @@
       (state.look ? '<p class="note"><b>' + esc(state.proj.title || "Untitled project") + '</b> is open, but only to look at. It is not saved here. <button type="button" class="linkbtn" data-p="keep">Keep it in My projects</button></p>' : "") +
       (rows || '<p>Nothing is saved yet. Your work is saved here as soon as you start.</p>') +
       '<p class="err" id="mp-err" role="alert"' + (mp.err ? "" : " hidden") + ">" + esc(mp.err) + "</p>" +
-      '<div class="row mp-row"><button type="button" class="btn" data-p="new">' + ic("plus") + 'New project</button><button type="button" class="btn" data-p="file">' + ic("folder") + "Open a file</button>" +
+      '<div class="row mp-row"><button type="button" class="btn" data-p="new">' + ic("plus") + 'New project</button><button type="button" class="btn" data-p="pupil" title="Starts an empty project and keeps this one">New pupil</button><button type="button" class="btn" data-p="file">' + ic("folder") + "Open a file</button>" +
       '<button type="button" class="btn" data-p="look" title="Open a file without saving it here">Look at a file</button>' + (oldBoard() ? '<button type="button" class="btn" data-p="old">Open my old board</button>' : "") +
       '<button type="button" class="btn" data-b="cancel">Close</button></div>' +
       '<p class="note"><b>Look at a file</b> opens it without saving it here, so it does not use one of the 10 places. You can also drag a planner file onto this page to open it.</p>' +
@@ -1731,6 +1759,11 @@
       tabs(); hint(); again();
     }
     else if (a === "new") { if (store.projects.length >= MAX_PROJ) return again(FULL); newProjectPop(); }
+    else if (a === "pupil") {
+      if (store.projects.length >= MAX_PROJ) return again(FULL);
+      try { localStorage.removeItem(RULESKEY); } catch (e2) { /* private mode: the box opens anyway */ }      // the next pupil has not read the rules
+      closePop(); startProject(emptyProject()); rulesBox();
+    }
     else if (a === "file" || a === "look") { if (a === "file" && store.projects.length >= MAX_PROJ) return again(FULL); lookNext = a === "look"; $("pl-file").value = ""; $("pl-file").click(); }
     else if (a === "keep") { if (store.projects.length >= MAX_PROJ) return again(FULL); keepFile(); again(); }
     else if (a === "old") { if (store.projects.length >= MAX_PROJ) return again(FULL); closePop(); openOld(); }
@@ -2007,7 +2040,7 @@
       " (" + (plan.pages.length === 1 ? "1 page" : plan.pages.length + " pages") + ")</li>" + each +
       (o.size === "scale" ? "<li>To scale means 2.54 mm from hole to hole. A 50 mm check line prints on each board page." + (BREAD ? " The rails are drawn a little nearer the columns than they really are." : "") + "</li>" : "") +
       "<li>Components list</li><li>" + W.linksPrint + "</li>" + (allTps(state.proj).length ? "<li>Testing table</li>" : "") +
-      "<li>Checks: " + countWords(res).replace(/^N/, "n") + "</li></ul></div>" +
+      "<li>Checks: " + (bare() && !res.bad.concat(res.tidy, res.notes).length ? "nothing to check yet" : countWords(res).replace(/^N/, "n")) + "</li></ul></div>" +
       '<label for="pr-name">Your name (prints at the foot of each page)</label><input type="text" id="pr-name" value="' + esc(name) + '" maxlength="40" autocomplete="off">' +
       '<p class="note">A4 paper. ' + (o.size === "scale" ? "Keep the print scale at 100%, so the boards print at real size. " : "") + 'Every page says "' + MARK + '". <b>Save the picture</b> saves the board you have open, ' + esc(B().name) + (BREAD ? "" : ", " + (o.side === "copper" ? "copper" : "component") + " side") + '.</p>' +
       '<div class="row end"><button type="button" class="btn" data-b="cancel">Cancel</button><button type="button" class="btn" data-p="pr-pic" title="Save a picture of ' + esc(B().name) + '">Save the picture</button>' +
@@ -2050,7 +2083,7 @@
     if (tps.length) h += "<h2>Testing</h2><table>" + th(["Point", "Where", "Should read", "I measured"]).replace("<th>I measured", '<th class="pp-write">I measured') + "<tbody>" + tps.map(function (e) { var n = m.netAt(e.bi + 1, e.t.at);
       return "<tr><td>" + esc(e.t.id) + "</td><td>" + esc(p.boards[e.bi].name) + " " + W.hw(e.t.at) + (n && n.name ? ", " + esc(netWords(n)) : "") + "</td><td>" + esc(e.t.desc || "") + "</td><td></td></tr>"; }).join("") + "</tbody></table>";
     var res = split(SBD.project.check(m)), msgs = res.bad.concat(res.tidy, res.notes);
-    h += "<h2>Checks</h2>" + (res.bad.length ? "<p><b>" + countWords(res) + ".</b></p>" : "<p><b>" + countWords(res) + ".</b> " + safeWords(nb) + " This does not mean it is the right circuit. Check it against your circuit diagram.</p>") + (msgs.length ? '<ul class="pp-probs">' + msgs.map(function (x) {
+    h += "<h2>Checks</h2>" + (bare() && !msgs.length ? "<p>There is nothing to check yet.</p>" : res.bad.length ? "<p><b>" + countWords(res) + ".</b></p>" : "<p><b>" + countWords(res) + ".</b> " + safeWords(nb) + " This does not mean it is the right circuit. Check it against your circuit diagram.</p>") + (msgs.length ? '<ul class="pp-probs">' + msgs.map(function (x) {
       return "<li><b>" + esc(x.label) + ".</b> " + esc(x.text) + " <i>" + esc(onBoard(x.tab).replace(/^o/, "O")) + ".</i></li>"; }).join("") + "</ul>" : "");
     return '<section class="pp pp-lists"><table class="pp-wrap"><thead><tr><td><p class="pp-mark">' + MARK + '</p></td></tr></thead><tbody><tr><td><p class="pp-head"><b>' + esc(p.title || "Untitled project") + "</b> Lists and checks.</p>" + h +
       '</td></tr></tbody><tfoot><tr><td><p class="pp-foot">' + foot + "</p></td></tr></tfoot></table></section>";
@@ -2209,7 +2242,7 @@
     document.addEventListener("click", function (e) {
       if (e.target.closest("[data-openinfo]")) { state.ptab = "details"; setFold("info", true, true); panel(); hint(); return; }
       if (e.target.closest("[data-openexample]")) { loadExample(); return; }
-      if (e.target.closest("[data-keepfile]")) { if (store.projects.length >= MAX_PROJ) say(FULL); else keepFile(); return; }
+      if (e.target.closest("[data-keepfile]")) { if (store.projects.length >= MAX_PROJ) say(FULL); else { keepFile(); say(saved ? "Kept in My projects." : saveWords(), saved); } return; }
       var cp = e.target.closest("[data-colpop]"), b = e.target.closest("button[data-f][data-v]"), st = e.target.closest("[data-step]");
       if (cp) { colourPop(cp); return; }
       if (b) { choose(b); return; }

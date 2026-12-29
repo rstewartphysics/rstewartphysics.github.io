@@ -1507,9 +1507,11 @@
        drawn: on the middle of the wire, or along it or beside it where that would cover a pin number or another tag. */
     tags.forEach(function (t) {
       var l = t.l, word = l.n + " " + (COLOUR_LETTERS[l.colour] || "Bu"), w = tw(word, 9.5) + 6, mx = (t.x1 + t.x2) / 2, my = (t.y1 + t.y2) / 2, up = t.x1 === t.x2, best = null;
-      var spots = [[mx, my]], long = Math.abs(up ? t.y2 - t.y1 : t.x2 - t.x1);
+      var long = Math.abs(up ? t.y2 - t.y1 : t.x2 - t.x1);
+      // on a link between two holes side by side the tag would hide all of it, so it goes beside the wire
+      var spots = long > P * 1.5 ? [[mx, my]] : up ? [[mx + w / 2 + 3, my], [mx - w / 2 - 3, my]] : [[mx, my - 11], [mx, my + 11]];
       for (var d = P / 2; d < long / 2 - 8; d += P / 2) spots.push(up ? [mx, my - d] : [mx - d, my], up ? [mx, my + d] : [mx + d, my]);
-      if (up) spots.push([mx + w / 2 + 3, my], [mx - w / 2 - 3, my]); else spots.push([mx, my - 11], [mx, my + 11]);
+      if (long <= P * 1.5) spots.push([mx, my]); else if (up) spots.push([mx + w / 2 + 3, my], [mx - w / 2 - 3, my]); else spots.push([mx, my - 11], [mx, my + 11]);
       spots.forEach(function (q, i) {
         var b = [q[0] - w / 2, q[1] - 6.5, q[0] + w / 2, q[1] + 6.5], over = 0;
         c.boxes.forEach(function (o) { if (o !== t.own) over += Math.max(0, Math.min(b[2], o[2]) - Math.max(b[0], o[0])) * Math.max(0, Math.min(b[3], o[3]) - Math.max(b[1], o[1])); });
