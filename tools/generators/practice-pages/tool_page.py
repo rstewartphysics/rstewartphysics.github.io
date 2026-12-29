@@ -111,7 +111,7 @@ search_keywords: {json.dumps(keywords, ensure_ascii=False)}
 
     <div class="qp" id="qpApp" data-qp-course="{esc(key)}" data-qp-name="{esc(name)}" data-qp-data="{esc(data)}"{points_attr}>
       <p class="qp-note" id="qpLoading">Loading the questions.</p>
-      <noscript><p class="qp-note">Question practice needs JavaScript. The same questions are on the practice pages.</p></noscript>
+      <noscript><p class="qp-note">Question practice needs JavaScript. Most of the questions are also on the practice pages.</p></noscript>
     </div>
     <p class="visually-hidden" id="qpLive" aria-live="polite"></p>
 
