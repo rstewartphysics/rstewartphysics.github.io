@@ -203,20 +203,6 @@ class Cell(Element):
 
 
 class Battery(Element):
-    """Battery of cells — two cell pairs with the standard gap."""
-    body = 44
-
-    def symbol(self, bx, cy):
-        return (_line(bx + 6, cy - 15, bx + 6, cy + 15)
-                + _line(bx + 15, cy - 7, bx + 15, cy + 7)
-                + _line(bx + 29, cy - 15, bx + 29, cy + 15)
-                + _line(bx + 38, cy - 7, bx + 38, cy + 7)
-                # leads right up to the plates: a gap here is a break in the circuit
-                + _line(bx, cy, bx + 6, cy) + _line(bx + 15, cy, bx + 29, cy)
-                + _line(bx + 38, cy, bx + 44, cy))
-
-
-class DashedBattery(Element):
     """Two cells joined by a dashed line, as the marking instructions ask (N5 Physics 2015 S2 Q1(a))."""
     body = 62
     tall = 44
@@ -566,12 +552,15 @@ class ACSupply(Circle):
 
 class Source(Element):
     """A cell with its internal resistance, drawn the SQA way: the cell and a
-    resistor r inside one dashed box, with the e.m.f. named on the cell."""
-    body = 118
+    resistor r inside one dashed box, with the e.m.f. named on the cell.
+    battery=True draws two cells joined by a dashed line, for a question that says battery."""
 
-    def __init__(self, emf="E", r="r", label="", sub="", across=None):
+    def __init__(self, emf="E", r="r", label="", sub="", across=None, battery=False):
         Element.__init__(self, label, sub, across)
         self.emf, self.r = emf, r
+        self.battery = battery
+        self.extra = 36 if battery else 0          # a battery is wider than one cell
+        self.body = 118 + self.extra
 
     @property
     def h_up(self):
@@ -582,7 +571,6 @@ class Source(Element):
         return 30
 
     def symbol(self, bx, cy):
-        cell = Cell()
         res = R()
         res.body = 40
         out = [('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="4" fill="none" '
@@ -590,12 +578,17 @@ class Source(Element):
                 % (bx, cy - 26, self.body, 52, INK))]
         x = bx + 8
         out.append(_line(bx, cy, x, cy))
-        out.append(cell.symbol(x + 4, cy))
-        out.append(_line(x, cy, x + 12, cy))
-        out.append(_line(x + 22, cy, x + 40, cy))
+        if self.battery:
+            out.append(Battery().symbol(x, cy))
+            out.append(_line(x + 62, cy, x + 76, cy))
+        else:
+            out.append(Cell().symbol(x + 4, cy))
+            out.append(_line(x, cy, x + 12, cy))
+            out.append(_line(x + 22, cy, x + 40, cy))
+        out.append(_text(x + (31 if self.battery else 16), cy - 30 - 3, self.emf, size=13, style="i"))
+        x += self.extra
         out.append(res.symbol(x + 40, cy))
         out.append(_line(x + 80, cy, bx + self.body, cy))
-        out.append(_text(x + 16, cy - 30 - 3, self.emf, size=13, style="i"))
         out.append(_text(x + 60, cy - 30 - 3, self.r, size=13, style="i"))
         return "".join(out)
 

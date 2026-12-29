@@ -230,7 +230,7 @@ def diagrams(v, d):
                   "microfarad capacitor. A voltmeter is connected across the "
                   "capacitor." % (d["w7_vs"], d["w7_c_uf"])),
         "c1_circuit": C.schematic(
-            top=[C.Source("E", "r", across=C.V())],
+            top=[C.Source("E", "r", across=C.V(), battery=True)],
             bottom=[C.Switch("S"), C.R("R"), C.A()],
             label="A battery drawn as e.m.f. E and internal resistance r inside a "
                   "dashed box, with a voltmeter across its terminals, in series with "
@@ -250,7 +250,7 @@ def diagrams(v, d):
             "shaded, conduction band empty. Material 3: valence band shaded and "
             "conduction band half shaded."),
         "p1_circuit": C.schematic(
-            top=[C.Source("E", "r")],
+            top=[C.Source("E", "r", battery=True)],
             bottom=[C.Motor("")],
             label="A battery pack drawn as e.m.f. E and internal resistance r inside a "
                   "dashed box, connected to a motor."),

@@ -252,9 +252,9 @@ def diagrams(v, d):
                   "across the %s kilohm resistor."
                   % (d["w4_vs"], d["w4_r1_k"], d["w4_r2_k"], d["w4_r1_k"])),
         "w5_circuit": C.schematic(
-            top=[C.Source("E", "r")],
+            top=[C.Source("E", "r", battery=True)],
             bottom=[C.R("%s Ω" % d["w5_load"])], min_side=150,
-            label="A battery, drawn as a cell E and its internal resistance r inside a "
+            label="A battery, drawn as its e.m.f. E and internal resistance r inside a "
                   "dashed box, connected to a single resistor."),
         "c1_trace": S.scope_trace(
             n["c1_period_div"], n["c1_peak_div"],
@@ -262,7 +262,7 @@ def diagrams(v, d):
             "A sine wave trace rises %s divisions above the centre line and completes "
             "one wave every %s divisions." % (d["c1_peak_div"], d["c1_period_div"])),
         "c2_circuit": C.schematic(
-            top=[C.Source("E", "r")],
+            top=[C.Source("E", "r", battery=True)],
             bottom=[C.Switch("S"), C.VR("R"), C.A()],
             label="A battery of e.m.f. E and internal resistance r, drawn inside a "
                   "dashed box, in series with a switch S, a variable resistor R and an "
@@ -280,7 +280,7 @@ def diagrams(v, d):
                   "resistor R and a %s microfarad capacitor."
                   % (d["c3_vs_disp"], d["c3_c_uf"])),
         "p1_circuit": C.schematic(
-            top=[C.Source("E", "r")],
+            top=[C.Source("E", "r", battery=True)],
             bottom=[C.VR("R")],
             label="A battery of e.m.f. E and internal resistance r, drawn inside a "
                   "dashed box, connected to a variable resistor R."),

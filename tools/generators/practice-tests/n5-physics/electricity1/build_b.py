@@ -14,8 +14,6 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "toolkit"))
 import circuit as C
 import pagebuild as P
 
-C.Battery = C.DashedBattery
-
 # Site standard (site audit 2027, N5 batch C): Electricity unit banner, accent and the shared sheets.
 P.use(bb="electricity", bb_art="electricity", body_class="unit-electricity theme-electricity ui",
       head_extra=('\n  <link rel="stylesheet" href="/assets/css/unit-hub.css?v=uh-20261201s">'
