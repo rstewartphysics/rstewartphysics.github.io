@@ -1,0 +1,290 @@
+{
+ "findings": [
+  {
+   "id": "touch-01",
+   "title": "The bar beside a picked part covers whole rows of the board; a tap on a hole there presses Delete, Move or Rotate instead",
+   "severity": "confusing",
+   "area": "Action bar (Colour / Rotate / Legs / Move / Delete) on the board",
+   "who": "both",
+   "devices": "Seen (emulated, touch): iPad 1180x820 and 1180x760 landscape, where the bar for an LED in rows A-B covers every hole of rows C, D and E (75 holes) on the 9 x 25 board and a tap on C22 deleted the LED. Also seen covering a neighbouring resistor on Android 1280x800 and iPad 1024x768. Same code on every size and with a mouse; the smaller the hole spacing, the more holes the bar hides. Light and dark.",
+   "steps": [
+    "Open the planner on an iPad in landscape (1180 x 820), tick the rules box, Start planning.",
+    "Tap Resistor, then tap hole C22.",
+    "Tap LED, then tap hole A3. The LED is now picked and its bar appears just under it.",
+    "Tap hole C22 (the top leg of the resistor) to pick the resistor."
+   ],
+   "actual": "The bar (533 px wide, 48 px tall) sits across rows C to E from hole 1 to hole 25 and hides the resistor. The tap on C22 lands on the bar's Delete button and LED1 is deleted (Undo brings it back). Taps elsewhere in those rows press Colour, Rotate, Legs or Move. To reach anything under the bar the pupil must first tap an empty hole somewhere else. Run three times, same result.",
+   "expected": "The bar should not sit on top of holes and parts the pupil may want next (for example sit outside the board area, or move out of the way), and a tap aimed at a hole should never delete a part.",
+   "cause": "assets/js/board-planner.js:786-788. The bar is placed 54 px above the picked part, or 8 px below it when there is no room above (line 787), and only clamped to the width of the board box. It is not kept clear of other parts or holes, and at 85% zoom one bar height is about 2.4 rows.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/touch/touch-01-bar-covers-rows.jpg"
+   ]
+  },
+  {
+   "id": "touch-02",
+   "title": "Move and Delete on the part bar are cut off at the edge of the board area when the drawing is wider than the screen",
+   "severity": "confusing",
+   "area": "Action bar position",
+   "who": "both",
+   "devices": "Seen (emulated, touch): iPad 1180x820 at the opening zoom of 85% on the example's Output board (Move half cut, Delete fully hidden); iPad 1180x820 and 768x1024 at 200% zoom on a small board (only Rotate and part of Legs visible). Not seen when the whole drawing fits in the board area.",
+   "steps": [
+    "iPad landscape 1180 x 820. Start planning, tap Open the example (Details panel).",
+    "Tap the Output tab. Do not change the zoom (85%).",
+    "Tap the red LED (hole C17)."
+   ],
+   "actual": "The bar shows Colour, Rotate, Legs and half of Move; Delete is off the right-hand edge of the board area, under the Details strip. The pupil has to drag the board sideways to find Move and Delete. The same happens for any part once the board is zoomed in (200%: only Rotate shows). Details offers Rotate and Delete but not Move.",
+   "expected": "All of the bar's buttons stay inside the visible board area whatever the zoom or scroll position.",
+   "cause": "assets/js/board-planner.js:788. The bar's left edge is clamped to host.width, the full width of the zoomed board box (#pl-box), not to the visible part of the scrolling sheet (#pl-sheet), so it can lie outside what is on screen.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/touch/touch-02-bar-cut-off.jpg"
+   ]
+  },
+  {
+   "id": "touch-03",
+   "title": "Holes are far smaller than a fingertip at the zoom the board opens at, and smaller still at Fit",
+   "severity": "confusing",
+   "area": "Board, zoom",
+   "who": "pupil",
+   "devices": "Measured hole spacing (emulated, CSS px). Small 9 x 25 board as it opens: iPad 1180x820 20.4; Android 1280x800 23.0; iPad 768x1024 23.7; Android 800x1280 24.9; Chromebook 1366x768 25.3; iPad 820x1180 25.6; iPad 1024x768 33.2. Large 24 x 37 board opens at 20.4 on all; at Fit: Chromebook 10.5, iPad 1024x768 11.7, iPad 1180x820 11.8, Android 1280x800 12.5, iPad 768x1024 14.5, Android 800x1280 15.2, iPad 820x1180 15.6. A fingertip is about 44 px.",
+   "steps": [
+    "iPad landscape 1180 x 820, Start planning. The 9 x 25 board opens at 85%: holes are 20 px apart.",
+    "Tap Board: 9 x 25, choose Large, Save, then tap Fit: the zoom is 49% and holes are 12 px apart.",
+    "Tap Resistor and try to place it on one chosen hole with a finger."
+   ],
+   "actual": "A tap goes to the nearest hole, so the finger must land within 10 px of the hole centre at the opening zoom and within 6 px at Fit on a large board; two to four holes fit under one fingertip. On touch there is no preview of where the part will land before it is placed (the green ghost only follows a mouse). Zooming in to 200% gives 48 px holes and works well, but nothing prompts the pupil to do so, and on iPad landscape with both side panels open the board area is only 586 px wide.",
+   "expected": "On a touch screen the board should open at a zoom where one hole is close to a fingertip (or the planner should suggest zooming in / folding the panels), and a touch placement should show where it will land before committing.",
+   "cause": "assets/js/board-planner.js:600 and 611 (fitZoom and openZoom: opens at whatever fits, floor 85%, with no allowance for touch); :1728 the hover ghost is skipped for touch pointers. At 1180 px wide both panels stay docked (narrow() is under 1100, :1184), leaving 586 px for the board.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/touch/touch-03-large-board-fit.jpg"
+   ]
+  },
+  {
+   "id": "touch-04",
+   "title": "How to use says a component can be dragged on to the board, but dragging from Components does nothing (finger or mouse)",
+   "severity": "confusing",
+   "area": "Components palette, How to use step 1",
+   "who": "both",
+   "devices": "Seen (emulated) on every tablet profile with a finger drag and a press-hold-then-drag: iPad 1180x820, 1024x768, 820x1180, 768x1024, Android 1280x800 and 800x1280, Chromebook 1366x768. Also with a real mouse drag on the Chromebook profile.",
+   "steps": [
+    "Start planning. Tap How to use and read step 1: 'Pick it in Components, then pick a hole. Or drag it on.'",
+    "Put a finger on the LED tile, drag it to a hole on the board and lift.",
+    "Repeat with a mouse on a Chromebook."
+   ],
+   "actual": "Nothing is placed and no tool starts. The hint line does not change. Only tap the tile, then tap a hole, works.",
+   "expected": "Either dragging a tile on to the board places the part, or the sentence 'Or drag it on' is removed.",
+   "cause": "classes/electronics/board-planner-beta.html:131 has the sentence. assets/js/board-planner.js has no pointer or drag handler on the palette at all (the only drag code, :1721-1741, is on the board sheet).",
+   "screenshots": []
+  },
+  {
+   "id": "touch-05",
+   "title": "A finger cannot drag a part to move it; the same drag works with a mouse",
+   "severity": "confusing",
+   "area": "Moving a part on the board",
+   "who": "pupil",
+   "devices": "Seen (emulated touch) on all tablet profiles and on the Chromebook 1366x768 touch screen: a finger drag on a picked part leaves it where it is (and pans the board if it is zoomed in). A long press then drag does the same. Mouse drag moves the part (by design in the code).",
+   "steps": [
+    "Place a resistor, tap it so it is picked.",
+    "Put a finger on the resistor body and drag it four holes along.",
+    "On a Chromebook, do the same with the trackpad or mouse."
+   ],
+   "actual": "With a finger the part stays put; if the board is zoomed in, the board slides instead. With the mouse the part moves. A pupil on a touch Chromebook gets two different results from the same gesture. Moving by touch needs: tap the part, tap Move on the bar, tap the new hole (this works).",
+   "expected": "Either a finger drag on an already-picked part moves it, or the hint for a picked part on a touch screen says 'tap Move, then tap the new hole'.",
+   "cause": "assets/js/board-planner.js:1725 (grab is set only when e.pointerType is not 'touch') and :1732 ('a finger scrolls the sheet itself').",
+   "screenshots": []
+  },
+  {
+   "id": "touch-06",
+   "title": "The board jumps up or down by about three quarters of a hole whenever the hint line changes height",
+   "severity": "confusing",
+   "area": "Hint line above the board",
+   "who": "pupil",
+   "devices": "Seen (emulated): iPad 1180x820 (board top moves 13 to 15 px; holes are 20 px apart) and iPad 768x1024 (13 to 15 px). The hint row is 36 px tall for plain text and 49 to 51 px when it holds the Stop button or another button.",
+   "steps": [
+    "iPad landscape 1180 x 820, Start planning. Note where row A sits.",
+    "Tap Link wire: the whole board drops 13 px.",
+    "Tap two holes to make the link, then tap Stop: the board jumps back up 15 px.",
+    "Tap Resistor (board drops 15 px), tap a hole (part is placed and the board jumps up 15 px under the finger)."
+   ],
+   "actual": "Every time a tool starts or stops, or a part is placed, the board shifts vertically by most of a hole spacing. A second tap in the same spot on the glass now lands on the next row.",
+   "expected": "The board stays still: the hint row keeps one fixed height whether or not it holds a button.",
+   "cause": "assets/css/board-planner.css:113 (.hint min-height:36px) against :259 and :448 (.hint .stop and .hint > .btn min-height:44px) and :485 (the hint wraps). The row grows when a button is in it and the board below is pushed down.",
+   "screenshots": []
+  },
+  {
+   "id": "touch-07",
+   "title": "Hints and How to use tell tablet users to press keys; a part cannot be turned before it is placed without a keyboard",
+   "severity": "confusing",
+   "area": "Hint line, placing parts",
+   "who": "pupil",
+   "devices": "All touch profiles (emulated). The text is the same on every device.",
+   "steps": [
+    "On a tablet, tap Diode in Components. The hint reads 'Placing a diode 1N4001. Pick a hole on the board. Key R turns it. Stop Esc'.",
+    "Tap hole H8 on the 9-track board."
+   ],
+   "actual": "The hint says 'D1 falls off the board at J8'. The part stands upright by default and the only way offered to turn it first is key R, which a tablet does not have. The pupil must place it somewhere it fits, tap Rotate on the bar, tap Move, then tap the hole they wanted. The Stop button is labelled 'Stop Esc'.",
+   "expected": "On a touch screen the placing hint offers a Turn button (as it offers Stop), and key names are not shown where there is no keyboard.",
+   "cause": "assets/js/board-planner.js:722 ('Key R turns it.') and :736 (Stop button with the Esc key cap); turning while placing exists only in the keydown handler at :1774.",
+   "screenshots": []
+  },
+  {
+   "id": "touch-08",
+   "title": "Two-finger drag does not move the board, although pinch works",
+   "severity": "polish",
+   "area": "Board gestures",
+   "who": "both",
+   "devices": "Seen (emulated, two touch points) on iPad 1180x820 and Android 800x1280 at 200% zoom: two fingers moved together 120 px, the board did not move. One-finger drag does pan, and pinch zooms correctly.",
+   "steps": [
+    "Pinch out on the board until the zoom reads 200%.",
+    "Put two fingers on the board and slide both the same way."
+   ],
+   "actual": "Nothing moves. Only a one-finger drag pans the board.",
+   "expected": "Two fingers sliding together pan the board, as in maps and drawing apps.",
+   "cause": "assets/js/board-planner.js:1715-1719. With two touches the handler always calls preventDefault (stopping the browser's own pan) and then returns if the finger spread changed by less than 4 px, without scrolling the sheet.",
+   "screenshots": []
+  },
+  {
+   "id": "touch-09",
+   "title": "Type notes overlap the component name in the Connectors list",
+   "severity": "polish",
+   "area": "Components palette",
+   "who": "both",
+   "devices": "Seen (emulated) at iPad 1180x820, 1024x768, 820x1180 (panel 222 px), Android 1280x800 (232 px) and Chromebook 1366x768 (236 px). Overlap is 31 px on the iPads, 17 px on the Chromebook.",
+   "steps": [
+    "Open Components and tap Connectors.",
+    "Look at 'Screw terminal' and 'Terminal strip'."
+   ],
+   "actual": "'2-way, 3-way' is printed across the words 'Screw terminal', and '1 to 12 ways' across 'Terminal strip'. Both are hard to read.",
+   "expected": "The note sits beside or under the name without touching it.",
+   "cause": "assets/css/board-planner.css:83 (.types white-space:nowrap, margin-left:auto) with :334 (name span flex:1; min-width:0). The name is allowed to shrink to nothing and wrap, while the note cannot wrap, so in a 222 to 236 px panel the two share the same space.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/touch/touch-04-palette-text-overlap.jpg"
+   ]
+  },
+  {
+   "id": "touch-10",
+   "title": "A tablet in split view or a small window is told 'Not made for phones ... Use a tablet or a computer instead'",
+   "severity": "confusing",
+   "area": "Phone screen",
+   "who": "both",
+   "devices": "Seen (emulated, iPad user agent) at 590x820 (iPad landscape, half-screen Split View) and at any window 699 px wide or less, or 480 px tall or less (for example 1180x451, 1000x480). Phones 390x844, 430x932, 844x390, 915x412 and 932x430 correctly get the same message. 700x1000, 701x1000, 1000x481 show the planner.",
+   "steps": [
+    "On an iPad in landscape, put Safari in Split View at half width (about 590 px wide), then open the planner."
+   ],
+   "actual": "The page shows only 'Not made for phones. The Stripboard Planner needs a bigger screen to place parts on the board. Use a tablet or a computer instead.' The pupil is already on a tablet. Work is not lost: making the window full size brings the planner back with everything in place.",
+   "expected": "The message also says what to do on a tablet, for example 'Make this window full screen, or turn the tablet on its side.'",
+   "cause": "assets/css/board-planner.css:213 (max-width:699px or max-height:480px shows .nophone) and classes/electronics/board-planner-beta.html:58-60 (the wording).",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/touch/touch-05-split-view-message.jpg"
+   ]
+  },
+  {
+   "id": "touch-11",
+   "title": "On tablets the Copper side button is an unlabelled icon, and the top-right buttons lose their words in portrait",
+   "severity": "polish",
+   "area": "Buttons under the board, top bar",
+   "who": "pupil",
+   "devices": "Copper side is icon-only at every width up to 1250 px: iPad 1180x820, 1024x768, 820x1180, 768x1024 and Android 800x1280 (words shown on Android 1280x800 and Chromebook 1366x768). My projects, How to use and Board tools are icon-only at 900 px and under (both iPads upright, Android upright).",
+   "steps": [
+    "Open the planner on an iPad.",
+    "Read step 8 of How to use: 'Copper side turns the board over.' Look for a button called Copper side."
+   ],
+   "actual": "There is no button with those words: only an icon of two arrows either side of a line, next to Redo. Its name is in a tooltip, which a finger cannot open. In portrait the folder, book and flag icons at the top right are also unnamed.",
+   "expected": "The words 'Copper side' stay on the button at tablet widths (there is room: the tools row is 586 px wide and uses about 420), or How to use shows the icon.",
+   "cause": "assets/css/board-planner.css:311 (#flipbtn span hidden at max-width:1250px) and :441-443 (.top .back span and .top .end .txt hidden at max-width:900px); the names are left only in title and aria-label (board-planner-beta.html:103).",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/touch/touch-00-one-screen-1180x760.jpg"
+   ]
+  },
+  {
+   "id": "touch-12",
+   "title": "Print box is taller than a landscape iPad: the name box and the 'keep the print scale at 100%' note start hidden under the buttons",
+   "severity": "polish",
+   "area": "Print dialog",
+   "who": "both",
+   "devices": "Seen (emulated) at iPad 1024x768 and Chromebook 1366x768 with the four-board example (box content 806 px, room 732 px), and Android 1280x800 (764 px). Fits fully at 1180x820 and in portrait.",
+   "steps": [
+    "iPad 1024 x 768 landscape. Open the example, tap Print."
+   ],
+   "actual": "The box fills the screen height. 'Your name (prints at the foot of each page)' shows with only the top sliver of its input above the Cancel / Save the picture / Print row, and the line 'A4 paper. Keep the print scale at 100%...' is out of sight. Dragging inside the box scrolls it and the buttons stay reachable, but nothing shows there is more below.",
+   "expected": "The whole box fits a 768 px tall screen, or the hidden part is obvious.",
+   "cause": "assets/css/board-planner.css:380 (.veil .pop max-height:calc(100dvh - 2rem); overflow:auto) with :447 (the button row is position:sticky at the bottom and opaque, so it covers whatever is scrolled under it).",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/touch/touch-06-print-box-1024x768.jpg"
+   ]
+  },
+  {
+   "id": "touch-13",
+   "title": "All boards: Fit on an upright tablet shrinks four boards to a thin strip",
+   "severity": "polish",
+   "area": "All boards view",
+   "who": "both",
+   "devices": "Seen (emulated) with the four-board example: iPad 768x1024 Fit = 16 to 18%, iPad 820x1180 17%, Android 800x1280 17%. Landscape: 26% (iPad 1180x820), 29% (Android 1280x800), 31% (Chromebook).",
+   "steps": [
+    "iPad upright. Open the example, tap All boards, tap Fit."
+   ],
+   "actual": "The four boards sit in one row about 100 px tall at the top; the other four fifths of the screen are empty and no label on the boards can be read. At the opening zoom (83 to 100%) the view is fine but only one board shows at a time.",
+   "expected": "On a tall screen the boards wrap or stack so Fit gives a readable overview.",
+   "cause": "assets/js/board-planner.js:676 and the All boards layout: the boards are always drawn in a single row, so the fit zoom is set by the total width.",
+   "screenshots": []
+  },
+  {
+   "id": "touch-14",
+   "title": "Clip boxes in How to use look like videos but nothing plays",
+   "severity": "polish",
+   "area": "How to use panel",
+   "who": "pupil",
+   "devices": "All profiles (emulated); seen at iPad 768x1024 and 1180x820.",
+   "steps": [
+    "Tap How to use.",
+    "Tap the box with the play icon under step 1, 'Clip: placing a resistor (recorded from the finished planner)'."
+   ],
+   "actual": "Nothing happens. There are five such boxes, each with a play icon. Also the Close button of this panel measures 42 x 44 px, just under the 44 px target, on the iPad and Android-upright sizes.",
+   "expected": "Either real clips, or no play icon until the clips exist.",
+   "cause": "classes/electronics/board-planner-beta.html:132, 134, 136, 138, 141 (placeholder .clip blocks); assets/css/board-planner.css:190.",
+   "screenshots": []
+  }
+ ],
+ "passed": [
+  "One-screen rule at 1180x760 (emulated iPad): components, whole 9 x 25 board, zoom buttons, Undo/Redo, Save file, Print and Check my board all visible, no page scroll (evidence: /home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/touch/touch-00-one-screen-1180x760.jpg)",
+  "End-to-end build by touch only (tick rules, tap-tap place three parts, pick, Rotate, Legs +, Move then tap, Delete, Undo, Link wire, Cut a track, Stop, add board, Wire to another board in 3 steps, Check my board, pick a problem, Lists, Copper side, back): completed with no console errors on iPad 1180x820, 1180x760, 1024x768, 820x1180, 768x1024, Android 1280x800, 800x1280, Chromebook 1366x768 (all emulated)",
+  "Same end-to-end run in dark appearance on Android 800x1280 and example/colour pop-up in dark on iPad 1180x820: readable, no errors",
+  "Tap targets: every visible button, tile, tab, list row, fold strip, zoom button, action-bar button, colour swatch, dialog control measured in the empty state, all palette groups open, search results, part Details, Checks, all four Lists tabs, All boards, Board settings, Save, Print, My projects: all 44 px or more on all seven tablet profiles (only exceptions: the rules tick box is 28 px inside a 48 px label, and the How to use Close button is 42 x 44)",
+  "No horizontal page scroll and no vertical page scroll on any tablet profile in any state tested (document width and height equal the viewport)",
+  "Pinch on the board and on the empty sheet zooms the board only (40% to 200%), centred on the fingers; the page itself does not zoom (iPad 1180x820, Android 800x1280, Chromebook, emulated two-finger CDP touches)",
+  "Zoom -, + and Fit buttons by touch on single board and All boards (all profiles)",
+  "One-finger drag on a zoomed board pans the board and never moves or places a part by accident; a pinch with one finger on the board and one on the button row does nothing harmful",
+  "Long press on a part behaves as a tap (picks it); no stuck state (iPad 1180x820 and others)",
+  "Tap resolves to the nearest hole: taps 30% and 45% of a hole spacing off-centre still pick the intended hole (iPad 1180x820 and 768x1024)",
+  "Narrow screens (under 1100 px): Components opens as an overlay from its strip, closes by itself once a part is chosen, and an open panel stops above Save / Print / Check my board; Check my board opens the Checks panel, picking a problem closes it and shows the part (iPad 1024x768, 820x1180, 768x1024, Android 800x1280)",
+  "Mixed input on the touch Chromebook 1366x768: pick with mouse then place with finger, and pick with finger then place with mouse, both work",
+  "Phone 390x844 and 430x932, and phones on their side 844x390, 915x412, 932x430: only the clear 'Not made for phones' screen with a 44 px Back to Board tools button; no broken planner",
+  "Breakpoint is exact: 699 px wide or 480 px tall shows the phone screen, 700 px wide and 481 px tall show a working planner (700x1000, 701x1000, 1000x481, 1000x482, 700x481 all usable with Save/Print/Check on screen)",
+  "Orientation change mid-work (1180x820 to 820x1180 and back): picked part stays picked and its bar follows it, Rotate works straight after the turn, a half-made link survives the turn and completes, Board settings dialog stays open and centred with typed text kept, How to use stays open, panels fold in portrait and reopen in landscape",
+  "Shrinking to phone size and back (1180x820 to 390x844 to 1180x820): work is kept",
+  "Dialogs: rules, Board settings, Save file, My projects fit every tablet profile; Print scrolls inside itself with Cancel / Save the picture / Print always on screen",
+  "Top bar with four boards and long board names (17 characters each): tabs shorten with an ellipsis, nothing runs off screen at 768 px or 1180 px",
+  "All boards by touch: one-finger drag moves along the row, pinch zooms, tapping a board opens it (iPad 768x1024, 1180x820)",
+  "Colour pop-up from the action bar by touch: 44 px swatches, stays on screen, changes the LED colour (iPad 768x1024 light, 1180x820 dark)",
+  "How to use panel scrolls by finger without scrolling the page behind it",
+  "On-screen keyboard simulated in portrait (viewport cut to 55% height, iPad 820x1180): search box, part Name, board name, own-size boxes and Save file name all stay visible and keep their text"
+ ],
+ "not_tested": [
+  "Real iPad Safari (WebKit) and real Android or ChromeOS hardware: only Chromium is installed here, so every tablet result is an emulation (viewport + touch + user agent)",
+  "Real fingertip accuracy: taps were sent at exact coordinates; the hole-size finding is based on measured spacing, not on a finger",
+  "A real on-screen keyboard: it was imitated by shrinking the window height, which is not what iPad Safari or current Android Chrome do (they overlay the keyboard and scroll the field into view)",
+  "Apple Pencil or stylus, iPad trackpad or mouse hover, and external keyboard on a tablet",
+  "Safe-area insets (rounded corners, home indicator) and Safari's own toolbars taking height",
+  "Printing and the Save file / Save the picture downloads on a tablet (share sheet, Files app): outside my area and not reachable in headless Chromium",
+  "Opening a saved file from the tablet's file picker by touch",
+  "Test point entry in Lists > Testing with a keyboard open (the example has no test points; not built in this run)",
+  "Deliberate load or slow-network behaviour (kept to one browser at a time on the live server)"
+ ],
+ "unconfirmed": [
+  "Keyboard that resizes the page: when the window height was cut to 55% on landscape tablets (1280x800 to 1280x440, 1180x820 to 1180x451) while typing in any field, the whole planner was replaced by 'Not made for phones' and the field lost focus (cause: max-height:480px at board-planner.css:213). Current iPad Safari and Android Chrome do not resize the page for the keyboard, so this probably only bites on older Android browsers, some other browsers, or split-screen; needs a real device to confirm.",
+  "Print box 'Your name' field with a keyboard open: in the shrunk-window simulation on iPad 820x1180 the focused field ended up behind the sticky Cancel / Save the picture / Print row after the browser's scroll-into-view (only its focus outline showed). May or may not happen on a real iPad.",
+  "Double-tap zoom on iPad Safari: the buttons do not set touch-action:manipulation (only the board has touch-action, board-planner.css:358 and :496), so two quick taps on Zoom +, Legs + or Rotate may zoom the page in Safari. Could not test without WebKit; Chromium emulation did not zoom.",
+  "Pinching outside the board (top bar, button row, side panels) zoomed the whole page to 4x to 5x in emulation. That is normal browser behaviour and can be pinched back, but a pupil who does it by accident may think the planner has broken; not confirmed on a real device.",
+  "Long press on board labels or panel text on iPad Safari may bring up the text-selection callout (no user-select or touch-callout rules on the board); Chromium emulation showed nothing.",
+  "The dark ring drawn on hole A1 when the planner opens (the keyboard cursor, shown because the board has focus) appears on touch devices too, where it means nothing; seen in several emulated screenshots but I did not establish exactly when it shows and hides."
+ ]
+}

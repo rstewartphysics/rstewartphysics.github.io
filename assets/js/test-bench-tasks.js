@@ -70,12 +70,12 @@
         predict: { q: "<b>Predict:</b> SW1 is on and LED1 is lit. <b>What</b> is the voltage across LED1?", opts: [
           { t: "About 2 V", key: true, fb: "<b>Right.</b> A lit red LED takes about 2 V. That is the textbook value. Your real reading will be close to it." },
           { t: "About 5 V", fb: "<b>Not quite.</b> 5 V is the whole supply. It is shared between R1 and LED1. How much does a lit red LED take?" },
-          { t: "About 3 V", fb: "<b>Not quite.</b> 3 V is R1's share: 5 V − 2 V. How much does the lit LED itself take?" },
+          { t: "About 3 V", fb: "<b>Not quite.</b> 3 V is about R1's share of the supply. How much does the lit LED itself take?" },
           { t: "0 V", fb: "<b>Not quite.</b> With 0 V across it, LED1 could not light. A lit LED always has a voltage across it." }
         ] },
         compare: { q: v => "<b>Compare:</b> LED1 reads <b>" + v.led + "</b>. You predicted about 2 V. <b>Is</b> LED1 working normally?", opts: [
           { t: v => "Yes: " + v.led + " is close to 2 V", key: true, fb: v => "<b>Right.</b> Real red LEDs read about 1.8 to 2.1 V when lit, so " + v.led + " is normal. Knowing what is close enough is part of testing." },
-          { t: () => "No: a working LED reads exactly 2.00 V", fb: "<b>Not quite.</b> 2 V is the textbook value. Real LEDs differ a little, and the meter shows hundredths of a volt, so you will almost never see exactly 2.00 V." },
+          { t: () => "No: a working LED reads exactly 2.00 V", fb: "<b>Not quite.</b> 2 V is the textbook value. Real LEDs differ a little, and the meter shows hundredths of a volt. You will almost never see 2.00 V." },
           { t: () => "No: it should read 5 V, like the supply", fb: "<b>Not quite.</b> 5 V across an LED means no current flows: it is the wrong way round or not joined. A lit LED takes about 2 V." },
           { t: v => "No: " + v.led + " is too far from 2 V", fb: v => "<b>Not quite.</b> " + v.led + " is within the normal range for a red LED, about 1.8 to 2.1 V. A fault shows a big difference, like 0 V or 5 V." }
         ] },
@@ -100,14 +100,14 @@
           { t: "0 V", fb: "<b>Not quite.</b> Current flows through R1, so there is a voltage across it. R1 takes what is left of the supply." }
         ] },
         compare: { q: v => "<b>Compare:</b> R1 reads <b>" + v.r1 + "</b>. You predicted about 3 V. <b>Is</b> R1's voltage normal?", opts: [
-          { t: v => "Yes: " + v.r1 + " is close to 3 V", key: true, fb: v => "<b>Right.</b> The supply and the LED are real parts, so R1's share moves a little too: about 2.8 to 3.3 V is normal. " + v.led + " + " + v.r1 + " = " + sum(v) + ", the supply." },
+          { t: v => "Yes: " + v.r1 + " is close to 3 V", key: true, fb: v => "<b>Right.</b> The supply and the LED are real parts, so R1's share changes a little too. About 2.8 to 3.3 V is normal. " + v.led + " + " + v.r1 + " = " + sum(v) + ", the supply." },
           { t: () => "No: 5 V − 2 V is exactly 3.00 V", fb: "<b>Not quite.</b> 3 V comes from textbook values. Your supply and your LED are real parts, so R1's share is close to 3 V, not exactly 3.00 V." },
-          { t: () => "No: LED1 and R1 should add up to exactly 5.00 V", fb: v => "<b>Not quite.</b> They add up to the real supply, not to 5.00 V: " + v.led + " + " + v.r1 + " = " + sum(v) + ". A real supply is about 4.95 to 5.08 V, and a little less while the board takes current." },
-          { t: () => "No: R1 should take the whole 5 V", fb: "<b>Not quite.</b> R1 takes the whole supply only if LED1 is shorted, and then LED1 is off. A lit LED takes about 2 V; R1 takes the rest." }
+          { t: () => "No: LED1 and R1 should add up to exactly 5.00 V", fb: v => "<b>Not quite.</b> They add up to the real supply, not to 5.00 V: " + v.led + " + " + v.r1 + " = " + sum(v) + ". A real supply is about 4.95 to 5.08 V. It drops a little while the board takes current." },
+          { t: () => "No: R1 should take the whole 5 V", fb: "<b>Not quite.</b> R1 takes the whole supply only if LED1 is shorted, and then LED1 is off. A lit LED takes about 2 V. R1 takes the rest." }
         ] },
         /* T11: a reading from a board with a fault (no current: LED1 reversed) */
         fault: { q: "<b>Another board:</b> SW1 is on, but LED1 is off. R1 reads <b>0.00 V</b>. <b>Is</b> that normal?", opts: [
-          { t: "No: no current flows through R1", key: true, fb: "<b>Right.</b> With current through it, R1 takes about 3 V. 0.00 V means no current flows: the circuit is broken somewhere, for example LED1 the wrong way round." },
+          { t: "No: no current flows through R1", key: true, fb: "<b>Right.</b> With current through it, R1 takes about 3 V. 0.00 V means no current flows. The circuit is broken somewhere, or LED1 is the wrong way round." },
           { t: "Yes: a resistor does not use up voltage", fb: v => "<b>Not quite.</b> Current through a resistor always gives a voltage across it. On your board, R1 read " + v.r1 + "." },
           { t: "No: R1 must be shorted", fb: "<b>Not quite.</b> A shorted R1 would also read about 0 V, but then LED1 would be lit. LED1 is off, so no current flows at all." },
           { t: "No: R1 should read 5 V", fb: v => "<b>Not quite.</b> R1 takes the whole 5 V only when LED1 is shorted. On a working board R1 takes about 3 V: yours read " + v.r1 + "." }
@@ -184,7 +184,7 @@
           { t: "1, no beep", key: true, fb: "<b>Right.</b> Nothing joins +5 V straight to 0 V, so the meter shows 1 and stays silent." },
           { t: "A beep", fb: "<b>Not quite.</b> A beep means joined. +5 V joined straight to 0 V would be a short across the supply." },
           { t: "About 5 V", fb: "<b>Not quite.</b> With the power off there is no voltage. Continuity shows joined (a beep) or not joined (1)." },
-          { t: "0 Ω", fb: "<b>Not quite.</b> 0 Ω would mean +5 V is joined to 0 V: a short. A good board shows 1." }
+          { t: "0 Ω", fb: "<b>Not quite.</b> 0 Ω would mean +5 V is joined to 0 V: a short. What does the meter show when two points are not joined?" }
         ] },
         fault: { q: "<b>Another board:</b> T1 to T2 beeps and reads 0.6 Ω. <b>What</b> do you do?", opts: [
           { t: "Do not switch on: find the short first", key: true, fb: "<b>Right.</b> A beep from +5 V to 0 V is a short across the supply. Switching on could damage the supply and the board." },
@@ -269,7 +269,7 @@
         where: "Put the leads on R1's two legs, one of them the lifted one.",
         predict: { q: v => "<b>Predict:</b> in the circuit R1 read " + v.r1in + ". With one leg lifted, <b>what</b> will it read?", opts: [
           { t: "About the same", key: true, fb: "<b>Right.</b> Check it, then see why." },
-          { t: "Lower", fb: "<b>Not quite.</b> A reading goes lower in a circuit when another part gives the meter's current a second path. Lifting a leg removes that path, so the lifted reading is never lower. Think again." },
+          { t: "Lower", fb: "<b>Not quite.</b> In a circuit, another part can give the meter's current a second path. That makes the reading lower. Lifting a leg removes the path, so the lifted reading is never lower." },
           { t: "1, over range", fb: "<b>Not quite.</b> Lifting a leg takes R1 out of the circuit, but the leads are still on R1. You still measure R1." },
           { t: "0 Ω", fb: "<b>Not quite.</b> 0 Ω would be a short. Lifting a leg leaves R1 itself unchanged." }
         ] },
@@ -292,7 +292,7 @@
           { t: "Low: hundreds of ohms", key: true, fb: "<b>Right.</b> Light lowers an LDR's resistance. Under the lamp it is a few hundred ohms." },
           { t: "High: about a megohm", fb: "<b>Not quite.</b> That is the LDR in the dark. Light lowers its resistance." },
           { t: "10 kΩ, the same as R1", fb: "<b>Not quite.</b> An LDR has no fixed value. Its resistance falls as the light gets brighter." },
-          { t: "0 Ω: light makes it a short", fb: "<b>Not quite.</b> Light lowers its resistance a lot, but not to 0 Ω. It is a few hundred ohms." }
+          { t: "0 Ω: light makes it a short", fb: "<b>Not quite.</b> Light lowers its resistance a lot, but never to 0 Ω." }
         ] }
       },
       {
@@ -311,7 +311,7 @@
         ] },
         fault: { q: "<b>Another board:</b> the LDR reads 4.7 kΩ with the lamp and 4.7 kΩ with the cap. <b>Is</b> that normal?", opts: [
           { t: "No: its resistance should change a lot with light", key: true, fb: "<b>Right.</b> The same reading both ways means it does not respond to light. It may not be an LDR at all: for example, a 4.7 kΩ resistor fitted in its place." },
-          { t: "Yes: 4.7 kΩ is a normal value", fb: "<b>Not quite.</b> An LDR has no fixed value. With the lamp it is low; with the cap it is high." },
+          { t: "Yes: 4.7 kΩ is a normal value", fb: "<b>Not quite.</b> An LDR has no fixed value. It is low under the lamp and high under the cap." },
           { t: "Yes: the cap lets light in", fb: "<b>Not quite.</b> The black cap keeps the light out. A real LDR goes up a long way under it." },
           { t: "No: the range is wrong", fb: "<b>Not quite.</b> 4.7 kΩ shows on several ranges. The problem is that it does not change." }
         ] }
@@ -325,7 +325,7 @@
         hint: "Choose <b>Lift</b> and tap the end of one of the LDR's legs. Then put the leads on the LDR's two legs.",
         where: "Put the leads on the LDR's two legs, one of them the lifted one.",
         compare: { label: "Why?", q: v => "<b>Why?</b> With the cap on, the LDR read " + v.ldrdark + " in the circuit and " + v.ldrlift + " lifted. <b>Why</b> was it lower in the circuit?", opts: [
-          { t: "Q1's base–emitter junction is across the LDR and takes some of the meter's current", key: true, fb: "<b>Right.</b> In the circuit, some of the meter's current goes through Q1's base–emitter instead of the LDR, so the meter sees less resistance. Lift a leg to measure the LDR on its own." },
+          { t: "Q1's base–emitter junction is across the LDR and takes some of the meter's current", key: true, fb: "<b>Right.</b> In the circuit, some of the meter's current goes through Q1's base–emitter instead of the LDR. The reading is then lower. Lift a leg to measure the LDR on its own." },
           { t: "The cap let some light in", fb: "<b>Not quite.</b> The cap was on for both readings. What else is joined between T3 and 0 V?" },
           { t: "R1 is in series with the LDR", fb: "<b>Not quite.</b> R1 goes to +5 V, which the leads are not touching. Look at what else joins T3 to 0 V." },
           { t: "The LDR warmed up", fb: "<b>Not quite.</b> The difference comes from the circuit, not the LDR. Look at what else joins T3 to 0 V." }
@@ -435,7 +435,7 @@
           { t: "1: the LED blocks this way", key: true, fb: "<b>Right.</b> A diode conducts one way only. Red on the cathode tries to push current the wrong way, so it shows 1." },
           { t: "About 1700 mV, the same as before", fb: "<b>Not quite.</b> That was with red on the anode. A diode blocks the other way." },
           { t: "0 mV: a short", fb: "<b>Not quite.</b> A good LED never shows 0 either way. Reversed, it blocks." },
-          { t: "−1700 mV", fb: "<b>Not quite.</b> A diode does not conduct backwards, so there is no number to show. The meter shows 1." }
+          { t: "−1700 mV", fb: "<b>Not quite.</b> A diode does not conduct backwards, so there is no number to show. What does the meter show when no current gets through?" }
         ] },
         fault: { q: "<b>Another board:</b> LED1 shows 1 <b>both</b> ways round. <b>Is</b> that normal?", opts: [
           { t: "No: LED1 is open inside, so it never conducts", key: true, fb: "<b>Right.</b> A good diode conducts one way (a number) and blocks the other (1). 1 both ways means it never conducts: it is broken." },
@@ -457,8 +457,8 @@
         predict: { q: "<b>Predict:</b> red lead on Q1's base, black on the emitter. <b>What</b> will the meter show?", opts: [
           { t: "About 600 to 700 mV: the junction conducts", key: true, fb: "<b>Right.</b> Base to emitter is a junction like a diode's. Red on the base is the way it conducts: about 0.65 V." },
           { t: "1: a transistor blocks", fb: "<b>Not quite.</b> A transistor has two junctions, base to emitter and base to collector. Each conducts one way, like a diode." },
-          { t: "About 1700 mV, like the LED", fb: "<b>Not quite.</b> A red LED needs about 1.7 V. A silicon junction needs about 0.65 V." },
-          { t: "0 mV", fb: "<b>Not quite.</b> 0 would mean a short. A good junction needs about 0.65 V to conduct." }
+          { t: "About 1700 mV, like the LED", fb: "<b>Not quite.</b> A red LED needs about 1.7 V. This junction is silicon, so it needs less." },
+          { t: "0 mV", fb: "<b>Not quite.</b> 0 would mean a short. A good junction needs a voltage before it conducts." }
         ] },
         compare: { q: v => "<b>Base to emitter:</b> " + v.be + ". <b>Base to collector:</b> " + v.bc + ". <b>Is</b> Q1 good?", opts: [
           { t: "Yes: both junctions conduct with red on the base", key: true, fb: "<b>Right.</b> About 0.6 to 0.7 V each, red on the base. Swapped round, each would show 1." },
@@ -508,18 +508,18 @@
         where: "In series means in the gap: one lead on LED1's lifted leg, the other on the strip it came out of.",
         predict: { q: "<b>Predict:</b> R1 is 270 Ω, and about 3 V is across it. <b>What</b> current flows through R1 and LED1?", opts: [
           { t: "About 11 mA", key: true, fb: "<b>Right.</b> I = V ÷ R = 3 V ÷ 270 Ω ≈ 0.011 A = 11 mA. The same current flows through LED1: they are in series." },
-          { t: "About 1.1 mA", fb: "<b>Not quite.</b> Check the powers of ten: 3 ÷ 270 = 0.011 A, and 0.011 A is 11 mA." },
+          { t: "About 1.1 mA", fb: "<b>Not quite.</b> The powers of ten are wrong. Work out 3 ÷ 270 again, in amps. Then multiply by 1000 for mA." },
           { t: "About 810 mA", fb: "<b>Not quite.</b> That is 3 × 270. Current is voltage divided by resistance: I = V ÷ R." },
           { t: "About 90 mA", fb: "<b>Not quite.</b> That is 270 ÷ 3. Current is I = V ÷ R = 3 ÷ 270." }
         ] },
         compare: { q: v => "<b>Compare:</b> LED1's current reads <b>" + v.leg + "</b>. You predicted about 11 mA. <b>Is</b> it normal?", opts: [
-          { t: "Yes: it is close to 11 mA", key: true, fb: "<b>Right.</b> R1, the LED and the supply are real parts, so the current is close to 11 mA, not exactly 11.00 mA." },
+          { t: "Yes: it is close to 11 mA", key: true, fb: "<b>Right.</b> R1, the LED and the supply are real parts, so the current is close to 11 mA. It is almost never 11.00 mA." },
           { t: "No: it should be exactly 11.00 mA", fb: "<b>Not quite.</b> 11 mA comes from textbook values. Real parts move it a little either way." },
           { t: "No: the current should be 0 with a leg lifted", fb: "<b>Not quite.</b> The leg is lifted, but the meter fills the gap, so the current flows through the meter." },
           { t: "No: it should match the link's current in Show me exactly", fb: "<b>Not quite.</b> Show me used another board, with its own real parts. On one board, the link and the leg carry the same current." }
         ] },
         fault: { q: "<b>Another board:</b> SW1 is on and the meter is in the gap, but it reads 0.00 mA. <b>Is</b> that normal?", opts: [
-          { t: "No: no current flows, so the circuit is broken somewhere", key: true, fb: "<b>Right.</b> About 11 mA should flow. 0.00 mA means a break, for example LED1 the wrong way round or a dry joint." },
+          { t: "No: no current flows, so the circuit is broken somewhere", key: true, fb: "<b>Right.</b> About 11 mA should flow. 0.00 mA means something stops it: LED1 the wrong way round, or a dry joint." },
           { t: "Yes: the meter blocks the current", fb: "<b>Not quite.</b> In series, on A, the meter lets the current through and measures it." },
           { t: "Yes: the range is too high", fb: "<b>Not quite.</b> On DCA 20m, 11 mA shows as 11.xx. 0.00 means no current at all." },
           { t: "No: the red lead is in V/Ω", fb: "<b>Not quite.</b> That could do it, but here the meter is set up right. No current is flowing." }
@@ -571,8 +571,8 @@
         where: "Probe T3, the AND gate's output (pin 3).",
         predict: { q: "<b>Predict:</b> IC1 is a 74HC08, an AND gate. <b>When</b> will T3 show Hi?", opts: [
           { t: "Only when A and B are both on", key: true, fb: "<b>Right.</b> An AND gate's output is 1 only when every input is 1." },
-          { t: "When A or B is on", fb: "<b>Not quite.</b> That is an OR gate. An AND gate needs both inputs at 1." },
-          { t: "When neither is on", fb: "<b>Not quite.</b> That is a NOR gate. An AND gate needs both inputs at 1." },
+          { t: "When A or B is on", fb: "<b>Not quite.</b> That is an OR gate. Look at the truth table for an AND gate." },
+          { t: "When neither is on", fb: "<b>Not quite.</b> That is a NOR gate. Look at the truth table for an AND gate." },
           { t: "All the time", fb: "<b>Not quite.</b> Then the inputs would make no difference. An AND gate's output depends on both." }
         ] },
         compare: { q: v => "<b>Your table:</b> " + TTline(v) + ". <b>Does</b> it match an AND gate?", opts: [
@@ -631,7 +631,7 @@
           { t: "Lo", key: true, fb: "<b>Right.</b> Gate a is an AND gate. With TK at 0, its output is 0, whatever SD is." },
           { t: "Hi", fb: "<b>Not quite.</b> An AND gate needs every input at 1. TK is now 0." },
           { t: "Pulsing", fb: "<b>Not quite.</b> A gate's output is steady while its inputs stay still." },
-          { t: "No lights", fb: "<b>Not quite.</b> The output is always a level, Hi or Lo. With TK at 0, it is Lo." }
+          { t: "No lights", fb: "<b>Not quite.</b> The output is always a level, Hi or Lo. TK is now 0, so which is it?" }
         ] },
         compare: { label: "Where?", q: "<b>Where</b> does TK's change stop the signal?", opts: [
           { t: "At gate a: its output, T3, goes Lo", key: true, fb: "<b>Right.</b> Pin 2 is Lo, so gate a's output (T3) is Lo. From there everything after it is off: T4 Lo, Q1's base 0 V, the pump stopped." },

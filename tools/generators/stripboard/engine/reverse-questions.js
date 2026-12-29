@@ -27,51 +27,34 @@
 
   const REVERSE_ITEMS = [
     { id: "RV1", type: "probe", from: "led-resistor", part: "R1",
-      why: "The p.d. across a component is measured between the two nets its legs sit " +
-           "in — one probe on each side. On the board that means one probe anywhere on " +
-           "the track the first leg is in, and the other anywhere on the second leg's " +
-           "track. Both probes on one track would read zero, because that is one net." },
+      why: "R1's two legs are in two different nets. Put one probe on each net, so each goes on a different track. Two probes on one track read 0 V, because one track is one net." },
 
     { id: "RV2", type: "probe", from: "led-resistor", part: "LED1",
-      why: "Same idea for the LED: one probe on the anode's track, one on the cathode's. " +
-           "A working red LED reads about 2 V across it, and the rest of the supply is " +
-           "dropped across the resistor." },
+      why: "Put one probe on the anode's track and one on the cathode's. A lit red LED reads about 2 V. The resistor takes the rest of the supply." },
 
     { id: "RV3", type: "rail", from: "led-resistor", rail: "0V",
-      why: "Follow the copper from the 0 V terminal: an unbroken track is one net, so " +
-           "everything with a leg in it is connected to 0 V." },
+      why: "Follow the copper from the 0 V terminal. An unbroken track is one net. Every part with a leg in it is joined to 0 V." },
 
     { id: "RV4", type: "signal", from: "lift-interlock", term: "A",
-      why: "Input A's track runs straight into the chip. Reading which pin it lands on " +
-           "is the whole of layout-to-circuit: the copper says which gate input this is." },
+      why: "Input A's track runs straight to the chip. Follow the track to the pin it meets." },
 
     { id: "RV5", type: "probe", from: "lift-interlock", part: "R1",
-      why: "R1 sits between the chip's output and the LED. Measuring across it tells you " +
-           "whether the gate output is actually driving the LED, which is why the test " +
-           "point goes on that net." },
+      why: "R1 is between the chip's output and LED1. A voltage across R1 shows that current is flowing from the gate output to LED1." },
 
     { id: "RV6", type: "rail", from: "lift-interlock", rail: "0V",
-      why: "The 0 V net on this board reaches more than one thing, and one of them is a " +
-           "chip pin. Every IC needs 0 V, and on the layout that is just another leg in " +
-           "the same track." },
+      why: "The 0 V net on this board reaches several parts, and one of them is the chip. Every chip needs 0 V. Follow the black links as well as the track." },
 
     { id: "RV7", type: "signal", from: "lift-interlock", term: "C",
-      why: "Input C skips the first gate entirely and goes to the SECOND one. That is what " +
-           "makes this a 3-input AND built from two 2-input gates — and it is the thing " +
-           "that is invisible unless you follow the copper." },
+      why: "Input C does not go to the first gate. It goes to the SECOND one. That makes a 3-input AND from two 2-input gates." },
 
     { id: "RV8", type: "rail", from: "lift-interlock", rail: "+5V",
-      why: "The +5 V net on this board does only one job: it feeds the chip's supply pin. " +
-           "Nothing else on the board is connected to it." },
+      why: "The +5 V net on this board has one job: it feeds the chip's supply pin. Nothing else is joined to it." },
 
     { id: "RV9", type: "probe", from: "transistor-buzzer", part: "R1",
-      why: "R1 is the transistor's base resistor. Measuring across it shows how much of " +
-           "the switch's voltage is being dropped before the base." },
+      why: "R1 is the transistor's base resistor. The reading shows how much of the switch's voltage R1 takes. The base gets the rest." },
 
     { id: "RV10", type: "signal", from: "two-inverters", term: "S2",
-      why: "Two unrelated signals share one package here. S2 does NOT go to the first " +
-           "inverter — following the copper is the only way to tell which of the six " +
-           "gates it actually reaches." }
+      why: "Two separate signals share one chip here. S2 does NOT go to the first inverter. Follow the copper to find the gate it reaches." }
   ];
 
   /* ------------------------------------------------------------------ derive */

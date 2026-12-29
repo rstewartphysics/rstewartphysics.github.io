@@ -33,7 +33,7 @@
   var n = function (v) { return String(Math.round(v * 100) / 100); };
   var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
 
-  var INK = "#1d2a24", TRACK = "#d7ded9", HOLE = "#fbfdfc", HOLELINE = "#b9c4bd", LAB = "#6b7a72",
+  var INK = "#1d2a24", TRACK = "#d7ded9", HOLE = "#fbfdfc", HOLELINE = "#b9c4bd", LAB = "#55635c",
       POS = "#c0392b", CUT = "#c0392b", BLACK = "#26292b", METAL = "#c9ced2", BLUE = "#2f6db5",
       PLASTIC = "#3d4144", PRESET = "#3a6fb5";
   var WIRE = { red: "#c0392b", black: "#2b2b2b", yellow: "#d3a017", blue: "#2668b8", green: "#1d8a4e",
@@ -41,6 +41,7 @@
   var LED_COL = { red: "#d8322b", green: "#2fa84f", yellow: "#f2c230", blue: "#2f6fd6" };
   var BANDS = ["#222222", "#7b4a2a", "#c0392b", "#e0892c", "#e4c342", "#3d9a5c", "#2668b8", "#8352a8", "#8a8a8a", "#f3f5f6"];
   var GOLD = "#c9a227", SILVER = "#b4babd";
+  var COLOUR_LETTERS = { red: "R", black: "Bk", blue: "Bu", green: "G", yellow: "Y", orange: "O", purple: "P", pink: "Pk", brown: "Bn", grey: "Gy", white: "W" };
   var SANS = "ui-sans-serif, system-ui, -apple-system, Helvetica, sans-serif";
   var wireCol = function (c) { return WIRE[c] || "#2668b8"; };
   var tw = function (s, size) { return String(s).length * size * 0.6; };
@@ -58,8 +59,10 @@
   var LAYERS = ["base", "off", "wire", "lead", "body", "pin", "label"];   // legs under bodies
   var GID = 0;      // gradient ids stay unique across every drawing on one page
 
-  function Canvas() {
+  /* A breadboard's rows are not evenly spaced: the board says where each one is drawn. */
+  function Canvas(board) {
     var self = this;
+    this.board = board && board.topo === "bread" ? board : null;
     this.L = {}; LAYERS.forEach(function (k) { self.L[k] = []; });
     this.defs = []; this.defKey = {};
     this.bb = null;        // everything drawn, for the viewBox
@@ -76,11 +79,56 @@
     this.grow(Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2));
   };
   Canvas.prototype.X = function (c) { return (c - 1) * P; };
-  Canvas.prototype.Y = function (r) { return r * P; };
+  Canvas.prototype.Y = function (r) { return (this.board ? this.board.rowY[r] : r) * P; };
+
+  /* The breadboard: a plastic slab, square holes, a recessed channel, a to j on both edges, the column numbers
+     beside rows j and a, and the printed line and sign of each rail.  Each set of joined holes sits in one capsule,
+     the same mark as a stripboard track.  Rail holes come in groups of five, as on the real board. */
+  Canvas.prototype.breadGrid = function (cols, rows) {
+    var b = this.board, self = this, x0 = -P * 0.5 - 26, x1 = this.R + 10, y0 = -P * 0.5 - 14, y1 = this.B + 10, r, c;
+    var last = function (row) { var a = []; for (var q = 1; q <= cols; q++) if (b.hole(row, q)) a.push(q); return [a[0], a[a.length - 1]]; };
+    this.add('<rect data-slab="1" x="' + n(x0) + '" y="' + n(y0) + '" width="' + n(x1 - x0) + '" height="' + n(y1 - y0) + '" rx="7" fill="#f7f6f1" stroke="#c5cbc2" stroke-width="1.6"/>', "base");
+    var c1 = this.Y(b.bands[0][1]) + P * 0.62, c2 = this.Y(b.bands[1][0]) - P * 0.62;
+    this.add('<rect data-channel="1" x="' + n(x0 + 1) + '" y="' + n(c1) + '" width="' + n(x1 - x0 - 2) + '" height="' + n(c2 - c1) + '" fill="#e3e4db"/>' +
+             '<path d="M ' + n(x0 + 1) + " " + n(c1) + " H " + n(x1 - 1) + '" stroke="#c5cbc2" stroke-width="1.4"/>', "base");
+    var cap = function (x, y, w, h) {
+      self.add('<rect x="' + n(x) + '" y="' + n(y) + '" width="' + n(w) + '" height="' + n(h) + '" rx="' + n(Math.min(w, h) / 2) + '" fill="' + TRACK + '"/>', "base");
+    };
+    b.rails.forEach(function (q) {
+      var e = last(q.r), y = self.Y(q.r), up = b.rails.some(function (z) { return z.r === q.r + 1; }), col = q.pol === "+" ? POS : "#2668b8";
+      cap(self.X(e[0]) - P * 0.37, y - P * 0.37, self.X(e[1]) - self.X(e[0]) + P * 0.74, P * 0.74);
+      var ly = y + (up ? -P * 0.5 : P * 0.5);
+      self.add('<path data-rail="' + q.pol + '" d="M ' + n(self.X(e[0]) - 8) + " " + n(ly) + " H " + n(self.X(e[1]) + 8) + '" stroke="' + col + '" stroke-width="1.8"/>', "base");
+      [-P * 0.5 - 12, self.R - 4].forEach(function (x) {
+        self.add('<rect x="' + n(x - 7) + '" y="' + n(y - 8) + '" width="14" height="16" rx="3" fill="#f7f6f1"/>', "label");
+        self.text(x, y + 5.5, q.pol, { size: 16, anchor: "middle", weight: 800, fill: col, halo: false, free: true });
+      });
+    });
+    b.bands.forEach(function (q) {
+      for (c = 1; c <= cols; c++) cap(self.X(c) - P * 0.37, self.Y(q[0]) - P * 0.4, P * 0.74, self.Y(q[1]) - self.Y(q[0]) + P * 0.8);
+      for (r = q[0]; r <= q[1]; r++) [-P * 0.5 - 12, self.R - 4].forEach(function (x) {
+        self.add('<rect x="' + n(x - 7) + '" y="' + n(self.Y(r) - 8) + '" width="14" height="16" rx="3" fill="#f7f6f1"/>', "label");
+        self.text(x, self.Y(r) + 4, b.rowDisp[r], { size: 12, anchor: "middle", weight: 700, fill: LAB, halo: false, free: true });
+      });
+    });
+    var k = P * 0.14;
+    for (r = 0; r < rows; r++) for (c = 1; c <= cols; c++) if (b.hole(r, c))
+      this.add('<rect x="' + n(this.X(c) - k) + '" y="' + n(this.Y(r) - k) + '" width="' + n(2 * k) + '" height="' + n(2 * k) + '" rx="1" fill="' + HOLE + '" stroke="' + HOLELINE + '" stroke-width="0.9"/>', "base");
+    for (c = 1; c <= cols; c++) if (c === 1 || c % 5 === 0 || c === cols) {
+      if (c === cols && cols % 5 && cols % 5 < 2) continue;
+      this.text(this.X(c), this.Y(b.bands[0][0]) - P * 0.62, String(c), { size: 11, anchor: "middle", weight: 700, fill: LAB, free: true, halo: false, layer: "base" });
+      this.text(this.X(c), this.Y(b.bands[1][1]) + P * 0.94, String(c), { size: 11, anchor: "middle", weight: 700, fill: LAB, free: true, halo: false, layer: "base" });
+    }
+    this.grow(x0 - 2, y0 - 2, x1 + 2, y1 + 2);
+  };
 
   Canvas.prototype.grid = function (cols, rows) {
     var th = P * 0.74, r, c;
     this.cols = cols; this.rows = rows;
+    /* right-hand and bottom edges of the holes; a breadboard also has its letters down the right-hand side */
+    this.R = (cols - 0.5) * P + (this.board ? 16 : 0); this.B = this.Y(rows - 1) + P * 0.5;
+    this.LX = -P * 0.5 - (this.board ? 36 : 27); this.RX = this.R + (this.board ? 20 : 13);      // the first channel for a lead that goes round the side
+    if (this.board) return this.breadGrid(cols, rows);
     for (r = 0; r < rows; r++) {
       this.add('<rect x="' + n(-P * 0.5) + '" y="' + n(r * P - th / 2) + '" width="' + n(cols * P) + '" height="' + n(th) +
                '" rx="' + n(th / 2) + '" fill="' + TRACK + '"/>', "base");
@@ -105,7 +153,7 @@
     var size = o.size || 12, anchor = o.anchor || "start", w = o.width || tw(o.plain || s, size);
     var halo = o.halo === false ? "" : ' paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"';
     this.add('<text x="' + n(x) + '" y="' + n(y) + '" font-family="' + SANS + '" font-size="' + size + '" font-weight="' +
-             (o.weight || 800) + '" text-anchor="' + anchor + '" fill="' + (o.fill || INK) + '"' + halo + '>' +
+             (o.weight || 800) + '"' + (o.attr || "") + ' text-anchor="' + anchor + '" fill="' + (o.fill || INK) + '"' + halo + '>' +
              (o.raw ? s : esc(s)) + '</text>', o.layer || "label");
     var x1 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
     var box = [x1 - 2, y - size * 0.85, x1 + w + 2, y + size * 0.3];
@@ -462,6 +510,19 @@
     return [xa, ya - 4, xb, yb + 4];
   }
 
+  function drawTactileBread(g, part, cp) { // the same switch across the centre channel: legs 1-3 and 2-4 joined inside
+    var xa = cp["1"].x, xb = cp["2"].x, ya = cp["1"].y, yb = cp["3"].y, cx = (xa + xb) / 2, cy = (ya + yb) / 2, S = mm(6.0);
+    [["1", -1, -1], ["2", 1, -1], ["3", -1, 1], ["4", 1, 1]].forEach(function (k) {
+      g.leg(k[0], [[cx + k[1] * mm(2.25), cy + k[2] * mm(2.9)], [cx + k[1] * mm(2.25), cy + k[2] * mm(3.25)], [cp[k[0]].x, cp[k[0]].y]], 1.6);
+    });
+    g.rect(cx - S / 2, cy - S / 2, S, S, BLACK, 1.5, 1.6);
+    g.rect(cx - mm(2.6), cy - mm(2.6), mm(5.2), mm(5.2), METAL, 1, 1.1);
+    [-1, 1].forEach(function (sx) { [-1, 1].forEach(function (sy) { g.circle(cx + sx * mm(2.0), cy + sy * mm(2.0), mm(0.5), BLACK, 0.8); }); });
+    g.circle(cx, cy, mm(1.75), "#2b2e30", 1.2);
+    ["1", "2", "3", "4"].forEach(function (k) { g.pin(k); g.label(cp[k].x + (k === "1" || k === "3" ? -8 : 8), cp[k].y, k === "1" || k === "3" ? -1 : 1, 0, k, 10); });
+    return [xa - 4, ya, xb + 4, yb];
+  }
+
   function drawRelay(g, part, cp) {        // Omron G5V-1; its two track cuts are drawn with the board's cuts
     var cx = (cp["1"].x + cp["10"].x) / 2, cy = (cp["1"].y + cp["5"].y) / 2, W = mm(7.3), L = mm(12.3);
     g.rect(cx - W / 2, cy - L / 2, W, L, BLACK, 1.5, 1.6);
@@ -604,11 +665,28 @@
     [/^pot-3$/, drawPreset, 90], [/^pot-tri1$/, drawTri1, 0], [/^pot-tri2$/, drawTri2, 0], [/^ther-/, drawTher, 90],
     [/^buzzer-2$/, drawBuzzer, 90], [/^term-[23]$/, drawTerm, 90], [/^spdt-3$/, drawSlide, 90], [/^mosfet-3$/, drawTo220, 90], [/^npn-can$/, drawCan, 0],
     [/^button-s4$/, drawTactile, 0], [/^relay-g5v1$/, drawRelay, 0], [/^fuse-clips$/, drawFuse, 0],
-    [/^dip-(8|14|16)$/, drawDil, 0]
+    [/^dip-(8|14|16)$/, drawDil, 0], [/^dip-(8|14)-bb$/, drawDil, 0, 270], [/^button-4$/, drawTactileBread, 0]
   ];
   function drawerFor(footprint) {
     for (var i = 0; i < DRAW.length; i++) if (DRAW[i][0].test(footprint)) return DRAW[i];
     return null;
+  }
+
+  /* On a breadboard the drawing is worked out in real pitches, not rows: the legs keep their true spacing and the
+     engine says which holes they meet.  A chip there is the approved chip drawing turned to lie along the board. */
+  function breadPins(c, part, fp, at, rot, base, cp, ap) {
+    var deep = fp.straddle ? 3 : 1;
+    var set = function (pins, turn, x0, y0, out) {
+      var o = pins.map(function (p) {
+        var r = p.dr * p.deep, q = p.dc;
+        return { pin: p.pin, r: turn === 90 ? q : turn === 180 ? -r : turn === 270 ? -q : r, c: turn === 90 ? -r : turn === 180 ? -q : turn === 270 ? r : q };
+      });
+      var mr = Math.min.apply(null, o.map(function (z) { return z.r; })), mc = Math.min.apply(null, o.map(function (z) { return z.c; }));
+      o.forEach(function (z) { out[z.pin] = { x: x0 + (z.c - mc) * P, y: y0 + (z.r - mr) * P }; });
+    };
+    var own = fp.pins.map(function (p) { return { pin: p.pin, dr: p.dr, dc: p.dc, deep: deep }; }), dil = /^(dip-\d+)-bb$/.exec(part.footprint);
+    set(own, rot, c.X(at.c), c.Y(at.r), ap);
+    set(dil ? SBD.FOOTPRINTS[dil[1]].pins.map(function (p) { return { pin: p.pin, dr: p.dr, dc: p.dc, deep: 1 }; }) : own, dil ? 0 : base, 0, 0, cp);
   }
 
   /* One part on the board.  Returns its page box. */
@@ -617,8 +695,12 @@
     var at = SBD.parseRef(part.at), rot = part.rot || 0, base = dr[2];
     var pt = function (h) { return { x: c.X(h.c), y: c.Y(h.r) }; };
     var cp = {}, ap = {};
-    SBD.cellsOf(fp, at, base).pins.forEach(function (q) { cp[q.pin] = pt(q.hole); });
-    SBD.cellsOf(fp, at, rot).pins.forEach(function (q) { ap[q.pin] = pt(q.hole); });
+    if (c.board) breadPins(c, part, fp, at, rot, base, cp, ap);
+    else {
+      SBD.cellsOf(fp, at, base).pins.forEach(function (q) { cp[q.pin] = pt(q.hole); });
+      SBD.cellsOf(fp, at, rot).pins.forEach(function (q) { ap[q.pin] = pt(q.hole); });
+    }
+    if (dr[3]) base -= dr[3];
     var first = fp.pins[0].pin, o = cp[first], a = ap[first], th = ((rot - base) % 360 + 360) % 360;
     var turn = function (dx, dy) { return th === 90 ? [-dy, dx] : th === 180 ? [-dx, -dy] : th === 270 ? [dy, -dx] : [dx, dy]; };
     var T = function (x, y) { var v = turn(x - o.x, y - o.y); return [a.x + v[0], a.y + v[1]]; };
@@ -679,13 +761,13 @@
 
   /* ------------------------------------------------------- label placing
      ID + value beside the part (SPEC 5.1), in the clearest of twelve places. */
-  function labelLines(part) {
+  function labelLines(part, bread) {
     var v = part.value === null || part.value === undefined ? "" : String(part.value);
-    if (part.kind === "chip") return [part.id + " " + (part.chip || v), part.socket ? "in a socket" : "no socket"];
+    if (part.kind === "chip" && !bread) return [part.id + " " + (part.chip || v), part.socket ? "in a socket" : "no socket"];
     if (!v) return [part.id];
     return v.length > 16 ? [part.id, v] : [part.id + " " + v];
   }
-  function placeLabel(c, box, lines) {
+  function placeLabel(c, box, lines, id) {
     var w = Math.max(tw(lines[0], 13), lines[1] ? tw(lines[1], 11) : 0), h = lines[1] ? 30 : 15, gap = 6;
     var cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
     var cands = [
@@ -704,8 +786,8 @@
       if (!best || score < best.score) best = { score: score, k: k };
     });
     var k = best.k;
-    c.text(k[1], k[2] + 12, lines[0], { size: 13, anchor: k[0], weight: 800 });
-    if (lines[1]) c.text(k[1], k[2] + 26, lines[1], { size: 11, anchor: k[0], weight: 600, fill: LAB });
+    c.text(k[1], k[2] + 12, lines[0], { size: 13, anchor: k[0], weight: 800, attr: ' data-label="' + esc(id) + '"' });
+    if (lines[1]) c.text(k[1], k[2] + 26, lines[1], { size: 11, anchor: k[0], weight: 600, fill: LAB, attr: ' data-label="' + esc(id) + '"' });
   }
 
   /* What is printed on a chip in a project drawing: the full marking on the real part
@@ -723,6 +805,16 @@
 
   function offBench(c, o, model) {
     var g = new Pen(c), w = 200, h = 104, volts = model.supply.volts, terms = {};
+    if (c.smallSupply) {                   // Learn Stripboard: half the height, so the board can be bigger
+      h = 46; g.rect(0, 0, w, h, "#e9ecee", 6); g.rect(8, 8, 74, 30, INK, 3, 1);
+      g.txt(45, 29, (volts === null || isNaN(volts) ? "" : Number(volts).toFixed(1) + " V"), 15, "middle", 800, "#7fe0a0");
+      [["+", 122, "red", "+"], ["-", 176, "black", "\u2212"]].forEach(function (k) {
+        g.circle(k[1], 23, 11, wireCol(k[2]), 1.4); g.circle(k[1], 23, 4, "#111111", 1);
+        g.txt(k[1] - 21, 28, k[3], 15, "middle", 800, INK);
+        terms[k[0]] = { x: k[1], y: 23, dir: "up" };
+      });
+      return { svg: g.s, w: w, h: h, terms: terms };
+    }
     g.rect(0, 0, w, h, "#e9ecee", 6);
     g.rect(12, 12, 86, 36, INK, 3, 1);
     g.txt(55, 37, (volts === null || isNaN(volts) ? "" : Number(volts).toFixed(1) + " V"), 17, "middle", 800, "#7fe0a0");
@@ -1031,7 +1123,7 @@
         // a part whose leads leave by its right-hand end sits to the left of where they go
         if (!gr.strip && xs.length && gr.parts[0].art.exit === "right") gr.want = Math.min.apply(null, xs) - gr.w / 2 - 44;
       });
-      var order = groups.slice().sort(function (a, b) { return a.want - b.want; }), right = -Infinity;
+      var order = groups.slice().sort(function (a, b) { return a.want - b.want; }), right = c.board ? c.LX - GAP : -Infinity;   // under a breadboard, which is wide enough already
       order.forEach(function (gr) {
         gr.x = Math.max(gr.want - gr.w / 2, right + GAP);
         right = gr.x + gr.w;
@@ -1066,7 +1158,7 @@
         sides[d].sort(function (a, b) { return a.hole.r - b.hole.r; });
         sides[d].forEach(function (e, i) {
           var out = sides[d].length - 1 - i;
-          e.chx = d === "left" ? -P * 0.5 - 27 - STEP * out : (cols - 0.5) * P + 13 + STEP * out;
+          e.chx = d === "left" ? c.LX - STEP * out : c.RX + STEP * out;
         });
       });
       return entries;
@@ -1178,7 +1270,7 @@
      side.  Called twice, as offZone() is: with no plan it only chooses. */
   function sideZone(c, model, pb, side, rows, cols, occ, plan) {
     var offs = pb.offBoard, STEP = 9, sg = side === "left" ? -1 : 1;
-    var xE = side === "left" ? -P * 0.5 - 27 : (cols - 0.5) * P + 13, X = function (u) { return xE + sg * u; };
+    var xE = side === "left" ? c.LX : c.RX, X = function (u) { return xE + sg * u; };
     var groups = [], byStrip = {}, items = [], board = [], strip = [], ok = true;
     offs.forEach(function (o) {
       if (o.kind !== "strip") return;
@@ -1360,7 +1452,8 @@
     opts = opts || {};
     var B = model.boards[index - 1], pb = model.proj.boards[index - 1];
     if (!B) throw new Error("no board " + index);
-    var c = new Canvas(), rows = B.rows, cols = B.cols, key = function (h) { return h.r * 1000 + h.c; };
+    var c = new Canvas(B.board), rows = B.rows, cols = B.cols, key = function (h) { return h.r * 1000 + h.c; };
+    c.smallSupply = !!opts.smallSupply;
     c.grid(cols, rows);
 
     B.attempt.cuts.forEach(function (ref) {
@@ -1378,7 +1471,7 @@
     (pb.testpoints || []).forEach(function (t) {
       var h = SBD.parseRef(t.at), x = c.X(h.c), y = c.Y(h.r), r = P * 0.36, tw2 = tw(t.id, 10.5) + 4;
       var taken = function (dc) { var q = { r: h.r, c: h.c + dc }; return q.c < 1 || q.c > cols || busy[key(q)] || tpAt[key(q)]; };
-      var numbered = h.r === 0 && (h.c === 1 || h.c === cols || h.c % 5 === 0);      // the hole number is printed above this hole
+      var numbered = h.r === (c.board ? c.board.bands[0][0] : 0) && (h.c === 1 || h.c === cols || h.c % 5 === 0);      // the hole number is printed above this hole
       var side = !tpAt[key({ r: h.r - 1, c: h.c })] && !numbered ? 0 : !taken(1) ? 1 : !taken(-1) ? -1 : 0;
       var tx = side ? x + side * (r + 4) : x, ty = side ? y + 3.8 : y - P * 0.56;
       c.add('<circle data-tp="' + esc(t.id) + '" cx="' + n(x) + '" cy="' + n(y) + '" r="' + n(r) + '" fill="none" stroke="#1d6fa5" stroke-width="2.4"/>' +
@@ -1387,7 +1480,7 @@
       else c.block(x - r, y - P * 0.95, x + r, y + r);
     });
 
-    var occ = new Set();
+    var occ = new Set(), tags = [];
     B.attempt.links.forEach(function (l, i) {
       var a = SBD.parseRef(l.a), b = SBD.parseRef(l.b), x1 = c.X(a.c), y1 = c.Y(a.r), x2 = c.X(b.c), y2 = c.Y(b.r), r, q;
       var line = function (extra, col, w) {
@@ -1399,6 +1492,7 @@
         c.add('<circle data-linkend="' + e[2] + '" cx="' + n(e[0]) + '" cy="' + n(e[1]) + '" r="' + n(P * 0.13) + '" fill="' + INK + '"/>', "pin");
       });
       c.block(x1 - 3, y1 - 3, x2 + 3, y2 + 3);
+      if (l.n) tags.push({ l: l, x1: x1, y1: y1, x2: x2, y2: y2, own: c.boxes[c.boxes.length - 1] });
       for (r = Math.min(a.r, b.r); r <= Math.max(a.r, b.r); r++) for (q = Math.min(a.c, b.c); q <= Math.max(a.c, b.c); q++) occ.add(r * 1000 + q);
     });
 
@@ -1406,11 +1500,29 @@
     pb.parts.forEach(function (p) {
       var part = model.parts[p.id], fp = SBD.FOOTPRINTS[p.footprint];
       if (!fp) return;
-      var cells = SBD.cellsOf(fp, SBD.parseRef(p.at), p.rot || 0);
-      cells.pins.forEach(function (q) { occ.add(key(q.hole)); });
+      var cells = SBD.cellsOf(fp, SBD.parseRef(p.at), p.rot || 0, B.board);
+      cells.pins.forEach(function (q) { if (q.hole && q.hole.r >= 0) occ.add(key(q.hole)); });
       cells.body.forEach(function (h) { occ.add(key(h)); });
       if (p.footprint === "term-1") { pads.push({ p: p, part: part, hole: cells.pins[0].hole }); return; }
-      labels.push({ box: drawPart(c, part), lines: labelLines(part) });
+      labels.push({ box: drawPart(c, part), lines: labelLines(part, !!c.board), id: p.id });
+    });
+
+    /* A numbered link: its number and the letters of its colour, on the wire.  The letters are for a pupil who
+       cannot tell red from green.  Only the planner's own projects number their links.  Placed once the parts are
+       drawn: on the middle of the wire, or along it or beside it where that would cover a pin number or another tag. */
+    tags.forEach(function (t) {
+      var l = t.l, word = l.n + " " + (COLOUR_LETTERS[l.colour] || "Bu"), w = tw(word, 9.5) + 6, mx = (t.x1 + t.x2) / 2, my = (t.y1 + t.y2) / 2, up = t.x1 === t.x2, best = null;
+      var spots = [[mx, my]], long = Math.abs(up ? t.y2 - t.y1 : t.x2 - t.x1);
+      for (var d = P / 2; d < long / 2 - 8; d += P / 2) spots.push(up ? [mx, my - d] : [mx - d, my], up ? [mx, my + d] : [mx + d, my]);
+      if (up) spots.push([mx + w / 2 + 3, my], [mx - w / 2 - 3, my]); else spots.push([mx, my - 11], [mx, my + 11]);
+      spots.forEach(function (q, i) {
+        var b = [q[0] - w / 2, q[1] - 6.5, q[0] + w / 2, q[1] + 6.5], over = 0;
+        c.boxes.forEach(function (o) { if (o !== t.own) over += Math.max(0, Math.min(b[2], o[2]) - Math.max(b[0], o[0])) * Math.max(0, Math.min(b[3], o[3]) - Math.max(b[1], o[1])); });
+        if (!best || over + i * 0.5 < best.cost) best = { cost: over + i * 0.5, x: q[0], y: q[1] };
+      });
+      c.add('<g data-linkno="' + l.n + '" data-link="' + l.a + "-" + l.b + '"><rect x="' + n(best.x - w / 2) + '" y="' + n(best.y - 6.5) + '" width="' + n(w) + '" height="13" rx="3" fill="#ffffff" stroke="' + wireCol(l.colour) +
+            '" stroke-width="1.3"/><text x="' + n(best.x) + '" y="' + n(best.y + 3.5) + '" font-family="' + SANS + '" font-size="9.5" font-weight="800" text-anchor="middle" fill="' + INK + '">' + word + "</text></g>", "label");
+      c.block(best.x - w / 2, best.y - 7, best.x + w / 2, best.y + 7);
     });
 
     /* where each off-board lead can meet the board: every edge it reaches without passing over
@@ -1429,7 +1541,7 @@
         cand[o.id + "." + l.pin] = free.length ? free : [list[0]];
       });
     });
-    var plan = offZone(c, model, zone, cand, (rows - 0.5) * P + 22, null), beside = null;
+    var plan = offZone(c, model, zone, cand, c.B + 22, null), beside = null;
     /* under the board unless beside it crosses fewer leads; never on a side a pad's lead leaves by */
     if (plan && plan.x > 0) ["left", "right"].forEach(function (sd) {
       var sp = sideZone(c, model, pb, sd, rows, cols, occ, null);
@@ -1470,9 +1582,9 @@
     stubs.forEach(function (s) {
       var colour = s.pd.part.colour || (s.wire && s.wire.colour) || "blue", ex = s.x, ey = s.y, far = "", sign = 1;
       if (s.dir === "left") { ex = -P * 0.5 - 30; sign = -1; }
-      if (s.dir === "right") ex = (cols - 0.5) * P + 14;
+      if (s.dir === "right") ex = c.R + 14;
       if (s.dir === "up") { ey = -P * 0.5 - 26 - 24 * s.level; sign = -1; }
-      if (s.dir === "down") ey = (rows - 0.5) * P + 10 + 24 * s.level;
+      if (s.dir === "down") ey = c.B + 10 + 24 * s.level;
       c.wire([[s.x, s.y], [ex, ey]], colour, 6, ' data-padwire="' + esc(s.pd.p.id) + '"');
       c.blob(s.x, s.y, colour, ' data-pad="' + esc(s.pd.p.id) + '"');
       if (s.wire) {
@@ -1496,9 +1608,9 @@
     });
 
     if (plan && plan.side) sideZone(c, model, pb, plan.side, rows, cols, occ, plan);
-    else if (plan) offZone(c, model, zone, cand, Math.max(c.bb[3] + 12, (rows - 0.5) * P + 22), plan);
+    else if (plan) offZone(c, model, zone, cand, Math.max(c.bb[3] + 12, c.B + 22), plan);
 
-    labels.forEach(function (l) { placeLabel(c, l.box, l.lines); });
+    labels.forEach(function (l) { placeLabel(c, l.box, l.lines, l.id); });
 
     (opts.rings || []).forEach(function (rg) {     // a change ringed in red, for the fault cards
       var a = SBD.parseRef(rg[0]), b = SBD.parseRef(rg[1] || rg[0]);
@@ -1569,15 +1681,24 @@
     for (i = 1; i <= N; i++) order.push(i);
     order.sort(function (a, b) { return (depth[a] === undefined ? 99 : depth[a]) - (depth[b] === undefined ? 99 : depth[b]) || a - b; });
     var col = {}; order.forEach(function (k, j) { col[k] = j; });
-    var D = {}, x = PADX, up = 0, down = 0;
+    /* opts.rows 2: for a tall screen.  The first half of the boards on top, the rest under them. */
+    var per = opts.rows === 2 && N > 2 ? Math.ceil(N / 2) : N, rowOf = function (k) { return Math.floor(col[k] / per); };
+    var rowsOf = [], ri; for (ri = 0; ri < Math.ceil(N / per); ri++) rowsOf.push({ up: 0, down: 0, lanes: 0 });
+    var D = {}, W = 0;
     order.forEach(function (k, j) {
       var r = board(model, k, { scale: 1, shortPads: true, padNames: false, offSide: N > 1 && j === 0 ? "left" : N > 1 && j === N - 1 ? "right" : null });
-      D[k] = r; up = Math.max(up, -r.vb[1]); down = Math.max(down, r.vb[1] + r.vb[3]);
+      var row = rowsOf[rowOf(k)]; D[k] = r; r.row = row; row.up = Math.max(row.up, -r.vb[1]); row.down = Math.max(row.down, r.vb[1] + r.vb[3]);
     });
-    var Y0 = TOP + up;                       // track A of every board on one line
-    order.forEach(function (k) { var r = D[k]; r.X = x; r.Y = Y0 + r.vb[1]; x += r.vb[2] + GAP; });
-    var W = x - GAP + PADX, laneY = Y0 + down + 26, lanes = 0;
-    var at = function (k, q) { return { x: D[k].X + q.x - D[k].vb[0], y: Y0 + q.y, dir: q.dir }; };
+    var top0 = 0, lanes = 0;
+    rowsOf.forEach(function (row, j) {
+      var x = PADX + (j ? GAP + 90 : 0);          // a lower row starts with the gap its first terminal strip sits in
+      row.top = top0; row.Y0 = top0 + TOP + row.up;                       // track A of every board in a row on one line
+      order.forEach(function (k) { var r = D[k]; if (r.row !== row) return; r.X = x; r.Y = row.Y0 + r.vb[1]; x += r.vb[2] + GAP; });
+      row.laneY = row.Y0 + row.down + 26; W = Math.max(W, x - GAP + PADX);
+      top0 = row.laneY + wires.length * 12 + 14;                          // room for every wire to run between the rows
+    });
+    var at = function (k, q) { return { x: D[k].X + q.x - D[k].vb[0], y: D[k].row.Y0 + q.y, dir: q.dir }; };
+    var next = function (a, b) { return col[b] - col[a] === 1 && D[a].row === D[b].row; };
     var out = [], top = [];
     var curve = function (a, b, colour, n) {            // ring or strip end to ring or strip end
       var v = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }, k = Math.max(40, Math.min(110, Math.abs(b.x - a.x) / 2));
@@ -1590,7 +1711,7 @@
                '<path data-stripwire="' + num + '" d="' + d + '" fill="none" stroke="' + wireCol(colour) + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>');
     };
     var lane = function (a, xEnd, yEnd, colour, num) {  // round a board that lies between: out, down, along under the boards, up, in
-      var ly = laneY + lanes * 12, x1 = D[a.k].X + D[a.k].vb[2] + 22 + lanes * 12, x2 = xEnd - 34 - lanes * 12, r = 10;
+      var ly = D[a.k].row.laneY + D[a.k].row.lanes++ * 12, x1 = D[a.k].X + D[a.k].vb[2] + 22 + lanes * 12, x2 = xEnd - 34 - lanes * 12, r = 10;
       lanes++;
       var pts = [[a.x, a.y], [x1, a.y], [x1, ly], [x2, ly], [x2, yEnd], [xEnd, yEnd]], d = "M " + n(pts[0][0]) + " " + n(pts[0][1]);
       for (var j = 1; j < pts.length - 1; j++) {
@@ -1599,6 +1720,28 @@
         d += " L " + n(e0[0]) + " " + n(e0[1]) + " Q " + n(p[0]) + " " + n(p[1]) + " " + n(e1[0]) + " " + n(e1[1]);
       }
       path(d + " L " + n(xEnd) + " " + n(yEnd), colour, num);
+    };
+    /* A lead that leaves its board on the far side goes round the board, never across it: out, down past the bottom
+       edge, along, up and in.  Each such wire has its own lane. */
+    var round = function (a, b, colour, num) {
+      var row = D[a.k || b.k].row, out1 = 22 + lanes * 12, ly = row.laneY + row.lanes++ * 12;
+      var clear = function (p) {
+        if (!p.k) return p.x + (p.dir === "left" ? -34 : 34);                       // an end on a terminal strip
+        return p.dir === "left" ? D[p.k].X - out1 : D[p.k].X + D[p.k].vb[2] + out1;
+      };
+      lanes++;
+      var xa = clear(a), xb = clear(b), pts = [[a.x, a.y], [xa, a.y], [xa, ly], [xb, ly], [xb, b.y], [b.x, b.y]], d = "M " + n(a.x) + " " + n(a.y), r = 10;
+      for (var j = 1; j < pts.length - 1; j++) {
+        var p = pts[j], q0 = pts[j - 1], q1 = pts[j + 1];
+        d += " L " + n(p[0] + Math.sign(q0[0] - p[0]) * r) + " " + n(p[1] + Math.sign(q0[1] - p[1]) * r) + " Q " + n(p[0]) + " " + n(p[1]) + " " + n(p[0] + Math.sign(q1[0] - p[0]) * r) + " " + n(p[1] + Math.sign(q1[1] - p[1]) * r);
+      }
+      path(d + " L " + n(b.x) + " " + n(b.y), colour, num);
+    };
+    /* a is left of b: only a lead that points the other way has to go round */
+    var join = function (a, b, colour, num) { if (a.dir === "left" || b.dir === "right") round(a, b, colour, num); else curve(a, b, colour, num); };
+    var ringOn = function (p, w) {
+      top.push('<circle cx="' + n(p.x) + '" cy="' + n(p.y) + '" r="10" fill="#ffffff" stroke="' + wireCol(w.colour) + '" stroke-width="2.4"/><text x="' + n(p.x) + '" y="' + n(p.y + 4.5) +
+               '" data-ringno="' + w.n + '" font-family="' + SANS + '" font-size="12" font-weight="800" text-anchor="middle" fill="' + INK + '">' + w.n + "</text>");
     };
     var mean = function (a) { return a.reduce(function (t, v) { return t + v; }, 0) / a.length; };
     var ends = function (w) {
@@ -1609,19 +1752,25 @@
       var pa = at(a.k, ra), pb2 = at(b.k, rb); pa.k = a.k; pb2.k = b.k;
       return { w: w, a: pa, b: pb2 };
     };
-    var art = new Canvas(), done = {};
+    var art = new Canvas(), done = {}, taken = {};
     (model.proj.strips || []).forEach(function (t) {
       var ws = wires.filter(function (w) { return w.via && w.via.split(".")[0] === t.id; }).map(function (w) { done[w.n] = 1; return ends(w); }).filter(Boolean);
       if (!ws.length) return;
-      var a0 = ws[0].a.k, b0 = ws[0].b.k, near = col[b0] - col[a0] === 1, sa = stripArt(art, t.ways, 1.0), sx = D[b0].X - GAP / 2 - sa.h / 2;
+      var a0 = ws[0].a.k, b0 = ws[0].b.k, near = next(a0, b0), sa = stripArt(art, t.ways, 1.0), sx = D[b0].X - GAP / 2 - sa.h / 2;
       var cy = near ? (mean(ws.map(function (e) { return e.a.y; })) + mean(ws.map(function (e) { return e.b.y; }))) / 2 : mean(ws.map(function (e) { return e.b.y; }));
-      var sy = Math.max(TOP + 18, cy - sa.w / 2);
+      var sy = Math.max(D[b0].row.top + TOP + 18, cy - sa.w / 2), below = (taken[b0] || []).filter(function (q) { return sy < q[1] + 30 && sy + sa.w + 30 > q[0]; });
+      if (below.length) {                   // two strips in one gap: the second goes above the first if there is room, or under it
+        var hi = Math.min.apply(null, taken[b0].map(function (q) { return q[0]; })) - sa.w - 30;
+        sy = hi >= D[b0].row.top + TOP + 18 ? hi : Math.max.apply(null, taken[b0].map(function (q) { return q[1]; })) + 30;
+      }
+      (taken[b0] = taken[b0] || []).push([sy, sy + sa.w]);
       top.push('<g data-strip="' + esc(t.id) + '" transform="matrix(0 1 1 0 ' + n(sx) + " " + n(sy) + ')">' + sa.svg + "</g>" +
                '<text x="' + n(sx + sa.h / 2) + '" y="' + n(sy - 9) + '" font-family="' + SANS + '" font-size="13" font-weight="800" text-anchor="middle" fill="' + INK + '">' + esc(t.id + (t.value ? " (" + t.value + ")" : "")) + "</text>");
       ws.forEach(function (e) {
         var way = e.w.via.split(".")[1], wy = sy + sa.top[way][0], L = { x: sx + sa.top[way][1], y: wy, dir: "left" }, Rr = { x: sx + sa.bot[way][1], y: wy, dir: "right" };
-        if (near) curve(e.a, L, e.w.colour, e.w.n); else lane(e.a, L.x, wy, e.w.colour, e.w.n);
-        curve(Rr, e.b, e.w.colour, e.w.n);
+        if (near || e.a.dir === "left") join(e.a, L, e.w.colour, e.w.n); else lane(e.a, L.x, wy, e.w.colour, e.w.n);
+        join(Rr, e.b, e.w.colour, e.w.n);
+        ringOn(e.a, e.w); ringOn(e.b, e.w);
         top.push('<text x="' + n(sx + sa.h / 2) + '" y="' + n(wy + 3.5) + '" font-family="' + SANS + '" font-size="10" font-weight="800" text-anchor="middle" fill="' + INK + '">' + esc(way) + "</text>");
         if (e.w.signal) top.push('<text x="' + n(sx - 9) + '" y="' + n(wy - 7) + '" font-family="' + SANS + '" font-size="12" font-weight="800" text-anchor="end" fill="' + INK +
                                  '" paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">' + esc(e.w.signal) + "</text>");
@@ -1630,19 +1779,21 @@
     wires.forEach(function (w) {                          // a wire with no strip: ring to ring
       if (done[w.n]) return;
       var e = ends(w); if (!e) return;
-      if (col[e.b.k] - col[e.a.k] === 1) curve(e.a, e.b, w.colour, w.n); else lane(e.a, e.b.x, e.b.y, w.colour, w.n);
+      ringOn(e.a, w); ringOn(e.b, w);
+      if (e.a.dir === "left" || e.b.dir === "right") round(e.a, e.b, w.colour, w.n);
+      else if (next(e.a.k, e.b.k)) curve(e.a, e.b, w.colour, w.n); else lane(e.a, e.b.x, e.b.y, w.colour, w.n);
     });
-    var H = laneY + (lanes ? lanes * 12 + 14 : 0) + 8, cards = "", inner = "", boards = [];
+    var last = rowsOf[rowsOf.length - 1], H = last.laneY + (last.lanes ? last.lanes * 12 + 14 : 0) + 8, cards = "", inner = "", boards = [];
     order.forEach(function (k) {
       var r = D[k], B = model.boards[k - 1];
-      cards += '<rect data-board="' + k + '" x="' + n(r.X - 6) + '" y="' + n(r.Y - 72) + '" width="' + n(r.vb[2] + 12) + '" height="' + n(Y0 + down - r.Y + 78) + '" rx="8" fill="#fbfdfc" stroke="#c9d1db" stroke-width="1.5"/>' +
+      cards += '<rect data-board="' + k + '" x="' + n(r.X - 6) + '" y="' + n(r.Y - 72) + '" width="' + n(r.vb[2] + 12) + '" height="' + n(r.row.Y0 + r.row.down - r.Y + 78) + '" rx="8" fill="#fbfdfc" stroke="#c9d1db" stroke-width="1.5"/>' +
         '<text class="sbd-striptitle" data-board="' + k + '" x="' + n(r.X + 2) + '" y="' + n(r.Y - 14) + '" font-family="' + SANS + '" font-size="20" font-weight="800" fill="' + INK + '">Board ' + k + ": " + esc(B.name) +
-        '<tspan font-weight="500" fill="' + LAB + '" dx="10">' + B.rows + " x " + B.cols + "</tspan></text>";
+        '<tspan font-weight="500" fill="' + LAB + '" dx="10">' + (B.board.topo === "bread" ? (B.cols > 30 ? "full" : "half") + " board, " + B.cols + " columns" : B.rows + " x " + B.cols) + "</tspan></text>";
       inner += r.svg.replace("<svg ", '<svg x="' + n(r.X) + '" y="' + n(r.Y) + '" ').replace(/ width="[^"]*" height="[^"]*"/, ' width="' + n(r.vb[2]) + '" height="' + n(r.vb[3]) + '"');
       boards.push({ index: k, x: r.X, y: r.Y, w: r.vb[2], h: r.vb[3] });
     });
     var sc = opts.scale || 1;
-    return { w: W * sc, h: H * sc, order: order, boards: boards,
+    return { w: W * sc, h: H * sc, order: order, boards: boards, rows: rowsOf.length,
       svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + n(W * sc) + '" height="' + n(H * sc) + '" viewBox="0 0 ' + n(W) + " " + n(H) + '" data-strip-view="1"><defs>' + art.defs.join("") + "</defs>" +
            cards + inner + out.join("") + top.join("") + "</svg>" };
   }
@@ -1655,6 +1806,16 @@
   function hasDrawing(footprint) { return footprint === "term-1" || !!drawerFor(footprint); }
   function hasOffDrawing(kindName) { return /strip/.test(kindName) || offDrawer(kindName) !== offGeneric; }
 
-  SBD.projectRender = { board: board, between: between, project: project, strip: strip, hasDrawing: hasDrawing, hasOffDrawing: hasOffDrawing,
+  /* Where a breadboard drawing puts each leg, for the test that holds it to the engine's holes. */
+  function legsAt(board, part) {
+    var c = new Canvas(board), at = SBD.parseRef(part.at), ap = {};
+    breadPins(c, part, SBD.FOOTPRINTS[part.footprint], at, part.rot || 0, 0, {}, ap);
+    return ap;
+  }
+
+  SBD.projectRender = { legsAt: legsAt, board: board, between: between, project: project, strip: strip, hasDrawing: hasDrawing, hasOffDrawing: hasOffDrawing,
                         bandsFor: bandsFor, ohmsOf: ohmsOf, P: P };
+  /* The 555 as every paper draws it (2018 Q9, 2024 Q5, 2025 Q11 MI): the approved symbol, its pin numbers in three rows
+     and "555" reading upwards.  sbd-circuit.js keeps its older box, because the older pages are built from it. */
+
 })(typeof globalThis !== "undefined" ? globalThis : this);

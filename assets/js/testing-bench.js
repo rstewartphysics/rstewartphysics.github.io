@@ -193,27 +193,27 @@
     none: { name: "No fault", state: function (t) { var a = astable(t, 100e-6); return { T1: VCC, T3: a.high ? VOH : VOL, T4: a.vc, led1: a.high, led2: !a.high }; } },
     led1rev: { name: "LED1 (red) is fitted the wrong way round",
       state: function (t) { var a = astable(t, 100e-6); return { T1: VCC, T3: a.high ? VOH : VOL, T4: a.vc, led1: false, led2: !a.high }; },
-      sees: "LED1 (red) never lights, LED2 still flashes, and the probe on T3 still flashes",
+      sees: "LED1 (red) never lights. LED2 and the probe on T3 still flash",
       cue: "which LED never lights, and whether the probe on T3 still flashes",
       why: "The 555 is working: the probe on T3 still flashes and T4 rises and falls. Only the red LED is dead, so the fault is in its own branch. Check: diode check on LED1, red probe on the long leg." },
     r4big: { name: "R4 is 270 kΩ (red violet yellow), not 270 Ω",
       state: function (t) { var a = astable(t, 100e-6); return { T1: VCC, T3: a.high ? VOH : VOL, T4: a.vc, led1: a.high, led2: false }; },
-      sees: "LED2 (green) never lights, LED1 still flashes, and the probe on T3 still flashes",
+      sees: "LED2 (green) never lights. LED1 and the probe on T3 still flash",
       cue: "which LED never lights, and whether the probe on T3 still flashes",
       why: "The probe on T3 still flashes, so the 555 works. Only the green LED is dead. With 270 kΩ in its branch the current is tiny (about 0.01 mA), far too small to light it. Check the colour code: 270 Ω is red violet brown." },
     reset0: { name: "Pin 4 (reset) is joined to 0 V, not +5 V",
       state: function () { return { T1: VCC, T3: VOL, T4: 0, led1: false, led2: true }; },
-      sees: "pin 3 stuck LOW: the probe on T3 green all the time, LED2 on all the time, and T4 about 0 V",
+      sees: "pin 3 is stuck LOW. The probe on T3 stays green, LED2 stays on and T4 reads about 0 V",
       cue: "what the probe shows on T3, and what T4 reads",
-      why: "Pin 4 is the reset. Held at 0 V, it keeps the 555 reset: the output stays LOW, so LED2 stays on, and C1 is kept empty, so T4 reads 0 V. Fix: join pin 4 to +5 V." },
+      why: "Pin 4 is the reset. Held at 0 V, it keeps the output LOW, so LED2 stays on. C1 is kept empty, so T4 reads 0 V. Fix: join pin 4 to +5 V." },
     r1open: { name: "R1 has a dry joint (open circuit)",
       state: function () { return { T1: VCC, T3: VOH, T4: 0, led1: true, led2: false }; },
-      sees: "pin 3 stuck HIGH: the probe on T3 red all the time, LED1 on all the time, and T4 about 0 V",
+      sees: "pin 3 is stuck HIGH. The probe on T3 stays red, LED1 stays on and T4 reads about 0 V",
       cue: "what the probe shows on T3, and what T4 reads",
       why: "C1 charges through R1 and R2. With R1 open it cannot charge, so T4 stays at 0 V. Pin 2 is below a third of the supply, so the output stays HIGH and LED1 stays on. Check: continuity across R1's joints, power off." },
     c1big: { name: "C1 is 1000 µF, not 100 µF",
       state: function (t) { var a = astable(t, 1000e-6); return { T1: VCC, T3: a.high ? VOH : VOL, T4: a.vc, led1: a.high, led2: !a.high }; },
-      sees: "the board works but very slowly: each LED stays on for about 7 to 8 s, and T4 creeps up and down",
+      sees: "the board works, but very slowly. Each LED stays on for about 7 to 8 s, and T4 changes slowly",
       cue: "how fast the LEDs take turns",
       why: "Everything switches, so nothing is broken. But each LED stays on for about 7 to 8 s, ten times longer than it should. C1 is in both timing paths, so a capacitor ten times too big makes the flashing ten times slower. Read the value printed on C1." }
   };
@@ -263,7 +263,7 @@
     if (r.T1 < 1) { return { hi: false, lo: false, note: "No LEDs: the probe takes its power from the board, and the board has no supply." }; }
     if (!st.tp) { return { hi: false, lo: false, note: "Touch the probe tip on a test point. Its red clip is on T1 (+5 V), its black clip on T2 (0 V)." }; }
     var v = r[st.tp], hi = v >= 2.0, lo = v <= 0.8;
-    var note = st.tp === "T4" ? "T4 is not a logic signal. It moves smoothly between about 1.7 V and 3.3 V, so the probe only lights when it is above 2 V. Use the meter here." : "";
+    var note = st.tp === "T4" ? "T4 is not a logic signal. On a working board it moves between about 1.7 V and 3.3 V. Use the meter here." : "";
     return { hi: hi, lo: lo, note: note };
   }
   function glow(r) {
@@ -375,7 +375,7 @@
     if (!st.answered) { st.answered = true; if (right) { st.score++; } }
     els.pdFb.className = "pd-fb " + (right ? "is-right" : "is-wrong");
     els.pdFb.innerHTML = right ? "<p><strong>Right.</strong> " + esc(FAULTS[id].why) + "</p>"
-      : "<p><strong>Not this one.</strong> With that fault you would see " + esc(FAULTS[pick].sees) + ". Look again at " + esc(FAULTS[id].cue) + ".</p>";
+      : "<p><strong>Not this one.</strong> With that fault, " + esc(FAULTS[pick].sees) + ". Look again at " + esc(FAULTS[id].cue) + ".</p>";
     els.pdNext.hidden = false;
     els.pdNext.textContent = st.round + 1 < st.set.length ? "Next board" : "See my score";
   });

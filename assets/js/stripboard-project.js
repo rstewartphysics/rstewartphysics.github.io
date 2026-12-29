@@ -54,11 +54,83 @@
     for (var i = 0; i < table.length; i++) if (table[i][0].test(s)) return table[i][1];
     return s;
   }
-  /* The chip a DIL holds, as the engine's own tables name it: "7400", "555", "741". */
+  /* The chip a DIL holds, as the engine's own tables name it: "7400", "555", "741".  The real part is
+     printed with its family letters (SN74HC08N, 74LS00, NE555P, LM741CN), so those read as the same chip. */
   function chipOf(value) {
-    var m = /(74\d\d|555|741)/.exec(String(value || ""));
+    var s = String(value || ""), m = /74\s*[A-Z]{0,4}\s*(\d\d)(?!\d)/i.exec(s);
+    if (m) return "74" + m[1];
+    m = /(555|741)/.exec(s);
     return m ? m[1] : null;
   }
+
+  /* The holes a round body hides although its legs are not in them.  The drawing's own radius, in mm, about a
+     centre given in holes from the first pin at rot 0.  Kept here, not in the engine's hole patterns, because the
+     one-board apps' approved answers use those patterns as they are. */
+  function coverOf(p) {
+    var words = String(p.type || "") + " " + String(p.value || "");
+    if (p.footprint === "ldr-4" && /12\s*mm|12528|NORP/i.test(words)) return { r: 6.45, dr: 0, dc: 1.5 };
+    if (p.footprint === "buzzer-2") return { r: 6.0, dr: 0, dc: 1.5 };
+    if (p.footprint === "npn-can") return { r: /BC10[789]|TO-?18/i.test(words) ? 2.92 : 4.69, dr: 1, dc: 0 };
+    return null;
+  }
+  function covered(p, board) {
+    var cv = coverOf(p), fp = SBD.FOOTPRINTS[p.footprint];
+    if (!cv || !fp) return [];
+    var o = SBD.cellsOf(fp, SBD.parseRef(p.at), p.rot || 0, board).pins[0].hole, f0 = fp.pins[0], out = [], R = (cv.r - 0.3) / 2.54;
+    var dr = cv.dr - f0.dr, dc = cv.dc - f0.dc, rot = p.rot || 0;
+    var t = rot === 90 ? [dc, -dr] : rot === 180 ? [-dr, -dc] : rot === 270 ? [-dc, dr] : [dr, dc], cr = o.r + t[0], cc = o.c + t[1];
+    if (board.real) {
+      if (o.r < 0) return [];
+      cr = board.rowY[o.r] + t[0];
+      board.rowY.forEach(function (y, r) { for (var c = Math.ceil(cc - R); c <= cc + R; c++) if (SBD.isHole(board, { r: r, c: c }) && Math.pow(y - cr, 2) + Math.pow(c - cc, 2) <= R * R) out.push({ r: r, c: c }); });
+      return out;
+    }
+    for (var r = Math.ceil(cr - R); r <= cr + R; r++) for (var c = Math.ceil(cc - R); c <= cc + R; c++)
+      if (Math.pow(r - cr, 2) + Math.pow(c - cc, 2) <= R * R) out.push({ r: r, c: c });
+    return out;
+  }
+
+  /* The one-board engine's placement errors, in words for this app.  Its own words stay as they are for the
+     one-board apps.  Here a refusal never names a hole that is not on the board. */
+  function placeWords(e, rows, cols, board) {
+    var out = { code: e.code, msg: e.msg, refs: e.refs }, m;
+    if (board.real) return breadWords(out);
+    if (e.code === "off-board") out.msg = e.refs[0] + " does not fit there. It would hang off the board.";
+    if (e.code === "link-in-cut" && (m = /the link (\S+)\u2013(\S+) lands/.exec(e.msg))) {
+      var off = [m[1], m[2]].some(function (x) { var h = SBD.parseRef(x); return h.r >= rows || h.c < 1 || h.c > cols; });
+      out.code = off ? "link-off-board" : e.code;
+      out.msg = "The link " + m[1] + "-" + m[2] + (off ? " would be off the board." : " ends in a hole where the track is cut.");
+    }
+    out.msg = out.msg.charAt(0).toUpperCase() + out.msg.slice(1);
+    return out;
+  }
+  /* The same for a breadboard.  A hole is named as the board names it: "e12", "top + rail 12". */
+  var HOLE = "((?:[a-j]|[+\u2212])\\d+(?: \\((?:top|bottom) rail\\))?)", IN_HOLE = new RegExp(HOLE, "g"), LINK = new RegExp("the link " + HOLE + "\u2013" + HOLE, "g");
+  function breadWords(out) {
+    if (out.code === "off-board") out.msg = out.refs[0] + " does not fit there. It would hang off the board.";
+    if (out.code === "no-hole") out.msg = out.refs[0] + " does not fit there. Some of its legs would miss the holes.";
+    if (out.code === "link-in-cut") { out.code = "link-off-board"; out.msg = out.msg.replace(/ lands in .*$/, " would miss the holes."); }
+    out.msg = out.msg.replace(LINK, "the jumper wire $1 to $2").replace(/([+\u2212])(\d+) \((top|bottom) rail\)/g, "$3 $1 rail $2");
+    out.msg = out.msg.charAt(0).toUpperCase() + out.msg.slice(1);
+    return out;
+  }
+  function holeWords(board, ref) {
+    if (!board.real) return ref;
+    var h = SBD.parseRef(ref), rail = board.rails.filter(function (x) { return x.r === h.r; })[0];
+    return rail ? rail.where + " " + rail.pol + " rail " + h.c : board.rowDisp[h.r] + h.c;
+  }
+  /* What a hole is joined to before anything is placed: "track C", "column 12 (a to e)", "the top + rail". */
+  function netWords(board, ref) {
+    var h = SBD.parseRef(ref); if (!board.real) return "track " + SBD.rowLetter(h.r);
+    var rail = board.rails.filter(function (x) { return x.r === h.r; })[0];
+    return rail ? "the " + rail.where + " " + rail.pol + " rail" : "column " + h.c + (h.r < 7 ? " (f to j)" : " (a to e)");
+  }
+  /* The parts that change or have no place on a breadboard.  A chip sits across the centre channel; the four-leg
+     switch is made for it.  The rest have legs that cannot go in without joining two of them, or are too thick. */
+  var BREAD = { swap: { "dip-8": "dip-8-bb", "dip-14": "dip-14-bb", "button-s4": "button-4" },
+                never: ["relay-g5v1", "fuse-clips", "term-2", "term-3", "led-rgb-sq"] };
+  function breadPart(fp) { return BREAD.swap[fp] || (BREAD.never.indexOf(fp) >= 0 || !SBD.FOOTPRINTS[fp] || fp === "dip-16" ? null : fp); }
+
   var slug = function (s) { return String(s || "").trim().toLowerCase().replace(/\s+/g, "-"); };
 
   /* ------------------------------------------------------------------ load
@@ -74,8 +146,10 @@
     var supply = (sup && typeof sup === "object")
       ? { volts: Number(sup.volts), part: sup.part || null, switch: sup.switch || null }
       : { volts: sup === undefined || sup === null ? null : Number(sup), part: null, switch: null };
+    var bread = file.boardType === "breadboard";
     var boards = file.boards.map(function (b, i) {
       var size = Array.isArray(b.size) ? { tracks: b.size[0], holes: b.size[1] } : (b.size || {});
+      if (bread) size = { tracks: 14, holes: size.holes > 30 ? 63 : 30 };      // two boards, and no other size
       return {
         index: i + 1,
         name: b.name || ("Board " + (i + 1)),
@@ -86,8 +160,8 @@
                    socket: !!p.socket, colour: p.colour || null, stub: p.stub || null,
                    kind: kindOf(KIND_BY_FOOTPRINT, p.footprint), chip: chipOf(p.value) };
         }),
-        links: (b.links || []).map(function (l) { return { a: l.a, b: l.b, colour: l.colour || null }; }),
-        cuts: (b.cuts || []).slice(),
+        links: (b.links || []).map(function (l) { var k = { a: l.a, b: l.b, colour: l.colour || null }; if (l.n > 0) k.n = l.n; return k; }),
+        cuts: bread ? [] : (b.cuts || []).slice(),
         testpoints: (b.testpoints || []).map(function (t, k) { return { id: t.id || ("TP" + (k + 1)), at: t.at, desc: t.desc || "" }; }),
         offBoard: (b.offBoard || []).map(function (o) {
           var kind = slug(o.kind || o.part);
@@ -112,13 +186,15 @@
         return { n: w.n, from: w.from || null, to: w.to || null, via: w.via || null,
                  colour: w.colour || null, signal: w.signal || null };
       }),
+      mend: file.mend || null,      // rails taken as fed while the checks look at the rest (C37); never saved
       netNames: file.netNames || {}
     };
   }
 
   /* A project board is any size, so each size gets its own entry in the
      engine's board table the first time it is met. */
-  function boardFor(rows, cols) {
+  function boardFor(type, rows, cols) {
+    if (type === "breadboard") { var k = "proj-bb-" + cols; return SBD.BOARDS[k] || (SBD.BOARDS[k] = SBD.realBread(k, cols)); }
     var id = "proj-" + rows + "x" + cols;
     if (!SBD.BOARDS[id]) SBD.BOARDS[id] = { id: id, rows: rows, cols: cols, topo: "strip", label: "project board" };
     return SBD.BOARDS[id];
@@ -131,16 +207,17 @@
     var proj = load(file);
     var parts = {}, pins = {}, errors = [];
     var joins = [];        // [a, b] node pairs true in both views
+    var toggles = [];      // on/off switches off the board
     var closedJoins = [];  // extra pairs true only with fuses in and supply switches ON
     var pinNode = function (id) { return "pin:" + id; };
 
     var boards = proj.boards.map(function (b) {
-      var board = boardFor(b.rows, b.cols);
+      var board = boardFor(proj.boardType, b.rows, b.cols);
       var cuts = b.cuts.slice();
       // cuts that are part of a footprint (the relay's two) belong to the board's copper
       b.parts.forEach(function (p) {
         var fp = SBD.FOOTPRINTS[p.footprint];
-        if (!fp || !fp.cuts) return;
+        if (!fp || !fp.cuts || board.real) return;
         SBD.cellsOf({ pins: fp.cuts.map(function (c, i) { return { pin: "x" + i, dr: c.dr, dc: c.dc }; })
                              .concat(fp.pins.map(function (q) { return { pin: "p" + q.pin, dr: q.dr, dc: q.dc }; })),
                       body: fp.body }, SBD.parseRef(p.at), p.rot)
@@ -150,8 +227,9 @@
                       placements: b.parts.map(function (p) { return { id: p.id, footprint: p.footprint, at: p.at, rot: p.rot }; }) };
       var top = SBD.topology(board, attempt);
       var B = { index: b.index, name: b.name, rows: b.rows, cols: b.cols, board: board,
-                attempt: attempt, top: top, errors: top.errors.slice() };
+                attempt: attempt, top: top, errors: top.errors.map(function (e) { return placeWords(e, b.rows, b.cols, board); }) };
       var copper = function (hole) {
+        if (!hole) return null;
         var node = top.nodeOf.get(SBD.hid(hole));
         return node === undefined ? null : "cu:" + b.index + ":" + top.dsu.find(node);
       };
@@ -164,7 +242,7 @@
       });
       top.pins.forEach(function (tp) {
         pins[tp.id] = { id: tp.id, comp: tp.comp, pin: tp.pin, board: b.index, hole: tp.hole,
-                        ref: SBD.ref(tp.hole), offBoard: false, to: null,
+                        ref: tp.hole ? SBD.ref(tp.hole) : null, offBoard: false, to: null,
                         colour: parts[tp.comp].colour, net: null };
         parts[tp.comp].pins.push(tp.id);
         var cu = copper(tp.hole);
@@ -190,12 +268,13 @@
           parts[o.id].pins.push(id);
           if (hole) {
             var k = SBD.hid(hole), where = SBD.holeName(board, hole);
-            if (hole.r < 0 || hole.r >= b.rows || hole.c < 1 || hole.c > b.cols)
-              B.errors.push({ code: "off-board", msg: id + " lead is off the board at " + where, refs: [o.id] });
+            if (board.real) where = holeWords(board, l.at);
+            if (!SBD.isHole(board, hole))
+              B.errors.push({ code: "off-board", msg: id + (board.real ? " lead has no hole at " : " lead is off the board at ") + where, refs: [o.id] });
             else if (top.cuts.has(k))
               B.errors.push({ code: "pin-in-cut", msg: id + " lead is in " + where + ", where the copper has been cut away", refs: [l.at] });
             else if (top.pinAt.has(k) || leadAt.has(k) || top.linkAt.has(k))
-              B.errors.push({ code: "hole-clash", msg: id + " lead and " + (top.pinAt.get(k) || leadAt.get(k) || top.linkAt.get(k)) +
+              B.errors.push({ code: "hole-clash", msg: id + " lead and " + (top.pinAt.get(k) || leadAt.get(k) || (board.real ? "a jumper wire" : top.linkAt.get(k))) +
                               " are both in " + where + " \u2014 two things cannot go in one hole", refs: [l.at] });
             leadAt.set(k, id);
             var cu = copper(hole);
@@ -203,13 +282,32 @@
           }
           if (l.to) joins.push([pinNode(id), pinNode(l.to)]);
         });
-        // an off-board supply switch counts as ON when the checks look for +V (rule 9)
-        if (o.kind === "switch" && o.leads.length === 2)
-          closedJoins.push([pinNode(o.id + "." + o.leads[0].pin), pinNode(o.id + "." + o.leads[1].pin)]);
+        // an off-board supply switch counts as ON when the checks look for +V (rule 9): see isSupplySwitch
+        if (o.kind === "switch" && o.leads.length === 2) toggles.push({ id: o.id, a: o.id + "." + o.leads[0].pin, b: o.id + "." + o.leads[1].pin });
         if (o.kind === "fuse" && o.leads.length === 2)
           closedJoins.push([pinNode(o.id + "." + o.leads[0].pin), pinNode(o.id + "." + o.leads[1].pin)]);
       });
       B.leadAt = leadAt;
+      B.coverAt = new Map();
+      b.parts.forEach(function (p) {
+        covered(p, board).forEach(function (h) {
+          var k = SBD.hid(h), who = top.pinAt.get(k) || leadAt.get(k), lk = top.linkAt.get(k);
+          if (!B.coverAt.has(k)) B.coverAt.set(k, p.id);
+          if (top.bodyAt.has(k)) return;                      // the engine has already said so
+          if (who && who.split(".")[0] !== p.id)
+            B.errors.push({ code: "under-body", msg: who.split(".")[0] + " does not fit there. " + p.id + " covers hole " + holeWords(board, SBD.ref(h)) + ".", refs: [] });
+          else if (lk) B.errors.push({ code: "under-body", msg: (board.real ? "A jumper wire" : "A link") + " ends in hole " + holeWords(board, SBD.ref(h)) + ", under " + p.id + ".", refs: [] });
+        });
+      });
+      /* On a breadboard: the strip a chip or switch lies in, legs and all.  A jumper wire may not cross it. */
+      if (board.real) {
+        B.chipAt = new Map();
+        b.parts.forEach(function (p) {
+          var fp = SBD.FOOTPRINTS[p.footprint]; if (!fp || !fp.straddle) return;
+          var c = SBD.cellsOf(fp, SBD.parseRef(p.at), p.rot, board);
+          c.pins.map(function (x) { return x.hole; }).concat(c.body).forEach(function (h) { if (h.r >= 0) B.chipAt.set(SBD.hid(h), p.id); });
+        });
+      }
       B.errors.forEach(function (e) { e.board = b.index; errors.push(e); });
       return B;
     });
@@ -219,8 +317,40 @@
       if (w.from && w.to && pins[w.from] && pins[w.to]) joins.push([pinNode(w.from), pinNode(w.to)]);
     });
 
+    (proj.mend || []).forEach(function (d) {
+      var to = Object.keys(parts).filter(function (id) { return parts[id].offBoard && parts[id].kind === "supply"; })[0], cu = boards[d.board - 1].copper(SBD.parseRef(d.at));
+      if (proj.supply.part && parts[proj.supply.part]) to = proj.supply.part;
+      var lead = to ? parts[to].pins.filter(function (id) { return (pins[id].pin === "+") === d.plus; })[0]
+                    : Object.keys(parts).filter(function (id) { var p = parts[id]; return p.kind === "pad" && (d.plus ? /^\+/ : /^0 V/).test(String(p.value || "")) && p.colour === (d.plus ? "red" : "black"); }).map(function (id) { return id + ".1"; })[0];
+      if (lead && cu) joins.push([pinNode(lead), cu]);
+    });
+
     var open = SBD.makeDSU(), closed = SBD.makeDSU();
     joins.forEach(function (j) { open.union(j[0], j[1]); closed.union(j[0], j[1]); });
+    /* A toggle switch in a supply lead counts as ON.  One that feeds a chip's input is a signal: it can be off, so
+       it joins nothing until it is pressed.  It is a signal when the net on one side holds a chip input and no chip
+       supply pin. */
+    var openPins = new Map();
+    Object.keys(pins).forEach(function (id) { var r = open.find(pinNode(id)); if (!openPins.has(r)) openPins.set(r, []); openPins.get(r).push(id); });
+    var CHIP_SUPPLY = { "555": ["1", "8"], "741": ["4", "7"] };
+    var feedsInput = function (lead) {
+      var on = (openPins.get(open.find(pinNode(lead))) || []).filter(function (id) { return parts[pins[id].comp].chip; });
+      return on.length > 0 && on.every(function (id) { return (CHIP_SUPPLY[parts[pins[id].comp].chip] || ["7", "14"]).indexOf(pins[id].pin) < 0; });
+    };
+    toggles.forEach(function (t) {
+      if (feedsInput(t.a) || feedsInput(t.b)) parts[t.id].signal = true;
+      else closedJoins.push([pinNode(t.a), pinNode(t.b)]);
+    });
+    /* With no battery or bench supply, the "+V supply lead" and "0 V supply lead" pads are the supply. */
+    var padRail = function (plus) {
+      return Object.keys(parts).filter(function (id) {
+        var p = parts[id], v = String(p.value || "");
+        return p.kind === "pad" && (plus ? /^\+/.test(v) && p.colour === "red" : /^0 V/.test(v) && p.colour === "black");
+      }).map(function (id) { return id + ".1"; });
+    };
+    var hasSupply = !!proj.supply.part && !!parts[proj.supply.part] || Object.keys(parts).some(function (id) { return parts[id].offBoard && parts[id].kind === "supply"; });
+    var padPlus = hasSupply ? [] : padRail(true), padMinus = hasSupply ? [] : padRail(false);
+    [padPlus, padMinus].forEach(function (list) { list.slice(1).forEach(function (id) { closedJoins.push([pinNode(list[0]), pinNode(id)]); }); });
     closedJoins.forEach(function (j) { closed.union(j[0], j[1]); });
     var closedOf = function (id) { return closed.find(pinNode(id)); };
 
@@ -241,8 +371,13 @@
       });
       if (supply.plus) supply.pos = closedOf(supply.plus);
       if (supply.minus) supply.neg = closedOf(supply.minus);
+    } else {
+      supply.pads = padPlus.concat(padMinus);
+      if (padPlus.length) { supply.plus = padPlus[0]; supply.pos = closedOf(padPlus[0]); }
+      if (padMinus.length) { supply.minus = padMinus[0]; supply.neg = closedOf(padMinus[0]); }
     }
     var isPos = function (id) { return supply.pos !== null && closedOf(id) === supply.pos; };
+    supply.switches = supply.switches.filter(function (id) { return !parts[id].signal; });
     var isNeg = function (id) { return supply.neg !== null && closedOf(id) === supply.neg; };
 
     /* -------------------------------------------------------------- nets */
@@ -282,7 +417,8 @@
     if (!shorted) {
       var source = posNets.filter(function (n) { return n.pins.indexOf(supply.plus) >= 0; })[0];
       var others = posNets.filter(function (n) { return n !== source; });
-      if (!others.length && source) { source.name = supply.label; source.kind = "pos"; }
+      if (!supplyPart) posNets.forEach(function (n) { n.kind = "pos"; n.name = supply.label; });
+      else if (!others.length && source) { source.name = supply.label; source.kind = "pos"; }
       else {
         others.sort(function (a, b) { return b.pins.length - a.pins.length; });
         others.forEach(function (n, i) {
@@ -339,6 +475,8 @@
     return { proj: proj, boards: boards, parts: parts, pins: pins, nets: nets, wires: proj.wires,
              supply: supply, errors: errors, netOf: netOf, closedOf: closedOf, isPos: isPos, isNeg: isNeg,
              netAt: netAt,
+             /* "pos", "neg" or null: what a hole's metal is joined to, legs on it or not */
+             fedAt: function (boardIndex, ref) { var cu = boards[boardIndex - 1].copper(SBD.parseRef(ref)), r = cu && closed.find(cu); return !cu ? null : r === supply.pos ? "pos" : r === supply.neg ? "neg" : null; },
              sameNet: function (a, b) { return open.find(pinNode(a)) === open.find(pinNode(b)); },
              sameClosed: function (a, b) { return closedOf(a) === closedOf(b); } };
   }
@@ -349,7 +487,8 @@
       .map(function (n) { return { name: n.name, kind: n.kind, pins: n.pins.slice(), wires: n.wires.slice(), boards: n.boards.slice() }; });
   }
 
-  SBD.project = { load: load, build: build, netList: netList, kindOf: kindOf, chipOf: chipOf,
+  SBD.project = { load: load, build: build, netList: netList, kindOf: kindOf, chipOf: chipOf, boardFor: boardFor,
+                  holeWords: holeWords, netWords: netWords, breadPart: breadPart,
                   LEVELS: { 1: "Could damage parts", 2: "Will not work", 3: "Tidy up" } };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 /* ---- sbd-project-checks.js ---- */
@@ -363,11 +502,15 @@
 
    `model` is what SBD.project.build() returns (a project file is built first).
    `tab` is the name of the board the message belongs to; `board` its number;
-   `part` the item to light.  Messages come level 1 first, then in board and
-   part order, then dead-end legs, wires to nowhere and lead colours.
+   `part` the item to light, `link` / `wire` / `cut` the wire or hole to light when it is not a part;
+   `key` names the fault without its wording, so the page can tell a fault that moved from one that
+   is fixed.  `notes` (same shape, level 4) are tips, never counted as problems.
+   Messages come level 1 first, then in board and part order, then dead-end legs, wires to nowhere
+   and lead colours.
 
-   Built here: C1-C11, C15, C16, C20, C21, C22.  Placement, link and cut checks
-   (C12, C14, C17-C19) stay with the one-board engine until stage 5.
+   A cut missing under a chip joins nets that have nothing to do with each other, so the other checks
+   run on a copy of the board with those cuts made (C12 says they are missing).  The same is done for
+   one stray cut that breaks a supply track (C33).  Without this a single slip is blamed on good parts.
 
    Every word a pupil reads is in WORDS, and nowhere else. */
 
@@ -376,27 +519,89 @@
   var SBD = root.SBD, P = SBD.project;
 
   var LEVEL = { C1: 1, C2: 1, C3: 1, C4: 1, C5: 1, C6: 1, C7: 1, C16: 1,
-                C8: 2, C9: 2, C10: 2, C11: 2, C15: 2, C22: 2, C20: 3, C21: 3 };
+                C8: 2, C9: 2, C10: 2, C11: 2, C15: 2, C22: 2, C20: 3, C21: 2,
+                C12: 2, C13: 1, C14: 2, C17: 2, C18: 3, C23: 2, C24: 1, C25: 1, C26: 2, C27: 2, C28: 3, C29: 1, C30: 3, C31: 1, C32: 1, C33: 2, C34: 1, C35: 2, C36: 3, N: 4 };
+  var LEVEL_BREAD = { C37: 2 };      // the check only a breadboard has
 
   /* ---------------------------------------------------------------- words
      One table.  {V} is the supply as the pupil typed it ("+5 V").  Where the
      three stage 4 projects worded one check differently the fullest wording
      is here; stage4/STATUS-checks.md lists each clash under "For merge". */
-  var WORDS = {
+  var STRIP = {
     summary: { none: "Checks: no problems found", one: "Checks: 1 problem found", many: "Checks: {n} problems found" },
 
     C1: { link:  "{V} and 0 V are joined by the link {link} (board {b}). This is a short circuit. Move or take out that link.",
           wire:  "{V} and 0 V are joined through wire {n}. It goes from {from} on board {fb} to {to} on board {tb}. This is a short circuit. Check where wire {n} ends.",
+          sw:    "{V} and 0 V are joined when {id} is on. This is a short circuit. A switch must not go straight across the supply.",
+          many:  "{V} and 0 V are joined. This is a short circuit. It is caused by one of these: {list}. Take out the one that should not be there.",
           plain: "{V} and 0 V are joined. This is a short circuit. Find the link or leg that joins them." },
+
+    C12: { all:  "{id} has no cuts under it. Each pin is joined to the pin opposite it. Cut tracks {first} to {last} between the two rows of pins.",
+           some: "{id} needs cuts on tracks {tracks}. The pins opposite each other on these tracks are joined. Cut each track between the two rows of pins.",
+           one:  "{id} needs a cut on track {track}. Pins {a} and {b} are joined by the track. Cut it between the two rows of pins.",
+           short: " This joins {V} to 0 V: a short circuit." },
+    C13: { all: "{id} lies along the tracks, so the pins on each side are all joined together. Turn it so that it sits across the tracks." },
+
+    C14: { track: "Both legs of {id} are on track {t} (board {b}), so the current goes past it. Turn {id}, or move one leg to another track.",
+           net:   "Both legs of {id} are on the same connection, so the current goes past it. Check the links beside it.",
+           legs:  "{id}'s {l1} and {l2} are both on track {t} (board {b}), so they are joined. Turn {id}, or cut the track between them.",
+           sw:    "Both sides of {id} are on the same connection, so the switch does nothing." },
+
+    C18: { diagonal: "The link {link} (board {b}) runs at an angle. A link wire must run straight: along a track, or straight across the tracks.",
+           body:     "The link {link} (board {b}) runs under {id}. You could not solder it there. Take it round the part.",
+           over:     "The links {link} and {other} (board {b}) lie on top of each other. Move one of them." },
+    /* the same rules, said when the link is drawn */
+    link: { diagonal: "A link wire must run straight. {a} to {b} is at an angle. Pick a hole on the same track, or in the same column.",
+            body:     "That link would run under {id}. You could not solder it there. Take it round the part.",
+            place:    "{id} does not fit there. It would sit on the link {link}.",
+            over:     "That link would lie on top of the link {other}. Move it along." },
+
+    C23: { led: "{id} is the wrong way round. Its cathode (\u2212) faces {V} and its anode (+) faces 0 V. Turn it round.",
+           buzzer: "{id} is the wrong way round. Its + leg faces 0 V. Turn it round.",
+           npn: "{id} is the wrong way round. Its {leg} is on {rail}. Turn it round: the collector goes to the load and the emitter goes to 0 V.",
+           mosfet: "{id} is the wrong way round. Its {leg} is on {rail}. Turn it round: the drain goes to the load and the source goes to 0 V." },
+
+    C24: { rail: "{id} pin {pin} is an output, but it is joined straight to {rail}. This can damage the chip.",
+           outs: "{a} and {b} are both outputs, and they are joined together. When one is on and the other is off, this can damage the chips.",
+           discharge: "{id} pin 7 (discharge) is joined straight to {V}. This can damage the chip. Put a resistor between them.",
+           link: " Take out the link {link}.", wire: " Check wire {n}." },
+
+    C25: { button: "Pressing {ids} joins {V} straight to 0 V. This is a short circuit. Put a resistor or a load in series with it.",
+           sw:     "Changing {ids} over joins {V} straight to 0 V. This is a short circuit. Put a resistor or a load in series with it." },
+
+    C26: { none:  "There is no supply. Add a battery or a bench supply.",
+           half:  "There is no {rail} supply lead. Add one, or add a battery or a bench supply.",
+           board: "There is no supply on this board. Join {V} and 0 V to it from board {sb}." },
+
+    C27: { all: "{id} is turned the wrong way for its holes, so some of its legs are joined together. Turn it back." },
+    C28: { all: "The planner does not know the chip \"{value}\", so it cannot check {id}." },
+    C29: { board:  "Check the supply leads: + and 0 V look swapped on this board. {ids} would then be the wrong way round.",
+           chip:   " Or the supply leads to this board are swapped. Check them first." },
+    C30: { all: "The link {link} (board {b}) has both ends on the same track. It does nothing. Take it out." },
+    C33: { all: "The cut at {cut} (board {b}) breaks the {rail} track. The legs past the cut have lost {rail}. Mend the cut, or join the two parts of the track with a link." },
+
+    N: { links:   "The links {list} (board {b}) join the same two tracks. One of them is enough.",
+         parts:   "{list} are in parallel: both ends of each are on the same two connections. Check that this is what you want.",
+         colours: "{colour} links are used for {n} different signals (board {b}): {list}. A colour for each signal makes the board easier to follow.",
+         tps:     "{list} are on the same connection, so they always read the same. One test point is enough." },
 
     // a turned 74-series chip puts pin 14 and pin 7 on the wrong rails; a turned 555 does not (pins 4 and 5 land there)
     C2: { logic: "{id} is the wrong way round. Pin {vcc} is on 0 V and pin {gnd} is on {V}. Turn it round: the notch goes the other way.",
           other: "{id} is the wrong way round. Turn it round so the notch is at the other end. Pin {vcc} goes to {V} and pin {gnd} goes to 0 V." },
 
     C3: { plus:  "{id} is the wrong way round. Its + leg is on 0 V. Turn it round: the stripe (\u2212 leg) goes to 0 V.",
+          between: "{id} is the wrong way round. Its \u2212 leg is on the {V} side. Turn it round: the stripe (\u2212 leg) goes to the 0 V side.",
           minus: "{id} is the wrong way round. Its \u2212 leg is on {V}. Turn it round: the stripe (\u2212 leg) goes to 0 V." },
 
-    C4: { led:    "{id} has no resistor in series. Too much current will flow and it will burn out.",
+    C31: { all: "{id} has no load. When {id} switches on, it joins {V} straight to 0 V. Put the load between {V} and the {leg} of {id}." },
+    C32: { diode: "{id} joins {V} straight to 0 V. This is a short circuit. Check which way round {id} goes and where its legs go.",
+           speaker: "{id} is straight across the supply. Too much current will flow. Put a capacitor in series with it." },
+    C34: { all: "{id} is too small for {led}. The current would be about {mA} mA, and {led} could burn out. Use {min} \u03a9 or more." },
+    C35: { all: "{id} is joined straight to pin {pin} of {ic}. {ic} cannot supply enough current for it. Use a transistor to switch {id} on." },
+    C36: { all: "{led} will be very dim, because {id} is {value}. Try {use} \u03a9 instead." },
+
+    C4: { preset: "{id} has no fixed resistor in series. {vr} can be turned down to 0 \u03a9, and then {id} will burn out. Put a resistor in series too.",
+          led:    "{id} has no resistor in series. Too much current will flow and it will burn out.",
           colour: "{id}'s {colour} leg has no resistor in series. Too much current will flow and the {colour} part will burn out." },
 
     C5: { relay: "{id} has no diode across its coil. When the relay switches off, the coil can damage the transistor. Fit a diode across the coil, with the band to {V}.",
@@ -412,9 +617,17 @@
           wire: " Check the wire that brings {rail} from board {b}." },
 
     C9: { track: "{leg} is on track {t} (board {b}), but nothing else is joined to it. Check the cuts and links on track {t}.",
-          lead:  "{leg} is joined to nothing." },
+          lead:  "{leg} is joined to nothing.",
+          side:  "{legs} are joined to nothing else, so {id} does nothing when it is pressed.",
+          clip:  "{legs} are joined to nothing else." },
 
     C10: { loose:    "{id} pin {pin} is a gate input joined to nothing. It can switch on its own. Join it to 0 V or to an output.",
+           opamp:    "{id} pin {pin} is an input joined to nothing. The op-amp needs a voltage on both inputs. Join it to your sensor or your reference voltage.",
+           timer:    "{id} pin {pin} ({name}) is an input joined to nothing. The timer will not run without it.",
+           pullup:   "{id} pin {pin} ({name}) has nothing to hold it at a voltage when {sw} is up. Join a pull-up resistor from this track to {V}.",
+           hold:     "{id} pin {pin} ({name}) has no resistor to bring it to a voltage. The timer will not run.",
+           reset:    "{id} pin 4 (reset) is joined to nothing. Join it to {V}, so the timer cannot reset by accident.",
+           toggle:   "{id} pin {pin} is joined to a switch ({sw}), but nothing pulls it down. When the switch is off, the input can switch on its own. Join a pull-down resistor from this track to 0 V.",
            button:   "{id} pin {pin} is joined to a push button ({sw}), but nothing pulls it down. When the button is up, the input can switch on its own. Join a pull-down resistor from this track to 0 V.",
            pulldown: "{id} pin {pin} has no pull-down resistor. The input can switch on its own. Join a pull-down resistor from this track to 0 V." },
 
@@ -443,8 +656,53 @@
             diodeAnode: "anode", b: "base", c: "collector", e: "emitter", g: "gate", d: "drain", s: "source",
             wiper: "pin 2 (wiper)", pin: "pin {pin}", clip: "clip {pin}", way: "way {pin}",
             plusLead: "+ lead", minusLead: "\u2212 lead", colourLead: "{colour} lead", lead: "lead {pin}" },
-    loads: { relay: "coil", motor: "motor", solenoid: "solenoid" }
+    loads: { relay: "coil", motor: "motor", solenoid: "solenoid" },
+    names: { link: "link {link} (board {b})", wire: "wire {n}", at: "{a}-{b}" }
   };
+
+  /* The same table for a breadboard: only what is said differently.  C12 (cuts) and C13 (along the tracks) are one
+     fault here, C13.  C33 (a stray cut) cannot happen.  C37 is a breadboard's own: a stripboard has no rails. */
+  var BREAD = {
+    C1:  { link:  "{V} and 0 V are joined by the jumper wire {link} (board {b}). This is a short circuit. Move or take out that wire.",
+           plain: "{V} and 0 V are joined. This is a short circuit. Find the jumper wire or leg that joins them." },
+    C13: { all: "{id} is not across the centre channel, so some of its pins are joined together. Move it so that one row of pins is in row e and the other row is in row f." },
+    C14: { track: "Both legs of {id} are in {t} (board {b}), so the current goes past it. Turn {id}, or move one leg to another column.",
+           net:   "Both legs of {id} are on the same connection, so the current goes past it. Check the jumper wires beside it.",
+           legs:  "{id}'s {l1} and {l2} are both in {t} (board {b}), so they are joined. Turn {id}, or move it so that each leg is in its own column." },
+    C18: { diagonal: "The jumper wire {link} (board {b}) runs at an angle. A jumper wire must run straight: along a row, or up and down a column.",
+           body:     "The jumper wire {link} (board {b}) runs over {id}. Take it round the part.",
+           over:     "The jumper wires {link} and {other} (board {b}) lie on top of each other. Move one of them." },
+    link: { diagonal: "A jumper wire must run straight. {a} to {b} is at an angle. Pick a hole in the same row, or in the same column.",
+            body:     "That jumper wire would run over {id}. Take it round the part.",
+            place:    "{id} does not fit there. It would sit on the jumper wire {link}.",
+            over:     "That jumper wire would lie on top of the jumper wire {other}. Move it along." },
+    C24: { link: " Take out the jumper wire {link}." },
+    C27: { all: "{id} is turned the wrong way, so its two sides are joined together all the time. Turn it back." },
+    C30: { all: "The jumper wire {link} (board {b}) has both ends in {t}. These holes are joined already, so it does nothing. Take it out." },
+    C37: { one:  "The {rail} (board {b}) has a leg in it, but nothing joins the rail to the supply.",
+           many: "The {rail} (board {b}) has {n} legs in it, but nothing joins the rail to the supply.",
+           none: "The {rail} (board {b}) has a jumper wire in it, but nothing joins the rail to the supply.",
+           here: " Join it to {V} with a jumper wire.", far: " Join it to {V} from board {sb}." },
+    N: { links:   "The jumper wires {list} (board {b}) make the same connection. One of them is enough.",
+         colours: "{colour} jumper wires are used for {n} different signals (board {b}): {list}. A colour for each signal makes the board easier to follow." },
+    C9: { track: "{leg} is in {t} (board {b}), but nothing else is joined to it. Check the legs and jumper wires in {t}." },
+    C10: { pullup:   "{id} pin {pin} ({name}) has nothing to hold it at a voltage when {sw} is up. Join a pull-up resistor from this column to {V}.",
+           toggle:   "{id} pin {pin} is joined to a switch ({sw}), but nothing pulls it down. When the switch is off, the input can switch on its own. Join a pull-down resistor from this column to 0 V.",
+           button:   "{id} pin {pin} is joined to a push button ({sw}), but nothing pulls it down. When the button is up, the input can switch on its own. Join a pull-down resistor from this column to 0 V.",
+           pulldown: "{id} pin {pin} has no pull-down resistor. The input can switch on its own. Join a pull-down resistor from this column to 0 V." },
+    C20: { link: "jumper wire {link} (board {b})" },
+    names: { link: "jumper wire {link} (board {b})", at: "{a} to {b}" }
+  };
+  Object.keys(STRIP).forEach(function (k) {
+    var o = {}; [STRIP[k], BREAD[k] || {}].forEach(function (t) { Object.keys(t).forEach(function (w) { o[w] = t[w]; }); }); BREAD[k] = o;
+  });
+
+  /* Which table is in use.  Everything below runs to the end for one project before another starts, so the way in
+     (check, linkFaults, linkProblem, legWords) sets it once from the project's board type. */
+  var WORDS = STRIP, bread = null;
+  function use(model) { bread = model.proj.boardType === "breadboard" ? model.boards[0].board : null; WORDS = bread ? BREAD : STRIP; return model; }
+  function hole(ref) { return bread ? P.holeWords(bread, ref) : ref; }
+  function linkName(l) { return fill(WORDS.names.at, { a: hole(l.a), b: hole(l.b) }); }
 
   function fill(text, v) {
     return text.replace(/\{(\w+)\}/g, function (_, k) { return v[k] === undefined ? "{" + k + "}" : String(v[k]); });
@@ -476,45 +734,190 @@
                    return { id: p.id, footprint: p.footprint, at: p.at, rot: p.rot, value: p.value, type: p.type,
                             socket: p.socket, colour: p.colour, stub: p.stub };
                  }),
-                 links: b.links.slice(), cuts: b.cuts.slice(),
+                 links: b.links.slice(), cuts: b.cuts.slice(), testpoints: b.testpoints.slice(),
                  offBoard: b.offBoard.map(function (o) {
                    return { id: o.id, kind: o.kindName, value: o.value, leads: o.leads.slice() };
                  }) };
       }),
-      strips: proj.strips.slice(), wires: proj.wires.slice(), netNames: proj.netNames
+      mend: proj.mend, strips: proj.strips.slice(), wires: proj.wires.slice(), netNames: proj.netNames
     };
   }
+
+  /* ------------------------------------------------- cuts missing under a chip (C12) */
+  function shorted(m) { return m.supply.pos !== null && m.supply.pos === m.supply.neg; }
+  function letter(h) { return bread ? P.netWords(bread, SBD.ref(h)) : SBD.rowLetter(h.r); }
+  function listOf(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
+  function uncut(model) {
+    var out = [];
+    if (bread) {        // right only with a row of pins on each side of the centre channel
+      model.proj.boards.forEach(function (b, bi) { b.parts.forEach(function (p) {
+        var fp = SBD.FOOTPRINTS[p.footprint]; if (!fp || fp.kind !== "dil") return;
+        var rows = SBD.cellsOf(fp, SBD.parseRef(p.at), p.rot || 0, bread).pins.map(function (q) { return q.hole.r; });
+        if (rows.indexOf(-1) >= 0) return;                        // it does not fit there at all: C17 says so
+        if (!rows.every(function (r) { return r === 6 || r === 7; })) out.push({ id: p.id, board: b.index, along: true, pairs: [], cuts: [] });
+      }); });
+      return out;
+    }
+    model.proj.boards.forEach(function (b, bi) {
+      var B = model.boards[bi];
+      b.parts.forEach(function (p) {
+        var fp = SBD.FOOTPRINTS[p.footprint];
+        if (!fp || fp.kind !== "dil") return;
+        if (p.rot % 180) { out.push({ id: p.id, board: b.index, along: true, pairs: [], cuts: [] }); return; }
+        var hole = {}, N = fp.pinCount, e = { id: p.id, board: b.index, n: N / 2, pairs: [], cuts: [] };
+        SBD.cellsOf(fp, SBD.parseRef(p.at), p.rot || 0).pins.forEach(function (q) { hole[q.pin] = q.hole; });
+        for (var i = 1; i <= N / 2; i++) {
+          var a = hole[i], z = hole[N + 1 - i], na = B.top.nodeOf.get(SBD.hid(a)), nz = B.top.nodeOf.get(SBD.hid(z));
+          if (na === undefined || na !== nz) continue;
+          var lo = Math.min(a.c, z.c), h = { r: a.r, c: lo + 1 };
+          if (B.top.linkAt.has(SBD.hid(h))) h = { r: a.r, c: lo + 2 };
+          e.pairs.push({ a: Math.min(i, N + 1 - i), b: Math.max(i, N + 1 - i), track: letter(a), r: a.r }); e.cuts.push(SBD.ref(h));
+        }
+        /* Two inputs left joined under the chip on purpose, so that one link ties both.  Told by what
+           is left if the track were cut: a run of chip inputs and supply pins, with nothing of its own to drive it. */
+        if (e.pairs.length < e.n) {
+          var keep = e.pairs.map(function (q, i) {
+            var g = (chipInfo(model.parts[p.id]) || { gates: [] }).gates;
+            var input = function (n) { return g.some(function (x) { return x.in.indexOf(String(n)) >= 0; }); };
+            if (!input(q.a) || !input(q.b)) return true;
+            var after = rebuilt(model, function (f) { f.boards[bi].cuts.push(e.cuts[i]); });
+            return ![q.a, q.b].some(function (n) {
+              var net = after.netOf(p.id + "." + n), on = net ? net.pins : [];
+              return on.length > 1 && on.every(function (x) {
+                var c = model.pins[x].comp, ci = chipInfo(model.parts[c]);
+                return ci && (ci.outs.indexOf(model.pins[x].pin) < 0 || model.isNeg(c + "." + ci.vcc));   // a turned chip's outputs are elsewhere
+              });
+            });
+          });
+          e.cuts = e.cuts.filter(function (c, i) { return keep[i]; }); e.pairs = e.pairs.filter(function (c, i) { return keep[i]; });
+        }
+        e.pairs.sort(function (x, y) { return x.r - y.r; });
+        if (e.pairs.length) out.push(e);
+      });
+    });
+    return out;
+  }
+  /* C37: the rails of a breadboard with something in them that nothing joins to the supply.  A board that the supply
+     does not reach at all is C26's. */
+  function dryRails(model) {
+    var out = [], sup = model.supply; if (!bread || sup.pos === null || sup.neg === null) return out;
+    var home = sup.part && model.parts[sup.part] ? model.parts[sup.part].board : model.pins[sup.plus].board;
+    model.boards.forEach(function (B, bi) {
+      if (B.index !== home && !Object.keys(model.pins).some(function (id) { return model.pins[id].board === B.index && (model.isPos(id) || model.isNeg(id)); })) return;
+      bread.rails.forEach(function (rail) {
+        var legs = [], ends = 0, r = rail.r, at = null, c, k, who;
+        for (c = 1; c <= B.cols; c++) {
+          k = SBD.hid({ r: r, c: c }); if (!at && B.top.nodeOf.has(k)) at = SBD.ref({ r: r, c: c });
+          who = B.top.pinAt.get(k) || B.leadAt.get(k); if (who) legs.push(who); if (B.top.linkAt.has(k)) ends++;
+        }
+        if ((!legs.length && !ends) || model.fedAt(B.index, at)) return;
+        var W = WORDS.C37, V = rail.pol === "+" ? sup.label : "0 V";
+        out.push({ board: B.index, at: at, plus: rail.pol === "+", r: r, part: legs.length ? model.pins[legs[0]].comp : null,
+                   link: legs.length ? null : model.proj.boards[bi].links.filter(function (x) { return SBD.parseRef(x.a).r === r || SBD.parseRef(x.b).r === r; })[0],
+                   text: fill(legs.length > 1 ? W.many : legs.length ? W.one : W.none, { rail: rail.where + " " + rail.pol + " rail", b: B.index, n: legs.length }) +
+                         fill(B.index === home ? W.here : W.far, { V: V, sb: home }) });
+      });
+    });
+    return out;
+  }
+  function rebuilt(model, edit) { var f = toFile(model.proj); edit(f); return P.build(f); }
 
   /* ---------------------------------------------------------------- check */
   function check(model) {
     if (!model || !model.nets) model = P.build(model);
+    use(model);
+    var un = uncut(model), work = model, first = [];
+    if (un.some(function (u) { return u.cuts.length; }))
+      work = rebuilt(model, function (f) { un.forEach(function (u) { f.boards[u.board - 1].cuts = f.boards[u.board - 1].cuts.concat(u.cuts); }); });
+    /* An unfed rail is one mistake.  The other checks run on a copy with it fed, so what hangs on it is not blamed too. */
+    var dry = shorted(model) ? [] : dryRails(model), fed = null;
+    if (dry.length) { fed = rebuilt(model, function (f) { f.mend = dry; }); if (!shorted(fed)) work = fed; }
+    var tab = function (b) { return model.boards[b - 1].name; };
+    var put = function (code, level, b, part, text, x) {
+      var m = { code: code, level: level, label: P.LEVELS[level], text: text, tab: tab(b), board: b, part: part || null };
+      Object.keys(x || {}).forEach(function (k) { m[k] = x[k]; });
+      first.push(m);
+    };
+    var bySlip = shorted(model) && !shorted(work);
+    un.forEach(function (u) {
+      if (u.along) { put("C13", LEVEL.C13, u.board, u.id, fill(WORDS.C13.all, { id: u.id })); return; }
+      var t = u.pairs.map(function (q) { return q.track; }), W = WORDS.C12;
+      var makes = bySlip && shorted(rebuilt(work, function (f) { var b = f.boards[u.board - 1]; b.cuts = b.cuts.filter(function (c) { return u.cuts.indexOf(c) < 0; }); }));
+      put("C12", makes ? 1 : LEVEL.C12, u.board, u.id, (u.pairs.length === u.n ? fill(W.all, { id: u.id, first: t[0], last: t[t.length - 1] }) :
+        u.pairs.length === 1 ? fill(W.one, { id: u.id, track: t[0], a: u.pairs[0].a, b: u.pairs[0].b }) : fill(W.some, { id: u.id, tracks: listOf(t) })) +
+        (makes ? fill(W.short, { V: model.supply.label }) : ""));
+    });
+    model.errors.forEach(function (e) { put("C17", LEVEL.C17, e.board, null, String(e.msg).replace(/\b([A-Za-z]+\d+)\.[\w+\u2212-]+/g, "$1").replace(/\s*\u2014\s*.*$/, "."), { slot: e.msg }); });
+
+    dry.forEach(function (d) { put("C37", LEVEL_BREAD.C37, d.board, d.part, d.text, { slot: "rail" + d.r, link: d.link || undefined }); });
+
+    var along = {}; un.forEach(function (u) { if (u.along) along[u.id] = true; });
+    var res = wiring(work, along);
+    /* C33: one stray cut in a supply track.  It is named when mending it clears two faults or more. */
+    if (!bread && !shorted(work)) work.proj.boards.forEach(function (b, bi) {
+      var B = work.boards[bi], under = {};
+      b.parts.forEach(function (p) { var fp = SBD.FOOTPRINTS[p.footprint]; if (fp && fp.kind === "dil") SBD.cellsOf(fp, SBD.parseRef(p.at), p.rot || 0).body.forEach(function (h) { under[SBD.ref(h)] = 1; }); });
+      b.cuts.forEach(function (c) {
+        var h = SBD.parseRef(c); if (under[c] || h.r >= B.rows || h.c < 2 || h.c >= B.cols) return;
+        var side = [-1, 1].map(function (d) { var n = work.netAt(b.index, SBD.ref({ r: h.r, c: h.c + d })); return n && n.pins[0]; });
+        if (!side[0] || !side[1]) return;
+        var rail = function (id) { return work.isPos(id) ? work.supply.label : work.isNeg(id) ? "0 V" : null; }, r0 = rail(side[0]), r1 = rail(side[1]);
+        if (!r0 === !r1) return;
+        var mended = rebuilt(work, function (f) { f.boards[bi].cuts.splice(f.boards[bi].cuts.indexOf(c), 1); });
+        if (shorted(mended)) return;
+        var r2 = wiring(mended, along), bad = function (r) { return r.messages.filter(function (m) { return m.level < 3; }).length; };
+        if (bad(res) - bad(r2) < 2) return;
+        put("C33", LEVEL.C33, b.index, null, fill(WORDS.C33.all, { cut: c, b: b.index, rail: r0 || r1 }), { cut: c });
+        work = mended; B = work.boards[bi]; res = r2;
+      });
+    });
+
+    var out = first.concat(res.messages), order = out.map(function (m, i) { return { m: m, i: i }; });
+    order.sort(function (a, b) { return a.m.level - b.m.level || a.i - b.i; });
+    out = order.map(function (o) { return o.m; });
+    out.concat(res.notes).forEach(function (m) {
+      m.key = [m.code, m.board, m.part || "", m.slot || (m.link ? m.link.a + "-" + m.link.b : m.wire ? "w" + m.wire : m.cut || "")].join("|"); delete m.slot;
+    });
+    var n = out.length, S = WORDS.summary;
+    return { summary: n === 0 ? S.none : n === 1 ? S.one : fill(S.many, { n: n }), messages: out, notes: res.notes, shorted: shorted(model) };
+  }
+
+  /* The checks on the wiring itself.  `along`: chips lying along the tracks, whose nets mean nothing. */
+  function wiring(model, along) {
     var parts = model.parts, pins = model.pins, sup = model.supply, V = sup.label;
-    var out = [], seq = 0;
+    var out = [], notes = [], seq = 0;
     var boardName = function (n) { var B = model.boards[n - 1]; return B ? B.name : null; };
-    function add(code, phase, board, part, text) {
-      out.push({ code: code, level: LEVEL[code], label: P.LEVELS[LEVEL[code]], text: text,
-                 tab: boardName(board), board: board, part: part || null, phase: phase, seq: seq++ });
+    /* x: what to light and what tells this fault from another like it: { link: {a, b}, wire: n, cut, slot, level } */
+    function add(code, phase, board, part, text, x) {
+      var level = (x && x.level) || LEVEL[code], m = { code: code, level: level, label: P.LEVELS[level], text: text,
+                 tab: boardName(board), board: board, part: part || null, phase: phase, seq: seq++ };
+      if (x) ["link", "wire", "cut", "slot"].forEach(function (k) { if (x[k]) m[k] = x[k]; });
+      out.push(m);
+    }
+    function note(board, part, text, slot, link) {
+      notes.push({ code: "N", level: 4, label: "Note", text: text, tab: boardName(board), board: board, part: part || null, slot: slot, link: link });
     }
     function done() {
       out.sort(function (a, b) { return a.level - b.level || a.phase - b.phase || a.seq - b.seq; });
       out.forEach(function (m) { delete m.phase; delete m.seq; });
-      var n = out.length, S = WORDS.summary;
-      return { summary: n === 0 ? S.none : n === 1 ? S.one : fill(S.many, { n: n }), messages: out };
+      return { messages: out, notes: notes };
     }
 
     var netPins = function (id) { var n = model.netOf(id); return n ? n.pins : []; };
     var alone = function (id) { return netPins(id).length < 2; };
+    var ownOnly = function (id) { var c = pins[id].comp; return netPins(id).every(function (q) { return pins[q].comp === c; }); };
     var partOf = function (pinId) { return parts[pins[pinId].comp]; };
-    var supplyBoard = sup.part && parts[sup.part] ? parts[sup.part].board : 1;
+    var supplyBoard = sup.part && parts[sup.part] ? parts[sup.part].board : sup.plus ? pins[sup.plus].board : 1;
 
     /* C1: reported alone (SPEC 4.3 rule 5).  Nothing else means anything on a shorted supply. */
-    if (sup.pos !== null && sup.pos === sup.neg) {
-      var c1 = shortCulprit(model);
-      if (c1 && c1.link) add("C1", 0, c1.board, null, fill(WORDS.C1.link, { V: V, link: c1.link.a + "-" + c1.link.b, b: c1.board }));
-      else if (c1) add("C1", 0, pins[c1.wire.from].board, null, fill(WORDS.C1.wire, {
-        V: V, n: c1.wire.n, from: pins[c1.wire.from].comp, fb: pins[c1.wire.from].board,
-        to: pins[c1.wire.to].comp, tb: pins[c1.wire.to].board }));
-      else add("C1", 0, supplyBoard, sup.part, fill(WORDS.C1.plain, { V: V }));
+    if (shorted(model)) {
+      var c1 = culprit(model, shorted);
+      if (c1.length > 1) add("C1", 0, c1[0].board, null, fill(WORDS.C1.many, { V: V, list: c1.map(nameOf).join(", ") }), { link: c1[0].link, wire: c1[0].wire && c1[0].wire.n });
+      else if (!c1.length) add("C1", 0, supplyBoard, sup.part, fill(WORDS.C1.plain, { V: V }));
+      else if (c1[0].link) add("C1", 0, c1[0].board, null, fill(WORDS.C1.link, { V: V, link: linkName(c1[0].link), b: c1[0].board }), { link: c1[0].link });
+      else if (c1[0].sw) add("C1", 0, c1[0].board, c1[0].sw, fill(WORDS.C1.sw, { V: V, id: c1[0].sw }));
+      else { var w1 = c1[0].wire; add("C1", 0, pins[w1.from].board, null, fill(WORDS.C1.wire, {
+        V: V, n: w1.n, from: pins[w1.from].comp, fb: pins[w1.from].board, to: pins[w1.to].comp, tb: pins[w1.to].board }), { wire: w1.n }); }
       return done();
     }
 
@@ -524,9 +927,35 @@
       var ci = chipInfo(parts[id]);
       if (!ci) return;
       var vcc = id + "." + ci.vcc, gnd = id + "." + ci.gnd;
-      if (!(model.isPos(vcc) && model.isNeg(gnd)) &&
+      if (!along[id] && !(model.isPos(vcc) && model.isNeg(gnd)) &&
           model.isPos(id + "." + ci.turned(ci.vcc)) && model.isNeg(id + "." + ci.turned(ci.gnd))) back[id] = true;
     });
+    /* C29: on a board whose supply leads are swapped every chip looks turned round.  The link colours say which it is:
+       red links on 0 V and black links on +V mean the supply is swapped, not the chips. */
+    var swapped = {};
+    model.proj.boards.forEach(function (b) {
+      var turned = b.parts.filter(function (p) {
+        return back[p.id] || (p.kind === "ecap" && (model.isNeg(p.id + ".+") || model.isPos(p.id + ".-")));
+      }).map(function (p) { return p.id; });
+      if (!turned.length) return;
+      var right = 0, wrong = 0, chips = 0;
+      b.parts.forEach(function (p) { var ci = chipInfo(parts[p.id]); if (ci && !back[p.id] && model.isPos(p.id + "." + ci.vcc) && model.isNeg(p.id + "." + ci.gnd)) right++; if (back[p.id]) chips++; });
+      b.links.forEach(function (l) {
+        var n = model.netAt(b.index, l.a) || model.netAt(b.index, l.b); if (!n) return;
+        var pos = model.isPos(n.pins[0]), neg = model.isNeg(n.pins[0]);
+        if (l.colour === "red") { if (pos) right++; if (neg) wrong++; }
+        if (l.colour === "black") { if (neg) right++; if (pos) wrong++; }
+      });
+      if (wrong > right || (!right && !wrong && turned.length > 1)) swapped[b.index] = turned;
+      else if (!right && chips) swapped[-b.index] = turned;        // nothing on the board says which: name both causes
+    });
+    var swappedBoards = Object.keys(swapped).map(Number).filter(function (b) { return b > 0; });
+    swappedBoards.forEach(function (b) {
+      // the supply's own board first: put that right and the boards it feeds come right too
+      if (b !== supplyBoard && swapped[supplyBoard]) return;
+      add("C29", 0, b, b === supplyBoard ? sup.part : null, fill(WORDS.C29.board, { ids: listOf(swapped[b]) }));
+    });
+
     var isOutput = function (pinId) {
       var p = pins[pinId], ci = chipInfo(parts[p.comp]);
       return !!ci && !back[p.comp] && ci.outs.indexOf(p.pin) >= 0;
@@ -544,18 +973,187 @@
       });
     }
 
+    /* Switches as joints: [pin, pin] for each way a switch or button can close.  A supply switch is already closed in
+       the model.  A changeover's lever goes to one side or the other, never both, so a path uses each switch once. */
+    var throws = [];
+    Object.keys(parts).forEach(function (id) {
+      var p = parts[id], x = function (a) { return id + "." + a; };
+      if (p.kind === "button") throws.push(p.footprint === "button-4" ? [x("1"), x("2"), id] : p.offBoard ? [p.pins[0], p.pins[1], id] : [x("1"), x("3"), id]);
+      else if (p.kind === "switch" && !p.offBoard) throws.push([x("c"), x("1"), id], [x("c"), x("2"), id]);
+      else if (p.kind === "switch" && p.pins.length === 3) throws.push([x("2"), x("1"), id], [x("2"), x("3"), id]);
+      else if (p.kind === "relay") throws.push([x("5"), x("1"), id], [x("5"), x("10"), id]);
+      else if (p.kind === "switch" && p.signal) throws.push([p.pins[0], p.pins[1], id]);
+    });
+    throws = throws.filter(function (t) { return pins[t[0]] && pins[t[1]]; });
+    /* every pin reached from here through switches alone, with the switches on the way: fn(pin, [switch ids]) */
+    function throughSwitches(pinId, fn) {
+      var walk = function (id, used, seen) {
+        var root = model.closedOf(id);
+        if (seen.indexOf(root) >= 0 || used.length > 3) return;
+        fn(id, used);
+        if (used.length && (model.isPos(id) || model.isNeg(id))) return;      // a rail ends the path
+        throws.forEach(function (t) {
+          if (used.indexOf(t[2]) >= 0) return;
+          if (model.closedOf(t[0]) === root) walk(t[1], used.concat(t[2]), seen.concat(root));
+          if (model.closedOf(t[1]) === root) walk(t[0], used.concat(t[2]), seen.concat(root));
+        });
+      };
+      walk(pinId, [], []);
+    }
+
     /* C4 and C7 (SPEC 4.1): a leg is unprotected when its net goes straight to a source: +V, 0 V,
-       a chip output, a lead from another board, or the switched side of a transistor. */
-    function straightToSource(pinId) {
-      if (model.isPos(pinId) || model.isNeg(pinId)) return true;
-      var own = pins[pinId].comp;
-      return netPins(pinId).some(function (q) {
-        if (pins[q].comp === own) return false;
-        var k = partOf(q).kind, pn = pins[q].pin;
-        if (k === "pad" || isOutput(q)) return true;
-        if ((k === "npn" || k === "pnp") && (pn === "c" || pn === "e")) return true;
-        return k === "mosfet" && (pn === "d" || pn === "s");
+       a chip output, a lead from outside the project, or the switched side of a transistor.  A switch on the way
+       limits nothing.  A wire to another board is part of the net, so a resistor over there counts.
+       Returns what it reaches: { pos, neg, any } directly, and the same through switches. */
+    function sources(pinId, base) {
+      var own = pins[pinId].comp, r = { pos: false, neg: false, any: false, viaPos: false, viaNeg: false };
+      throughSwitches(pinId, function (at, used) {
+        if (model.isPos(at)) { if (used.length) r.viaPos = true; else r.pos = true; return; }
+        if (model.isNeg(at)) { if (used.length) r.viaNeg = true; else r.neg = true; return; }
+        if (netPins(at).some(function (q) {
+          if (pins[q].comp === own) return false;
+          var k = partOf(q).kind, pn = pins[q].pin;
+          if (isOutput(q) || (k === "pad" && !model.wires.some(function (w) { return w.from === q || w.to === q; }))) return true;
+          if (base && k === "npn" && pn === "e") return false;            // a Darlington pair: C31 looks at its load
+          if ((k === "npn" || k === "pnp") && (pn === "c" || pn === "e")) return true;
+          return k === "mosfet" && (pn === "d" || pn === "s");
+        })) r.any = true;
       });
+      return r;
+    }
+    // an LED: a source on each side, and not the same rail on both
+    function unprotected(a, k) {
+      var A = sources(a), K = sources(k), hi = function (r) { return r.pos || r.viaPos; }, lo = function (r) { return r.neg || r.viaNeg; };
+      return (A.any && (K.any || hi(K) || lo(K))) || (K.any && (hi(A) || lo(A))) || (hi(A) && lo(K)) || (lo(A) && hi(K));
+    }
+    // a base or gate: a switch down to 0 V only turns it off, so that does not count
+    // A lead from another board drives it too, unless a resistor is on the way.
+    function driven(pinId) {
+      var r = sources(pinId, true), on = netPins(pinId);
+      return r.pos || r.neg || r.any || r.viaPos || (on.some(function (q) { return partOf(q).kind === "pad"; }) &&
+             !on.some(function (q) {
+               return RESISTIVE[partOf(q).kind] && partOf(q).pins.some(function (x) {
+                 if (x === q || model.isNeg(x)) return false;
+                 var far = sources(x); return alone(x) || far.pos || far.any || far.viaPos;
+               });
+             }));
+    }
+
+    /* C23: can this net be pulled up to +V, or down to 0 V, through the parts that conduct?  LEDs and diodes pass
+       current one way only.  A chip output can do either.  own: the part asking. */
+    function pulls(pinId, own, up) {
+      var seen = {}, hit = false;
+      var walk = function (id) {
+        var root = model.closedOf(id);
+        if (hit || seen[root]) return;
+        seen[root] = 1;
+        if (up ? model.isPos(id) : model.isNeg(id)) { hit = true; return; }
+        if (model.isPos(id) || model.isNeg(id)) return;
+        netPins(id).forEach(function (q) {
+          var p = partOf(q), c = pins[q].comp, k = p.kind, pn = pins[q].pin, go = function (x) { if (pins[c + "." + x]) walk(c + "." + x); };
+          if (hit || c === own) return;
+          if (isOutput(q)) { hit = true; return; }
+          if (k === "resistor" || k === "ldr" || k === "thermistor" || k === "preset" || k === "lamp" || k === "motor" || k === "solenoid" || k === "loudspeaker" || k === "fuse")
+            p.pins.forEach(function (x) { if (x !== q) walk(x); });
+          else if (k === "led" || k === "diode") { if (up ? pn === "k" : pn === "a") go(up ? "a" : "k"); }
+          else if (k === "npn") { if (up ? pn === "e" : pn === "c") go(up ? "c" : "e"); else if (!up && pn === "b") go("e"); }
+          else if (k === "mosfet") { if (up ? pn === "s" : pn === "d") go(up ? "d" : "s"); }
+          else if (k === "relay") { if (pn === "2") go("9"); if (pn === "9") go("2"); }
+        });
+        throws.forEach(function (t) { if (model.closedOf(t[0]) === root) walk(t[1]); else if (model.closedOf(t[1]) === root) walk(t[0]); });
+      };
+      walk(pinId);
+      return hit;
+    }
+    function facesBack(id, plus, minus) {
+      var up = function (x) { return pulls(id + "." + x, id, true); }, dn = function (x) { return pulls(id + "." + x, id, false); };
+      return up(minus) && dn(plus) && !(up(plus) && dn(minus));
+    }
+
+    /* C14: a part whose legs are joined to each other.  By the track itself, or round by links. */
+    var dead = {};
+    function sameTrack(a, b) {
+      var p = pins[a], q = pins[b], B = model.boards[p.board - 1];
+      return !!p.hole && !!q.hole && p.board === q.board && B.top.nodeOf.get(SBD.hid(p.hole)) !== undefined &&
+             B.top.nodeOf.get(SBD.hid(p.hole)) === B.top.nodeOf.get(SBD.hid(q.hole));
+    }
+    function shortedPart(id, p) {
+      var x = function (a) { return id + "." + a; }, v = { id: id, b: p.board };
+      if (p.kind === "button" && !p.offBoard) {
+        if (p.footprint === "button-4") {
+          if (!model.sameNet(x("1"), x("2"))) return false;
+          add(sameTrack(x("1"), x("2")) ? "C27" : "C14", 1, p.board, id, fill(sameTrack(x("1"), x("2")) ? WORDS.C27.all : WORDS.C14.sw, v)); return true;
+        }
+        if (p.rot % 180) { add("C27", 1, p.board, id, fill(WORDS.C27.all, v)); return true; }
+        if (!model.sameNet(x("1"), x("3"))) return false;
+        add("C14", 1, p.board, id, fill(WORDS.C14.sw, v)); return true;
+      }
+      if ((p.kind === "relay" || p.kind === "fuse") && !p.offBoard && p.rot % 180) { add("C27", 1, p.board, id, fill(WORDS.C27.all, v)); return true; }
+      if (p.kind === "npn" || p.kind === "pnp" || p.kind === "mosfet" || (p.kind === "switch" && !p.offBoard)) {
+        for (var i = 0; i < p.pins.length; i++) for (var j = i + 1; j < p.pins.length; j++) if (sameTrack(p.pins[i], p.pins[j])) {
+          v.l1 = legWords(model, p.pins[i]); v.l2 = legWords(model, p.pins[j]); v.t = letter(pins[p.pins[i]].hole);
+          add("C14", 1, p.board, id, fill(WORDS.C14.legs, v)); return true;
+        }
+        return false;
+      }
+      if (p.pins.length !== 2 || p.kind === "supply" || p.kind === "strip" || p.kind === "terminal" || p.kind === "pad" || p.kind === "chip" || p.kind === "fuse") return false;
+      if (!model.sameNet(p.pins[0], p.pins[1])) return false;
+      if (sameTrack(p.pins[0], p.pins[1])) { v.t = letter(pins[p.pins[0]].hole); add("C14", 1, p.board, id, fill(p.kind === "button" || p.kind === "switch" ? WORDS.C14.sw : WORDS.C14.track, v)); }
+      else add("C14", 1, p.board, id, fill(p.kind === "button" || p.kind === "switch" ? WORDS.C14.sw : WORDS.C14.net, v));
+      return true;
+    }
+
+    /* C26: boards the supply does not reach.  A board that only holds switches or terminals needs none. */
+    var unfed = {};
+    if (Object.keys(parts).some(function (id) { return parts[id].kind !== "pad" && parts[id].kind !== "supply"; })) {
+      if (sup.pos === null || sup.neg === null) {
+        var one = sup.pos !== null ? "0 V" : sup.neg !== null ? "+V" : null;
+        add("C26", 0, supplyBoard, null, one ? fill(WORDS.C26.half, { rail: one }) : WORDS.C26.none);
+        model.boards.forEach(function (B) { unfed[B.index] = true; });
+      } else model.boards.forEach(function (B) {
+        var here = Object.keys(pins).filter(function (id) { return pins[id].board === B.index; });
+        var needs = here.some(function (id) { return ["pad", "button", "switch", "terminal", "strip", "supply", "fuse"].indexOf(partOf(id).kind) < 0; });
+        if (!needs || here.some(function (id) { return model.isPos(id) || model.isNeg(id); })) return;
+        unfed[B.index] = true;
+        if (B.index !== supplyBoard) add("C26", 0, B.index, null, fill(WORDS.C26.board, { V: V, sb: supplyBoard }));
+        else unfed[B.index] = false;
+      });
+    }
+
+    /* C25: a way through switches alone from +V to 0 V */
+    if (sup.plus && sup.pos !== null && sup.neg !== null) {
+      var told = {};
+      throughSwitches(sup.plus, function (at, used) {
+        if (!used.length || !model.isNeg(at)) return;
+        var ids = used.slice().sort(), k = ids.join(); if (told[k]) return; told[k] = 1;
+        add("C25", 1, parts[ids[0]].board, ids[0], fill(ids.every(function (i) { return parts[i].kind === "button"; }) ? WORDS.C25.button : WORDS.C25.sw, { ids: listOf(ids), V: V }), { slot: k });
+      });
+    }
+
+    /* C24: chip outputs joined to a rail, or to each other */
+    var wrongLinks = {}, onRail = {};      // onRail: a rail an output is tied to, so the colours on it mean nothing
+    (function () {
+      var seen = {};
+      Object.keys(pins).filter(function (id) { return isOutput(id) && !along[pins[id].comp]; }).forEach(function (id) {
+        var q = pins[id], rail = model.isPos(id) ? V : model.isNeg(id) ? "0 V" : null, text, mate = null;
+        if (!rail) {
+          mate = netPins(id).filter(function (x) { return x !== id && isOutput(x) && !sameJob(id, x); })[0];
+          if (!mate || seen[mate]) return;
+        }
+        seen[id] = 1; if (rail) onRail[rail] = 1;
+        var bad = function (m) { return !m.pins[id] || shorted(m) || (rail ? m.isPos(id) || m.isNeg(id) : m.sameNet(id, mate)); };
+        var c = culprit(model, bad)[0], v = { id: q.comp, pin: q.pin, rail: rail };
+        text = rail ? fill(WORDS.C24.rail, v) : fill(WORDS.C24.outs, { a: q.comp + " pin " + q.pin, b: (pins[mate].comp === q.comp ? "" : pins[mate].comp + " ") + "pin " + pins[mate].pin });
+        if (c && c.link) { wrongLinks[c.board + "|" + c.link.a + "-" + c.link.b] = 1; text += fill(WORDS.C24.link, { link: linkName(c.link) }); }
+        else if (c && c.wire) text += fill(WORDS.C24.wire, { n: c.wire.n });
+        add("C24", 1, q.board, q.comp, text, { slot: q.pin });
+      });
+    })();
+    // two gates of one chip with the same inputs may share an output, for more current
+    function sameJob(a, b) {
+      if (pins[a].comp !== pins[b].comp) return false;
+      var g = (SBD.GATES[partOf(a).chip] || []), of = function (id) { var h = g.filter(function (x) { return x.out === pins[id].pin; })[0]; return h ? h.in.map(function (i) { return model.closedOf(pins[id].comp + "." + i); }).sort().join() : id; };
+      return of(a) === of(b);
     }
 
     /* C10: what holds a gate input at a level when nothing drives it. */
@@ -568,15 +1166,16 @@
           return p.kind === "resistor" && others.some(model.isPos);          // a fixed pull-up
         }
         // a changeover switch between the two rails always gives a level
-        return p.kind === "switch" && !p.offBoard && others.some(model.isPos) && others.some(model.isNeg);
+        return p.kind === "switch" && others.some(model.isPos) && others.some(model.isNeg);
       });
     }
 
     function chipChecks(id, p, ci) {
       var vcc = id + "." + ci.vcc, gnd = id + "." + ci.gnd, b = p.board, powered = false;
       if (back[id]) {
-        add("C2", 1, b, id, fill(ci.logic ? WORDS.C2.logic : WORDS.C2.other, { id: id, vcc: ci.vcc, gnd: ci.gnd, V: V }));
-      } else {
+        // a chip drawn with its notch at the top has not been turned, so the supply is the other suspect
+        if (!swapped[b]) add("C2", 1, b, id, fill(ci.logic ? WORDS.C2.logic : WORDS.C2.other, { id: id, vcc: ci.vcc, gnd: ci.gnd, V: V }) + (swapped[-b] && !p.rot ? WORDS.C29.chip : ""));
+      } else if (!unfed[b]) {
         var far = function (rail) { return supplyBoard !== b ? fill(WORDS.C8.wire, { rail: rail, b: supplyBoard }) : ""; };
         // one line per chip (rule 6)
         if (!model.isPos(vcc)) add("C8", 1, b, id, fill(WORDS.C8.vcc, { id: id, pin: ci.vcc, V: V }) + far(V));
@@ -589,39 +1188,63 @@
       // nothing else: its gate messages would only repeat the same fault.
       if (back[id] || !powered) return;
 
+      if (p.chip === "555" && model.isPos(id + ".7")) add("C24", 1, b, id, fill(WORDS.C24.discharge, { id: id, V: V }), { slot: "7" });
       if (!ci.logic) {
+        if (p.chip === "741") ["2", "3"].forEach(function (x) {
+          if (alone(id + "." + x)) add("C10", 1, b, id, fill(WORDS.C10.opamp, { id: id, pin: x }), { slot: x });
+        });
+        if (p.chip === "555") {
+          [["2", "trigger"], ["6", "threshold"]].forEach(function (t) {
+            var pin = id + "." + t[0], v = { id: id, pin: t[0], name: t[1], V: V };
+            if (alone(pin)) { add("C10", 1, b, id, fill(WORDS.C10.timer, v), { slot: t[0] }); return; }
+            if (model.isPos(pin) || model.isNeg(pin) || (t[0] === "6" && model.sameNet(pin, id + ".2"))) return;
+            var on = netPins(pin);
+            if (on.some(function (q) {
+              var k = partOf(q).kind;
+              return RESISTIVE[k] || (q !== pin && isOutput(q)) || k === "npn" || k === "mosfet" || k === "switch" || k === "diode" ||
+                     (k === "pad" && !model.wires.some(function (w) { return w.from === q || w.to === q; }));
+            })) return;
+            var sw = on.filter(function (q) { return partOf(q).kind === "button"; })[0];
+            if (sw) { v.sw = pins[sw].comp; add("C10", 1, b, id, fill(WORDS.C10.pullup, v), { slot: t[0] }); }
+            else add("C10", 1, b, id, fill(WORDS.C10.hold, v), { slot: t[0] });
+          });
+          if (alone(id + ".4")) add("C10", 1, b, id, fill(WORDS.C10.reset, { id: id, V: V }), { slot: "4", level: 3 });
+        }
         // the 555: timing pins wired, output joined to nothing (rule 2).  The 741 is left out.
         if (p.chip === "555" && alone(id + ".3") &&
             ["2", "6", "7"].every(function (x) { return !alone(id + "." + x); }))
-          add("C11", 1, b, id, fill(WORDS.C11.all, { id: id, pin: "3" }));
+          add("C11", 1, b, id, fill(WORDS.C11.all, { id: id, pin: "3" }), { slot: "3" });
         return;
       }
       var loose = [];
       ci.gates.forEach(function (g) {
         var ins = g.in.map(function (x) { return id + "." + x; }), o = id + "." + g.out;
         if (ins.every(alone) && alone(o)) { loose = loose.concat(g.in); return; }   // spare: C21 only (rule 1)
+        // a spare gate whose inputs go only to its own output is no better than one with loose inputs
+        if (!alone(o) && ins.concat(o).every(function (x) { return netPins(x).every(function (q) { return q === o || ins.indexOf(q) >= 0; }); })) { loose = loose.concat(g.in); return; }
         ins.forEach(function (pin, i) {
           if (fedFromBack(pin)) return;
-          if (alone(pin)) { add("C10", 1, b, id, fill(WORDS.C10.loose, { id: id, pin: g.in[i] })); return; }
+          if (alone(pin)) { add("C10", 1, b, id, fill(WORDS.C10.loose, { id: id, pin: g.in[i] }), { slot: g.in[i] }); return; }
           if (model.isPos(pin) || model.isNeg(pin) || meantSupply(pin)) return;
           if (netPins(pin).some(function (q) { return q !== pin && isOutput(q); })) return;
           if (held(pin)) return;
           var sw = netPins(pin).filter(function (q) { return partOf(q).kind === "button"; })[0];
-          if (sw) add("C10", 1, b, id, fill(WORDS.C10.button, { id: id, pin: g.in[i], sw: pins[sw].comp }));
-          else add("C10", 1, b, id, fill(WORDS.C10.pulldown, { id: id, pin: g.in[i] }));
+          var tog = netPins(pin).filter(function (q) { return partOf(q).signal; })[0];
+          if (sw || tog) add("C10", 1, b, id, fill(sw ? WORDS.C10.button : WORDS.C10.toggle, { id: id, pin: g.in[i], sw: pins[sw || tog].comp }), { slot: g.in[i] });
+          else add("C10", 1, b, id, fill(WORDS.C10.pulldown, { id: id, pin: g.in[i] }), { slot: g.in[i] });
         });
-        // a tied spare gate (inputs on 0 V, output open) is quiet (rule 1).  Tied through a resistor of
+        // a tied spare gate (inputs on 0 V or +V, output open) is quiet (rule 1).  Tied through a resistor of
         // its own counts too: the net holds only this gate's inputs and resistors that go to 0 V.
         var tied = function (pin) {
-          if (model.isNeg(pin)) return true;
+          if (model.isNeg(pin) || model.isPos(pin)) return true;
           var rest = netPins(pin).filter(function (q) { return ins.indexOf(q) < 0; });
           return rest.length > 0 && rest.every(function (q) {
             var r = partOf(q);
-            return r.kind === "resistor" && r.pins.some(function (x) { return x !== q && model.isNeg(x); });
+            return r.kind === "resistor" && r.pins.some(function (x) { return x !== q && (model.isNeg(x) || model.isPos(x)); });
           });
         };
         if (alone(o) && !ins.some(alone) && !ins.every(tied))
-          add("C11", 1, b, id, fill(WORDS.C11.all, { id: id, pin: g.out }));
+          add("C11", 1, b, id, fill(WORDS.C11.all, { id: id, pin: g.out }), { slot: g.out });
       });
       if (loose.length) {
         loose.sort(function (x, y) { return x - y; });
@@ -650,36 +1273,49 @@
 
     function partChecks(id) {
       var p = parts[id], b = p.board, ci = chipInfo(p), pin = function (x) { return id + "." + x; };
+      if (along[id]) return;
       if (ci) { chipChecks(id, p, ci); return; }
+      if (p.kind === "chip") { add("C28", 1, b, id, fill(WORDS.C28.all, { id: id, value: p.value || "" })); return; }
+      if (shortedPart(id, p)) { dead[id] = true; return; }
       switch (p.kind) {
         case "ecap":
+          if (swapped[b]) break;
           if (model.isNeg(pin("+"))) add("C3", 1, b, id, fill(WORDS.C3.plus, { id: id }));
           else if (model.isPos(pin("-"))) add("C3", 1, b, id, fill(WORDS.C3.minus, { id: id, V: V }));
+          else if (facesBack(id, "+", "-")) add("C3", 1, b, id, fill(WORDS.C3.between, { id: id, V: V }));
           break;
         case "led":
-          if (straightToSource(pin("a")) && straightToSource(pin("k"))) add("C4", 1, b, id, fill(WORDS.C4.led, { id: id }));
+          if (unprotected(pin("a"), pin("k"))) add("C4", 1, b, id, fill(WORDS.C4.led, { id: id }));
+          if (facesBack(id, "a", "k")) add("C23", 1, b, id, fill(WORDS.C23.led, { id: id, V: V }));
           break;
         case "led-bi":         // two legs, red and green back to back: one check, as a plain LED
-          if (straightToSource(pin("1")) && straightToSource(pin("2"))) add("C4", 1, b, id, fill(WORDS.C4.led, { id: id }));
+          if (unprotected(pin("1"), pin("2"))) add("C4", 1, b, id, fill(WORDS.C4.led, { id: id }));
           break;
         case "led-rgb":        // every colour leg is checked against the common leg (C4)
           var legs = MULTI_LED[p.footprint] || MULTI_LED["led-rgb-sq"];
           legs.colours.forEach(function (c) {
-            if (straightToSource(pin(c[0])) && straightToSource(pin(legs.common)))
-              add("C4", 1, b, id, fill(WORDS.C4.colour, { id: id, colour: c[1] }));
+            if (unprotected(pin(c[0]), pin(legs.common)))
+              add("C4", 1, b, id, fill(WORDS.C4.colour, { id: id, colour: c[1] }), { slot: c[1] });
           });
           break;
         case "relay":
           loadChecks(id, p, pin("2"), pin("9"));
           break;
+        case "buzzer":
+          if (facesBack(id, "+", "-")) add("C23", 1, b, id, fill(WORDS.C23.buzzer, { id: id }));
+          break;
         case "motor": case "solenoid":
           if (p.pins.length === 2) loadChecks(id, p, p.pins[0], p.pins[1]);
           break;
         case "npn": case "pnp":
-          if (straightToSource(pin("b"))) add("C7", 1, b, id, fill(WORDS.C7.base, { id: id }));
+          if (p.kind === "npn" && (model.isNeg(pin("c")) || model.isPos(pin("e"))))
+            add("C23", 1, b, id, fill(WORDS.C23.npn, { id: id, leg: model.isNeg(pin("c")) ? "collector" : "emitter", rail: model.isNeg(pin("c")) ? "0 V" : V }));
+          if (driven(pin("b"))) add("C7", 1, b, id, fill(WORDS.C7.base, { id: id }));
           break;
         case "mosfet":
-          if (straightToSource(pin("g"))) add("C7", 1, b, id, fill(WORDS.C7.gate, { id: id }));
+          if (model.isNeg(pin("d")) || model.isPos(pin("s")))
+            add("C23", 1, b, id, fill(WORDS.C23.mosfet, { id: id, leg: model.isNeg(pin("d")) ? "drain" : "source", rail: model.isNeg(pin("d")) ? "0 V" : V }));
+          if (driven(pin("g"))) add("C7", 1, b, id, fill(WORDS.C7.gate, { id: id }));
           if (/IRF520/i.test(String(p.value || "")) && sup.volts !== null && sup.volts < 10)
             add("C22", 1, b, id, fill(WORDS.C22.all, { id: id, volts: String(sup.volts) }));
           break;
@@ -690,17 +1326,108 @@
       b.offBoard.forEach(function (o) { partChecks(o.id); });
     });
 
+    currents();
+
+    /* C31, C32, C34 and the rest of C4: every way the current can go from a source to 0 V with no load on it.
+       An LED drops about 2 V (3 V if blue or white), a diode or a base about 0.7 V.  A preset counts as 0 ohms, because it can be
+       turned there.  Motors, lamps, buzzers and coils are loads, so a path stops at them.  Capacitors pass no steady current. */
+    function ohms(v) {
+      var m = /^\s*(\d+(?:\.\d+)?)\s*([kKM])?(\d*)\s*(?:\u03a9|\u2126|ohms?|R)?\s*$/.exec(String(v || "").replace(/^(\d+)R(\d+)$/, "$1.$2"));
+      return m ? Number(m[3] ? m[1] + "." + m[3] : m[1]) * (m[2] ? m[2] === "M" ? 1e6 : 1e3 : 1) : NaN;
+    }
+    function valueWords(v) { v = String(v).trim(); return /^[\d.]+\s*[kKM]?$/.test(v) ? v.replace(/\s*([kKM]?)$/, " $1") + "\u03a9" : v; }
+    function currents() {
+      if (sup.pos === null || sup.neg === null) return;
+      var told = {}, lit = {}, faint = {}, joints = [], outs = [], steps = 0, had = function (code, id) { return out.some(function (m) { return m.code === code && m.part === id; }); };
+      var joint = function (id, a, b, x) { if (pins[a] && pins[b]) joints.push({ id: id, a: model.closedOf(a), b: model.closedOf(b), kind: x.kind, v: x.v || 0, r: x.r || 0, vr: x.vr }); };
+      throws.forEach(function (t) { joint(t[2], t[0], t[1], { kind: "switch" }); joint(t[2], t[1], t[0], { kind: "switch" }); });
+      Object.keys(parts).forEach(function (id) {
+        var p = parts[id], x = function (a) { return id + "." + a; }, r, both = function (a, b, o) { joint(id, a, b, o); joint(id, b, a, o); };
+        if (dead[id]) return;
+        if (p.kind === "led") joint(id, x("a"), x("k"), { kind: "led", v: /blue|white/i.test(String(p.value || "")) ? 3 : 2 });
+        else if (p.kind === "diode") joint(id, x("a"), x("k"), { kind: "diode", v: 0.7 });
+        else if (p.kind === "npn") { joint(id, x("c"), x("e"), { kind: "on" }); joint(id, x("b"), x("e"), { kind: "base", v: 0.7 }); }
+        else if (p.kind === "mosfet") joint(id, x("d"), x("s"), { kind: "on" });
+        else if (p.kind === "loudspeaker") both(p.pins[0], p.pins[1], { kind: "speaker" });
+        else if (p.kind === "resistor") { r = ohms(p.value); if (!isNaN(r)) both(p.pins[0], p.pins[1], { kind: "resistor", r: r }); }
+        else if (p.kind === "preset") { var w = p.pins.filter(function (q) { return /\.(w|2)$/.test(q) && (pins[q].pin === "w" || p.offBoard); })[0]; p.pins.forEach(function (q) { if (w && q !== w) both(w, q, { kind: "preset", vr: id }); }); }
+        else if (chipInfo(p) && !back[id] && !along[id]) chipInfo(p).outs.forEach(function (o) { outs.push(x(o)); });
+      });
+      var high = {}, low = {}; high[sup.pos] = V; low[sup.neg] = "0 V";
+      outs.forEach(function (o) { var r = model.closedOf(o); if (r !== sup.pos && r !== sup.neg) high[r] = low[r] = o; });
+      function found(way, from, to) {
+        var of = function (k) { return way.filter(function (j) { return j.kind === k; }); }, led = of("led")[0], on = of("on"), sum = 0, volts = sup.volts === null ? 5 : sup.volts, rail = from === sup.pos && to === sup.neg;
+        way.forEach(function (j) { sum += j.r; volts -= j.v; });
+        if (led) {
+          var id = led.id, b = parts[id].board, vr = of("preset")[0], res = of("resistor");
+          if (had("C4", id) || had("C23", id)) return;
+          if (!sum) { if (volts > 0.2) add("C4", 1, b, id, fill(vr ? WORDS.C4.preset : WORDS.C4.led, { id: id, vr: vr && vr.vr })); return; }
+          /* C36: under 1 mA by every way the current can go, and the resistor beside the LED is the reason */
+          lit[id] = Math.max(lit[id] || 0, volts / sum);
+          var k = way.indexOf(led), near = [way[k - 1], way[k + 1]].filter(function (j) { return j && j.kind === "resistor" && volts / j.r < 0.001; })[0];
+          if (near && volts > 0.2) faint[id] = { id: near.id, use: [270, 330, 390, 470, 560, 680, 820, 1000].filter(function (r) { return volts / r <= 0.012; })[0] || 1000 };
+          if (volts / sum > 0.0305 && !told[res[0].id]) { told[res[0].id] = 1;
+            var min = [100, 120, 150, 180, 220, 270, 330, 390, 470, 560, 680, 820, 1000].filter(function (r) { return volts / r <= 0.02; })[0] || 1000;
+            add("C34", 1, parts[res[0].id].board, res[0].id, fill(WORDS.C34.all, { id: res[0].id, led: id, mA: Math.round(volts / sum * 1000), min: min })); }
+          return;
+        }
+        if (sum || !rail || of("preset").length || of("diode").some(function (j) { return had("C6", j.id); })) return;
+        if (of("speaker").length) { if (!on.length && !of("diode").length && !told[of("speaker")[0].id]) { told[of("speaker")[0].id] = 1; add("C32", 1, parts[of("speaker")[0].id].board, of("speaker")[0].id, fill(WORDS.C32.speaker, { id: of("speaker")[0].id })); } return; }
+        if (on.length) {
+          // two transistors one above the other are not always on together, unless nothing else is joined between them
+          for (var i = 0; i < way.length - 1; i++) if (on.length > 1 && model.nets.some(function (n) { return model.closedOf(n.pins[0]) === way[i].b && n.pins.length > 2; }) && !(way[i + 1].kind === "base")) return;
+          var q = on[0].id; if (told[q] || had("C23", q)) return; told[q] = 1;
+          add("C31", 1, parts[q].board, q, fill(WORDS.C31.all, { id: q, V: V, leg: parts[q].kind === "npn" ? "collector" : "drain" })); return;
+        }
+        var d = of("diode")[0]; if (!d || of("base").length || told[d.id] || had("C6", d.id)) return; told[d.id] = 1;
+        add("C32", 1, parts[d.id].board, d.id, fill(WORDS.C32.diode, { id: d.id, V: V }));
+      }
+      Object.keys(high).forEach(function (from) {
+        (function walk(at, way, seen) {
+          if (way.length > 8 || ++steps > 20000) return;
+          joints.forEach(function (j) {
+            if (j.a !== at || seen.indexOf(j.b) >= 0 || way.some(function (k) { return k.id === j.id && k.kind !== "base"; })) return;
+            var next = way.concat(j);
+            if (low[j.b] && !(low[j.b] !== "0 V" && !next.some(function (k) { return k.kind === "led"; }))) found(next, from, j.b);
+            if (j.b !== sup.pos && j.b !== sup.neg) walk(j.b, next, seen.concat(j.b));
+          });
+        })(from, [], [from]);
+      });
+      Object.keys(faint).forEach(function (id) {
+        var f = faint[id], p = parts[f.id]; if (lit[id] < 0.001) add("C36", 3, p.board, f.id, fill(WORDS.C36.all, { id: f.id, led: id, value: valueWords(p.value), use: f.use }));
+      });
+      /* C35: a load that needs more current than a gate or a 741 gives.  A 555 can drive a small one. */
+      Object.keys(parts).forEach(function (id) {
+        var p = parts[id]; if (["motor", "solenoid", "relay", "lamp"].indexOf(p.kind) < 0) return;
+        var legs = p.kind === "relay" ? [id + ".2", id + ".9"] : p.pins;
+        legs.some(function (l) { var o = pins[l] && netPins(l).filter(function (q) { return isOutput(q) && partOf(q).chip !== "555" && !model.isPos(q) && !model.isNeg(q); })[0]; if (!o) return false;
+          add("C35", 1, p.board, id, fill(WORDS.C35.all, { id: id, pin: pins[o].pin, ic: pins[o].comp })); return true; });
+      });
+    }
+
     /* C9: a leg alone on its net.  Never on chip pins (C11 covers outputs), a relay's unused
        contact, a pad, or the end of a wire (C15 covers those) (rule 3). */
     var wireEnd = {};
     model.wires.forEach(function (w) { if (w.from) wireEnd[w.from] = w; if (w.to) wireEnd[w.to] = w; });
     Object.keys(pins).forEach(function (id) {
       var q = pins[id], p = parts[q.comp];
-      if (!alone(id) || wireEnd[id] || p.kind === "chip" || p.kind === "pad") return;
+      if (wireEnd[id] || p.kind === "chip" || p.kind === "pad" || dead[q.comp]) return;
+      if (!alone(id)) {
+        /* a button's two joined legs, or a fuse clip's, with nothing else on them.  Said once, on the first of the pair. */
+        if (p.offBoard || !ownOnly(id) || netPins(id)[0] !== id || (p.kind !== "button" && p.kind !== "fuse")) return;
+        add("C9", 2, q.board, q.comp, fill(p.kind === "button" ? WORDS.C9.side : WORDS.C9.clip,
+          { id: q.comp, legs: q.comp + "'s " + listOf(netPins(id).map(function (x) { return legWords(model, x); })).replace(/pin (\S+) and pin/, "pins $1 and").replace(/clip (\S+) and clip/, "clips $1 and") }), { slot: q.pin });
+        return;
+      }
       if (p.kind === "relay" && (q.pin === "1" || q.pin === "10")) return;
+      /* a changeover switch used as on/off: its spare side is meant to be free */
+      if (p.kind === "switch" && p.pins.length === 3) {
+        var mid = q.comp + (p.offBoard ? ".2" : ".c");
+        if (id !== mid && !alone(mid) && p.pins.some(function (x) { return x !== id && x !== mid && !alone(x); })) return;
+      }
       var leg = q.comp + "'s " + legWords(model, id);
-      if (q.ref) add("C9", 2, q.board, q.comp, fill(WORDS.C9.track, { leg: leg, t: /^[A-Z]+/.exec(q.ref)[0], b: q.board }));
-      else add("C9", 2, q.board, q.comp, fill(WORDS.C9.lead, { leg: leg }));
+      if (q.ref) add("C9", 2, q.board, q.comp, fill(WORDS.C9.track, { leg: leg, t: letter(q.hole), b: q.board }), { slot: q.pin });
+      else add("C9", 2, q.board, q.comp, fill(WORDS.C9.lead, { leg: leg }), { slot: q.pin });
     });
 
     /* C15: a wire that ends on a pad with nothing else on its track (rule 7). */
@@ -716,21 +1443,21 @@
     model.wires.forEach(function (w) {
       [w.to, w.from].forEach(function (end) {
         if (end && pins[end] && localAlone(end))
-          add("C15", 3, pins[end].board, pins[end].comp, fill(WORDS.C15.all, { n: w.n, pad: pins[end].comp, b: pins[end].board }));
+          add("C15", 3, pins[end].board, pins[end].comp, fill(WORDS.C15.all, { n: w.n, pad: pins[end].comp, b: pins[end].board }), { slot: "w" + w.n });
       });
     });
 
     /* C20: anything soldered to a board is red only on +V and black only on 0 V (rule 8).
        A part's own leads into a terminal strip (`to`) are not looked at. */
     var OWN_LEADS = { buzzer: 1, motor: 1, solenoid: 1 };   // made with a red and a black lead; driven from a signal, not a rail
-    function colourRule(pinId, colour, what, board, part, note) {
-      if (!colour || meantSupply(pinId)) return;
+    function colourRule(pinId, colour, what, board, part, note, x) {
+      if (!colour || meantSupply(pinId) || swapped[board] || sup.pos === null || sup.neg === null || onRail[model.isPos(pinId) ? V : model.isNeg(pinId) ? "0 V" : ""]) return;
       var pos = model.isPos(pinId), neg = model.isNeg(pinId), v = { what: what, colour: colour, V: V }, t = null;
       if (colour === "red" && !pos) t = WORDS.C20.redOff;
       else if (colour === "black" && !neg) t = WORDS.C20.blackOff;
       else if (pos && colour !== "red") t = WORDS.C20.needRed;
       else if (neg && colour !== "black") t = WORDS.C20.needBlack;
-      if (t) add("C20", 4, board, part, fill(t, v) + (note ? WORDS.C20.note : ""));
+      if (t) add("C20", 4, board, part, fill(t, v) + (note ? WORDS.C20.note : ""), x);
     }
     model.proj.boards.forEach(function (b) {
       b.parts.forEach(function (p) {
@@ -739,58 +1466,145 @@
       b.offBoard.forEach(function (o) {
         o.leads.forEach(function (l) {
           if (OWN_LEADS[o.kind] && (l.pin === "+" || l.pin === "-")) return;
-          if (l.at) colourRule(o.id + "." + l.pin, l.colour, fill(WORDS.C20.lead, { id: o.id, hole: l.at, b: b.index }), b.index, o.id, true);
+          if (l.at) colourRule(o.id + "." + l.pin, l.colour, fill(WORDS.C20.lead, { id: o.id, hole: hole(l.at), b: b.index }), b.index, o.id, true, { slot: l.pin });
         });
       });
       b.links.forEach(function (l) {
         var net = model.netAt(b.index, l.a) || model.netAt(b.index, l.b);
-        if (net) colourRule(net.pins[0], l.colour, fill(WORDS.C20.link, { link: l.a + "-" + l.b, b: b.index }), b.index, null, false);
+        if (net && !wrongLinks[b.index + "|" + l.a + "-" + l.b]) colourRule(net.pins[0], l.colour, fill(WORDS.C20.link, { link: linkName(l), b: b.index }), b.index, null, false, { link: l });
       });
     });
     model.wires.forEach(function (w) {
       var end = pins[w.from] ? w.from : pins[w.to] ? w.to : null;
-      if (end) colourRule(end, w.colour, fill(WORDS.C20.wire, { n: w.n }), pins[end].board, pins[end].comp, false);
+      if (end) colourRule(end, w.colour, fill(WORDS.C20.wire, { n: w.n }), pins[end].board, pins[end].comp, false, { wire: w.n });
     });
+
+    linkChecks();
+    tips();
+
+    function linkChecks() {
+      model.proj.boards.forEach(function (b) {
+        var B = model.boards[b.index - 1];
+        b.links.forEach(function (l, i) {
+          var name = linkName(l), f = linkFault(B, l.a, l.b, b.links.slice(0, i)), n = B.top.nodeOf;
+          if (f) add("C18", 5, b.index, null, fill(WORDS.C18[f.why], { link: name, b: b.index, id: f.id, other: f.other }), { link: l });
+          var x = n.get(SBD.hid(SBD.parseRef(l.a))), y = n.get(SBD.hid(SBD.parseRef(l.b)));
+          if (x !== undefined && x === y) add("C30", 5, b.index, null, fill(WORDS.C30.all, { link: name, b: b.index, t: letter(SBD.parseRef(l.a)) }), { link: l });
+        });
+      });
+    }
+    /* Notes: legal, and often meant.  They never count as problems. */
+    function tips() {
+      model.proj.boards.forEach(function (b) {
+        var B = model.boards[b.index - 1], pairs = {}, cols = {}, tps = {}, name = linkName;
+        b.links.forEach(function (l) {
+          var x = B.top.nodeOf.get(SBD.hid(SBD.parseRef(l.a))), y = B.top.nodeOf.get(SBD.hid(SBD.parseRef(l.b)));
+          if (x === undefined || y === undefined || x === y) return;
+          var k = [x, y].sort().join("|"); (pairs[k] = pairs[k] || []).push(l);
+          var net = model.netAt(b.index, l.a) || model.netAt(b.index, l.b);
+          if (!net || !l.colour || l.colour === "red" || l.colour === "black" || model.isPos(net.pins[0]) || model.isNeg(net.pins[0])) return;
+          var c = cols[l.colour] = cols[l.colour] || {}; (c[net.i] = c[net.i] || []).push(name(l));
+        });
+        Object.keys(pairs).forEach(function (k) { if (pairs[k].length > 1) note(b.index, null, fill(WORDS.N.links, { list: listOf(pairs[k].map(name)), b: b.index }), "links" + k, pairs[k][pairs[k].length - 1]); });
+        Object.keys(cols).forEach(function (c) { var g = Object.keys(cols[c]); if (g.length > 1) note(b.index, null, fill(WORDS.N.colours, { colour: c.charAt(0).toUpperCase() + c.slice(1), n: g.length, b: b.index, list: g.map(function (i) { return cols[c][i].join(", "); }).join("; ") }), "col" + c); });
+        b.testpoints.forEach(function (t) { var n = model.netAt(b.index, t.at); if (n) (tps[n.i] = tps[n.i] || []).push(t.id); });
+        Object.keys(tps).forEach(function (i) { if (tps[i].length > 1) note(b.index, null, fill(WORDS.N.tps, { list: listOf(tps[i]) }), "tp" + tps[i].join()); });
+      });
+      var par = {};
+      Object.keys(parts).forEach(function (id) {
+        var p = parts[id]; if (dead[id] || p.pins.length !== 2 || ["resistor", "led", "ldr", "thermistor", "lamp"].indexOf(p.kind) < 0 || alone(p.pins[0]) || alone(p.pins[1])) return;
+        var k = p.kind + p.pins.map(function (q) { return model.netOf(q).i; }).sort().join("|"); (par[k] = par[k] || []).push(id);
+      });
+      Object.keys(par).forEach(function (k) { if (par[k].length > 1) note(parts[par[k][0]].board, par[k][0], fill(WORDS.N.parts, { list: listOf(par[k]) }), "par" + par[k].join()); });
+    }
 
     return done();
   }
 
-  /* The one link or wire whose removal clears the short (rule 5).  A short through a wire can be
-     cleared by either wire of the pair, so a wire whose two pads are labelled for different
-     rails is taken first: that is the one in the wrong place. */
-  function shortCulprit(model) {
-    var file = toFile(model.proj), parts = model.parts, pins = model.pins;
-    var clears = function (edit) {
-      var f = toFile(model.proj);
-      edit(f);
-      var m = P.build(f);
-      return !(m.supply.pos !== null && m.supply.pos === m.supply.neg);
-    };
-    var rail = function (pinId) {
-      var p = pins[pinId] && parts[pins[pinId].comp], v = p ? String(p.value || "") : "";
-      return /^\+/.test(v) ? "pos" : /^0 V/.test(v) ? "neg" : null;
-    };
-    var wires = file.wires.map(function (w, i) { return { wire: w, i: i }; });
-    var crossed = wires.filter(function (c) {
-      var a = rail(c.wire.from), b = rail(c.wire.to);
-      return a && b && a !== b;
-    });
-    var found = null;
-    var tryWire = function (c) {
-      if (!found && clears(function (f) { f.wires.splice(c.i, 1); })) found = { wire: c.wire };
-    };
-    crossed.forEach(tryWire);
-    file.boards.forEach(function (b, bi) {
-      b.links.forEach(function (l, li) {
-        if (!found && clears(function (f) { f.boards[bi].links.splice(li, 1); })) found = { link: l, board: bi + 1 };
+  /* Where a link may not run (C18).  Used when it is drawn and when the board is checked.
+     others: the links already there.  Returns null, or { why, id | other }. */
+  function linkFault(B, a, b, others) {
+    var p = SBD.parseRef(a), q = SBD.parseRef(b), r, c, k;
+    if (p.r !== q.r && p.c !== q.c) return { why: "diagonal" };
+    for (r = Math.min(p.r, q.r); r <= Math.max(p.r, q.r); r++) for (c = Math.min(p.c, q.c); c <= Math.max(p.c, q.c); c++) {
+      k = SBD.hid({ r: r, c: c });
+      if (B.top.bodyAt.has(k)) return { why: "body", id: B.top.bodyAt.get(k) };
+      if (B.chipAt && B.chipAt.has(k)) return { why: "body", id: B.chipAt.get(k) };
+      // the rim of a round part: only an end in a hidden hole is stopped, a wire can lie past the edge
+      if (B.coverAt.has(k) && ((r === p.r && c === p.c) || (r === q.r && c === q.c))) return { why: "body", id: B.coverAt.get(k) };
+    }
+    var on = others.filter(function (l) {
+      var x = SBD.parseRef(l.a), y = SBD.parseRef(l.b), meet = function (i, j) { return Math.min(p[i], q[i]) <= Math.max(x[i], y[i]) && Math.min(x[i], y[i]) <= Math.max(p[i], q[i]) && p[j] === x[j]; };
+      return p.r === q.r && x.r === y.r ? meet("c", "r") : p.c === q.c && x.c === y.c ? meet("r", "c") : false;
+    })[0];
+    return on ? { why: "over", other: linkName(on) } : null;
+  }
+  function linkProblem(model, board, a, b) {
+    use(model);
+    var f = linkFault(model.boards[board - 1], a, b, model.proj.boards[board - 1].links);
+    return f ? fill(WORDS.link[f.why], { a: hole(a), b: hole(b), id: f.id, other: f.other }) : "";
+  }
+
+  /* Every link that may not be where it is: [{ key, text }].  The page refuses a change that adds one. */
+  function linkFaults(model) {
+    use(model);
+    var out = [];
+    model.proj.boards.forEach(function (b) {
+      b.links.forEach(function (l, i) {
+        var f = linkFault(model.boards[b.index - 1], l.a, l.b, b.links.slice(0, i)), name = l.a + "-" + l.b;
+        if (f) out.push({ key: b.index + name + f.why, text: fill(f.why === "body" ? WORDS.link.place : WORDS.C18[f.why], { link: linkName(l), b: b.index, id: f.id, other: f.other }) });
       });
     });
-    wires.forEach(tryWire);
-    return found;
+    return out;
+  }
+
+  /* What a link or wire is called in a list */
+  function nameOf(c) { return c.link ? fill(WORDS.names.link, { link: linkName(c.link), b: c.board }) : c.wire ? fill(WORDS.names.wire, { n: c.wire.n }) : c.sw; }
+
+  /* The link, wire or switch that causes a fault (rule 5).  bad(model) is the fault.  Taking out a good supply wire
+     often clears a short too, because it cuts half the project off.  So of all that clear it, the one kept is the one
+     that leaves the rest right: chips powered the right way, pads and coloured links on the rail they are marked for,
+     then the most legs on both rails.  Links and wires are stored in the order they were drawn, so among equals the
+     newest is taken.  More than one comes back only when a link and a wire cannot be told apart. */
+  function culprit(model, bad) {
+    var file = toFile(model.proj), all = [];
+    var score = function (m) {
+      var n = 0, rail = function (id, plus) { if (!m.pins[id]) return; if (m.isPos(id)) n += plus ? 1 : -1; if (m.isNeg(id)) n += plus ? -1 : 1; };
+      Object.keys(m.parts).forEach(function (id) {
+        var p = m.parts[id], ci = chipInfo(p), v = String(p.value || "");
+        if (ci) { rail(id + "." + ci.vcc, true); rail(id + "." + ci.gnd, false); }
+        if (p.kind === "ecap") { if (m.isNeg(id + ".+")) n--; if (m.isPos(id + ".-")) n--; }
+        if (p.kind === "pad" && /^\+/.test(v)) rail(id + ".1", true);
+        if (p.kind === "pad" && /^0 V/.test(v)) rail(id + ".1", false);
+      });
+      m.proj.boards.forEach(function (b) { b.links.forEach(function (l) {
+        var net = (l.colour === "red" || l.colour === "black") && (m.netAt(b.index, l.a) || m.netAt(b.index, l.b));
+        if (net) rail(net.pins[0], l.colour === "red");
+      }); });
+      var pos = 0, neg = 0;
+      Object.keys(m.pins).forEach(function (id) { if (m.isPos(id)) pos++; if (m.isNeg(id)) neg++; });
+      return n + Math.min(pos, neg) / 1000;
+    };
+    var tryOne = function (c, edit) {
+      var f = toFile(model.proj); edit(f);
+      var m = P.build(f);
+      if (!bad(m)) { c.score = score(m); all.push(c); }
+    };
+    file.boards.forEach(function (b, bi) {
+      b.links.forEach(function (l, li) { tryOne({ link: l, board: bi + 1, k: 0 }, function (f) { f.boards[bi].links.splice(li, 1); }); });
+    });
+    file.wires.forEach(function (w, i) { if (model.pins[w.from] && model.pins[w.to]) tryOne({ wire: w, board: model.pins[w.from].board, k: 1 }, function (f) { f.wires.splice(i, 1); }); });
+    file.boards.forEach(function (b, bi) {
+      b.offBoard.forEach(function (o, i) { if (model.parts[o.id].kind === "switch") tryOne({ sw: o.id, board: bi + 1, k: 2 }, function (f) { f.boards[bi].offBoard.splice(i, 1); }); });
+    });
+    var top = Math.max.apply(null, all.map(function (c) { return c.score; })), best = {};
+    all.forEach(function (c) { if (top - c.score < 1e-9) best[c.k] = c; });      // the last of each kind wins
+    return Object.keys(best).map(function (k) { return best[k]; });
   }
 
   /* How a message names one leg: "R1's bottom leg", "TR1's base", "VR1's pin 2 (wiper)". */
   function legWords(model, pinId) {
+    if (model.proj) use(model);
     var L = WORDS.legs, q = model.pins[pinId], p = model.parts[q.comp], pn = q.pin;
     var where = function () {
       var hs = p.pins.map(function (x) { return model.pins[x].hole; }), h = q.hole;
@@ -819,8 +1633,11 @@
   }
 
   P.check = check;
+  P.linkFaults = linkFaults;
+  P.linkProblem = linkProblem;      // why a link may not be drawn there, or ""
   P.legWords = legWords;      // the page names a leg the way a message does
-  P.CHECK_WORDS = WORDS;
+  P.CHECK_WORDS = STRIP;
+  P.CHECK_WORDS_BREAD = BREAD;
   P.CHECK_LEVELS = LEVEL;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 /* ---- sbd-project-render.js ---- */
@@ -859,7 +1676,7 @@
   var n = function (v) { return String(Math.round(v * 100) / 100); };
   var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
 
-  var INK = "#1d2a24", TRACK = "#d7ded9", HOLE = "#fbfdfc", HOLELINE = "#b9c4bd", LAB = "#6b7a72",
+  var INK = "#1d2a24", TRACK = "#d7ded9", HOLE = "#fbfdfc", HOLELINE = "#b9c4bd", LAB = "#55635c",
       POS = "#c0392b", CUT = "#c0392b", BLACK = "#26292b", METAL = "#c9ced2", BLUE = "#2f6db5",
       PLASTIC = "#3d4144", PRESET = "#3a6fb5";
   var WIRE = { red: "#c0392b", black: "#2b2b2b", yellow: "#d3a017", blue: "#2668b8", green: "#1d8a4e",
@@ -867,6 +1684,7 @@
   var LED_COL = { red: "#d8322b", green: "#2fa84f", yellow: "#f2c230", blue: "#2f6fd6" };
   var BANDS = ["#222222", "#7b4a2a", "#c0392b", "#e0892c", "#e4c342", "#3d9a5c", "#2668b8", "#8352a8", "#8a8a8a", "#f3f5f6"];
   var GOLD = "#c9a227", SILVER = "#b4babd";
+  var COLOUR_LETTERS = { red: "R", black: "Bk", blue: "Bu", green: "G", yellow: "Y", orange: "O", purple: "P", pink: "Pk", brown: "Bn", grey: "Gy", white: "W" };
   var SANS = "ui-sans-serif, system-ui, -apple-system, Helvetica, sans-serif";
   var wireCol = function (c) { return WIRE[c] || "#2668b8"; };
   var tw = function (s, size) { return String(s).length * size * 0.6; };
@@ -884,8 +1702,10 @@
   var LAYERS = ["base", "off", "wire", "lead", "body", "pin", "label"];   // legs under bodies
   var GID = 0;      // gradient ids stay unique across every drawing on one page
 
-  function Canvas() {
+  /* A breadboard's rows are not evenly spaced: the board says where each one is drawn. */
+  function Canvas(board) {
     var self = this;
+    this.board = board && board.topo === "bread" ? board : null;
     this.L = {}; LAYERS.forEach(function (k) { self.L[k] = []; });
     this.defs = []; this.defKey = {};
     this.bb = null;        // everything drawn, for the viewBox
@@ -902,11 +1722,56 @@
     this.grow(Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2));
   };
   Canvas.prototype.X = function (c) { return (c - 1) * P; };
-  Canvas.prototype.Y = function (r) { return r * P; };
+  Canvas.prototype.Y = function (r) { return (this.board ? this.board.rowY[r] : r) * P; };
+
+  /* The breadboard: a plastic slab, square holes, a recessed channel, a to j on both edges, the column numbers
+     beside rows j and a, and the printed line and sign of each rail.  Each set of joined holes sits in one capsule,
+     the same mark as a stripboard track.  Rail holes come in groups of five, as on the real board. */
+  Canvas.prototype.breadGrid = function (cols, rows) {
+    var b = this.board, self = this, x0 = -P * 0.5 - 26, x1 = this.R + 10, y0 = -P * 0.5 - 14, y1 = this.B + 10, r, c;
+    var last = function (row) { var a = []; for (var q = 1; q <= cols; q++) if (b.hole(row, q)) a.push(q); return [a[0], a[a.length - 1]]; };
+    this.add('<rect data-slab="1" x="' + n(x0) + '" y="' + n(y0) + '" width="' + n(x1 - x0) + '" height="' + n(y1 - y0) + '" rx="7" fill="#f7f6f1" stroke="#c5cbc2" stroke-width="1.6"/>', "base");
+    var c1 = this.Y(b.bands[0][1]) + P * 0.62, c2 = this.Y(b.bands[1][0]) - P * 0.62;
+    this.add('<rect data-channel="1" x="' + n(x0 + 1) + '" y="' + n(c1) + '" width="' + n(x1 - x0 - 2) + '" height="' + n(c2 - c1) + '" fill="#e3e4db"/>' +
+             '<path d="M ' + n(x0 + 1) + " " + n(c1) + " H " + n(x1 - 1) + '" stroke="#c5cbc2" stroke-width="1.4"/>', "base");
+    var cap = function (x, y, w, h) {
+      self.add('<rect x="' + n(x) + '" y="' + n(y) + '" width="' + n(w) + '" height="' + n(h) + '" rx="' + n(Math.min(w, h) / 2) + '" fill="' + TRACK + '"/>', "base");
+    };
+    b.rails.forEach(function (q) {
+      var e = last(q.r), y = self.Y(q.r), up = b.rails.some(function (z) { return z.r === q.r + 1; }), col = q.pol === "+" ? POS : "#2668b8";
+      cap(self.X(e[0]) - P * 0.37, y - P * 0.37, self.X(e[1]) - self.X(e[0]) + P * 0.74, P * 0.74);
+      var ly = y + (up ? -P * 0.5 : P * 0.5);
+      self.add('<path data-rail="' + q.pol + '" d="M ' + n(self.X(e[0]) - 8) + " " + n(ly) + " H " + n(self.X(e[1]) + 8) + '" stroke="' + col + '" stroke-width="1.8"/>', "base");
+      [-P * 0.5 - 12, self.R - 4].forEach(function (x) {
+        self.add('<rect x="' + n(x - 7) + '" y="' + n(y - 8) + '" width="14" height="16" rx="3" fill="#f7f6f1"/>', "label");
+        self.text(x, y + 5.5, q.pol, { size: 16, anchor: "middle", weight: 800, fill: col, halo: false, free: true });
+      });
+    });
+    b.bands.forEach(function (q) {
+      for (c = 1; c <= cols; c++) cap(self.X(c) - P * 0.37, self.Y(q[0]) - P * 0.4, P * 0.74, self.Y(q[1]) - self.Y(q[0]) + P * 0.8);
+      for (r = q[0]; r <= q[1]; r++) [-P * 0.5 - 12, self.R - 4].forEach(function (x) {
+        self.add('<rect x="' + n(x - 7) + '" y="' + n(self.Y(r) - 8) + '" width="14" height="16" rx="3" fill="#f7f6f1"/>', "label");
+        self.text(x, self.Y(r) + 4, b.rowDisp[r], { size: 12, anchor: "middle", weight: 700, fill: LAB, halo: false, free: true });
+      });
+    });
+    var k = P * 0.14;
+    for (r = 0; r < rows; r++) for (c = 1; c <= cols; c++) if (b.hole(r, c))
+      this.add('<rect x="' + n(this.X(c) - k) + '" y="' + n(this.Y(r) - k) + '" width="' + n(2 * k) + '" height="' + n(2 * k) + '" rx="1" fill="' + HOLE + '" stroke="' + HOLELINE + '" stroke-width="0.9"/>', "base");
+    for (c = 1; c <= cols; c++) if (c === 1 || c % 5 === 0 || c === cols) {
+      if (c === cols && cols % 5 && cols % 5 < 2) continue;
+      this.text(this.X(c), this.Y(b.bands[0][0]) - P * 0.62, String(c), { size: 11, anchor: "middle", weight: 700, fill: LAB, free: true, halo: false, layer: "base" });
+      this.text(this.X(c), this.Y(b.bands[1][1]) + P * 0.94, String(c), { size: 11, anchor: "middle", weight: 700, fill: LAB, free: true, halo: false, layer: "base" });
+    }
+    this.grow(x0 - 2, y0 - 2, x1 + 2, y1 + 2);
+  };
 
   Canvas.prototype.grid = function (cols, rows) {
     var th = P * 0.74, r, c;
     this.cols = cols; this.rows = rows;
+    /* right-hand and bottom edges of the holes; a breadboard also has its letters down the right-hand side */
+    this.R = (cols - 0.5) * P + (this.board ? 16 : 0); this.B = this.Y(rows - 1) + P * 0.5;
+    this.LX = -P * 0.5 - (this.board ? 36 : 27); this.RX = this.R + (this.board ? 20 : 13);      // the first channel for a lead that goes round the side
+    if (this.board) return this.breadGrid(cols, rows);
     for (r = 0; r < rows; r++) {
       this.add('<rect x="' + n(-P * 0.5) + '" y="' + n(r * P - th / 2) + '" width="' + n(cols * P) + '" height="' + n(th) +
                '" rx="' + n(th / 2) + '" fill="' + TRACK + '"/>', "base");
@@ -931,7 +1796,7 @@
     var size = o.size || 12, anchor = o.anchor || "start", w = o.width || tw(o.plain || s, size);
     var halo = o.halo === false ? "" : ' paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"';
     this.add('<text x="' + n(x) + '" y="' + n(y) + '" font-family="' + SANS + '" font-size="' + size + '" font-weight="' +
-             (o.weight || 800) + '" text-anchor="' + anchor + '" fill="' + (o.fill || INK) + '"' + halo + '>' +
+             (o.weight || 800) + '"' + (o.attr || "") + ' text-anchor="' + anchor + '" fill="' + (o.fill || INK) + '"' + halo + '>' +
              (o.raw ? s : esc(s)) + '</text>', o.layer || "label");
     var x1 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
     var box = [x1 - 2, y - size * 0.85, x1 + w + 2, y + size * 0.3];
@@ -1288,6 +2153,19 @@
     return [xa, ya - 4, xb, yb + 4];
   }
 
+  function drawTactileBread(g, part, cp) { // the same switch across the centre channel: legs 1-3 and 2-4 joined inside
+    var xa = cp["1"].x, xb = cp["2"].x, ya = cp["1"].y, yb = cp["3"].y, cx = (xa + xb) / 2, cy = (ya + yb) / 2, S = mm(6.0);
+    [["1", -1, -1], ["2", 1, -1], ["3", -1, 1], ["4", 1, 1]].forEach(function (k) {
+      g.leg(k[0], [[cx + k[1] * mm(2.25), cy + k[2] * mm(2.9)], [cx + k[1] * mm(2.25), cy + k[2] * mm(3.25)], [cp[k[0]].x, cp[k[0]].y]], 1.6);
+    });
+    g.rect(cx - S / 2, cy - S / 2, S, S, BLACK, 1.5, 1.6);
+    g.rect(cx - mm(2.6), cy - mm(2.6), mm(5.2), mm(5.2), METAL, 1, 1.1);
+    [-1, 1].forEach(function (sx) { [-1, 1].forEach(function (sy) { g.circle(cx + sx * mm(2.0), cy + sy * mm(2.0), mm(0.5), BLACK, 0.8); }); });
+    g.circle(cx, cy, mm(1.75), "#2b2e30", 1.2);
+    ["1", "2", "3", "4"].forEach(function (k) { g.pin(k); g.label(cp[k].x + (k === "1" || k === "3" ? -8 : 8), cp[k].y, k === "1" || k === "3" ? -1 : 1, 0, k, 10); });
+    return [xa - 4, ya, xb + 4, yb];
+  }
+
   function drawRelay(g, part, cp) {        // Omron G5V-1; its two track cuts are drawn with the board's cuts
     var cx = (cp["1"].x + cp["10"].x) / 2, cy = (cp["1"].y + cp["5"].y) / 2, W = mm(7.3), L = mm(12.3);
     g.rect(cx - W / 2, cy - L / 2, W, L, BLACK, 1.5, 1.6);
@@ -1430,11 +2308,28 @@
     [/^pot-3$/, drawPreset, 90], [/^pot-tri1$/, drawTri1, 0], [/^pot-tri2$/, drawTri2, 0], [/^ther-/, drawTher, 90],
     [/^buzzer-2$/, drawBuzzer, 90], [/^term-[23]$/, drawTerm, 90], [/^spdt-3$/, drawSlide, 90], [/^mosfet-3$/, drawTo220, 90], [/^npn-can$/, drawCan, 0],
     [/^button-s4$/, drawTactile, 0], [/^relay-g5v1$/, drawRelay, 0], [/^fuse-clips$/, drawFuse, 0],
-    [/^dip-(8|14|16)$/, drawDil, 0]
+    [/^dip-(8|14|16)$/, drawDil, 0], [/^dip-(8|14)-bb$/, drawDil, 0, 270], [/^button-4$/, drawTactileBread, 0]
   ];
   function drawerFor(footprint) {
     for (var i = 0; i < DRAW.length; i++) if (DRAW[i][0].test(footprint)) return DRAW[i];
     return null;
+  }
+
+  /* On a breadboard the drawing is worked out in real pitches, not rows: the legs keep their true spacing and the
+     engine says which holes they meet.  A chip there is the approved chip drawing turned to lie along the board. */
+  function breadPins(c, part, fp, at, rot, base, cp, ap) {
+    var deep = fp.straddle ? 3 : 1;
+    var set = function (pins, turn, x0, y0, out) {
+      var o = pins.map(function (p) {
+        var r = p.dr * p.deep, q = p.dc;
+        return { pin: p.pin, r: turn === 90 ? q : turn === 180 ? -r : turn === 270 ? -q : r, c: turn === 90 ? -r : turn === 180 ? -q : turn === 270 ? r : q };
+      });
+      var mr = Math.min.apply(null, o.map(function (z) { return z.r; })), mc = Math.min.apply(null, o.map(function (z) { return z.c; }));
+      o.forEach(function (z) { out[z.pin] = { x: x0 + (z.c - mc) * P, y: y0 + (z.r - mr) * P }; });
+    };
+    var own = fp.pins.map(function (p) { return { pin: p.pin, dr: p.dr, dc: p.dc, deep: deep }; }), dil = /^(dip-\d+)-bb$/.exec(part.footprint);
+    set(own, rot, c.X(at.c), c.Y(at.r), ap);
+    set(dil ? SBD.FOOTPRINTS[dil[1]].pins.map(function (p) { return { pin: p.pin, dr: p.dr, dc: p.dc, deep: 1 }; }) : own, dil ? 0 : base, 0, 0, cp);
   }
 
   /* One part on the board.  Returns its page box. */
@@ -1443,8 +2338,12 @@
     var at = SBD.parseRef(part.at), rot = part.rot || 0, base = dr[2];
     var pt = function (h) { return { x: c.X(h.c), y: c.Y(h.r) }; };
     var cp = {}, ap = {};
-    SBD.cellsOf(fp, at, base).pins.forEach(function (q) { cp[q.pin] = pt(q.hole); });
-    SBD.cellsOf(fp, at, rot).pins.forEach(function (q) { ap[q.pin] = pt(q.hole); });
+    if (c.board) breadPins(c, part, fp, at, rot, base, cp, ap);
+    else {
+      SBD.cellsOf(fp, at, base).pins.forEach(function (q) { cp[q.pin] = pt(q.hole); });
+      SBD.cellsOf(fp, at, rot).pins.forEach(function (q) { ap[q.pin] = pt(q.hole); });
+    }
+    if (dr[3]) base -= dr[3];
     var first = fp.pins[0].pin, o = cp[first], a = ap[first], th = ((rot - base) % 360 + 360) % 360;
     var turn = function (dx, dy) { return th === 90 ? [-dy, dx] : th === 180 ? [-dx, -dy] : th === 270 ? [dy, -dx] : [dx, dy]; };
     var T = function (x, y) { var v = turn(x - o.x, y - o.y); return [a.x + v[0], a.y + v[1]]; };
@@ -1505,13 +2404,13 @@
 
   /* ------------------------------------------------------- label placing
      ID + value beside the part (SPEC 5.1), in the clearest of twelve places. */
-  function labelLines(part) {
+  function labelLines(part, bread) {
     var v = part.value === null || part.value === undefined ? "" : String(part.value);
-    if (part.kind === "chip") return [part.id + " " + (part.chip || v), part.socket ? "in a socket" : "no socket"];
+    if (part.kind === "chip" && !bread) return [part.id + " " + (part.chip || v), part.socket ? "in a socket" : "no socket"];
     if (!v) return [part.id];
     return v.length > 16 ? [part.id, v] : [part.id + " " + v];
   }
-  function placeLabel(c, box, lines) {
+  function placeLabel(c, box, lines, id) {
     var w = Math.max(tw(lines[0], 13), lines[1] ? tw(lines[1], 11) : 0), h = lines[1] ? 30 : 15, gap = 6;
     var cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
     var cands = [
@@ -1530,8 +2429,8 @@
       if (!best || score < best.score) best = { score: score, k: k };
     });
     var k = best.k;
-    c.text(k[1], k[2] + 12, lines[0], { size: 13, anchor: k[0], weight: 800 });
-    if (lines[1]) c.text(k[1], k[2] + 26, lines[1], { size: 11, anchor: k[0], weight: 600, fill: LAB });
+    c.text(k[1], k[2] + 12, lines[0], { size: 13, anchor: k[0], weight: 800, attr: ' data-label="' + esc(id) + '"' });
+    if (lines[1]) c.text(k[1], k[2] + 26, lines[1], { size: 11, anchor: k[0], weight: 600, fill: LAB, attr: ' data-label="' + esc(id) + '"' });
   }
 
   /* What is printed on a chip in a project drawing: the full marking on the real part
@@ -1549,6 +2448,16 @@
 
   function offBench(c, o, model) {
     var g = new Pen(c), w = 200, h = 104, volts = model.supply.volts, terms = {};
+    if (c.smallSupply) {                   // Learn Stripboard: half the height, so the board can be bigger
+      h = 46; g.rect(0, 0, w, h, "#e9ecee", 6); g.rect(8, 8, 74, 30, INK, 3, 1);
+      g.txt(45, 29, (volts === null || isNaN(volts) ? "" : Number(volts).toFixed(1) + " V"), 15, "middle", 800, "#7fe0a0");
+      [["+", 122, "red", "+"], ["-", 176, "black", "\u2212"]].forEach(function (k) {
+        g.circle(k[1], 23, 11, wireCol(k[2]), 1.4); g.circle(k[1], 23, 4, "#111111", 1);
+        g.txt(k[1] - 21, 28, k[3], 15, "middle", 800, INK);
+        terms[k[0]] = { x: k[1], y: 23, dir: "up" };
+      });
+      return { svg: g.s, w: w, h: h, terms: terms };
+    }
     g.rect(0, 0, w, h, "#e9ecee", 6);
     g.rect(12, 12, 86, 36, INK, 3, 1);
     g.txt(55, 37, (volts === null || isNaN(volts) ? "" : Number(volts).toFixed(1) + " V"), 17, "middle", 800, "#7fe0a0");
@@ -1857,7 +2766,7 @@
         // a part whose leads leave by its right-hand end sits to the left of where they go
         if (!gr.strip && xs.length && gr.parts[0].art.exit === "right") gr.want = Math.min.apply(null, xs) - gr.w / 2 - 44;
       });
-      var order = groups.slice().sort(function (a, b) { return a.want - b.want; }), right = -Infinity;
+      var order = groups.slice().sort(function (a, b) { return a.want - b.want; }), right = c.board ? c.LX - GAP : -Infinity;   // under a breadboard, which is wide enough already
       order.forEach(function (gr) {
         gr.x = Math.max(gr.want - gr.w / 2, right + GAP);
         right = gr.x + gr.w;
@@ -1892,7 +2801,7 @@
         sides[d].sort(function (a, b) { return a.hole.r - b.hole.r; });
         sides[d].forEach(function (e, i) {
           var out = sides[d].length - 1 - i;
-          e.chx = d === "left" ? -P * 0.5 - 27 - STEP * out : (cols - 0.5) * P + 13 + STEP * out;
+          e.chx = d === "left" ? c.LX - STEP * out : c.RX + STEP * out;
         });
       });
       return entries;
@@ -2004,7 +2913,7 @@
      side.  Called twice, as offZone() is: with no plan it only chooses. */
   function sideZone(c, model, pb, side, rows, cols, occ, plan) {
     var offs = pb.offBoard, STEP = 9, sg = side === "left" ? -1 : 1;
-    var xE = side === "left" ? -P * 0.5 - 27 : (cols - 0.5) * P + 13, X = function (u) { return xE + sg * u; };
+    var xE = side === "left" ? c.LX : c.RX, X = function (u) { return xE + sg * u; };
     var groups = [], byStrip = {}, items = [], board = [], strip = [], ok = true;
     offs.forEach(function (o) {
       if (o.kind !== "strip") return;
@@ -2186,7 +3095,8 @@
     opts = opts || {};
     var B = model.boards[index - 1], pb = model.proj.boards[index - 1];
     if (!B) throw new Error("no board " + index);
-    var c = new Canvas(), rows = B.rows, cols = B.cols, key = function (h) { return h.r * 1000 + h.c; };
+    var c = new Canvas(B.board), rows = B.rows, cols = B.cols, key = function (h) { return h.r * 1000 + h.c; };
+    c.smallSupply = !!opts.smallSupply;
     c.grid(cols, rows);
 
     B.attempt.cuts.forEach(function (ref) {
@@ -2204,7 +3114,7 @@
     (pb.testpoints || []).forEach(function (t) {
       var h = SBD.parseRef(t.at), x = c.X(h.c), y = c.Y(h.r), r = P * 0.36, tw2 = tw(t.id, 10.5) + 4;
       var taken = function (dc) { var q = { r: h.r, c: h.c + dc }; return q.c < 1 || q.c > cols || busy[key(q)] || tpAt[key(q)]; };
-      var numbered = h.r === 0 && (h.c === 1 || h.c === cols || h.c % 5 === 0);      // the hole number is printed above this hole
+      var numbered = h.r === (c.board ? c.board.bands[0][0] : 0) && (h.c === 1 || h.c === cols || h.c % 5 === 0);      // the hole number is printed above this hole
       var side = !tpAt[key({ r: h.r - 1, c: h.c })] && !numbered ? 0 : !taken(1) ? 1 : !taken(-1) ? -1 : 0;
       var tx = side ? x + side * (r + 4) : x, ty = side ? y + 3.8 : y - P * 0.56;
       c.add('<circle data-tp="' + esc(t.id) + '" cx="' + n(x) + '" cy="' + n(y) + '" r="' + n(r) + '" fill="none" stroke="#1d6fa5" stroke-width="2.4"/>' +
@@ -2213,7 +3123,7 @@
       else c.block(x - r, y - P * 0.95, x + r, y + r);
     });
 
-    var occ = new Set();
+    var occ = new Set(), tags = [];
     B.attempt.links.forEach(function (l, i) {
       var a = SBD.parseRef(l.a), b = SBD.parseRef(l.b), x1 = c.X(a.c), y1 = c.Y(a.r), x2 = c.X(b.c), y2 = c.Y(b.r), r, q;
       var line = function (extra, col, w) {
@@ -2225,6 +3135,7 @@
         c.add('<circle data-linkend="' + e[2] + '" cx="' + n(e[0]) + '" cy="' + n(e[1]) + '" r="' + n(P * 0.13) + '" fill="' + INK + '"/>', "pin");
       });
       c.block(x1 - 3, y1 - 3, x2 + 3, y2 + 3);
+      if (l.n) tags.push({ l: l, x1: x1, y1: y1, x2: x2, y2: y2, own: c.boxes[c.boxes.length - 1] });
       for (r = Math.min(a.r, b.r); r <= Math.max(a.r, b.r); r++) for (q = Math.min(a.c, b.c); q <= Math.max(a.c, b.c); q++) occ.add(r * 1000 + q);
     });
 
@@ -2232,11 +3143,29 @@
     pb.parts.forEach(function (p) {
       var part = model.parts[p.id], fp = SBD.FOOTPRINTS[p.footprint];
       if (!fp) return;
-      var cells = SBD.cellsOf(fp, SBD.parseRef(p.at), p.rot || 0);
-      cells.pins.forEach(function (q) { occ.add(key(q.hole)); });
+      var cells = SBD.cellsOf(fp, SBD.parseRef(p.at), p.rot || 0, B.board);
+      cells.pins.forEach(function (q) { if (q.hole && q.hole.r >= 0) occ.add(key(q.hole)); });
       cells.body.forEach(function (h) { occ.add(key(h)); });
       if (p.footprint === "term-1") { pads.push({ p: p, part: part, hole: cells.pins[0].hole }); return; }
-      labels.push({ box: drawPart(c, part), lines: labelLines(part) });
+      labels.push({ box: drawPart(c, part), lines: labelLines(part, !!c.board), id: p.id });
+    });
+
+    /* A numbered link: its number and the letters of its colour, on the wire.  The letters are for a pupil who
+       cannot tell red from green.  Only the planner's own projects number their links.  Placed once the parts are
+       drawn: on the middle of the wire, or along it or beside it where that would cover a pin number or another tag. */
+    tags.forEach(function (t) {
+      var l = t.l, word = l.n + " " + (COLOUR_LETTERS[l.colour] || "Bu"), w = tw(word, 9.5) + 6, mx = (t.x1 + t.x2) / 2, my = (t.y1 + t.y2) / 2, up = t.x1 === t.x2, best = null;
+      var spots = [[mx, my]], long = Math.abs(up ? t.y2 - t.y1 : t.x2 - t.x1);
+      for (var d = P / 2; d < long / 2 - 8; d += P / 2) spots.push(up ? [mx, my - d] : [mx - d, my], up ? [mx, my + d] : [mx + d, my]);
+      if (up) spots.push([mx + w / 2 + 3, my], [mx - w / 2 - 3, my]); else spots.push([mx, my - 11], [mx, my + 11]);
+      spots.forEach(function (q, i) {
+        var b = [q[0] - w / 2, q[1] - 6.5, q[0] + w / 2, q[1] + 6.5], over = 0;
+        c.boxes.forEach(function (o) { if (o !== t.own) over += Math.max(0, Math.min(b[2], o[2]) - Math.max(b[0], o[0])) * Math.max(0, Math.min(b[3], o[3]) - Math.max(b[1], o[1])); });
+        if (!best || over + i * 0.5 < best.cost) best = { cost: over + i * 0.5, x: q[0], y: q[1] };
+      });
+      c.add('<g data-linkno="' + l.n + '" data-link="' + l.a + "-" + l.b + '"><rect x="' + n(best.x - w / 2) + '" y="' + n(best.y - 6.5) + '" width="' + n(w) + '" height="13" rx="3" fill="#ffffff" stroke="' + wireCol(l.colour) +
+            '" stroke-width="1.3"/><text x="' + n(best.x) + '" y="' + n(best.y + 3.5) + '" font-family="' + SANS + '" font-size="9.5" font-weight="800" text-anchor="middle" fill="' + INK + '">' + word + "</text></g>", "label");
+      c.block(best.x - w / 2, best.y - 7, best.x + w / 2, best.y + 7);
     });
 
     /* where each off-board lead can meet the board: every edge it reaches without passing over
@@ -2255,7 +3184,7 @@
         cand[o.id + "." + l.pin] = free.length ? free : [list[0]];
       });
     });
-    var plan = offZone(c, model, zone, cand, (rows - 0.5) * P + 22, null), beside = null;
+    var plan = offZone(c, model, zone, cand, c.B + 22, null), beside = null;
     /* under the board unless beside it crosses fewer leads; never on a side a pad's lead leaves by */
     if (plan && plan.x > 0) ["left", "right"].forEach(function (sd) {
       var sp = sideZone(c, model, pb, sd, rows, cols, occ, null);
@@ -2296,9 +3225,9 @@
     stubs.forEach(function (s) {
       var colour = s.pd.part.colour || (s.wire && s.wire.colour) || "blue", ex = s.x, ey = s.y, far = "", sign = 1;
       if (s.dir === "left") { ex = -P * 0.5 - 30; sign = -1; }
-      if (s.dir === "right") ex = (cols - 0.5) * P + 14;
+      if (s.dir === "right") ex = c.R + 14;
       if (s.dir === "up") { ey = -P * 0.5 - 26 - 24 * s.level; sign = -1; }
-      if (s.dir === "down") ey = (rows - 0.5) * P + 10 + 24 * s.level;
+      if (s.dir === "down") ey = c.B + 10 + 24 * s.level;
       c.wire([[s.x, s.y], [ex, ey]], colour, 6, ' data-padwire="' + esc(s.pd.p.id) + '"');
       c.blob(s.x, s.y, colour, ' data-pad="' + esc(s.pd.p.id) + '"');
       if (s.wire) {
@@ -2322,9 +3251,9 @@
     });
 
     if (plan && plan.side) sideZone(c, model, pb, plan.side, rows, cols, occ, plan);
-    else if (plan) offZone(c, model, zone, cand, Math.max(c.bb[3] + 12, (rows - 0.5) * P + 22), plan);
+    else if (plan) offZone(c, model, zone, cand, Math.max(c.bb[3] + 12, c.B + 22), plan);
 
-    labels.forEach(function (l) { placeLabel(c, l.box, l.lines); });
+    labels.forEach(function (l) { placeLabel(c, l.box, l.lines, l.id); });
 
     (opts.rings || []).forEach(function (rg) {     // a change ringed in red, for the fault cards
       var a = SBD.parseRef(rg[0]), b = SBD.parseRef(rg[1] || rg[0]);
@@ -2395,15 +3324,24 @@
     for (i = 1; i <= N; i++) order.push(i);
     order.sort(function (a, b) { return (depth[a] === undefined ? 99 : depth[a]) - (depth[b] === undefined ? 99 : depth[b]) || a - b; });
     var col = {}; order.forEach(function (k, j) { col[k] = j; });
-    var D = {}, x = PADX, up = 0, down = 0;
+    /* opts.rows 2: for a tall screen.  The first half of the boards on top, the rest under them. */
+    var per = opts.rows === 2 && N > 2 ? Math.ceil(N / 2) : N, rowOf = function (k) { return Math.floor(col[k] / per); };
+    var rowsOf = [], ri; for (ri = 0; ri < Math.ceil(N / per); ri++) rowsOf.push({ up: 0, down: 0, lanes: 0 });
+    var D = {}, W = 0;
     order.forEach(function (k, j) {
       var r = board(model, k, { scale: 1, shortPads: true, padNames: false, offSide: N > 1 && j === 0 ? "left" : N > 1 && j === N - 1 ? "right" : null });
-      D[k] = r; up = Math.max(up, -r.vb[1]); down = Math.max(down, r.vb[1] + r.vb[3]);
+      var row = rowsOf[rowOf(k)]; D[k] = r; r.row = row; row.up = Math.max(row.up, -r.vb[1]); row.down = Math.max(row.down, r.vb[1] + r.vb[3]);
     });
-    var Y0 = TOP + up;                       // track A of every board on one line
-    order.forEach(function (k) { var r = D[k]; r.X = x; r.Y = Y0 + r.vb[1]; x += r.vb[2] + GAP; });
-    var W = x - GAP + PADX, laneY = Y0 + down + 26, lanes = 0;
-    var at = function (k, q) { return { x: D[k].X + q.x - D[k].vb[0], y: Y0 + q.y, dir: q.dir }; };
+    var top0 = 0, lanes = 0;
+    rowsOf.forEach(function (row, j) {
+      var x = PADX + (j ? GAP + 90 : 0);          // a lower row starts with the gap its first terminal strip sits in
+      row.top = top0; row.Y0 = top0 + TOP + row.up;                       // track A of every board in a row on one line
+      order.forEach(function (k) { var r = D[k]; if (r.row !== row) return; r.X = x; r.Y = row.Y0 + r.vb[1]; x += r.vb[2] + GAP; });
+      row.laneY = row.Y0 + row.down + 26; W = Math.max(W, x - GAP + PADX);
+      top0 = row.laneY + wires.length * 12 + 14;                          // room for every wire to run between the rows
+    });
+    var at = function (k, q) { return { x: D[k].X + q.x - D[k].vb[0], y: D[k].row.Y0 + q.y, dir: q.dir }; };
+    var next = function (a, b) { return col[b] - col[a] === 1 && D[a].row === D[b].row; };
     var out = [], top = [];
     var curve = function (a, b, colour, n) {            // ring or strip end to ring or strip end
       var v = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }, k = Math.max(40, Math.min(110, Math.abs(b.x - a.x) / 2));
@@ -2416,7 +3354,7 @@
                '<path data-stripwire="' + num + '" d="' + d + '" fill="none" stroke="' + wireCol(colour) + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>');
     };
     var lane = function (a, xEnd, yEnd, colour, num) {  // round a board that lies between: out, down, along under the boards, up, in
-      var ly = laneY + lanes * 12, x1 = D[a.k].X + D[a.k].vb[2] + 22 + lanes * 12, x2 = xEnd - 34 - lanes * 12, r = 10;
+      var ly = D[a.k].row.laneY + D[a.k].row.lanes++ * 12, x1 = D[a.k].X + D[a.k].vb[2] + 22 + lanes * 12, x2 = xEnd - 34 - lanes * 12, r = 10;
       lanes++;
       var pts = [[a.x, a.y], [x1, a.y], [x1, ly], [x2, ly], [x2, yEnd], [xEnd, yEnd]], d = "M " + n(pts[0][0]) + " " + n(pts[0][1]);
       for (var j = 1; j < pts.length - 1; j++) {
@@ -2425,6 +3363,28 @@
         d += " L " + n(e0[0]) + " " + n(e0[1]) + " Q " + n(p[0]) + " " + n(p[1]) + " " + n(e1[0]) + " " + n(e1[1]);
       }
       path(d + " L " + n(xEnd) + " " + n(yEnd), colour, num);
+    };
+    /* A lead that leaves its board on the far side goes round the board, never across it: out, down past the bottom
+       edge, along, up and in.  Each such wire has its own lane. */
+    var round = function (a, b, colour, num) {
+      var row = D[a.k || b.k].row, out1 = 22 + lanes * 12, ly = row.laneY + row.lanes++ * 12;
+      var clear = function (p) {
+        if (!p.k) return p.x + (p.dir === "left" ? -34 : 34);                       // an end on a terminal strip
+        return p.dir === "left" ? D[p.k].X - out1 : D[p.k].X + D[p.k].vb[2] + out1;
+      };
+      lanes++;
+      var xa = clear(a), xb = clear(b), pts = [[a.x, a.y], [xa, a.y], [xa, ly], [xb, ly], [xb, b.y], [b.x, b.y]], d = "M " + n(a.x) + " " + n(a.y), r = 10;
+      for (var j = 1; j < pts.length - 1; j++) {
+        var p = pts[j], q0 = pts[j - 1], q1 = pts[j + 1];
+        d += " L " + n(p[0] + Math.sign(q0[0] - p[0]) * r) + " " + n(p[1] + Math.sign(q0[1] - p[1]) * r) + " Q " + n(p[0]) + " " + n(p[1]) + " " + n(p[0] + Math.sign(q1[0] - p[0]) * r) + " " + n(p[1] + Math.sign(q1[1] - p[1]) * r);
+      }
+      path(d + " L " + n(b.x) + " " + n(b.y), colour, num);
+    };
+    /* a is left of b: only a lead that points the other way has to go round */
+    var join = function (a, b, colour, num) { if (a.dir === "left" || b.dir === "right") round(a, b, colour, num); else curve(a, b, colour, num); };
+    var ringOn = function (p, w) {
+      top.push('<circle cx="' + n(p.x) + '" cy="' + n(p.y) + '" r="10" fill="#ffffff" stroke="' + wireCol(w.colour) + '" stroke-width="2.4"/><text x="' + n(p.x) + '" y="' + n(p.y + 4.5) +
+               '" data-ringno="' + w.n + '" font-family="' + SANS + '" font-size="12" font-weight="800" text-anchor="middle" fill="' + INK + '">' + w.n + "</text>");
     };
     var mean = function (a) { return a.reduce(function (t, v) { return t + v; }, 0) / a.length; };
     var ends = function (w) {
@@ -2435,19 +3395,25 @@
       var pa = at(a.k, ra), pb2 = at(b.k, rb); pa.k = a.k; pb2.k = b.k;
       return { w: w, a: pa, b: pb2 };
     };
-    var art = new Canvas(), done = {};
+    var art = new Canvas(), done = {}, taken = {};
     (model.proj.strips || []).forEach(function (t) {
       var ws = wires.filter(function (w) { return w.via && w.via.split(".")[0] === t.id; }).map(function (w) { done[w.n] = 1; return ends(w); }).filter(Boolean);
       if (!ws.length) return;
-      var a0 = ws[0].a.k, b0 = ws[0].b.k, near = col[b0] - col[a0] === 1, sa = stripArt(art, t.ways, 1.0), sx = D[b0].X - GAP / 2 - sa.h / 2;
+      var a0 = ws[0].a.k, b0 = ws[0].b.k, near = next(a0, b0), sa = stripArt(art, t.ways, 1.0), sx = D[b0].X - GAP / 2 - sa.h / 2;
       var cy = near ? (mean(ws.map(function (e) { return e.a.y; })) + mean(ws.map(function (e) { return e.b.y; }))) / 2 : mean(ws.map(function (e) { return e.b.y; }));
-      var sy = Math.max(TOP + 18, cy - sa.w / 2);
+      var sy = Math.max(D[b0].row.top + TOP + 18, cy - sa.w / 2), below = (taken[b0] || []).filter(function (q) { return sy < q[1] + 30 && sy + sa.w + 30 > q[0]; });
+      if (below.length) {                   // two strips in one gap: the second goes above the first if there is room, or under it
+        var hi = Math.min.apply(null, taken[b0].map(function (q) { return q[0]; })) - sa.w - 30;
+        sy = hi >= D[b0].row.top + TOP + 18 ? hi : Math.max.apply(null, taken[b0].map(function (q) { return q[1]; })) + 30;
+      }
+      (taken[b0] = taken[b0] || []).push([sy, sy + sa.w]);
       top.push('<g data-strip="' + esc(t.id) + '" transform="matrix(0 1 1 0 ' + n(sx) + " " + n(sy) + ')">' + sa.svg + "</g>" +
                '<text x="' + n(sx + sa.h / 2) + '" y="' + n(sy - 9) + '" font-family="' + SANS + '" font-size="13" font-weight="800" text-anchor="middle" fill="' + INK + '">' + esc(t.id + (t.value ? " (" + t.value + ")" : "")) + "</text>");
       ws.forEach(function (e) {
         var way = e.w.via.split(".")[1], wy = sy + sa.top[way][0], L = { x: sx + sa.top[way][1], y: wy, dir: "left" }, Rr = { x: sx + sa.bot[way][1], y: wy, dir: "right" };
-        if (near) curve(e.a, L, e.w.colour, e.w.n); else lane(e.a, L.x, wy, e.w.colour, e.w.n);
-        curve(Rr, e.b, e.w.colour, e.w.n);
+        if (near || e.a.dir === "left") join(e.a, L, e.w.colour, e.w.n); else lane(e.a, L.x, wy, e.w.colour, e.w.n);
+        join(Rr, e.b, e.w.colour, e.w.n);
+        ringOn(e.a, e.w); ringOn(e.b, e.w);
         top.push('<text x="' + n(sx + sa.h / 2) + '" y="' + n(wy + 3.5) + '" font-family="' + SANS + '" font-size="10" font-weight="800" text-anchor="middle" fill="' + INK + '">' + esc(way) + "</text>");
         if (e.w.signal) top.push('<text x="' + n(sx - 9) + '" y="' + n(wy - 7) + '" font-family="' + SANS + '" font-size="12" font-weight="800" text-anchor="end" fill="' + INK +
                                  '" paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">' + esc(e.w.signal) + "</text>");
@@ -2456,19 +3422,21 @@
     wires.forEach(function (w) {                          // a wire with no strip: ring to ring
       if (done[w.n]) return;
       var e = ends(w); if (!e) return;
-      if (col[e.b.k] - col[e.a.k] === 1) curve(e.a, e.b, w.colour, w.n); else lane(e.a, e.b.x, e.b.y, w.colour, w.n);
+      ringOn(e.a, w); ringOn(e.b, w);
+      if (e.a.dir === "left" || e.b.dir === "right") round(e.a, e.b, w.colour, w.n);
+      else if (next(e.a.k, e.b.k)) curve(e.a, e.b, w.colour, w.n); else lane(e.a, e.b.x, e.b.y, w.colour, w.n);
     });
-    var H = laneY + (lanes ? lanes * 12 + 14 : 0) + 8, cards = "", inner = "", boards = [];
+    var last = rowsOf[rowsOf.length - 1], H = last.laneY + (last.lanes ? last.lanes * 12 + 14 : 0) + 8, cards = "", inner = "", boards = [];
     order.forEach(function (k) {
       var r = D[k], B = model.boards[k - 1];
-      cards += '<rect data-board="' + k + '" x="' + n(r.X - 6) + '" y="' + n(r.Y - 72) + '" width="' + n(r.vb[2] + 12) + '" height="' + n(Y0 + down - r.Y + 78) + '" rx="8" fill="#fbfdfc" stroke="#c9d1db" stroke-width="1.5"/>' +
+      cards += '<rect data-board="' + k + '" x="' + n(r.X - 6) + '" y="' + n(r.Y - 72) + '" width="' + n(r.vb[2] + 12) + '" height="' + n(r.row.Y0 + r.row.down - r.Y + 78) + '" rx="8" fill="#fbfdfc" stroke="#c9d1db" stroke-width="1.5"/>' +
         '<text class="sbd-striptitle" data-board="' + k + '" x="' + n(r.X + 2) + '" y="' + n(r.Y - 14) + '" font-family="' + SANS + '" font-size="20" font-weight="800" fill="' + INK + '">Board ' + k + ": " + esc(B.name) +
-        '<tspan font-weight="500" fill="' + LAB + '" dx="10">' + B.rows + " x " + B.cols + "</tspan></text>";
+        '<tspan font-weight="500" fill="' + LAB + '" dx="10">' + (B.board.topo === "bread" ? (B.cols > 30 ? "full" : "half") + " board, " + B.cols + " columns" : B.rows + " x " + B.cols) + "</tspan></text>";
       inner += r.svg.replace("<svg ", '<svg x="' + n(r.X) + '" y="' + n(r.Y) + '" ').replace(/ width="[^"]*" height="[^"]*"/, ' width="' + n(r.vb[2]) + '" height="' + n(r.vb[3]) + '"');
       boards.push({ index: k, x: r.X, y: r.Y, w: r.vb[2], h: r.vb[3] });
     });
     var sc = opts.scale || 1;
-    return { w: W * sc, h: H * sc, order: order, boards: boards,
+    return { w: W * sc, h: H * sc, order: order, boards: boards, rows: rowsOf.length,
       svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + n(W * sc) + '" height="' + n(H * sc) + '" viewBox="0 0 ' + n(W) + " " + n(H) + '" data-strip-view="1"><defs>' + art.defs.join("") + "</defs>" +
            cards + inner + out.join("") + top.join("") + "</svg>" };
   }
@@ -2481,6 +3449,16 @@
   function hasDrawing(footprint) { return footprint === "term-1" || !!drawerFor(footprint); }
   function hasOffDrawing(kindName) { return /strip/.test(kindName) || offDrawer(kindName) !== offGeneric; }
 
-  SBD.projectRender = { board: board, between: between, project: project, strip: strip, hasDrawing: hasDrawing, hasOffDrawing: hasOffDrawing,
+  /* Where a breadboard drawing puts each leg, for the test that holds it to the engine's holes. */
+  function legsAt(board, part) {
+    var c = new Canvas(board), at = SBD.parseRef(part.at), ap = {};
+    breadPins(c, part, SBD.FOOTPRINTS[part.footprint], at, part.rot || 0, 0, {}, ap);
+    return ap;
+  }
+
+  SBD.projectRender = { legsAt: legsAt, board: board, between: between, project: project, strip: strip, hasDrawing: hasDrawing, hasOffDrawing: hasOffDrawing,
                         bandsFor: bandsFor, ohmsOf: ohmsOf, P: P };
+  /* The 555 as every paper draws it (2018 Q9, 2024 Q5, 2025 Q11 MI): the approved symbol, its pin numbers in three rows
+     and "555" reading upwards.  sbd-circuit.js keeps its older box, because the older pages are built from it. */
+
 })(typeof globalThis !== "undefined" ? globalThis : this);

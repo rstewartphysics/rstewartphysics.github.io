@@ -121,6 +121,7 @@ itself — don't hand-roll an `alert()`.
 | `markSeen(id)` / `record(id,score,max)` | Mark seen / log a scored attempt (best, sticky). |
 | `complete(id)` | Mark a section challenge done — idempotent, keyed `pageKey::id`; awards challenge points + streak. |
 | `addPoints(n,{streak})` / `miss()` | Award points (and optionally advance streak) / reset the streak. |
+| `count(name,n,{to})` / `counter(name)` | Add to a named tally in the subject's key / read it (§5a). |
 | `rank()` | `{ name, points, at, next }` from `cfg.ranks` + total points. |
 | `get(id)` / `all()` / `snapshot()` | Read state (single badge / registry+state / aggregate totals). |
 | `challengeState()` / `challengeDone(id)` / `pageBadges()` | Per-page challenge meter + derived per-page badges. |
@@ -130,6 +131,34 @@ itself — don't hand-roll an `alert()`.
 | `toast(def)` | Accessible `aria-live` unlock announce. |
 
 `Progress._internals` exists **only** for the headless test harness — pages must not call it.
+
+### 5a. Counters (23 Dec 2026)
+
+A counter is a named whole number kept in the subject's own key, for a fact that badges and challenges
+cannot hold. It is subject-neutral: the engine knows no counter names.
+
+```js
+Progress.count("qp-marks", 9);              // adds 9
+Progress.count("qp-ka-all", 1, { to: true }); // raises it to 1; never lowers it (a flag or high-water mark)
+Progress.counter("qp-marks");               // reads it (0 if never set)
+```
+
+- Stored as `data.counters[name]`; a save from before counters reads as `{}`. Pages that never call
+  `count` behave exactly as before.
+- Counters earn no points and move no streak. After a change the engine re-runs every `ach` test and
+  toasts any that became true, so a trophy is an `ach` entry whose pure test reads
+  `data.counters[name]`. Never store "trophy earned" yourself.
+- The question tool (`assets/js/question-practice.js`) writes `qp-marks`, `qp-mistakes-cleared`,
+  `qp-ka-all`, `qp-band-climb` and `qp-atype-set`. `Progress.practiceTrophies(opts)` (at the foot of
+  `progress.js`, so every page that loads a course config has it) returns the matching `ach` entries,
+  with the unit, skills and marks-milestone trophies, for a config to add to its own before
+  `Progress.init`. Guard the call, because a device can hold an older `progress.js` in its cache beside
+  the new config: `var TROPHIES = !window.Progress.practiceTrophies ? [] : window.Progress.practiceTrophies({...});`.
+- No trophy reads the size of a self-given mark. `qp-mistakes-cleared`: a multiple choice mistake clears
+  by being got right, a written one by being tried and marked again (any marks). `qp-band-climb` reads a
+  key area's multiple choice only; a course with none passes `hasMc: false` and has no such trophy.
+- The tool's scored badge is recorded as 1 of 1 for a set answered to the end and 0 of 1 for a set
+  ended early, so give it `thr: 1`.
 
 ---
 
@@ -141,7 +170,8 @@ itself — don't hand-roll an `alert()`.
   "badges":     { "thy-rc": { "best":9,"max":10,"unlocked":true,"at":"2026-06-23","seen":true } },
   "challenges": { "/classes/.../resistor-circuits.html::cloze-1": true },
   "pageDone":   { "/classes/.../resistor-circuits.html": true },
-  "points":120, "streak":4, "bestStreak":7 }
+  "points":120, "streak":4, "bestStreak":7,
+  "counters":   { "qp-marks": 46 } }
 ```
 
 - **One key per subject.** Never a global key, never per-page progress keys. Exploratory widget state

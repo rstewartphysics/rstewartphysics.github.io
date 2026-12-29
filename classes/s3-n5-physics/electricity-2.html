@@ -640,11 +640,11 @@ description: "Electricity 2 for S3 and National 5 Physics: potential dividers, t
           <p class="rc-line">Do a section, get it checked, then move on.</p>
         </div>
         <div class="ruled-row">
-          <a class="rc-link rc-tool" href="/assets/s3-n5-physics/past-papers/n5-physics-past-papers-september-2026-update.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic-paper"/></svg><span>Physics Past Paper Finder<span class="visually-hidden">, PDF, opens in a new tab</span></span></a>
+          <a class="rc-link rc-tool" href="/classes/s3-n5-physics/question-practice.html#find?unit=electricity"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic-quiz"/></svg><span>Question practice</span></a>
           <p class="rc-line">Mixed questions. Use it after the KO and the methods.</p>
         </div>
         <div class="ruled-row">
-          <a class="rc-link rc-tool" href="/assets/electronics/revision/n5-practical-electronics-ppq-nov25-update-2.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic-doc"/></svg><span>Electronics PPQ<span class="visually-hidden">, PDF, opens in a new tab</span></span></a>
+          <a class="rc-link rc-tool" href="/classes/electronics/question-practice.html"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic-doc"/></svg><span>Electronics question practice</span></a>
           <p class="rc-line">Section C: symbols, switching, simulation, safety and tools.</p>
         </div>
       </div>
@@ -994,9 +994,9 @@ description: "Electricity 2 for S3 and National 5 Physics: potential dividers, t
 
             <div style="margin:8px 0;">
               <strong>1.</strong> When the <span class="kbd" id="varName">temperature</span>
-              <span class="inline-select"><select id="s1"><option>increases</option><option>decreases</option></select></span>,
+              <span class="inline-select"><select id="s1" aria-label="gap 1"><option>increases</option><option>decreases</option></select></span>,
               the resistance of the <span class="kbd" id="sensorName">thermistor</span>
-              <span class="inline-select"><select id="s2"><option>increases</option><option>decreases</option></select></span>.
+              <span class="inline-select"><select id="s2" aria-label="gap 2"><option>increases</option><option>decreases</option></select></span>.
             </div>
 
             <div style="margin:8px 0;">
@@ -1005,14 +1005,14 @@ description: "Electricity 2 for S3 and National 5 Physics: potential dividers, t
                 (the <strong>output voltage</strong> — the voltage across the <strong>bottom resistor/sensor</strong> in the left-hand potential divider;
                 i.e. the voltage at the junction / <strong>base</strong> (or <strong>gate</strong>) voltage)
               </span>
-              <span class="inline-select"><select id="s3"><option>increases</option><option>decreases</option></select></span>.
+              <span class="inline-select"><select id="s3" aria-label="gap 3"><option>increases</option><option>decreases</option></select></span>.
             </div>
 
             <div style="margin:8px 0;">
               <strong>3.</strong> When <strong>V<sub>out</sub></strong> reaches the
-              <span class="inline-select"><select id="s5"><option>switching voltage</option><option>threshold voltage</option></select></span>,
+              <span class="inline-select"><select id="s5" aria-label="gap 5"><option>switching voltage</option><option>threshold voltage</option></select></span>,
               the <span class="kbd" id="swTransTxt">transistor</span> switches
-              <span class="inline-select"><select id="s6"><option>on</option><option>off</option></select></span>,
+              <span class="inline-select"><select id="s6" aria-label="gap 6"><option>on</option><option>off</option></select></span>,
               so the <span class="kbd" id="swLoadTxt">LED</span> switches <span class="kbd" id="s6Echo">on</span>.
             </div>
 
@@ -1351,7 +1351,7 @@ description: "Electricity 2 for S3 and National 5 Physics: potential dividers, t
           </div>
 
           <ul style="line-height:1.75; font-weight:800; margin:0.4rem 0 0; padding-left:1.2rem;">
-            <li>Cool under gently running cold water for <strong>at least 5 minutes</strong> (longer is even better).</li>
+            <li>Cool under gently running cold water for <strong>20 minutes</strong>.</li>
             <li><strong>Do not</strong> apply creams/ointments.</li>
             <li>Teacher will decide next steps / medical help if needed.</li>
           </ul>
@@ -1416,7 +1416,7 @@ description: "Electricity 2 for S3 and National 5 Physics: potential dividers, t
               <h3>Pre-power checks (examples)</h3>
               <ul>
                 <li>Correct component values (especially resistors).</li>
-                <li>Correct polarity (LED/diode/capacitor/transistor/MOSFET).</li>
+                <li>Correct polarity (LED, diode, capacitor, transistor, MOSFET).</li>
                 <li>No short circuits / no solder bridges.</li>
                 <li>Rails correct (V+ and 0V continuous).</li>
               </ul>
@@ -1562,7 +1562,7 @@ description: "Electricity 2 for S3 and National 5 Physics: potential dividers, t
       const decade = Math.pow(10, Math.floor(Math.log10(valueOhms)));
       const norm = valueOhms / decade;
       for(const v of base){
-        if(v >= norm) return v * decade;
+        if(v >= norm - 1e-9) return v * decade;
       }
       return base[0] * decade * 10;
     }
@@ -1753,17 +1753,24 @@ description: "Electricity 2 for S3 and National 5 Physics: potential dividers, t
       }
 
       const tol = 0.05;
-      const ok = (student >= correct*(1-tol) && student <= correct*(1+tol));
+      const near = x => Math.abs(student - x) <= tol * x;
+      const ok = near(correct);
+      const sum = `<var>R</var> = (<var>V</var><sub>s</sub> − <var>V</var><sub>LED</sub>) ÷ <var>I</var>`;
+      const slip = suggested && Math.abs(student - suggested) < 0.001 * suggested ? "That is the standard value to pick from the box. Type the resistance you calculate first."
+        : near(Vr / I_mA) ? "The current is still in mA. Divide it by 1000 to get amps, then divide again."
+        : near(Vs / I) ? "That uses the whole supply voltage. Take away the LED voltage first."
+        : near(Vf / I) ? "That uses the LED voltage. The resistor has the rest of the supply voltage across it."
+        : "Take the LED voltage away from the supply voltage. Then divide by the current in amps.";
 
-      fb.innerHTML = `
-        <strong>${ok ? "Nice!" : "Not quite yet"}</strong><br>
-        Correct calculation: R ≈ <strong>${rounded} Ω</strong> (about ${correct.toFixed(1)} Ω).<br>
-        Your answer: <strong>${Math.round(student)} Ω</strong> ${ok ? "is close enough (±5%)." : "is outside ±5%."}
+      fb.innerHTML = ok ? `
+        <strong>Right.</strong> ${sum} ≈ ${rounded} Ω. Your answer is within 5%.
         <div class="muted" style="margin-top:8px; font-weight:800;">
           Suggested standard value (${series}): <strong>${suggested ? fmtOhms(suggested) : "—"}</strong>
         </div>
-        <div class="muted" style="margin-top:6px; font-weight:800;">
-          Working: R = (V<sub>s</sub> − V<sub>LED</sub>) / I.
+      ` : `
+        <strong>Not quite.</strong> ${slip}
+        <div class="muted" style="margin-top:8px; font-weight:800;">
+          Use ${sum}. To see the answer, clear your answer and press Check my answer.
         </div>
       `;
     }
@@ -1909,10 +1916,17 @@ function checkSentence(){
 
   if(ok){
     msg.className = "msg good";
-    msg.textContent = "Correct. That is the full chain: condition → resistance → Vout (junction/base/gate) → switching voltage → output.";
+    msg.textContent = "Right. This is the full chain: condition → resistance → Vout (junction/base/gate) → " + expected.s5 + " → output.";
   } else {
+    const why = {
+      s1: "Line 1, first gap: say what makes this circuit switch on. Check the circuit type you chose.",
+      s2: "Line 1, second gap: when the " + d.varName + " goes up, the resistance of this " + d.sensor + " goes down. When it goes down, the resistance goes up.",
+      s3: "Line 2: find the " + d.sensor + " in the diagram. A bigger resistance gets a bigger share of the voltage. Vout is the share across the bottom part.",
+      s5: "Line 3, first gap: a transistor has a switching voltage. A MOSFET has a threshold voltage. Check the device you chose.",
+      s6: "Line 3, second gap: Vout has gone up to the voltage the device needs. Decide what that does to it."
+    };
     msg.className = "msg bad";
-    msg.textContent = "Nearly — use Vout wording (junction/base/gate voltage), then decide if it reaches the switching/threshold voltage.";
+    msg.textContent = "Not quite. " + why[Object.keys(expected).find(k => sel[k] !== expected[k])];
   }
 
   syncSwitchLabels();

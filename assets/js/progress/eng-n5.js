@@ -76,7 +76,95 @@
       cond: "Earned on the old assignment page" }
   ];
 
-  var ALL_IDS = TOPIC.map(function (t) { return t.id; });
+  /* The exam-skills practice pages and the question tool (December 2026). */
+  var PRACTICE = [
+    { id: "n5e-sk-ce", name: "Calculations with the data booklet: energy and efficiency: practice done", section: "Exam skills", unlock: "page",
+      href: "/classes/n5-engineering/skills/calc-energy-practice.html",
+      cond: "Finish the gap-fill on Calculations with the data booklet: energy and efficiency practice" },
+    { id: "n5e-sk-cl", name: "Calculations with the data booklet: electronics: practice done", section: "Exam skills", unlock: "page",
+      href: "/classes/n5-engineering/skills/calc-electronics-practice.html",
+      cond: "Finish the gap-fill on Calculations with the data booklet: electronics practice" },
+    { id: "n5e-sk-cd", name: "Calculations with the data booklet: drive systems and pneumatics: practice done", section: "Exam skills", unlock: "page",
+      href: "/classes/n5-engineering/skills/calc-drive-and-pneumatics-practice.html",
+      cond: "Finish the gap-fill on Calculations with the data booklet: drive systems and pneumatics practice" },
+    { id: "n5e-sk-cf", name: "Calculations with the data booklet: forces and moments: practice done", section: "Exam skills", unlock: "page",
+      href: "/classes/n5-engineering/skills/calc-forces-and-moments-practice.html",
+      cond: "Finish the gap-fill on Calculations with the data booklet: forces and moments practice" },
+    { id: "n5e-sk-cs", name: "Calculations with the data booklet: stress and strain: practice done", section: "Exam skills", unlock: "page",
+      href: "/classes/n5-engineering/skills/calc-stress-and-strain-practice.html",
+      cond: "Finish the gap-fill on Calculations with the data booklet: stress and strain practice" },
+    { id: "n5e-sk-dc", name: "“Describe” questions: engineering contexts and systems: practice done", section: "Exam skills", unlock: "page",
+      href: "/classes/n5-engineering/skills/describe-contexts-and-systems-practice.html",
+      cond: "Finish the gap-fill on “Describe” questions: engineering contexts and systems practice" },
+    { id: "n5e-sk-de", name: "“Describe” questions: electronics and control: practice done", section: "Exam skills", unlock: "page",
+      href: "/classes/n5-engineering/skills/describe-electronics-and-control-practice.html",
+      cond: "Finish the gap-fill on “Describe” questions: electronics and control practice" },
+    { id: "n5e-sk-dm", name: "“Describe” questions: mechanisms and structures: practice done", section: "Exam skills", unlock: "page",
+      href: "/classes/n5-engineering/skills/describe-mechanisms-and-structures-practice.html",
+      cond: "Finish the gap-fill on “Describe” questions: mechanisms and structures practice" },
+    { id: "n5e-sk-xc", name: "“Explain” questions: engineering contexts and energy: practice done", section: "Exam skills", unlock: "page",
+      href: "/classes/n5-engineering/skills/explain-contexts-and-energy-practice.html",
+      cond: "Finish the gap-fill on “Explain” questions: engineering contexts and energy practice" },
+    { id: "n5e-sk-xe", name: "“Explain” questions: electronics and mechanisms: practice done", section: "Exam skills", unlock: "page",
+      href: "/classes/n5-engineering/skills/explain-electronics-and-mechanisms-practice.html",
+      cond: "Finish the gap-fill on “Explain” questions: electronics and mechanisms practice" },
+    { id: "n5e-sk-sj", name: "“Select and justify” questions: practice done", section: "Exam skills", unlock: "page",
+      href: "/classes/n5-engineering/skills/select-and-justify-practice.html",
+      cond: "Finish the gap-fill on “Select and justify” questions practice" },
+    { id: "n5e-sk-rd", name: "Reading graphs, scale drawings and programs: practice done", section: "Exam skills", unlock: "page",
+      href: "/classes/n5-engineering/skills/reading-graphs-and-scale-drawings-practice.html",
+      cond: "Finish the gap-fill on Reading graphs, scale drawings and programs practice" },
+    { id: "n5e-sk-ff", name: "Fault finding and testing: practice done", section: "Exam skills", unlock: "page",
+      href: "/classes/n5-engineering/skills/fault-finding-and-testing-practice.html",
+      cond: "Finish the gap-fill on Fault finding and testing practice" },
+    { id: "n5e-sk-gf", name: "Flowcharts: practice done", section: "Exam skills", unlock: "page",
+      href: "/classes/n5-engineering/skills/diagrams-flowcharts-practice.html",
+      cond: "Finish the gap-fill on Flowcharts practice" },
+    { id: "n5e-sk-gl", name: "Logic and circuit diagrams: practice done", section: "Exam skills", unlock: "page",
+      href: "/classes/n5-engineering/skills/diagrams-logic-and-circuits-practice.html",
+      cond: "Finish the gap-fill on Logic and circuit diagrams practice" },
+    { id: "n5e-sk-gs", name: "System, pneumatic and force diagrams: practice done", section: "Exam skills", unlock: "page",
+      href: "/classes/n5-engineering/skills/diagrams-systems-pneumatics-forces-practice.html",
+      cond: "Finish the gap-fill on System, pneumatic and force diagrams practice" },
+    { id: "eng-qtool", name: "Question practice: a set finished", section: "Exam skills", thr: 1,
+      href: "/classes/n5-engineering/question-practice.html",
+      cond: "Finish a set of questions in Engineering Science question practice" }
+  ];
+
+  /* practice pages, skills pages and the question tool (Progress.practiceTrophies, progress.js); guarded
+     because a device can hold an older progress.js in its cache */
+  var TROPHIES = !window.Progress.practiceTrophies ? [] : window.Progress.practiceTrophies({
+    course: "National 5 Engineering Science",
+    units: [
+      { id: "contexts", name: "Contexts", badges: ["eng-contexts", "eng-roles", "eng-impacts", "eng-energy"] },
+      { id: "electronics", name: "Electronics and Control", badges: ["eng-electronics", "eng-control"] },
+      { id: "mechanisms", name: "Mechanisms and Structures", badges: ["eng-d1p", "eng-d2p", "eng-d3p", "eng-d4p", "eng-d5p", "eng-pneumatics", "eng-s1p", "eng-s2p", "eng-s3p", "eng-s4p", "eng-structures"] }
+    ],
+    skills: [
+      { id: "calc-energy", name: "Calculations with the data booklet: energy and efficiency", badge: "n5e-sk-ce" },
+      { id: "calc-electronics", name: "Calculations with the data booklet: electronics", badge: "n5e-sk-cl" },
+      { id: "calc-drive-and-pneumatics", name: "Calculations with the data booklet: drive systems and pneumatics", badge: "n5e-sk-cd" },
+      { id: "calc-forces-and-moments", name: "Calculations with the data booklet: forces and moments", badge: "n5e-sk-cf" },
+      { id: "calc-stress-and-strain", name: "Calculations with the data booklet: stress and strain", badge: "n5e-sk-cs" },
+      { id: "describe-contexts-and-systems", name: "“Describe” questions: engineering contexts and systems", badge: "n5e-sk-dc" },
+      { id: "describe-electronics-and-control", name: "“Describe” questions: electronics and control", badge: "n5e-sk-de" },
+      { id: "describe-mechanisms-and-structures", name: "“Describe” questions: mechanisms and structures", badge: "n5e-sk-dm" },
+      { id: "explain-contexts-and-energy", name: "“Explain” questions: engineering contexts and energy", badge: "n5e-sk-xc" },
+      { id: "explain-electronics-and-mechanisms", name: "“Explain” questions: electronics and mechanisms", badge: "n5e-sk-xe" },
+      { id: "select-and-justify", name: "“Select and justify” questions", badge: "n5e-sk-sj" },
+      { id: "reading-graphs-and-scale-drawings", name: "Reading graphs, scale drawings and programs", badge: "n5e-sk-rd" },
+      { id: "fault-finding-and-testing", name: "Fault finding and testing", badge: "n5e-sk-ff" },
+      { id: "diagrams-flowcharts", name: "Flowcharts", badge: "n5e-sk-gf" },
+      { id: "diagrams-logic-and-circuits", name: "Logic and circuit diagrams", badge: "n5e-sk-gl" },
+      { id: "diagrams-systems-pneumatics-forces", name: "System, pneumatic and force diagrams", badge: "n5e-sk-gs" }
+    ],
+    tool: "eng-qtool",
+    milestones: [50, 200, 500, 1000],
+    hasAType: false,
+    hasMc: false
+  });
+
+  var ALL_IDS = TOPIC.concat(PRACTICE).map(function (t) { return t.id; });
   function anyUnlocked(b, ids) {
     return ids.some(function (id) { return b[id] && b[id].unlocked; });
   }
@@ -103,8 +191,8 @@
     ns: "eng-n5",
     hubTitle: "N5 Engineering badges",
     threshold: 0.8,
-    topic: TOPIC,
-    ach: ACH,
+    topic: TOPIC.concat(PRACTICE),
+    ach: ACH.concat(TROPHIES),
     ranks: RANKS,
     points: { challenge: 10, badge: 25 }
   });

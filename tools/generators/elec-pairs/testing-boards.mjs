@@ -65,7 +65,7 @@ const FIGS = {
   "short": job({
     placements: [],
     tps: [{ id: "T1", at: "D6" }, { id: "T2", at: "E9" }],
-    leads: [{ at: "D6", colour: RED, label: "red lead", dy: -14 }, { at: "E9", colour: BLACK, label: "black lead", dy: 14 }],
+    leads: [{ at: "D6", colour: RED, label: "red lead", dy: -30, sag: -P * 0.2 }, { at: "E9", colour: BLACK, label: "black lead", dy: 14 }],
     crop: "A1:I10"
   }),
   "supply": job({
@@ -82,7 +82,7 @@ const FIGS = {
     cuts: ["B7", "C7", "D7", "E7", "F7", "G7", "H7"],
     links: [{ a: "A10", b: "B10", colour: "red" }, { a: "H5", b: "I5", colour: "black" }],
     tps: [{ id: "pin 3", at: "D3" }],
-    leads: [{ at: "A12", colour: RED, label: "red clip", dy: -10 }, { at: "I12", colour: BLACK, label: "black clip", dy: 10 },
+    leads: [{ at: "A12", colour: RED, label: "red clip", dy: -10, ly: 30 }, { at: "I12", colour: BLACK, label: "black clip", dy: 10 },
             { at: "D3", colour: GREY, label: "probe tip", side: "l", dy: 80, ly: 20, sag: P * 0.2 }],
     crop: "A1:I12"
   })

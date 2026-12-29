@@ -404,8 +404,8 @@
             part("R1", C.res(XT, 68, { dir: "v", span: 56, label: "R1", value: "1 kΩ", labelLeft: true })) +
             net("p7", C.wire([[XT, 96], [XT, P["7"][1]]]) + C.node(XT, P["7"][1]) + C.wire([[XT, P["7"][1]], P["7"]])) +
             part("R2", C.res(XT, 146, { dir: "v", span: 54, label: "R2", value: "10 kΩ", labelLeft: true })) +
-            net("tim", C.node(XT, P["6"][1]) + C.wire([[XT, P["6"][1]], P["6"]]) +
-                       C.wire([[XT, P["6"][1]], [XT, 212]]) + C.node(XT, P["2"][1]) + C.wire([[XT, P["2"][1]], P["2"]])) +
+            net("tim", C.wire([P["6"], [P["6"][0] - 27, P["6"][1]], [P["6"][0] - 27, P["2"][1]]]) + C.node(P["6"][0] - 27, P["2"][1]) +
+                       C.wire([[XT, 173], [XT, 212]]) + C.node(XT, P["2"][1]) + C.wire([[XT, P["2"][1]], P["2"]])) +
             part("C1", C.ecap(XT, 240, { span: 56, label: "C1", value: "100 µF" })) +
             net("out", C.wire([P["3"], [XO, P["3"][1]]]) + C.node(XO, P["3"][1]) + C.wire([[XO, 128], [XO, 176]])) +
             part("R4", C.res(XO, 60, { dir: "v", span: 48, label: "R4", value: "270 Ω", labelLeft: true })) +

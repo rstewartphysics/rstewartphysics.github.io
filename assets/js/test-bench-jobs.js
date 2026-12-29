@@ -34,7 +34,7 @@
             { t: "Hi and Lo in turn", key: true, fb: "<b>Right.</b> T3 is pin 3, the output. It goes HIGH and LOW in turn, so the probe shows red, then green, about every 0.7 s. That is what makes the LEDs take turns." },
             { t: "Hi all the time", fb: "<b>Not quite.</b> If pin 3 stayed HIGH, one LED would stay on. On a working board the LEDs take turns, so pin 3 must change. Try again." },
             { t: "Lo all the time", fb: "<b>Not quite.</b> If pin 3 stayed LOW, one LED would stay on. On a working board the LEDs take turns, so pin 3 must change. Try again." },
-            { t: "No lights", fb: "<b>Not quite.</b> No lights means the probe sees no level: it is not clipped on, or the tip is on nothing. T3 is joined to pin 3, which is always HIGH or LOW. Try again." }
+            { t: "No lights", fb: "<b>Not quite.</b> No lights means the probe sees no level. It is not clipped on, or its tip is on nothing. T3 is joined to pin 3. Pin 3 is always HIGH or LOW. Try again." }
           ] }
         ],
         faults: [
@@ -75,7 +75,7 @@
         complaint: "LED1 stays on all the time. LED2 never comes on.",
         predict: [
           { q: "<b>Predict:</b> on a <b>working</b> board, what should <b>T4</b> read?", opts: [
-            { t: "It rises and falls between about 1.7 V and 3.3 V", key: true, fb: "<b>Right.</b> T4 is C1. It charges up to 3.3 V (two thirds of 5 V), then discharges to 1.7 V (one third), again and again." },
+            { t: "It rises and falls between about 1.7 V and 3.3 V", key: true, fb: "<b>Right.</b> T4 is C1. It charges to 3.3 V, two thirds of 5 V. Then it discharges to 1.7 V, one third of 5 V. This repeats." },
             { t: "0 V all the time", fb: "<b>Not quite.</b> 0 V would mean C1 never charges. On a working board C1 charges and discharges to time the flashes. Try again." },
             { t: "5 V all the time", fb: "<b>Not quite.</b> C1 never reaches 5 V on a working board: the 555 starts to discharge it at two thirds of the supply. Try again." },
             { t: "It switches between 0 V and 5 V", fb: "<b>Not quite.</b> That is pin 3, the output (T3). T4 is C1, which charges and discharges slowly. Try again." }
@@ -148,12 +148,12 @@
       predict: [
         { q: "<b>Predict:</b> on a <b>working</b> board, with SW1 on, what should <b>T4</b> read?", opts: [
           { t: "About 2 V", key: true, fb: "<b>Right.</b> T4 is the top of LED1. A lit red LED takes about 1.9 V. R1 takes the rest of the 5 V." },
-          { t: "About 5 V", fb: NQ + "That is T3, just after the switch. If T4 read 5 V, LED1 would have the whole supply and R1 none: no current would flow. Try again." },
+          { t: "About 5 V", fb: NQ + "That is T3, just after the switch. If T4 read 5 V, LED1 would have the whole supply and R1 none. No current would flow. Try again." },
           { t: "About 0 V", fb: NQ + "0 V at T4 would mean nothing across LED1, so it could not light. Try again." },
           { t: "About 3 V", fb: NQ + "About 3 V is what R1 takes. T4 is measured from 0 V, so it reads LED1's share. Try again." }
         ] },
         { q: "<b>Predict:</b> on a <b>working</b> board, with SW1 on, what current flows through LED1?", opts: [
-          { t: "About 11 mA", key: true, fb: "<b>Right.</b> R1 takes about 3.1 V. I = V ÷ R = 3.1 ÷ 270 = 0.011 A, which is 11 mA." },
+          { t: "About 11 mA", key: true, fb: "<b>Right.</b> R1 takes about 3.1 V. I = V ÷ R = 3.1 ÷ 270 = 0.011 A = 11 mA." },
           { t: "About 19 mA", fb: NQ + "That is 5 V ÷ 270 Ω. But LED1 takes about 1.9 V, so R1 only has about 3.1 V. Try again." },
           { t: "0 mA", fb: NQ + "On a working board LED1 is lit, so current must flow through it. Try again." },
           { t: "About 1 A", fb: NQ + "1 A would burn out LED1. R1 is there to keep the current small. Try again." }
@@ -237,7 +237,7 @@
           other: "Not this one. The base is getting far too little current. Which part sets the base current?" },
         prove: { prompt: "<b>Prove</b> it: switch off. Lift one leg of R1. Measure R1 on OHM 2M.",
           a: { part: "R1" }, b: { part: "R1" }, expect: [900e3, 1100e3],
-          right: "✓ R1 reads about 1000 kΩ, which is 1 MΩ. It should read 1 kΩ. That proves it.",
+          right: "✓ R1 reads about 1000 kΩ = 1 MΩ. It should read 1 kΩ. That proves it.",
           miss: "Lift one leg of R1 for a true reading, and use a range that shows about 1000 kΩ.",
           where: "For the proof, put the leads on R1's two legs." },
         fixed: v => "✓ Fixed. A 1 kΩ resistor (brown, black, red) is fitted. Switch on: T4 reads " + v("T4", ON) + " and the buzzer sounds.",
@@ -319,10 +319,10 @@
         ] }
       ],
       faults: [
-        { t: "The track under the chip is not cut on pin 1's strip", key: true, fb: "<b>Right.</b> A chip sits across a row of track cuts. Without the cut, pin 1's strip runs on to pin 14, which is +5 V. Pin 1 is held Hi whatever SW1 does, so pin 2 stays Lo and LED1 never lights." },
+        { t: "The track under the chip is not cut on pin 1's strip", key: true, fb: "<b>Right.</b> A chip sits across a row of track cuts. Without the cut, pin 1's strip runs on to pin 14 (+5 V). Pin 1 is held Hi whatever SW1 does, so pin 2 stays Lo and LED1 never lights." },
         { t: "LED1 is the wrong way round", fb: r => NT + "A reversed LED stays dark, but the chip still works: with SW1 off, pin 2 would be Hi. " +
           was(r, { probe: "T4", set: OFF }, "Your probe on T4 with SW1 off showed ", ".", "Probe T4 with SW1 off to check.") },
-        { t: "SW1 is stuck on", fb: "<b>Not this one, or not yet proved.</b> A stuck switch would also hold pin 1 Hi. Test SW1: power off, SW1 off, continuity from its middle pin to pin 1. A stuck switch gives no beep." },
+        { t: "SW1 is stuck on", fb: "<b>Not this one, or not yet proved.</b> A stuck switch would also hold pin 1 Hi. Test SW1: power off, SW1 off, continuity from SW1's middle pin to SW1's own pin 1. A stuck switch gives no beep." },
         { t: "A 74HC08 is fitted, not a 74HC04", fb: r => NT + "On a 74HC08, pin 2 is an input, not an output: the probe on T4 would show no lights. " +
           was(r, { probe: "T4", set: OFF }, "Your probe on T4 showed ", ".", "Probe T4 to check.") }
       ],
@@ -422,10 +422,10 @@
         ] }
       ],
       faults: [
-        { t: "The LDR and R1 are swapped", key: true, fb: "<b>Right.</b> With the LDR at the top, light makes its resistance small, so the base rises to 0.7 V and Q1 turns on in the light. In the dark the LDR is large, so the base falls and LED1 goes off. The circuit works the wrong way round." },
+        { t: "The LDR and R1 are swapped", key: true, fb: "<b>Right.</b> With the LDR at the top, light makes its resistance small. The base rises to 0.7 V and Q1 turns on in the light. In the dark the LDR's resistance is large, so the base falls and LED1 goes off. The circuit works the wrong way round." },
         { t: "LED1 is the wrong way round", fb: NT + "A reversed LED never lights. LED1 lights under the lamp." },
         { t: "Q1's collector has a dry joint", fb: NT + "Then Q1 could never pull the collector down, so LED1 would never light. LED1 lights under the lamp." },
-        { t: "The LDR has a dry joint", fb: r => NT + "With the LDR open, nothing pulls the base down, so LED1 would be on all the time, in the dark as well. " +
+        { t: "The LDR has a dry joint", fb: r => NT + "With the LDR open, nothing pulls the base down. LED1 would be on all the time, in the dark as well. " +
           was(r, { dcv: "T3", set: CAP }, "Your T3 reading with the cap on was ", ", and LED1 was off.", "Put the cap on and measure T3.") }
       ],
       evidence: { need: 3, faultWord: "the LDR", items: [
@@ -529,7 +529,7 @@
         ] }
       ],
       faults: [
-        { t: "A solder bridge joins the B and C strips", key: true, fb: "<b>Right.</b> The bridge joins C's input to B's. With B on, C is pulled Hi too, so the gate thinks the lift is not overloaded. With B off, both are Lo, which is why C looks fine then." },
+        { t: "A solder bridge joins the B and C strips", key: true, fb: "<b>Right.</b> The bridge joins C's input to B's. With B on, C is pulled Hi too. The gate then acts as if the lift is not overloaded. With B off, both are Lo, so C looks fine." },
         { t: "C is stuck on", fb: r => NT + "A stuck C would be Hi even with B off. " +
           was(r, { probe: "IC1.2", set: { B: "off", C: "off" } }, "Your probe on pin 2 with B off and C off showed ", ".", "Probe pin 2 with B off and C off: it tells these apart.") },
         { t: "A 74HC00 is fitted, not a 74HC08", fb: r => NT + "NAND gates would make T4 Lo with A on, B on and C off: the lift would not run. " +

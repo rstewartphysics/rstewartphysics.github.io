@@ -1,0 +1,245 @@
+{
+ "findings": [
+  {
+   "id": "timers-01",
+   "title": "Missing cuts under the 555 are not reported (three of the four tracks)",
+   "severity": "wrong",
+   "area": "Check my board - track cuts under a chip",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium, light appearance. Not tried on tablet (the check is the same code on every device).",
+   "steps": [
+    "New project. Battery (PP3 9 V): + lead in A1, - lead in I1.",
+    "555 timer with pin 1 in C10 (pins 1-4 in C10, D10, E10, F10; pins 8-5 in C13, D13, E13, F13).",
+    "Cut a track at C11 only. Do NOT cut D11, E11 or F11.",
+    "Links: C8-I8 (black), A14-C14 (red), A7-F7 (red), D5-H5, E18-H18, G17-I17 (black).",
+    "Resistor 1 k A16-D16; resistor 68 k D20-H20 (legs 4 apart); electrolytic + H22, - I22; ceramic capacitor F15-G15; resistor 390 ohm B3-E3; LED anode B6, cathode C6.",
+    "Press Check my board."
+   ],
+   "actual": "\"No problems found. The wiring is safe and joined up on this board.\" Pin 2 is joined to pin 7, pin 3 to pin 6 and pin 4 to pin 5 through the uncut tracks. The same result when any one of D11, E11 or F11 is left out on its own.",
+   "expected": "A message naming the chip and the uncut tracks (for example \"IC1 has no cut on tracks D, E and F: pin 2 is joined to pin 7...\"). The planner's own How to use calls this the most common fault in the verifiers' reports.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:14-15 says the placement, link and cut checks (C12, C14, C17-C19) \"stay with the one-board engine until stage 5\", so check() never runs them. The one-board engine does have this test (sbd-engine.js:867-909, code \"dil-uncut\") but the planner does not call it. A missing cut is only noticed when it happens to join +V to 0 V (see timers-02).",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-timers/timers-01-missing-cuts-not-found.jpg"
+   ]
+  },
+  {
+   "id": "timers-02",
+   "title": "Missing cut between pin 1 and pin 8 is blamed on a correct link, and the pupil is told to take that link out",
+   "severity": "wrong",
+   "area": "Check my board - short circuit message (C1)",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium. Seen on the astable board with no cuts at all and with only C11 missing.",
+   "steps": [
+    "Build the astable board in timers-01 but make no cuts under the chip (or leave out only C11).",
+    "Press Check my board.",
+    "Pick the problem in the list."
+   ],
+   "actual": "One message, Could damage parts: \"+9 V and 0 V are joined by the link C8-I8 (board 1). This is a short circuit. Move or take out that link.\" C8-I8 is the correct black link from pin 1 to 0 V. Nothing mentions a cut or the chip. Picking the problem lights nothing on the board. On a board with no links in the path (battery + in C20, - in C2, 555 at C10, no cut) the message is \"+9 V and 0 V are joined. This is a short circuit. Find the link or leg that joins them.\" and the battery is picked: again no mention of a cut.",
+   "expected": "The short is found (good), but the message should say that track C is not cut under IC1, so pin 1 is joined to pin 8, and tell the pupil to cut the track. A pupil who follows the present advice removes a correct link and is then told the chip has no power.",
+   "cause": "sbd-project-checks.js:406-435 shortCulprit() takes each link out in turn and blames the first one whose removal clears the short (line 429); a missing cut is never considered. The fall-back wording is line 35 (\"Find the link or leg that joins them\"), sent at line 162. The message carries no part (line 160 passes null), so showProblem in assets/js/board-planner.js:1069 selects nothing.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-timers/timers-02-missing-cut-blames-link.jpg"
+   ]
+  },
+  {
+   "id": "timers-03",
+   "title": "Both legs of a component in one track is not reported",
+   "severity": "wrong",
+   "area": "Check my board - placement",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium.",
+   "steps": [
+    "Build the correct astable board (timers-01 with all four cuts C11, D11, E11, F11).",
+    "Instead of R2 at D20-H20, turn it to lie along the track: legs in D20 and D24 (both in track D). Or put R1 in A16 and A19 (both on the +9 V track).",
+    "Press Check my board."
+   ],
+   "actual": "\"No problems found. The wiring is safe and joined up on this board.\" in both cases. The resistor is shorted out by the copper and the timing circuit is broken.",
+   "expected": "\"R2 has both legs in track D. The copper joins them, so the resistor does nothing. Turn it so the legs are in different tracks.\" This is the second fault the planner's How to use lists from the verifiers' reports.",
+   "cause": "Not built in the project check: sbd-project-checks.js:14-15 (C14 left with the one-board engine). The \"leg joined to nothing\" test at line 151 (alone = fewer than 2 legs on the connection) is satisfied by the part's own second leg, so it stays quiet too.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-timers/timers-03-both-legs-one-track.jpg"
+   ]
+  },
+  {
+   "id": "timers-04",
+   "title": "LED, buzzer or transistor the wrong way round is not reported",
+   "severity": "wrong",
+   "area": "Check my board - polarity",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium.",
+   "steps": [
+    "Correct astable board, but place the LED with anode in C6 (the 0 V track) and cathode in B6 (the resistor side). Check my board.",
+    "Monostable with a buzzer on the output (+ leg E4, - leg H4, link H7-I7): swap the buzzer to + H4, - E4. Check my board.",
+    "Monostable on a 24 x 37 board with transistor driver: BC547B collector G3, base H3, emitter I3 (0 V), 1 k resistor E9-H9 from pin 3, link G20-J20, buzzer - J22, + M22, link A23-M23. Turn the transistor so emitter is G3 and collector I3. Check my board."
+   ],
+   "actual": "\"No problems found\" each time (seen twice). The LED never lights, the buzzer never sounds, the transistor is in backwards. When the transistor is instead moved one track down (collector H3, base I3, emitter J3) the message is \"TR1's base has no resistor... Add a resistor in series with it\" - the base is sitting on the 0 V track, so adding a resistor is the wrong cure.",
+   "expected": "A Will not work message such as \"LED1 is the wrong way round. Its cathode (-) is towards +9 V.\" The planner can see this: the LED's anode is on 0 V. The same for a buzzer whose + leg is on 0 V and a transistor whose emitter is on the load side.",
+   "cause": "sbd-project-checks.js:304-306: the only LED test is the series-resistor test (C4), which treats +V and 0 V alike (straightToSource, line 194). Polarity is tested for electrolytic capacitors only (lines 300-303). Buzzers have no test at all; transistors only the base-resistor test (lines 323-325), which fires for a base on 0 V as well as on +V.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-timers/timers-04-led-reversed.jpg",
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-timers/timers-10-transistor-reversed.jpg"
+   ]
+  },
+  {
+   "id": "timers-05",
+   "title": "Floating 555 inputs are never reported (trigger, threshold, reset; missing pull-up)",
+   "severity": "wrong",
+   "area": "Check my board - inputs joined to nothing",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium.",
+   "steps": [
+    "Monostable: battery + A1, - I1; 555 pin 1 at C10; cuts C11, D11, E11, F11, H12; links C8-I8, A14-C14, A7-F7, D15-E15, E22-H22, B2-I2; resistor 100 k A17-D17; electrolytic + H24, - I24; push switch (board) pins 1,2 in B1,B4 and 3,4 in D1,D4; resistor 390 ohm E9-H9; LED anode H6, cathode I6. Leave out the 10 k pull-up resistor A5-D5. Check my board.",
+    "Same board with the pull-up, but leave out link D15-E15 (pin 6 joined to nothing). Check.",
+    "Correct astable, leave out link D5-H5 (pin 2 joined to nothing), or cut track H at H10. Check.",
+    "Correct astable, leave out link A7-F7 (reset pin 4 joined to nothing). Check."
+   ],
+   "actual": "\"No problems found. The wiring is safe and joined up\" in all five cases. With no pull-up the trigger floats and the monostable fires on its own; with pin 2 or pin 6 open the timer never works.",
+   "expected": "\"IC1 pin 2 (trigger) is joined to nothing\" for an open pin, and for the push switch \"IC1 pin 2 is joined to a push switch (S1) but nothing pulls it up to +9 V\". The planner gives exactly this help for 74-series gates and its rule 4 says every input must be held, so a pupil will read silence as \"fine\".",
+   "cause": "sbd-project-checks.js:237-243: for a 555 the only test is output pin 3 joined to nothing; the floating-input test (C10, lines 247-258) runs for logic gates only. The \"leg joined to nothing\" test skips every chip pin (line 344, p.kind === \"chip\").",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-timers/timers-05-floating-trigger.jpg"
+   ]
+  },
+  {
+   "id": "timers-06",
+   "title": "A link that will damage the 555 or short the battery is reported only as the wrong colour",
+   "severity": "wrong",
+   "area": "Check my board - short circuits through a chip pin or a switch",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium.",
+   "steps": [
+    "Monostable as in timers-05, but in place of the 10 k pull-up put a blue link A5-D5. Check my board.",
+    "Correct astable, but in place of R1 (A16-D16) put a blue link A16-D16. Check.",
+    "Correct astable without R3 and the LED; put a blue link E3-I3 (pin 3 output straight to 0 V). Check."
+   ],
+   "actual": "One Tidy up message each time: \"The blue link A5-D5 (board 1) is on +9 V, so it has to be red.\" (and likewise \"A16-D16 ... has to be red\", \"E3-I3 ... is on 0 V, so it has to be black\"). No Could damage parts message. In case 1 pressing the switch joins +9 V straight to 0 V. In case 2 pin 7 (discharge) is tied to +9 V and the chip shorts the supply every cycle. In case 3 the output is shorted to 0 V.",
+   "expected": "Could damage parts: \"Pressing S1 joins +9 V to 0 V\"; \"IC1 pin 7 is joined straight to +9 V\"; \"IC1 pin 3 (output) is joined straight to 0 V\". As it stands the pupil is told to make the faulty link red or black, which makes the fault look approved.",
+   "cause": "The short-circuit test (sbd-project-checks.js:155-164) only compares the two supply connections with switches open; a push switch is never closed (only off-board supply switches and fuses are, sbd-project.js closedJoins). There is no test for a chip output or the 555's pin 7 on a rail. The colour rule (lines 371-379, wording line 74-75) then fires on the link.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-timers/timers-06-switch-shorts-supply.jpg"
+   ]
+  },
+  {
+   "id": "timers-07",
+   "title": "A push switch joined to nothing on one side, or fitted a quarter turn round, is not reported",
+   "severity": "wrong",
+   "area": "Check my board - open circuit (push switch)",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium.",
+   "steps": [
+    "Correct monostable (timers-05 with the pull-up), but leave out the black link B2-I2, so the switch's pins 1 and 2 (track B) go nowhere. Check my board.",
+    "Or: place the push switch, press R until its pins 1 and 2 are in different tracks (for example 1 in G1, 2 in D1, 3 in G3, 4 in D3), with D the trigger track. Check my board."
+   ],
+   "actual": "\"No problems found\" both times. In the first case pressing the switch does nothing. In the second the switch's own internal join ties track D to track G permanently, so the switch can never do anything.",
+   "expected": "First case: \"S1's pins 1 and 2 are on track B, but nothing else is joined to it.\" Second case: a warning that the switch is turned so that its joined legs bridge two tracks.",
+   "cause": "sbd-project.js:172 joins pins 1-2 and 3-4 of the button-s4 footprint inside the part; sbd-project-checks.js:151 calls a leg \"alone\" only if its connection has fewer than 2 legs, so the switch's own second leg counts as company and C9 (line 344) never fires. The footprint comment (sbd-engine.js, button-s4, \"it never turns\", fixedRot) does not match the planner, where key R turns it.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-timers/timers-07-switch-joined-to-nothing.jpg"
+   ]
+  },
+  {
+   "id": "timers-08",
+   "title": "Battery leads swapped: the pupil is told to turn a correct capacitor round, and the reversed chip is only \"no power\"",
+   "severity": "wrong",
+   "area": "Check my board - reversed supply",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium.",
+   "steps": [
+    "New project. Battery: + lead in I1, - lead in A1 (the wrong way for the board that follows).",
+    "Build the rest of the correct astable board (timers-01 with all four cuts).",
+    "Press Check my board."
+   ],
+   "actual": "Six messages. Could damage parts: \"C2 is the wrong way round. Its - leg is on +9 V. Turn it round: the stripe (- leg) goes to 0 V.\" Will not work: \"IC1 has no power. Pin 8 (+V) is not joined to +9 V.\" Then four Tidy up colour lines (\"The black link C8-I8 (board 1) is not on 0 V...\"). Nothing says the supply is backwards. The 555 has 9 V across it in reverse, which destroys it, yet that line is only Will not work.",
+   "expected": "One clear message: every part expects +9 V on track A and 0 V on track I, so the battery leads look swapped; and reverse supply on IC1 should be Could damage parts. Turning C2 round, as advised, leaves the real fault in place.",
+   "cause": "sbd-project-checks.js:227-228: a chip whose +V pin is on 0 V and 0 V pin on +V falls into the plain \"no power\" branch (C8, level 2); the turned-chip test at lines 167-173 does not cover it. The capacitor rule (lines 300-303) takes the battery as always right.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-timers/timers-08-battery-reversed.jpg"
+   ]
+  },
+  {
+   "id": "timers-09",
+   "title": "With \"+V supply lead\" and \"0 V supply lead\" but no battery, a good board is told the chip has no power, and shorts and reversed capacitors go unseen",
+   "severity": "wrong",
+   "area": "Check my board - supply",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium.",
+   "steps": [
+    "New project. From Components, Supply group, place \"+V supply lead\" in A1 and \"0 V supply lead\" in I1 (these are the first two items in the list, above Battery). Do not add a battery.",
+    "Build the rest of the correct astable board. Check my board.",
+    "Now mend the four cuts under the chip (or build with none). Check again.",
+    "Also try the electrolytic capacitor the wrong way round (+ in I22)."
+   ],
+   "actual": "Correct board: Will not work, \"IC1 has no power. Pin 8 (+V) is not joined to +V.\" - although pin 8 is on the track with the pad labelled \"P1 +V\". With no cuts under the chip (+V joined to 0 V through pins 1 and 8) the list is the same single line: no short circuit message. The reversed capacitor is not reported either. (An LED with no resistor is still reported.)",
+   "expected": "Either the two supply leads count as the supply, or the check says plainly \"This project has no battery or bench supply. Add one so the board can be checked.\" A pupil cannot work out from the present message what to do.",
+   "cause": "sbd-project.js:224-240: the supply is taken only from an off-board Battery or Bench supply part; with none, supply.pos and supply.neg are null, so isPos/isNeg are always false. sbd-project-checks.js:155 (short), 300-303 (capacitor) and 227 (power) all depend on them. The \"+V supply lead\" pad is only used to silence other messages (meantSupply, lines 183-190).",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-timers/timers-09-supply-pads-no-battery.jpg"
+   ]
+  },
+  {
+   "id": "timers-10",
+   "title": "A link wire with both ends in the same track is accepted and not reported",
+   "severity": "confusing",
+   "area": "Link wire / Check my board",
+   "who": "pupil",
+   "devices": "PC 1440x900 Chromium.",
+   "steps": [
+    "Correct astable board.",
+    "Link wire, colour red: first hole A20, second hole A23 (both on the +9 V track).",
+    "Press Check my board."
+   ],
+   "actual": "The link is drawn. \"No problems found.\" (With a blue link the only message is the colour one: \"The blue link A20-A23 (board 1) is on +9 V, so it has to be red.\")",
+   "expected": "A Tidy up or Will not work line: \"Link A20-A23 starts and ends on track A. It joins nothing.\" Usually it means the pupil meant a different track.",
+   "cause": "assets/js/board-planner.js:406-413 accepts any two empty holes for a link. No link test in sbd-project-checks.js (line 14-15: link checks left with the one-board engine)."
+  },
+  {
+   "id": "timers-11",
+   "title": "Picking a short-circuit or link-colour problem lights nothing on the board",
+   "severity": "polish",
+   "area": "Checks list - \"Pick a problem to find it on the board\"",
+   "who": "pupil",
+   "devices": "PC 1440x900 Chromium.",
+   "steps": [
+    "Correct astable board, then add a blue link A24-I24.",
+    "Check my board. Message: \"+9 V and 0 V are joined by the link A24-I24 (board 1)... Move or take out that link.\"",
+    "Pick the problem in the list."
+   ],
+   "actual": "Nothing is picked or lit on the board; the pupil has to find holes A24 and I24 by counting. The same for every \"The blue link ... has to be red\" line. Problems about a part (LED, capacitor, chip) do pick the part.",
+   "expected": "The named link is picked and lit, as parts are.",
+   "cause": "sbd-project-checks.js:160 and 393 pass null as the part for link messages; assets/js/board-planner.js:1065-1069 showProblem can only select a part."
+  }
+ ],
+ "passed": [
+  "PC: correct 555 astable (R1 1 k, R2 68 k, 10 uF, 10 nF on pin 5, LED + 390 ohm, PP3) built by clicks gives \"No problems found\" - no false alarms",
+  "PC: correct 555 monostable (push switch to 0 V, 10 k pull-up, 100 k + 47 uF, LED + 390 ohm, pin 5 left open) gives \"No problems found\" - no false alarms",
+  "PC: correct monostable driving an on-board buzzer directly, and through a BC547B with 1 k base resistor on a 24 x 37 board: no false alarms",
+  "PC: astable fed through an off-board on/off toggle switch, LED wired from +9 V to pin 3 (sinking), no pin 5 capacitor: no false alarms",
+  "PC: link joining +9 V to 0 V (A24-I24) is found, level Could damage parts, link named correctly",
+  "PC: LED with no series resistor (link in place of R3) found on both circuits: \"LED1 has no resistor in series. Too much current will flow and it will burn out.\" LED is picked on the board",
+  "PC: electrolytic capacitor reversed found on both circuits: \"C2 is the wrong way round. Its + leg is on 0 V. Turn it round: the stripe (- leg) goes to 0 V.\" Clear wording, part picked",
+  "PC: 555 turned 180 degrees (pick chip, key R) found on both circuits: \"IC1 is the wrong way round. Turn it round so the notch is at the other end. Pin 8 goes to +9 V and pin 1 goes to 0 V.\"",
+  "PC: chip with no supply found: link to pin 8 missing, link to pin 1 missing, and a cut in the +9 V track (A10) all give \"IC1 has no power. Pin 8 (+V) is not joined to +9 V.\" / \"Pin 1 (0 V) is not joined to 0 V.\"",
+  "PC: leg left on an isolated track found: cut at C7 gives \"LED1's cathode (-) is on track C (board 1), but nothing else is joined to it. Check the cuts and links on track C.\"; LED moved to an empty track gives the same for its anode",
+  "PC: 555 output joined to nothing found: \"IC1 pin 3 is an output, but it is not joined to anything. Its signal goes nowhere.\"",
+  "PC: transistor base with no resistor (link from pin 3 to base) found: \"TR1's base has no resistor...\"",
+  "PC: blue links on the supply tracks give Tidy up lines only (\"...is on 0 V, so it has to be black\"), red/black links give none",
+  "PC: part hanging over the board edge is refused at placement (\"R4 falls off the board at J24\"); arrow-key nudges stop at the edge",
+  "PC: two things in one hole refused with clear words (leg on a leg, leg on a link end, link on a leg, cut under a leg, part under another part's body)",
+  "PC: no console errors in any run"
+ ],
+ "not_tested": [
+  "Tablet and touch profiles: this area was assigned the PC profile only; the check code is the same on every device",
+  "Dark appearance",
+  "Projects with more than one board (wires between boards, C15 and the cross-board supply wording)",
+  "74-series logic checks (C10, C16, C21), relays, motors, MOSFETs: outside the timer circuits",
+  "Decoupling electrolytic across the rails: the planner's electrolytic has legs one hole apart, so it only fits between neighbouring tracks; my rails were tracks A and I",
+  "Component values: the check does not read them (a 10 k series resistor on the LED or a 0 ohm value passes); noted as a stated limit, not tested further",
+  "Whether the 90-degree turn of the board push switch is possible with the real R-TECH part - judged from the 3 x 2 hole footprint only",
+  "LED reversed on the monostable and one resistor-in-one-track variant: my script could not turn the part in the parking spot; the same faults were tested on the astable"
+ ],
+ "unconfirmed": [
+  "With a push switch turned a quarter turn at D1/G1-G3, one click on hole G4 with the Link wire tool was ignored with no message (the next click on I4 was taken as the first hole). Seen once in a script and not investigated; it may be the switch's body or label covering the hole.",
+  "Limits that fit the planner's stated claim but may surprise a pupil (seen, not counted as faults): a timing resistor or capacitor left out altogether, and a missing cut that joins the LED track to the timing track (monostable, H12), both give \"No problems found\".",
+  "The action bar (Rotate / Move / Delete) of a picked part can sit over nearby holes; a click meant for the hole above a picked capacitor at H24 landed on Delete and removed the part. Seen in my script, not tested by hand; Undo brings it back."
+ ]
+}

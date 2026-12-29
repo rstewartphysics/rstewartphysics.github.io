@@ -1,0 +1,250 @@
+{
+ "findings": [
+  {
+   "id": "files-01",
+   "title": "Two tabs open at once: one tab silently wipes projects made in the other",
+   "severity": "blocks",
+   "area": "Autosave / My projects",
+   "who": "both",
+   "devices": "PC 1366x768, Chromium (two tabs sharing one browser profile). Not tried on tablets, but the cause is not device-specific.",
+   "steps": [
+    "Open the planner in a tab (tab A), tick the rules box, place a resistor. The header says 'Untitled project, saved'.",
+    "Open the planner again in a second tab (tab B) and tick the rules box. It shows the same project.",
+    "In tab A: My projects > New project, title 'Second project', Start. Place a resistor and an LED. Header says 'Second project, saved'.",
+    "Go to tab B (do not reload it) and place any part.",
+    "Go back to tab A. It still says 'Second project, saved'. Reload tab A and open My projects."
+   ],
+   "actual": "After the edit in tab B, the browser's saved list holds only the first project: 'Second project' and its parts are gone from storage. Tab A still shows 'Second project, saved' until it is reloaded; after the reload it opens 'Untitled project' and My projects lists 1 project. No message is shown in either tab. Run twice, same result. The same thing happens inside one project: with the same project open in both tabs, tab A added an LED, tab B (stale) added a preset, and what was stored was the resistor and the preset only - tab A's LED was lost.",
+   "expected": "A second tab should not be able to delete work saved by the first. Either the tab re-reads what is saved before it writes (and merges by project), or it notices that another tab has changed the saved list and tells the pupil.",
+   "cause": "assets/js/board-planner.js:1254-1263 and 1267-1279. Each tab reads the saved list once at start (readStore, called from start() at line 1795) into the in-memory variable 'store'; every autosave then writes that whole in-memory list back with localStorage.setItem (writeStore, line 1263). A tab that was opened earlier therefore overwrites the list with its own older copy. There is no 'storage' event listener anywhere in the file, so a tab never learns that another tab has saved.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/files/files-01-two-tabs-project-gone.jpg"
+   ]
+  },
+  {
+   "id": "files-02",
+   "title": "When the browser cannot save, the warning shows once and vanishes on the next click; My projects still lists the work as if saved",
+   "severity": "wrong",
+   "area": "Autosave / storage full or blocked",
+   "who": "both",
+   "devices": "PC 1366x768, Chromium, with localStorage writes made to fail (QuotaExceededError from setItem; also with setItem always failing, and with localStorage access itself throwing). Same result in all three.",
+   "steps": [
+    "Start a project called 'Night light' and place a resistor (header: 'Night light, saved').",
+    "Make saving fail (in the test: Storage.prototype.setItem throws QuotaExceededError; in real life: storage full, or site data blocked).",
+    "Place an LED. The hint line says 'This browser could not save your project. Use Save file to keep it.' and the header says 'Night light, not saved'.",
+    "Place another part.",
+    "Open My projects.",
+    "Reload the page (or follow the 'Board tools' link and come back)."
+   ],
+   "actual": "After the second part the warning has been replaced by the ordinary hint ('Use the bar beside it, or the Details on the right.') and never comes back. The only remaining sign is the words ', not saved' in the small grey line under 'Stripboard Planner'. With a normal title and a pupil name ('Light alarm for the garden shed, Jamie Macdonald, not saved') that line is cut off with '...' and 'not saved' cannot be seen at all. My projects lists the project with 'Changed today.' and the note 'Projects are saved in this browser only', with no warning; 'Make a copy' and 'New project' appear to work. There is no prompt on leaving. After reload only the first resistor is there: everything since saving failed is lost. (Save file does still work while in this state.)",
+   "expected": "The 'could not save' warning should stay on screen until saving works again or the pupil has used Save file, should be shown in My projects too, and should not be hidden by a long title. A prompt when leaving the page with unsaved work would also help.",
+   "cause": "assets/js/board-planner.js:1278 sets state.msg only when saving has just changed from working to failing ('&& was'); commit() at line 151 clears state.msg on every later edit, so the message is shown for one action only. The lasting indicator is the text appended at line 572-573 to #pname, which is a single ellipsised line. projectsHtml() (1298-1318) takes no account of the 'saved' flag. No beforeunload handler exists in the file. Related: openFileText (line 1442) overwrites the warning with 'Opened ... It is a new project in My projects.' even when that project could not be stored.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/files/files-02-not-saved-warning-gone.jpg",
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/files/files-02b-not-saved-hidden-by-ellipsis.jpg"
+   ]
+  },
+  {
+   "id": "files-03",
+   "title": "Old-planner banner: 'Start new' hides the old board for good, with no way back shown",
+   "severity": "confusing",
+   "area": "Old planner board (banner)",
+   "who": "pupil",
+   "devices": "PC 1366x768, Chromium, with old-planner data seeded from test/planner/old/small.json and full.json.",
+   "steps": [
+    "With a board saved in the old Stripboard Planner on this browser, open the new planner and tick the rules box. The banner reads 'You have a board saved from the old planner.' with 'Open my old board' and 'Start new'.",
+    "Press 'Start new'.",
+    "Reload the page, and look in My projects."
+   ],
+   "actual": "The banner disappears and never returns (the saved list now holds oldDone: true). Nothing else changes on screen. My projects says 'Nothing is saved yet' and has no entry or button for the old board. The only route back is to go to the old planner, use its Save file, and open that file here - nothing tells the pupil this. A pupil who presses 'Start new' meaning 'not just now' has lost the easy way to bring the board across.",
+   "expected": "Either word the button so it is clear it dismisses the offer for good, or keep a way to fetch the old board later (for example a line in My projects while the old board still exists).",
+   "cause": "assets/js/board-planner.js:1506 (the 'new' branch sets store.oldDone = true and saves it) and line 1497 (banner() hides the banner whenever oldDone is set). Nothing else in the file offers the old board.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/files/files-03-old-planner-banner.jpg"
+   ]
+  },
+  {
+   "id": "files-04",
+   "title": "After the browser Back button the rules box shows the tick already on but 'Start planning' greyed out",
+   "severity": "confusing",
+   "area": "Rules box / back and forward",
+   "who": "both",
+   "devices": "PC 1366x768, Chromium. Not seen after an ordinary reload (the box comes back unticked and works).",
+   "steps": [
+    "Open the planner, tick 'I understand these rules', press Start planning, place a part.",
+    "Press 'Board tools' (top left) to go to the Board tools page.",
+    "Press the browser's Back button."
+   ],
+   "actual": "The planner reloads with the rules box. The 'I understand these rules' box is already ticked (the browser restores it), but 'Start planning' is greyed out and cannot be pressed. The pupil has to untick the box and tick it again before the button works. The project itself came back intact ('Untitled project, saved', parts present). Seen on two runs.",
+   "expected": "The button should match the tick box: either the box comes back unticked, or the button is enabled when the box is ticked.",
+   "cause": "assets/js/board-planner.js:1614-1615 builds the checkbox and a button that is always 'disabled'; line 1658 enables the button only on a 'change' event. When the browser restores the form state after Back it ticks the box without firing 'change', so the button stays disabled. The checkbox has no autocomplete=\"off\" and the button state is not set from the checkbox when the box is drawn.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/files/files-04-rules-ticked-but-button-off.jpg"
+   ]
+  },
+  {
+   "id": "files-05",
+   "title": "'Save the picture' ignores the choices in the Print box: always the component side of the current board",
+   "severity": "confusing",
+   "area": "Print box / Save the picture",
+   "who": "both",
+   "devices": "PC 1366x768, Chromium.",
+   "steps": [
+    "Open the example (four boards). Stay on the Power board; optionally press 'Copper side' so the screen shows the copper.",
+    "Press Print. Choose 'Copper side' (or 'Both sides') and 'All 4 boards'.",
+    "Press 'Save the picture'."
+   ],
+   "actual": "One file downloads: 'Light alarm (example) - Power - Board Planner.svg'. It is the component side of the Power board only, whatever was chosen for side, size or boards, and whatever side is on screen. The only hint is the button's hover tooltip ('Save a picture of Power'), which a touch user never sees. From the All boards view the picture is of whichever board was last open. The file is an SVG (about 72 KB for the Logic board, 599 x 488 units, 30 'Planning copy, not for hand-in' marks across it, opens correctly on its own in the browser); pupils may expect a PNG or JPG that drops straight into a document.",
+   "expected": "The picture should follow the side chosen in the box (or the box should say plainly 'Picture: component side of Power'). Consider saying which board in the button text itself.",
+   "cause": "assets/js/board-planner.js:1601-1604: pictureText() always calls SBD.projectRender.board(state.model, state.board, ...) - the component-side drawing of state.board - and never reads printOpt. The handler at 1373-1378 saves that one file for 'pr-pic'. The board name is only in the title attribute (line 1555).",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/files/files-05-picture-is-component-side.jpg"
+   ]
+  },
+  {
+   "id": "files-06",
+   "title": "A long title with no spaces pushes Open, Rename, Copy and Delete out of the My projects box",
+   "severity": "polish",
+   "area": "My projects dialog",
+   "who": "pupil",
+   "devices": "PC 1366x768, Chromium. Seen with 40 wide letters ('WWWW...'); 40 narrow letters ('aaaa...') still fitted. Titles with spaces wrap and are fine.",
+   "steps": [
+    "My projects > New project. Type a 40-character title of capital W with no spaces. Start.",
+    "Start another project so the W one is not the open one, then open My projects."
+   ],
+   "actual": "The row for that project has no visible buttons: the title runs off the right edge of the box and the Open, Rename, Make a copy and Delete buttons are outside it. The box can be scrolled sideways to reach them (its content is 913 px wide in a 540 px box) but nothing suggests that.",
+   "expected": "Long titles should wrap or be shortened with '...' so the buttons always stay in view.",
+   "cause": "assets/css/board-planner.css:285 - .proj is a grid of '1fr auto' and the title cell has no min-width:0 or overflow-wrap, so an unbroken word forces the first column wider than the box.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/files/files-06-long-title-buttons-pushed-out.jpg"
+   ]
+  },
+  {
+   "id": "files-07",
+   "title": "Enlarged + Both sides: the two sides of a board print at different magnifications and the Print box only describes one",
+   "severity": "confusing",
+   "area": "Print (Enlarged)",
+   "who": "both",
+   "devices": "PC 1366x768, Chromium; PDF made with page.pdf at A4.",
+   "steps": [
+    "Open the example. Press Print.",
+    "Choose 'Enlarged', 'Both sides', 'All 4 boards'. Read 'What you will get'.",
+    "Print (or save as PDF) and compare page 1 and page 2."
+   ],
+   "actual": "The box says 'Power: 2.7 times real size, 125 mm by 83 mm, turned on its side'. Page 1 (component side) is 2.7 times real size (7.0 mm hole to hole); page 2 (copper side of the same board) is 4.4 times (11.2 mm hole to hole). Sensor is 3.3 and 4.6, Output 2.8 and 3.9. So the copper page cannot be held against the component page, and the size quoted in the box is wrong for half the pages. The page headings themselves are correct for each page. Also at 1366x768 with four boards the 'Your name' field is cut off under the button row until the box is scrolled.",
+   "expected": "When both sides are printed, use one magnification per board for both sides (the smaller of the two), and quote that in the box.",
+   "cause": "assets/js/board-planner.js:1530-1536 printSize() works out the scale separately for each side from that side's own drawing (the component side is wider because it includes the off-board parts and wire labels). Line 1540 builds the 'What you will get' line from plan.sides[0] only, i.e. the component side.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/files/files-07-print-box-enlarged-both.jpg",
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/files/files-07b-enlarged-sides-different-scale.jpg"
+   ]
+  },
+  {
+   "id": "files-08",
+   "title": "'Planning copy, not for hand-in' is not on the Lists and checks pages, though the rules box says every print carries it",
+   "severity": "polish",
+   "area": "Print (lists pages)",
+   "who": "teacher",
+   "devices": "PC, Chromium; every PDF made (example project: pages 5-6 of 6; large test project: 13 list pages).",
+   "steps": [
+    "Open the example. Print > To scale > Component side > All 4 boards > Print (save as PDF).",
+    "Look at the last two pages ('Lists and checks')."
+   ],
+   "actual": "The four board pages have the grey 'Planning copy, not for hand-in' mark right across them. The Lists and checks pages (components, connections, wires between boards, testing, checks) have no mark at all; only the footer 'Made with the Board Planner, mrstewartphysics.co.uk'. The rules box says 'Every print says \"Planning copy, not for hand-in\"'; the Print box is more careful ('Every board page says...').",
+   "expected": "Either mark the list pages too (at least in the header or footer), or change rule 3 in the rules box to say 'every board page'.",
+   "cause": "assets/js/board-planner.js:1575-1594 printLists() builds the lists section with no .pp-wm watermark and no MARK text; the watermark is added only in printBoard() at line 1573. Rule wording at line 1611.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/files/files-08-lists-pages-no-planning-mark.jpg"
+   ]
+  },
+  {
+   "id": "files-09",
+   "title": "With 10 projects saved, work on a new untitled board is never saved and no message says so",
+   "severity": "confusing",
+   "area": "Autosave / 10-project limit",
+   "who": "pupil",
+   "devices": "PC 1366x768, Chromium.",
+   "steps": [
+    "Have 9 projects in My projects.",
+    "My projects > New project, leave the title empty, Start (an empty untitled board is not stored yet).",
+    "My projects > 'Make a copy' on any project (now '10 of 10'). Close.",
+    "Place a resistor and an LED on the untitled board.",
+    "Reload."
+   ],
+   "actual": "The header says 'Untitled project, not saved' but the hint line shows only the normal hints - the 'could not save' message never appears, and neither does 'You have 10 projects. Delete one first.' The new board is not in My projects. After reload both parts are gone. (The same state can also be reached through the two-tab fault.)",
+   "expected": "Tell the pupil at once: 'You have 10 projects. Delete one first, or use Save file' - and keep saying it while the work is unsaved.",
+   "cause": "assets/js/board-planner.js:1273 - when the list is full, autosave() sets saved = false and returns before the line (1278) that sets the warning message."
+  },
+  {
+   "id": "files-10",
+   "title": "'Open the example' on an empty project that already has a title replaces that project with the example",
+   "severity": "polish",
+   "area": "First run / Open the example",
+   "who": "pupil",
+   "devices": "PC 1366x768, Chromium.",
+   "steps": [
+    "My projects > New project, title 'My alarm', Start.",
+    "In the Details panel press 'Open the example'."
+   ],
+   "actual": "The project 'My alarm' becomes 'Light alarm (example)' in the header and in My projects (same saved slot); the title and chosen board size are replaced. Undo brings 'My alarm' back. By contrast, typing a title in the New project box and pressing its 'Open the example' button keeps the typed title.",
+   "expected": "Open the example as its own new project, or keep the pupil's title, the same way in both places.",
+   "cause": "assets/js/board-planner.js:1618-1621 loadExample() calls setProject(p) on the current project id, so autosave overwrites the open entry; only the New project route (line 1369) passes the typed title."
+  },
+  {
+   "id": "files-11",
+   "title": "Opening a file keeps anything extra in it, with no size limit, and a saved project that fails the checks is dropped without a word",
+   "severity": "polish",
+   "area": "Open a file / reading saved data",
+   "who": "teacher",
+   "devices": "PC 1366x768, Chromium. Hand-made files only; not something a pupil would meet with files saved by the planner itself.",
+   "steps": [
+    "Make a planner file with an extra unused field holding 8 MB of text (or a test-point note of 6 million characters) and open it with My projects > Open a file.",
+    "Separately: put a saved project in the browser's list that contains one part type the planner does not know, then load the page and place a part."
+   ],
+   "actual": "First case: the file opens in about 0.2 s with 'Opened Huge valid from a file. It is a new project in My projects.', but the header says 'not saved (opened from a file)' - the oversized project cannot be stored, the success message hides that, and while it stays in the list no other project can be saved either. Second case: the project with the unknown part is simply missing from My projects, with no message, and it is erased from storage for good at the next edit. Also, a file with a part placed off the board (hole Z99 on a 9 x 25 board) opens with an invisible part ('1 part on it').",
+   "expected": "Strip unknown fields and cap text lengths when reading a file; refuse or warn about parts off the board; and tell the pupil if a saved project could not be read rather than deleting it.",
+   "cause": "assets/js/board-planner.js:1395-1414 readFile() trims only title, name and board names; part values, notes, wire labels and unknown keys are kept as they are. Line 1260 readStore() filters out any stored project that fails sound(), and the next writeStore() (1263) saves the list without it. sound() at 1417 checks a hole name only by its pattern, not against the board size."
+  }
+ ],
+ "passed": [
+  "PC 1366x768: rules box appears on every open and reload; Esc and clicking outside do not close it; Start planning is off until the box is ticked.",
+  "PC: an empty untitled board is not stored; the first part placed saves the project and the header says 'saved'.",
+  "PC: 'Open the example' from the Details panel and from the New project box loads the four-board example and saves it; a title typed in the New project box is kept.",
+  "PC: autosave survives a reload and closing and reopening the browser context with the same storage (parts and title identical).",
+  "PC: My projects - new, rename (Enter or Save), rename to blank (shows 'Untitled project'), make a copy, open another, delete (two presses: 'Delete? Pick again'), delete the open project (opens a fresh empty board), duplicate titles and emoji/accented/Chinese titles all behave; titles are cut at 40 characters.",
+  "PC: the 10-project limit is enforced for New project, Open a file, Make a copy and the old-board banner with 'You have 10 projects. Delete one first.'; the list of 10 fits the dialog at 768 px high.",
+  "PC: no HTML injection found. Titles, pupil name, board names, part names and values, colours, test-point notes, connection names, wire labels and off-board part names containing <img onerror>, <svg onload>, <script> and quotes were shown as plain text in the header, tabs, My projects (including button labels), Save box, Print box, Details/Checks/Lists panels, All boards view, the printed pages and the saved picture; no script ran.",
+  "PC: Save file downloads '<title> - Board Planner.json' with characters not allowed in file names removed; it is readable indented JSON (app, v, title, name, boardType, supply, boards, strips, wires, netNames); the pupil name typed in the box is stored in the file.",
+  "PC: Open a file round trip - a four-board project with renamed board, extra cut, two test points with notes, a renamed connection, 9 wires, links, colours and off-board parts came back identical (deep comparison of every field) and re-saved the same.",
+  "PC: opening a file never replaces current work: it becomes a new project marked 'From a file' and the project that was open stays in My projects. Opening the same file twice makes two projects.",
+  "PC: bad files are refused with 'This file could not be read.' and nothing changes: empty file, half a file, other JSON, a JSON list, a .txt, a .png, a board with no size, a 30 MB junk file (answered in about 0.2 s). A file marked as a newer version gives 'This file was made by a newer planner. Refresh the page and try again.' Files with a byte-order mark or saved as UTF-16 still open.",
+  "PC: dropping a planner file on the page opens it as a new project; dropping a .png gives 'This file could not be read.' (drop simulated with a scripted DataTransfer).",
+  "PC: old planner - the banner 'You have a board saved from the old planner.' appears for the small and full fixtures and not for the empty one; 'Open my old board' brings in every part, link, cut and test point at the same holes, turns the first + and 0 V terminals into a bench supply, keeps the old title ('Night light') or uses 'My old board', leaves the old planner's own data byte-for-byte untouched, and does not show the banner again.",
+  "PC: a file saved by the old planner (tool: stripboard-planner) opens as a one-board project with the same contents.",
+  "PC: storage blocked completely (localStorage access throws) - the page still loads and works; the first edit shows the 'could not save' message (but see files-02).",
+  "PC print: every option in the Print box changes 'What you will get' correctly (To scale / Enlarged, Component / Copper / Both, This board / All boards; page counts 1, 4 and 8); with one board the 'Which boards' row is not shown; 'This board' prints the board that is open.",
+  "PC print, PDF measured: To scale really is real size - hole pitch 2.54 mm both ways and the check line 49.99 mm on every to-scale board page (example project, a single small board, an empty board, and 40x64, 9x64, 40x25 and 24x37 boards, both sides).",
+  "PC print: 'Planning copy, not for hand-in' is right across every board page (to scale and enlarged, both sides, turned or not); each board is on one page, never split; a board too wide is turned on its side and still fits; the footer (title, name, date, site) is on every page including continued list pages; long lists (300 parts, 13 pages) break between rows with the table heading repeated.",
+  "PC print: Lists and checks pages hold Components, Connections, Wires between boards, Testing (when there are test points) and Checks, matching the Print box summary.",
+  "PC print: with the device in dark appearance the print is still black on white.",
+  "PC print: the paper is fixed at A4 portrait by the page itself; asking for landscape in the PDF call still gave A4 portrait pages with nothing clipped. Printing from the browser's own menu (without the Print box) also builds the full print-out.",
+  "PC: Save the picture downloads '<title> - <board> - Board Planner.svg', a self-contained SVG (no outside files) that opens on its own and carries the planning-copy mark about 30 times across it.",
+  "PC: a name typed in the Print box and then cancelled is not kept; a name saved through Print or Save file shows in the header and the print footer.",
+  "PC: 'Board tools' link then browser Back with saved work - the project comes back intact (undo history is empty, as after any reload)."
+ ],
+ "not_tested": [
+  "Real printers and the real browser print dialog (scale setting, 'fit to page', margins, headers and footers): only Chromium's PDF output was measured. A printer set to 'fit to page' would change the scale; the 50 mm check line is the guard for that.",
+  "Safari / iPad and Android: only Chromium on a PC-sized window was used for this area; file download, file picker and print behave differently on iPadOS (no WebKit available here).",
+  "A real drag of a file from the desktop onto the page (the drop was simulated in script).",
+  "Real storage-full and real private-browsing conditions: failures were simulated by making localStorage throw. A browser set to clear site data on exit cannot be detected by the page at all and was not simulated.",
+  "How the saved SVG picture behaves when inserted into Word, Google Docs or a tablet photo app.",
+  "A real file saved by the live old planner's own Save file button: the old-format file was built from the repository fixtures (test/planner/old) in the shape the old page writes (stripboard-planner.html line 6672-6675), not downloaded from the old page.",
+  "Very slow or offline network when pressing 'Open the example' (the error message path was read in the source but not triggered)."
+ ],
+ "unconfirmed": [
+  "The saved picture has a transparent background and dark labels; in a dark-themed viewer or document it may be hard to read. Chromium showed it on white even in dark appearance, so this could not be shown.",
+  "With 'Enlarged', a board with an off-board supply does not really 'fill the page' on the component side (the Power board came out at 2.7 times, about half the page) because the off-board parts take up room; this may be intended.",
+  "On a to-scale print the labels on parts are very small (real size); whether they are legible on paper depends on the printer and was judged only from the PDF.",
+  "After 'Open the example' on an empty board, Undo returns to the empty board but the saved slot keeps the same place in My projects; no harm seen, noted only as odd."
+ ]
+}

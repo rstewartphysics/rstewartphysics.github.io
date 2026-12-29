@@ -1,0 +1,308 @@
+{
+ "findings": [
+  {
+   "id": "check-multi-01",
+   "title": "A short made by a wire between boards is blamed on the wrong wire",
+   "severity": "wrong",
+   "area": "Check my board - short circuit across boards (rule C1)",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium, component side. Not tried on tablet profiles (the fault is in the checking engine, so it should be the same everywhere).",
+   "steps": [
+    "Build the three-board project: board 1 bench supply 5 V (+ lead A1, - lead I1), LDR A5, resistor C8, link F10-I10; board 2 a 7408 at A10 with cuts A12-G12 and its links; board 3 resistor A5, LED D8, transistor E12, link G14-I14, resistor C16. Wires: 1 = board 1 A24 to board 2 A25 (+5 V), 2 = board 1 I24 to board 2 I25 (0 V), 3 and 4 carry +5 V and 0 V on to board 3, 5 and 6 carry the signals.",
+    "Pick Check my board (no problems, or only link colours).",
+    "Pick Wire to another board. On board 1 pick hole A20 (the +5 V track). Pick the Board 3 tab and pick hole I20 (the 0 V track). This is wire 7 and it is the short.",
+    "Read the Checks list."
+   ],
+   "actual": "The one problem shown is: \"+5 V and 0 V are joined through wire 2. It goes from P3 on board 1 to P4 on board 2. This is a short circuit. Check where wire 2 ends.\" Wire 2 is the correct 0 V wire. When wire 7 is drawn from board 2 A20 to board 3 I20 instead, the correct +5 V wire 1 is blamed. Picking the problem opens board 1 with nothing lit. Wire 7, the real cause, is never named.",
+   "expected": "The message should name wire 7 (the wire whose two ends sit on +5 V and 0 V) and take the pupil to one of its ends.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:406-435 (shortCulprit). It takes out one wire at a time, in number order, and blames the first whose removal makes the supply no longer read as shorted. Removing a good supply wire cuts the rest of the project off from the supply, which also 'clears' the short, so wire 1 or 2 always wins. The 'crossed' shortcut at 419-422 only helps when the two pads carry different rail labels, and the planner labels a new wire's pads from one end only (assets/js/board-planner.js:438-443), so they never differ.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-multi/check-multi-01-short-blames-wrong-wire.jpg"
+   ]
+  },
+  {
+   "id": "check-multi-02",
+   "title": "A base resistor or LED resistor on a different board is not counted: false \"Could damage parts\"",
+   "severity": "wrong",
+   "area": "Check my board - resistor rules across boards (C7 base resistor, C4 LED resistor)",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium. Not tried on tablet profiles (engine rule).",
+   "steps": [
+    "Start from the clean three-board project (see check-multi-01).",
+    "On board 3 delete R3 (C16-F16) and add a link C18-F18, so the wire pad track C goes straight to the transistor base.",
+    "On board 3 delete the wire pad at C1 (wire 6 goes).",
+    "On board 2 place a resistor at C4 and press Legs + twice so its legs are in C4 and H4 (gate output pin 3 to the empty track H).",
+    "Wire board 2 H1 to board 3 C1. The path is now: gate output - resistor (board 2) - wire - base (board 3).",
+    "Pick Check my board."
+   ],
+   "actual": "\"Could damage parts: TR1's base has no resistor. Too much current can flow into the base. Add a resistor in series with it.\" The resistor is there, in series, on the process board. The same happens for an LED: with its series resistor on board 2 and a wire to the LED on board 3 the check says \"LED1 has no resistor in series. Too much current will flow and it will burn out.\" Also, a sensor divider wired straight to a base on another board gets this warning, while the same connection on one board gets none.",
+   "expected": "A resistor in series anywhere along the path, on any board, should satisfy the rule. The verdict should not depend on which board the resistor sits on.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:194-204 (straightToSource): line 200 treats any wire pad on the leg's connection as a source of current (`k === \"pad\"`), so any base or LED leg that shares a track with a wire from another board counts as unprotected, whatever is at the far end of the wire. Used by C4 at 305-315 and C7 at 324 and 327.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-multi/check-multi-02-base-resistor-on-other-board.jpg"
+   ]
+  },
+  {
+   "id": "check-multi-03",
+   "title": "A board with no supply reaching it passes: \"The wiring is safe and joined up on all 3 boards\"",
+   "severity": "wrong",
+   "area": "Check my board - supply reaching every board",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium. Not tried on tablet profiles (engine rule).",
+   "steps": [
+    "Start from the clean three-board project.",
+    "On board 3 pick the wire pad at A1 and press Delete, then the pad at I1 and press Delete (the +5 V and 0 V wires to board 3 are gone).",
+    "On board 3 place a \"+V supply lead\" at A1 and a \"0 V supply lead\" at I1 (the planner labels them \"+5 V\" red and \"0 V\" black). Do not wire them to anything.",
+    "Pick Check my board."
+   ],
+   "actual": "\"No problems found. The wiring is safe and joined up on all 3 boards.\" Board 3 (LED and transistor) has no connection to the supply at all. Related cases, each seen twice: (a) delete board 3 instead: the pads left behind on board 2 still read \"+5 V\", \"0 V\" and \"Wire 6\", the gate output now ends at a pad with no wire, and the check says no problems \"on all 2 boards\"; (b) with the supply-lead pads removed too, the only messages are about single lonely legs (\"R2's top leg is on track A ... nothing else is joined to it\"), never that the board has no supply.",
+   "expected": "A board that has parts but no path to +V or to 0 V should get a \"Will not work\" message that says so. A supply-lead pad or wire pad with no wire on it should be reported.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js has no rule for a board without supply. Only chips are tested for power (C8, lines 225-229). A lone pad is skipped by C9 (line 344), C15 only looks at ends of wires that still exist (361-366), and a pad labelled +V or 0 V that is off the supply is excused from the colour rule by meantSupply (183-190, 372). On the page, clearing or deleting a board removes its wires but leaves the pads at the other ends in place with their old labels: assets/js/board-planner.js:1229-1234.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-multi/check-multi-03-board-without-supply-passes.jpg"
+   ]
+  },
+  {
+   "id": "check-multi-04",
+   "title": "Supply wires crossed between boards: the check says the chip is the wrong way round, or only asks for a colour change",
+   "severity": "wrong",
+   "area": "Check my board - crossed +V and 0 V wires between boards (C2, C20)",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium. Not tried on tablet profiles (engine rule).",
+   "steps": [
+    "Start from the clean three-board project.",
+    "On board 2 delete the wire pads at A25 and I25 (wires 1 and 2 go).",
+    "Wire board 1 A24 (+5 V) to board 2 I25, and board 1 I24 (0 V) to board 2 A25. The supply to board 2 is now reversed.",
+    "Pick Check my board.",
+    "Second case: put that right, then cross only the two supply wires from board 2 to board 3 (board 2 A22 to board 3 I1, board 2 I22 to board 3 A1) and check again."
+   ],
+   "actual": "First case: 16 problems, headed by \"Could damage parts: IC1 is the wrong way round. Pin 14 is on 0 V and pin 7 is on +5 V. Turn it round: the notch goes the other way.\" The chip is the right way round; turning it does not fix anything. The other 15 are \"Tidy up\" colour notes. Second case (LED and transistor board fed backwards): one \"Tidy up\" only, \"The black link G14-I14 (board 3) is not on 0 V. Black is only for 0 V.\" If that link was left the default blue the message is \"The blue link G14-I14 (board 3) is on +5 V, so it has to be red\", which tells the pupil to recolour the link and leaves the reversed supply in place.",
+   "expected": "When a board's supply is reversed by the wires feeding it, the message should point at those wires, not at the chip. A reversed supply on a transistor and LED board should not be only a colour tidy-up.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:167-174: a chip is judged 'wrong way round' purely from its turned supply pins landing on +V and 0 V, which is also exactly what a reversed supply looks like; nothing looks at the wires. For the output board there is no polarity rule for LEDs or transistors at all, so only C20 (368-398) speaks, at level 3. The planner also relabels and recolours the new pads to match whatever rail they now touch (assets/js/board-planner.js:438-443), so the pads themselves raise no message.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-multi/check-multi-04-crossed-supply-says-turn-chip.jpg"
+   ]
+  },
+  {
+   "id": "check-multi-05",
+   "title": "Making a short circuit puts a green \"Fixed\" tick on every other problem",
+   "severity": "wrong",
+   "area": "Check my board - live list and ticks",
+   "who": "pupil",
+   "devices": "PC 1440x900 Chromium. Not tried on tablet profiles (same page code).",
+   "steps": [
+    "Build the three-board project leaving the links their default blue. Pick Check my board: 10 problems (link colours).",
+    "Without fixing anything, add a wire from board 2 A20 (+5 V) to board 3 I20 (0 V).",
+    "Open the Checks tab."
+   ],
+   "actual": "The badge reads 1. The list shows the short circuit, then all 10 earlier problems with a green tick and the word \"Fixed\". None of them was fixed. They come back as problems when the short is removed.",
+   "expected": "Problems that are only hidden because of a short should not be shown as fixed. Either keep them listed, or say that the other checks are waiting until the short is cleared.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:155-164: when +V and 0 V are joined the engine returns the short alone. assets/js/board-planner.js:1042-1046 (problems): anything that was in the list at the last check and is not in the current result is shown as fixed, with no test of why it disappeared.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-multi/check-multi-05-short-ticks-every-other-problem.jpg"
+   ]
+  },
+  {
+   "id": "check-multi-06",
+   "title": "\"Fixed\" ticks appear when a problem is only moved, renamed or reworded",
+   "severity": "confusing",
+   "area": "Check my board - live list and ticks",
+   "who": "pupil",
+   "devices": "PC 1440x900 Chromium. Not tried on tablet profiles (same page code).",
+   "steps": [
+    "In the clean three-board project, on board 1 place a resistor at D15 (legs on the empty tracks D and G).",
+    "Pick Check my board: 2 problems (R4's top leg, R4's bottom leg).",
+    "Pick the resistor and press the down arrow once (legs now on E and H, still joined to nothing).",
+    "In Details change its name from R4 to R9 and press Enter.",
+    "Open the Checks tab."
+   ],
+   "actual": "2 open problems (R9's legs on E and H) and 4 green \"Fixed\" ticks (R4 on D and G, R4 on E and H). The resistor has never been joined to anything. Deleting the part then gives \"No problems found\" above 6 \"Fixed\" ticks. The same happens when a board in front is deleted (the board number in the text changes), and when a blue link on 0 V is changed to red instead of black (the blue-link problem is ticked and a red-link problem appears).",
+   "expected": "A tick only when the fault itself has gone. A problem whose wording has changed (new track, new name, new board number) should replace the old line, not sit beside a tick for it.",
+   "cause": "assets/js/board-planner.js:1041: a problem is identified by its code, board number, part name and full message text (probKey). Any edit that changes the text makes the old line count as fixed and the new one as new (1042-1046). The list is only cleared by pressing Check my board again (1048).",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-multi/check-multi-06-ticks-for-moved-renamed-part.jpg"
+   ]
+  },
+  {
+   "id": "check-multi-07",
+   "title": "A missing track cut under a chip is reported as a wire-colour tidy-up, or blamed on a correct link",
+   "severity": "wrong",
+   "area": "Check my board - track cuts under a chip",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium. Not tried on tablet profiles (engine rule).",
+   "steps": [
+    "Start from the clean three-board project (7408 at A10 on board 2, cuts at A12 to G12).",
+    "On board 2 pick Cut a track and pick A12 to mend that cut. Pin 1 (the sensor input) is now joined to pin 14 (+5 V).",
+    "Pick Check my board and read the list.",
+    "Now mend the other six cuts (B12 to G12) and read the list again."
+   ],
+   "actual": "One cut missing: 3 \"Tidy up\" items only, for example \"The purple wire 5 is on +5 V, so it has to be red.\" The pupil is told to recolour the sensor wire red; nothing says the track under the chip is not cut. All cuts missing: \"+5 V and 0 V are joined by the link B8-A15 (board 2). This is a short circuit. Move or take out that link.\" That link (pin 2 to +5 V) is correct; the missing cuts are the cause.",
+   "expected": "A chip with an uncut track between its two rows of pins should get its own message naming the track (the How to use box calls this the most common fault).",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:14-15: the cut checks are not built for projects (\"Placement, link and cut checks (C12, C14, C17-C19) stay with the one-board engine until stage 5\"). The colour rule (372-378) then fires because the signal wire is now on +5 V, and shortCulprit (428-432) names the first link whose removal clears the short.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-multi/check-multi-07-missing-cut-reported-as-colour.jpg"
+   ]
+  },
+  {
+   "id": "check-multi-08",
+   "title": "A part with both legs in one track, or an LED the wrong way round, passes as \"safe and joined up\"",
+   "severity": "wrong",
+   "area": "Check my board - what \"No problems found\" covers",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium. Not tried on tablet profiles (engine rule).",
+   "steps": [
+    "Start from the clean three-board project.",
+    "On board 3 place an LED at D20, pick it and press R once: both legs are now in track D (D19 and D20).",
+    "Place a resistor at A10, pick it and press R once: both legs are in track A (A7 and A10).",
+    "Pick Check my board.",
+    "Separate test: in the clean project pick LED1 on board 3, press R twice and the down arrow once so its anode is on the collector track E and its cathode on the resistor track D. Check again."
+   ],
+   "actual": "Both times: \"No problems found. The wiring is safe and joined up on all 3 boards.\" The planner gave no warning when the parts were turned into one track either.",
+   "expected": "\"Both legs of LED2 are in track D, so it is shorted out\" as a Will not work item. A reversed LED between +V and a transistor could also be found, since +V and 0 V are known.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:338-349: the lone-leg rule (C9) only fires when a leg's connection holds fewer than two legs, and a part's own two legs in one track count as two. There is no rule for a part shorted by its own track (line 14-15: placement checks left out), and no LED polarity rule (C4 at 304-306 only looks for a resistor).",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-multi/check-multi-08-both-legs-one-track-passes.jpg"
+   ]
+  },
+  {
+   "id": "check-multi-09",
+   "title": "Picking a link or short-circuit problem opens the board but shows nothing on it",
+   "severity": "confusing",
+   "area": "Check my board - pick a problem to find it",
+   "who": "pupil",
+   "devices": "PC 1440x900 Chromium. Not tried on tablet profiles.",
+   "steps": [
+    "Build the three-board project with the links left blue and pick Check my board (10 link-colour items, 8 of them on board 2).",
+    "Pick \"The blue link B16-I16 (board 2) is on 0 V, so it has to be black.\""
+   ],
+   "actual": "Board 2 opens, the row in the list is shaded, but no link is lit or selected and the hint still reads \"Pick a part on the board to change it.\" The pupil has to find B16-I16 among eight identical blue links by reading hole numbers. The same happens for a short-circuit message (it names a link or a wire but selects nothing). Problems about a part or a wire pad do select and frame the part correctly.",
+   "expected": "The named link (or the wire's pad) should be selected and framed, as parts are.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:392 and 158: link colour and short messages are added with no part (`null`), and carry no link reference. assets/js/board-planner.js:1066-1068 (showProblem) can only select a part id, so the selection is cleared.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-multi/check-multi-09-link-problem-nothing-shown.jpg"
+   ]
+  },
+  {
+   "id": "check-multi-10",
+   "title": "Rename lets two different connections share a name, including \"0 V\" and another connection's own name",
+   "severity": "confusing",
+   "area": "Connection names (Rename)",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium. Not tried on tablet profiles.",
+   "steps": [
+    "In the clean three-board project, on board 1 pick empty hole C15, Details, Rename, type Sensor, Save.",
+    "On board 3 pick F20 (the base track), Rename, type Sensor, Save.",
+    "On board 3 pick D15 (resistor to LED), Rename, type 0 V, Save. Pick E20, Rename, type Net 1, Save.",
+    "Open Lists, Connections."
+   ],
+   "actual": "All four names are accepted with no warning. The Connections list (and the print) shows two connections called \"Sensor\", two called \"0 V\" (the real one with 14 legs and the LED track), and a \"Net 1\" that is not the connection that was Net 1 before. Test points on those tracks show the clashing names too. The check messages are not affected (they never use these names).",
+   "expected": "Refuse or warn on a name already in use, and on the reserved names +V, +5 V, 0 V and \"Net n\".",
+   "cause": "assets/js/board-planner.js:1031-1037 (saveName) trims the text and stores it; there is no test against the other connections' names. The real +V and 0 V connections cannot be renamed (line 1024), which is right.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/check-multi/check-multi-10-two-connections-same-name.jpg"
+   ]
+  },
+  {
+   "id": "check-multi-11",
+   "title": "An empty project is told \"The wiring is safe and joined up\"",
+   "severity": "confusing",
+   "area": "Check my board - empty boards and success wording",
+   "who": "pupil",
+   "devices": "PC 1440x900 Chromium. Not tried on tablet profiles.",
+   "steps": [
+    "Open the planner with a new, empty project.",
+    "Pick Check my board.",
+    "Add two more empty boards and check again."
+   ],
+   "actual": "A green tick and \"No problems found. The wiring is safe and joined up on this board.\" then, in bold, \"This does not mean it is the right circuit. Check it against your circuit diagram.\" With three empty boards: \"...on all 3 boards.\" The hint line reads \"Checked. No problems found.\" The same full success wording is shown for the cases in check-multi-03 and check-multi-08.",
+   "expected": "For a board with nothing on it: \"Nothing to check yet\". The bold second line is good and should stay. \"Safe and joined up\" promises more than the rules test (see the rule list under passed), so wording such as \"None of the checks found a problem\" would be more honest.",
+   "cause": "assets/js/board-planner.js:1060-1061: the success box is shown whenever the engine returns no messages; it does not look at whether there are any parts or a supply. The same sentence is in the print at line 1591.",
+   "screenshots": []
+  },
+  {
+   "id": "check-multi-12",
+   "title": "With no supply in the project the only message points to a wire from board 1 that does not exist",
+   "severity": "confusing",
+   "area": "Check my board - project with no supply",
+   "who": "pupil",
+   "devices": "PC 1440x900 Chromium. Not tried on tablet profiles.",
+   "steps": [
+    "In the clean three-board project open board 1, Board settings, Clear, Clear again (the bench supply goes with it).",
+    "Pick Check my board."
+   ],
+   "actual": "One problem: \"IC1 has no power. Pin 14 (+V) is not joined to +V. Check the wire that brings +V from board 1.\" Board 1 is empty and there is no supply anywhere. Nothing is said about board 3 (LED and transistor) having no supply, and the pads on boards 2 and 3 still read \"+5 V\". The same sentence appears for a chip placed on board 2 of a brand-new project with no supply.",
+   "expected": "\"This project has no battery or bench supply yet. Add one from Supply.\" as the first message, and no mention of a wire from board 1.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:153: with no supply part the supply board defaults to 1, and line 225 adds the \"Check the wire that brings ... from board N\" sentence whenever the chip is on a different board. There is no rule for 'no supply part'.",
+   "screenshots": []
+  },
+  {
+   "id": "check-multi-13",
+   "title": "Small wording points in the Checks list",
+   "severity": "polish",
+   "area": "Check my board - wording",
+   "who": "both",
+   "devices": "PC 1440x900 Chromium.",
+   "steps": [
+    "Check any project with a problem and read the grey line under it.",
+    "Rename the boards Input and Process (Board settings) and check again.",
+    "Delete a board from a clean three-board project and check.",
+    "Build a correct circuit with the Link wire tool left on its default blue and check."
+   ],
+   "actual": "(1) The grey tag reads \"On the Board 1\". (2) With named boards the tag reads \"On the Process board\" but the sentence above it still says \"(board 2)\", so the pupil has to count tabs. (3) Two boards give \"...joined up on all 2 boards\". (4) A correct three-board circuit drawn with default blue links reports \"10 problems found\", every one a Tidy up such as \"The blue link G8-I8 (board 2) is on 0 V, so it has to be black\"; the badge shows 10 with no sign that none is a real fault.",
+   "expected": "\"On Board 1\"; use the board's name inside the sentence too; \"on both boards\"; count Tidy up items separately from problems (for example \"0 problems, 10 to tidy up\").",
+   "cause": "assets/js/board-planner.js:1009 (bword only adds the word \"board\" when the name lacks it, and line 1055 always puts \"On the\" in front); message texts use the board number, sbd-project-checks.js:33-78; assets/js/board-planner.js:1060 (\"all \" + nb + \" boards\"); 1062 and 1102-1104 count every level together.",
+   "screenshots": []
+  }
+ ],
+ "passed": [
+  "PC 1440x900: three-board project built by clicks (bench supply 5 V and LDR divider; 7408 AND with cuts, spare inputs tied to 0 V; transistor, base resistor, LED and resistor), six wires made with Wire to another board. The check found only the ten blue-link colour notes, then none once the links were recoloured.",
+  "PC: the check always covers the whole project, whichever board tab or the All boards view is open; each problem carries the right board tag.",
+  "PC: exact success wording is a green tick, \"No problems found.\", \"The wiring is safe and joined up on all 3 boards.\", then in bold \"This does not mean it is the right circuit.\" and \"Check it against your circuit diagram.\" Hint line: \"Checked. No problems found.\" The bold warning is clear and is repeated in How to use and on the print.",
+  "PC: the Checks tab badge, the summary line (\"14 problems found\") and the Print box (\"Checks: 14 problems found\") agreed every time; the badge updates while the Details tab is showing.",
+  "PC: order of severity is right: Could damage parts first, then Will not work, then Tidy up; fixed items sit at the bottom; a new problem made while working slots into the right place.",
+  "PC: genuine fixes get a tick at once (link recoloured, lone leg joined); Undo brings the problem back and removes the tick; pressing Check my board again clears old ticks; after a page reload the list reads \"Not checked yet\".",
+  "PC: picking a problem about a part on another board opens that board with the part framed; from the copper side it turns back to the component side first; from All boards it opens the right board.",
+  "PC: +V wire to the chip board removed: \"IC1 has no power. Pin 14 (+V) is not joined to +5 V. Check the wire that brings +5 V from board 1.\" The 0 V wire gives the matching pin 7 message. Sound.",
+  "PC: wire between two empty tracks: \"Wire 7 goes to P14 (board 3), but nothing else is joined to P14. The signal stops there.\" for each dead end; picking it frames the pad. Sound.",
+  "PC: deleting a wire pad removes the wire and the pad at the other end.",
+  "PC: a second supply is refused: \"This project already has a supply (PSU1). Delete it first to change it.\"",
+  "PC: bench supply set to 9 V: \"IC1 is a 74-series chip on 9 V. These chips need 5 V.\" (Could damage parts); the pads relabel to +9 V.",
+  "PC: LED with its resistor replaced by a link: \"LED1 has no resistor in series...\" (Could damage parts). A spare gate input left loose and a lone resistor are both reported as Will not work.",
+  "PC: test points on inter-board signal tracks are listed under Lists, Testing with board, hole and connection name; a test point is refused on a hole in use; test points do not disturb the check.",
+  "PC: the real +V and 0 V connections cannot be renamed; a blank rename returns the default name.",
+  "PC: one resistor alone reports both lone legs; no console errors in any run.",
+  "Rule C1 short circuit (reported alone): sound in detecting; wrong in naming the culprit for a short through a wire (check-multi-01) or through missing cuts (check-multi-07).",
+  "Rule C2 chip the wrong way round: sound for a turned chip; wrong when the board's supply is reversed (check-multi-04).",
+  "Rule C3 electrolytic capacitor reversed: sound by reading; not run live.",
+  "Rule C4 LED with no series resistor: sound on one board; wrong (too strict) when the resistor is on another board (check-multi-02); too lax on a reversed LED or an LED shorted by its own track (check-multi-08).",
+  "Rule C5 no diode across relay, motor or solenoid: sound by reading; slightly strict (fires for a motor with no transistor, and the text mentions a transistor). Not run live.",
+  "Rule C6 diode across a load the wrong way: sound by reading; not run live.",
+  "Rule C7 base or gate with no resistor: sound on one board; wrong (too strict) across boards (check-multi-02).",
+  "Rule C8 chip has no power: sound; its added sentence about a wire from board 1 misleads when there is no supply at all (check-multi-12).",
+  "Rule C9 leg joined to nothing: sound; too lax in that a part's own two legs in one track satisfy it, and its advice \"Check the cuts and links on track G\" misleads a little when the real cause is a missing supply wire.",
+  "Rule C10 gate input not held: sound on the case run (loose input); pull-down and push-button wordings read as sound, not run live.",
+  "Rule C11 output joined to nothing: sound (seen for 7408 pin 3); too lax when the output reaches only a wire pad with no wire (check-multi-03).",
+  "Rule C15 wire to nowhere: sound.",
+  "Rule C16 74-series chip above 5 V: sound.",
+  "Rule C20 red only on +V, black only on 0 V: sound as a rule, but \"has to be\" for default blue links makes a correct board show many problems (check-multi-13), and it is the only rule that speaks for a reversed supply (check-multi-04).",
+  "Rule C21 spare gates with loose inputs (Tidy up): sound by reading; tied spare gates were correctly quiet in the live build.",
+  "Rule C22 IRF520 on under 10 V: sound by reading; not run live.",
+  "Not in the project check at all (stated at sbd-project-checks.js:14-15): placement, link and cut checks C12, C14, C17-C19, including the missing cut under a chip."
+ ],
+ "not_tested": [
+  "Tablet and phone profiles (iPad, Android emulated): my brief was the PC profile 1440x900 only. The narrow-screen branch of showProblem (list folds away, problem text moves to the hint) was not run.",
+  "Real Safari/WebKit and Firefox: only Chromium is installed.",
+  "Relay, motor, solenoid, diode, electrolytic capacitor, MOSFET, 555 and 741 rules (C3, C5, C6, C22 and the 555 output rule) were read in the source but not run on the live page.",
+  "Push-button and pull-down wordings of C10 were not run live.",
+  "A 741 comparator as the process chip: I used a 7408 logic gate; the 741 has no rules beyond power (C8) and wrong way round (C2).",
+  "Two supplies arriving through an opened or hand-edited file: the page refuses a second supply by clicks, so this could only be reached with a doctored file and was left out.",
+  "The printed Checks section was not printed; only the count in the Print box was compared.",
+  "Keyboard-only and touch operation of the Checks list.",
+  "Later scenarios were started from a saved file of the project I had first built by clicks (opened through the page's own file reader) to keep the load on the live server low; every fault step after that was done with real mouse clicks and keys."
+ ],
+ "unconfirmed": [
+  "The \"Fixed\" list may grow without limit in a long session, since it is only cleared by pressing Check my board again; I saw 11 ticks for 10 links but did not test a long working session.",
+  "A user-chosen connection name that happens to equal a pin id such as \"R1.1\" could attach itself to a second connection (sbd-project.js:309-314 matches names against pin ids); read in the source, not tried.",
+  "The action bar that appears beside a picked part covered track A and the top of the board in one screenshot after picking a problem; I did not check whether it can hide the faulty part itself."
+ ]
+}

@@ -403,7 +403,7 @@
             if (j !== A.answer && A.back) { S.miss[aid] = A.back; }
             save();
             redraw(".pr-frames-show");
-            say((j === A.answer ? "Right. " : "Not this one. The answer is " + A.options[A.answer] + ". ") + A.why.replace(/\*\*|\{|\}/g, ""));
+            say((j === A.answer ? "Right. " : "Not this one. The answer is " + A.options[A.answer] + ". ") + ((A.no && A.no[j] ? A.no[j] + " " : "") + A.why).replace(/\*\*|\{|\}/g, ""));
           });
           x.disabled = answered;
           x.hidden = answered && j !== c;
@@ -414,7 +414,7 @@
           if (answered && j === c) {
             var fb = el("p", "pr-feedback " + (c === A.answer ? "is-right" : "is-wrong"));
             fb.appendChild(el("strong", null, c === A.answer ? "Right. " : "Not this one. The answer is: " + A.options[A.answer] + ". "));
-            rich(A.why, fb);
+            rich((A.no && A.no[c] ? A.no[c] + " " : "") + A.why, fb);
             opts.appendChild(fb);
           }
         });
@@ -579,7 +579,7 @@
         var ok = c === b.answer;
         fb.className = "pr-feedback " + (ok ? "is-right" : "is-wrong");
         fb.appendChild(el("strong", null, ok ? "Right. " : "Not this one. The answer is: " + b.options[b.answer] + ". "));
-        rich(b.why, fb);
+        rich((b.no && b.no[c] ? b.no[c] + " " : "") + b.why, fb);
         buttons[c].insertAdjacentElement("afterend", fb);
         if (help) { help.hidden = true; }
       }
@@ -591,7 +591,7 @@
         if (k !== b.answer && b.back) { S.miss[id] = b.back; }
         save();
         paint();
-        say((k === b.answer ? "Right. " : "Not this one. The answer is " + b.options[b.answer] + ". ") + b.why.replace(/\*\*|\{|\}/g, ""));
+        say((k === b.answer ? "Right. " : "Not this one. The answer is " + b.options[b.answer] + ". ") + ((b.no && b.no[k] ? b.no[k] + " " : "") + b.why).replace(/\*\*|\{|\}/g, ""));
       });
       buttons.push(x);
       opts.appendChild(x);
@@ -842,7 +842,7 @@
         } else {
           if (b.back) { S.miss[id] = b.back; }
           fb.className = "pr-feedback is-wrong";
-          fb.textContent = "Not that word. Read the sentence again.";
+          fb.textContent = "Not that word. " + (b.no && b.no[i] || "Read the sentence again.");
         }
         save();
         paint();

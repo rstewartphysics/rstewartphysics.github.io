@@ -282,7 +282,7 @@
       if (st.focusPin) {
         var ph2 = K.pinHoles["IC1." + st.focusPin], drawn = !!c.diagram.pins[st.focusPin];
         pinTxt = "<b>Pin " + st.focusPin + ": " + esc(c.pinNames[st.focusPin]) + ".</b> " +
-          (drawn ? "Ringed on the diagram. " : "Not drawn on the diagram, because it isn't used. ") +
+          (drawn ? "Ringed on the diagram. " : "Not drawn on the diagram, because it is not used. ") +
           "On the board it is hole " + esc(S.holeName(S.BOARDS[K.board], { r: ph2[0], c: ph2[1] })) + ".";
       }
       var tools = '<div class="bg-card bg-trace"><p>' + traceTxt + '</p><p class="bg-small">Find a pin of the ' + esc(c.chip) +
@@ -336,24 +336,24 @@
         var netOnBoard = function (m) { return P.done.indexOf(m) >= 0 || K.order.indexOf(m) < K.order.indexOf(s.net); };
         if (pr.pin) {
           var want = K.pinHoles["IC1." + pr.pin];
-          if (want[0] === h.r && want[1] === h.c) { P.fb = ["good", "Right. That's pin " + pr.pin + ": " + c.pinNames[pr.pin] + "."]; advance(); }
+          if (want[0] === h.r && want[1] === h.c) { P.fb = ["good", "Right. That is pin " + pr.pin + ": " + c.pinNames[pr.pin] + "."]; advance(); }
           else {
             var other = Object.keys(K.pinHoles).find(function (x) { return x.indexOf("IC1.") === 0 && K.pinHoles[x][0] === h.r && K.pinHoles[x][1] === h.c; });
-            P.fb = ["bad", (other ? "That's pin " + other.slice(4) + " (" + c.pinNames[other.slice(4)] + "). " : "Tap one of the chip's legs. ") +
+            P.fb = ["bad", (other ? "That is pin " + other.slice(4) + " (" + c.pinNames[other.slice(4)] + "). " : "Tap one of the chip's legs. ") +
               (K.isBread ? "With the notch on the left, pin 1 is bottom left. Count along the bottom row, then back along the top." : "With the notch at the top, pin 1 is top left. Count down the left side, then up the right.")];
           }
           return render();
         }
         if (pr.part) {
           if (got === pr.net) { P.fb = ["good", "Right. " + pr.part + "'s other leg goes on net " + pr.net + ": " + netWhere(pr.net) + "."]; advance(); }
-          else if (got) { P.fb = ["bad", "That's net " + got + " (" + c.netParts[got - 1].join(", ") + "). Find net " + pr.net + " on the diagram first, then its " + unitW + "."]; }
+          else if (got) { P.fb = ["bad", "That is net " + got + " (" + c.netParts[got - 1].join(", ") + "). Find net " + pr.net + " on the diagram first, then its " + unitW + "."]; }
           else { P.fb = ["bad", "Nothing is joined there. Net " + pr.net + " is already on the board: find its " + unitW + "."]; }
           return render();
         }
         var n = pr.net;
         if (got === n) { P.fb = ["good", "Right. Net " + n + " → " + netWhere(n) + "."]; advance(); }
-        else if (got && netOnBoard(got)) { P.fb = ["bad", "That " + unitW + " is net " + got + " (" + c.netParts[got - 1].join(", ") + "). Different numbers never share a " + unitW + "."]; }
-        else if (s.pin) { P.fb = ["bad", "Pin " + s.pin + " is on net " + n + ", so net " + n + " goes in the " + unitW + " pin " + s.pin + " is in. Use the pin buttons if you can't find it."]; }
+        else if (got && netOnBoard(got)) { P.fb = ["bad", "That " + unitW + " is net " + got + " (" + c.netParts[got - 1].join(", ") + "). Two different nets must never be joined."]; }
+        else if (s.pin) { P.fb = ["bad", "Pin " + s.pin + " is on net " + n + ", so net " + n + " goes in the " + unitW + " pin " + s.pin + " is in. Use the pin buttons to find it."]; }
         else { P.fb = ["fair", "A fair choice: that " + unitW + " is free, so net " + n + " could go there. This guide uses " + netWhere(n) + " so the parts fit. Your own plan can differ."]; advance(); }
         return render();
       }

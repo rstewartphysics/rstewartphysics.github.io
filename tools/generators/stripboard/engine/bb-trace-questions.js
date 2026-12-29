@@ -23,45 +23,28 @@
 
   root.TRACE_QUESTIONS = [
     item("bb-trace-1", "Same column", "bb-400", ledBoard, "led-resistor-bb", "C5", "D5", true,
-      "C5 and D5 are both in column 5, band a–e — the five holes down one column, " +
-      "inside one band, are joined together on every breadboard. This is R1's own leg " +
-      "and the jumper that ties the +5 V rail to it."),
+      "Both holes are in column 5, in the a–e half. The five holes down a column in one half are always joined. R1's leg is in one, and the red jumper from the + rail is in the other."),
 
     item("bb-trace-2", "A resistor's own two legs", "bb-400", ledBoard, "led-resistor-bb", "C5", "C8", false,
-      "R1's legs sit in columns 5 and 8. A component only joins what its legs are wired " +
-      "to elsewhere on the board — its own body never joins two columns by itself."),
+      "R1's legs are in columns 5 and 8. The board does not join two different columns. A part never counts as a join: its two legs are two different nets."),
 
     item("bb-trace-3", "Through a jumper", "bb-400", ledBoard, "led-resistor-bb", "C8", "C12", true,
-      "C8 (R1's far leg) and C12 (LED1's anode) are in different columns. But D8 sits in " +
-      "column 8's own five-hole band, jumper wire ② runs from D8 to D12, and D12 sits " +
-      "in column 12's band — so the connection makes it across in three hops."),
+      "R1's far leg is in column 8 and LED1's anode is in column 12. Jumper ② joins column 8 to column 12. Both holes are now on one net."),
 
     item("bb-trace-4", "The two supply rails", "bb-400", ledBoard, "led-resistor-bb", "A2", "B2", false,
-      "+5 V (row A, the top + rail) and 0 V (row B, the top − rail) are two separate " +
-      "strips of copper with nothing linking them — exactly as they must be. If they were " +
-      "one net, R1 and LED1 would be shorted straight across the supply."),
+      "The + rail is +5 V and the − rail is 0 V. They are two separate strips with nothing linking them, and nothing should. Joined, they would short the supply."),
 
     item("bb-trace-5", "The chip's own pin, through a jumper", "bb-830", liftBoard, "lift-interlock-bb", "G20", "D20", true,
-      "G20 is IC1 pin 14. D20 is a free hole in the SAME column, band a–e — the five " +
-      "holes down column 20 are already one net before any jumper is added, and jumper " +
-      "① then carries that net out to the +5 V rail."),
+      "IC1 pin 14 is in column 20, in the a–e half. The other hole is in the same column and the same half, so the board joins them. Jumper ① then takes that net to the + rail."),
 
     item("bb-trace-6", "Either side of the channel", "bb-830", liftBoard, "lift-interlock-bb", "G20", "H20", false,
-      "G20 (pin 14, band a–e) and H20 (pin 1, band f–j) sit either side of the centre " +
-      "channel. The channel has no holes in it, so the two bands are never joined by the " +
-      "board itself — a chip straddles it precisely because its two rows of pins must stay " +
-      "apart."),
+      "IC1 pin 14 and pin 1 are both in column 20, on opposite sides of the centre channel. The board never joins the two halves. That is why a chip sits across the channel: its two rows of pins stay apart."),
 
     item("bb-trace-7", "Two separate inputs", "bb-830", liftBoard, "lift-interlock-bb", "I20", "I24", false,
-      "Input A (column 20) and input C (column 24) are in different columns with nothing " +
-      "joining them — exactly as they should be. They are two independent signals into two " +
-      "different gates of IC1."),
+      "Input A is in column 20 and input C is in column 24. Nothing joins the two columns. They are two separate signals, so they must stay apart."),
 
     item("bb-trace-8", "Through a jumper, between two pins", "bb-830", liftBoard, "lift-interlock-bb", "H22", "H23", true,
-      "H22 (gate a's output, pin 3) and H23 (gate b's input, pin 4) are in different " +
-      "columns. But I22 shares pin 3's column, jumper ③ runs from I22 to I23, and I23 " +
-      "shares pin 4's column — so the connection makes it across in three hops, exactly " +
-      "the same idea as item 3.")
+      "Gate a's output (pin 3) is in column 22 and gate b's input (pin 4) is in column 23. Jumper ③ joins column 22 to column 23. Both pins are now on one net.")
   ];
 
 })(typeof globalThis !== "undefined" ? globalThis : this);

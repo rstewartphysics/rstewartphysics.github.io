@@ -31,7 +31,7 @@ await page.keyboard.press('Control+z'); is('undo', await parts(), 'R1 res-4 C14 
 await page.keyboard.press('Control+Shift+z'); is('redo', await parts(), 'R1 res-4 C14 90; LED1 led-2 A1 90');
 await click('A1'); await page.keyboard.press('Delete'); is('Delete key', await parts(), 'R1 res-4 C14 90');
 await page.keyboard.press('l'); await click('A3'); await click('C14'); is('a link cannot end on a leg', await hint(), /in use/); await click('C3');
-is('link', await ev(() => JSON.stringify(PL.state.proj.boards[0].links)), '[{"a":"A3","b":"C3","colour":"blue"}]');
+is('link', await ev(() => JSON.stringify(PL.state.proj.boards[0].links)), '[{"a":"A3","b":"C3","colour":"blue","n":1}]');
 await page.keyboard.press('c'); await click('C8'); await click('E8'); await click('E8'); is('cut, and mend by picking it again', await ev(() => PL.state.proj.boards[0].cuts.join()), 'C8');
 await click('C14'); is('a cut cannot go where a leg is', await hint(), /leg or a wire/); await page.keyboard.press('Escape');
 await page.keyboard.press('w'); is('a wire needs a second board', await hint(), /Add a board first/);
@@ -66,6 +66,13 @@ await page.keyboard.press('Control+z');
 await page.click('#info [data-a=example]'); await page.waitForFunction(() => PL.state.proj.boards.length === 4);
 is('the example opens', await ev(() => PL.state.model.errors.length + ' ' + SBD.project.check(PL.state.model).messages.length), '0 0');
 await page.click('#undobtn'); is('undo goes back to the board before', await ev(() => PL.state.proj.boards.length), 1);
+await ev(() => PL.setProject({ ...PL.state.proj, title: 'x', wires: [], boards: [{ name: 'Board 1', size: { tracks: 9, holes: 25 }, parts: [{ id: 'S1', footprint: 'button-s4', at: 'C3', rot: 0, value: 'push switch' }], links: [], cuts: [], offBoard: [], testpoints: [] }] }));
+await ev(() => PL.place('Push switch, board')); await click('C12'); is('a new switch is SW1, and one saved as S1 keeps its name', await ev(() => PL.state.proj.boards[0].parts.map(x => x.id).join()), 'S1,SW1');
+// iPad landscape, an LED picked, both side panels open: the message is readable beside the bar
+await page.setViewportSize({ width: 1180, height: 760 }); await ev(() => PL.setProject({ ...PL.state.proj, title: 'x', wires: [], looms: [], boards: [{ name: 'Board 1', size: { tracks: 9, holes: 25 }, parts: [], links: [], cuts: [], offBoard: [], testpoints: [] }] }));
+await ev(() => PL.place('LED')); await click('C5'); await page.click('#checkbtn'); await ev(() => { PL.state.sel = { t: 'part', id: 'LED1' }; PL.render(true); });
+is('the message has room beside the bar', await ev(() => { const h = document.querySelector('#hint .say'), b = document.getElementById('actbar'); return !b.hidden && h.getBoundingClientRect().width > 110; }), true);
+is('every button in the bar has a name and is 44 px', await ev(() => [...document.querySelectorAll('#actbar button')].every(x => (x.textContent.trim() || x.getAttribute('aria-label')) && x.getBoundingClientRect().width >= 43.5)), true);
 is('no console errors', JSON.stringify(log), '[]');
 console.log(bad ? `${bad} of ${n} FAILED` : `ok  ${n} editing checks`);
 await browser.close(); process.exit(bad ? 1 : 0);

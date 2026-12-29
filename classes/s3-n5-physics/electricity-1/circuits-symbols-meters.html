@@ -706,7 +706,7 @@ main .widget select { min-height:48px; }
 
       <p style="font-weight:800; margin:.5rem 0 .3rem;">1. A lamp is <strong>removed</strong> from a <strong>series</strong> circuit of two lamps. The other lamp…</p>
       <div class="predict-btns" data-wi="q1">
-        <button class="wbtn" type="button" data-ok="0" data-why="That is a parallel circuit.">stays lit</button>
+        <button class="wbtn" type="button" data-ok="0" data-why="That happens in a parallel circuit.">stays lit</button>
         <button class="wbtn" type="button" data-ok="1">goes out</button>
         <button class="wbtn" type="button" data-ok="0" data-why="A brighter lamp needs more current. Here the path is broken, so there is none.">gets brighter</button>
       </div>
@@ -725,13 +725,13 @@ main .widget select { min-height:48px; }
       <h3>Fill the gaps: meters &amp; circuits</h3>
       <p class="hint">Pick the precise word for each gap, then check. Saying it correctly is what earns the marks.</p>
       <p class="cloze-text">An ammeter measures current and is always connected
-        <select class="cl-sel" data-answer="in series" aria-label="gap 1"><option value="">choose…</option><option>in series</option><option>in parallel</option></select>.
+        <select class="cl-sel" data-answer="in series" aria-label="gap 1" data-why="Gap 1: all the current must go through the ammeter."><option value="">choose…</option><option>in series</option><option>in parallel</option></select>.
         A voltmeter measures the voltage
-        <select class="cl-sel" data-answer="across" aria-label="gap 2"><option value="">choose…</option><option>across</option><option>through</option></select>
+        <select class="cl-sel" data-answer="across" aria-label="gap 2" data-why="Gap 2: current goes through a component. Voltage is measured between its two ends."><option value="">choose…</option><option>across</option><option>through</option></select>
         a component, connected
-        <select class="cl-sel" data-answer="in parallel" aria-label="gap 3"><option value="">choose…</option><option>in series</option><option>in parallel</option></select>.
+        <select class="cl-sel" data-answer="in parallel" aria-label="gap 3" data-why="Gap 3: a voltmeter has a very high resistance, so in the main line it blocks the current."><option value="">choose…</option><option>in series</option><option>in parallel</option></select>.
         In a series circuit the current is
-        <select class="cl-sel" data-answer="the same" aria-label="gap 4"><option value="">choose…</option><option>the same</option><option>different</option></select>
+        <select class="cl-sel" data-answer="the same" aria-label="gap 4" data-why="Gap 4: a series circuit has only one path for the charge."><option value="">choose…</option><option>the same</option><option>different</option></select>
         everywhere.
       </p>
       <div class="btnrow"><button class="wbtn primary" type="button" id="clm-check">Check</button><button class="wbtn" type="button" id="clm-reset">Reset</button></div>
@@ -820,7 +820,7 @@ function buildQuiz(containerId, questions, scoreId, opts2) {
         if (oi === q.a) {
           b.classList.add('correct');
           fb.className = 'quiz-fb fb-correct';
-          fb.textContent = 'Correct. ' + q.why;
+          fb.textContent = 'Right. ' + q.why;
           score++;
         } else {
           b.classList.add('wrong');
@@ -988,17 +988,17 @@ buildGAR();
     var c=$("clm-check"); if(!c) return;
     var sels=document.querySelectorAll('[data-prog-challenge="ch-cloze-meters"] .cl-sel');
     c.addEventListener("click", function(){
-      var allOk=true, answered=true;
+      var allOk=true, answered=true, why="";
       [].forEach.call(sels, function(s){
         if(!s.value) answered=false;
         var ok = s.value===s.getAttribute("data-answer");
         s.classList.toggle("ok", !!s.value && ok);
         s.classList.toggle("no", !!s.value && !ok); mk(s, s.value ? ok : null);
-        if(!ok) allOk=false;
+        if(!ok){ allOk=false; why+=s.getAttribute("data-why")+" "; }
       });
       if(!answered){ fb($("clm-fb"), false, "Fill every gap first."); return; }
-      if(allOk){ fb($("clm-fb"), true, "All correct. The ammeter is in series. The voltmeter is across the component, in parallel. The current in a series circuit is the same everywhere."); award("ch-cloze-meters",10,true); }
-      else { fb($("clm-fb"), false, "Not quite. Fix each gap marked ✗ and try again."); award("ch-cloze-meters",0,false); }
+      if(allOk){ fb($("clm-fb"), true, "Right. The ammeter is in series. The voltmeter is across the component, in parallel. The current in a series circuit is the same everywhere."); award("ch-cloze-meters",10,true); }
+      else { fb($("clm-fb"), false, "Not quite. "+why+"Change each gap marked ✗."); award("ch-cloze-meters",0,false); }
     });
     $("clm-reset").addEventListener("click", function(){
       [].forEach.call(sels, function(s){ s.value=""; s.classList.remove("ok","no"); mk(s, null); });
@@ -1017,7 +1017,7 @@ buildGAR();
           btns.forEach(function(x){ x.disabled=true; });
           var ok=b.getAttribute("data-"+attr)==="1", own=b.getAttribute("data-why");
           var box=$(fbId); box.hidden=false;
-          box.innerHTML='<p class="fb-line '+(ok?"fb-correct":"fb-incorrect")+'">'+(ok?"✓ ":"✗ "+(own?own+" ":""))+msg+"</p>";
+          box.innerHTML='<p class="fb-line '+(ok?"fb-correct":"fb-incorrect")+'">'+(ok?"✓ Right. ":"✗ "+(own?own+" ":""))+msg+"</p>";
           doneG[attr]=true;
           if(doneG.pp&&doneG.pr) award("ch-predict-parallel",10,true);
         });
@@ -1039,7 +1039,7 @@ buildGAR();
           b.classList.add("active");
           ans[key]=b.getAttribute("data-ok")==="1"; why[key]=b.getAttribute("data-why");
           if(ans.q1!==undefined&&ans.q2!==undefined){
-            if(ans.q1&&ans.q2){ fbset(fbEl,true,"Series shares one path, so removing a lamp stops the other. Adding a parallel branch gives current another route, so total current increases."); award("ch-whatif",10,true); }
+            if(ans.q1&&ans.q2){ fbset(fbEl,true,"Right. A series circuit has one path, so removing a lamp stops the other. A new parallel branch gives the current another path, so the total current increases."); award("ch-whatif",10,true); }
             else fbset(fbEl,false,(ans.q1?"":"Question 1: "+why.q1+" ")+(ans.q2?"":"Question 2: "+why.q2));
           }
         });
@@ -1147,7 +1147,7 @@ function onSym(btn) {
     [btn, matchSel].forEach(x => x.insertAdjacentHTML('beforeend', '<span class="mk y" aria-label="matched" role="img">✓</span>'));
     matchSel.classList.remove('sel');
     matchSel = null;
-    fb.textContent = 'Matched!';
+    fb.textContent = 'Right. That is a match.';
     fb.className = 'match-fb fb-correct';
     if (document.querySelectorAll('#matchSymbols .match-item.done').length === matchData.length) {
       fb.textContent = 'All six matched.';
@@ -1156,7 +1156,7 @@ function onSym(btn) {
   } else {
     btn.classList.add('flash-wrong');
     setTimeout(() => btn.classList.remove('flash-wrong'), 600);
-    fb.textContent = 'Not a match. Try again.';
+    fb.textContent = 'Not a match. That is the symbol for: ' + matchData[btn.dataset.id].name.toLowerCase() + '. Try again.';
     fb.className = 'match-fb fb-incorrect';
   }
 }
@@ -1178,10 +1178,10 @@ document.addEventListener("DOMContentLoaded", function(){
     var perSlot = [ main==="ammeter", across==="voltmeter" ];
     var ok = perSlot[0] && perSlot[1];
     var msg;
-    if(ok){ msg = "Correct. The ammeter is in the line (it measures the current through it). The voltmeter is across the lamp (it measures the voltage). The lamp lights."; }
-    else if(main==="voltmeter"){ msg = "No current. A voltmeter's very high resistance blocks the main line, so the lamp stays dark."; }
-    else if(across==="ammeter"){ msg = "Risky. An ammeter has almost no resistance, so placed across the lamp it short-circuits it."; }
-    else { msg = "Not quite. The ammeter goes in the main line. The voltmeter goes across the lamp."; }
+    if(ok){ msg = "Right. The ammeter is in the main line, so it measures the current. The voltmeter is across the lamp, so it measures the voltage. The lamp lights."; }
+    else if(main==="voltmeter"){ msg = "A voltmeter has a very high resistance. In the main line it blocks the current, so the lamp stays dark."; }
+    else if(across==="ammeter"){ msg = "An ammeter has almost no resistance. Across the lamp it gives the current an easy path round the lamp. That is a short circuit."; }
+    else { msg = "Not finished. That meter is in the right place. Now place the other meter, then press Check."; }
     return { ok:ok, perSlot:perSlot, msg:msg };
   }
 

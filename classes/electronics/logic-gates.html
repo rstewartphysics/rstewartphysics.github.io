@@ -18,7 +18,7 @@ search_keywords: logic gate, AND, OR, NOT, NAND, NOR, XOR, truth table, combinat
   <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261201b">
   <link rel="stylesheet" href="/assets/css/electronics.css?v=el-20261119a">
   <link rel="stylesheet" href="/assets/css/sbd-figs.css?v=sf-20261217a">
-  <link rel="stylesheet" href="/assets/css/elec-learn.css?v=ell-20261222a">
+  <link rel="stylesheet" href="/assets/css/elec-learn.css?v=ell-20261225a">
   <link rel="stylesheet" href="/assets/css/elec-themes.css?v=elt-20261218a">
   <link rel="stylesheet" href="/assets/css/site-ui.css">
   <style>
@@ -214,7 +214,7 @@ search_keywords: logic gate, AND, OR, NOT, NAND, NOR, XOR, truth table, combinat
       <div class="practice sqa-item">
         <span class="practice-tag">Past paper: 2025 Q4(b) and (c)</span>
         <p class="stem">Answer both parts. Fill in D, E and F before Z. <span class="marks">5 marks</span></p>
-        <a href="/assets/electronics/sqa-2025-q4bc-combinational.png" target="_blank" rel="noopener" aria-label="Open the question full size in a new tab"><img src="/assets/electronics/sqa-2025-q4bc-combinational.png" width="1100" height="1345" loading="lazy" alt="Past paper question. Part (b), 1 mark: a NAND gate has inputs X and 1, and output 0. Determine the logic state of X. Part (c), 4 marks: complete the truth table for a logic circuit. Inputs A and B go into an AND gate, giving D. Inputs B and C go into an XOR gate, giving E. D and E go into an AND gate, giving F. F goes into a NOT gate, giving Z. The table has columns A, B, C, D, E, F and Z, with eight rows."></a>
+        <a href="/assets/electronics/sqa-2025-q4bc-combinational.png" target="_blank" rel="noopener" aria-label="Open the question full size in a new tab"><img src="/assets/electronics/sqa-2025-q4bc-combinational.png" width="1501" height="1708" loading="lazy" alt="Past paper question. Part (b), 1 mark: a NAND gate has inputs X and 1, and output 0. Determine the logic state of X. Part (c), 4 marks: complete the truth table for a logic circuit. Inputs A and B go into an AND gate, giving D. Inputs B and C go into an XOR gate, giving E. D and E go into an AND gate, giving F. F goes into a NOT gate, giving Z. The table has columns A, B, C, D, E, F and Z, with eight rows."></a>
         <details class="reveal"><summary>Marking instructions</summary>
           <div class="reveal-body"><a href="/assets/electronics/sqa-2025-q4bc-combinational-mi.png" target="_blank" rel="noopener" aria-label="Open the marking instructions full size in a new tab"><img src="/assets/electronics/sqa-2025-q4bc-combinational-mi.png" width="1100" height="609" loading="lazy" alt="Marking instructions. (b) Logic state 1, 1 mark. Accept 1, high, on. (c) 4 marks, 1 mark per column, follow through between columns. D: 0 0 0 0 0 0 1 1. E: 0 1 1 0 0 1 1 0. F: 0 0 0 0 0 0 1 0. Z: 1 1 1 1 1 1 0 1."></a></div>
         </details>
@@ -417,8 +417,8 @@ search_keywords: logic gate, AND, OR, NOT, NAND, NOR, XOR, truth table, combinat
         f: [
           "Right. On these chips pin 14 is Vcc, the positive supply, and pin 7 is Gnd.",
           "Gnd is pin 7, at the other end of the chip.",
-          "Gate outputs are on other pins. Pin 14 powers every gate on the chip.",
-          "Pin 14 is not joined to any gate input. It is the supply pin."
+          "Gate outputs are on other pins. On the 7402 they are pins 1, 4, 10 and 13.",
+          "Pin 14 is not joined to any gate input. Follow the lines on the pin-out."
         ] }
     ],
     crit: ["Name a logic gate from its symbol or its truth table.", "Complete a truth table for each of the six gates.", "Complete a truth table for gates joined together.", "Describe how a half adder adds two binary digits.", "Use the data sheet to find a logic IC and its pins."]
@@ -434,12 +434,12 @@ search_keywords: logic gate, AND, OR, NOT, NAND, NOR, XOR, truth table, combinat
     var BADGE = "thy-li";
 
     var GATES = [
-      { name: "AND",  rows: [[0,0,0],[0,1,0],[1,0,0],[1,1,1]] },
-      { name: "OR",   rows: [[0,0,0],[0,1,1],[1,0,1],[1,1,1]] },
-      { name: "NAND", rows: [[0,0,1],[0,1,1],[1,0,1],[1,1,0]] },
-      { name: "NOR",  rows: [[0,0,1],[0,1,0],[1,0,0],[1,1,0]] },
-      { name: "XOR",  rows: [[0,0,0],[0,1,1],[1,0,1],[1,1,0]] },
-      { name: "NOT",  single: true, rows: [[0,1],[1,0]] }
+      { name: "AND", why: "AND: ask if both inputs are 1.", rows: [[0,0,0],[0,1,0],[1,0,0],[1,1,1]] },
+      { name: "OR", why: "OR: ask if any input is 1.", rows: [[0,0,0],[0,1,1],[1,0,1],[1,1,1]] },
+      { name: "NAND", why: "NAND: work out AND, then flip it.", rows: [[0,0,1],[0,1,1],[1,0,1],[1,1,0]] },
+      { name: "NOR", why: "NOR: work out OR, then flip it.", rows: [[0,0,1],[0,1,0],[1,0,0],[1,1,0]] },
+      { name: "XOR", why: "XOR: ask if the inputs are different.", rows: [[0,0,0],[0,1,1],[1,0,1],[1,1,0]] },
+      { name: "NOT", why: "NOT: flip the input.", single: true, rows: [[0,1],[1,0]] }
     ];
     var TOTAL = GATES.reduce(function(n,g){ return n + g.rows.length; }, 0);
 
@@ -495,6 +495,7 @@ search_keywords: logic gate, AND, OR, NOT, NAND, NOR, XOR, truth table, combinat
         if(ok) score++;
       });
       var msg = "Score: " + score + " / " + TOTAL + (score === TOTAL ? ". All correct." : ". Fix the cells marked ✗ and check again.");
+      GATES.forEach(function(g, i){ if(wrap.children[i].querySelector(".no")) msg += " " + g.why; });
       if(window.Progress){
         var res = Progress.record(BADGE, score, TOTAL);
         if(res.justUnlocked){

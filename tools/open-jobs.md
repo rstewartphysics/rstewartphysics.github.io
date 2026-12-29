@@ -78,44 +78,46 @@ these. **Delete this file, and its pointer in `CLAUDE.md`, once every box is tic
      (Tab to a part, Enter, arrows on the board, Enter) and tap-tap placement work.
 
      **Stripboard Builder** (`stripboard-builder.html`, "Learn to Plan a Stripboard Schematic"):
-     - [ ] One-screen rule fails in **Convert**: the circuit diagram takes the right-hand column,
+     *Overtaken: replaced by Learn Stripboard.*
+     - [x] One-screen rule fails in **Convert**: the circuit diagram takes the right-hand column,
        so the Components bank starts at 717 px of 760 and runs to 933 px. Put the bank beside
        the board and the circuit above or in "Enlarge", as the planner does.
-     - [ ] **Test points**: the Check button sits at 760–804 px, just below the screen.
-     - [ ] Version chip says v3.0; the planner is v3.4. Same engine, so bump it or explain.
-     - [ ] No "How to use" guide link (the guide is `plan-only`). Decide whether the Learn page
+     - [x] **Test points**: the Check button sits at 760–804 px, just below the screen.
+     - [x] Version chip says v3.0; the planner is v3.4. Same engine, so bump it or explain.
+     - [x] No "How to use" guide link (the guide is `plan-only`). Decide whether the Learn page
        gets its own guide or a link to the planner's.
        **Decided 17 Oct: link the planner's guide** from all four pages; no new guide.
 
      **Breadboard Planner** (`breadboard-planner.html`, "Plan your own Breadboard Circuit"),
      the page that should match the planner most closely:
-     - [ ] `VARIANT.features` is `false`, so **Undo/Redo, Renumber, Print my board, Save to a
+     - [x] `VARIANT.features` is `false`, so **Undo/Redo, Renumber, Print my board, Save to a
        file, Open a file and Save the picture are all missing**. Set `features: true` for the
        `bread` variant and check each tool on a breadboard.
-     - [ ] `<body>` has no `v-read` class and the page carries **none of the 76 `v-read`
+     - [x] `<body>` has no `v-read` class and the page carries **none of the 76 `v-read`
        reading-layout rules** the stripboard pages have, so text is smaller and denser. Give it
        the planner's page shell.
      - [ ] The intro is the old 600-character paragraph; the planner replaced it with two short
        sentences (`$("qscenario")` in the `VARIANT.id === "plan"` branch). Do the same for `bread`.
      - [ ] One-screen rule fails: the board runs to 774 px and Check my layout sits at 882 px.
-     - [ ] No "How to use" guide (there is no breadboard guide). Decide whether to write one.
+     - [x] No "How to use" guide (there is no breadboard guide). Decide whether to write one.
        **Decided 17 Oct: link the planner's guide**; no breadboard guide.
      - [ ] Version chip v3.0 (planner v3.4).
 
      **Breadboard Builder** (`breadboard-builder.html`, "Learn to Plan a Breadboard Schematic"):
-     - [ ] **Wrong words for a breadboard.** The Convert intro (`CONVERT_LEDE`) says "Turn the
+     *Overtaken: replaced by Learn Breadboard (29 Dec 2026), written by hand, 14 circuits.*
+     - [x] **Wrong words for a breadboard.** The Convert intro (`CONVERT_LEDE`) says "Turn the
        circuit diagram into a stripboard layout … cut a track"; the task line always adds "cut
        the tracks that need cutting" (`bits.push(...)` in the task builder); the board label
        reads "bb-400 · 14 tracks × 30 holes" (every `$("qsrc").textContent = … " tracks × "`).
        Make all three board-aware (`BB ? … : …`), as the mode cards already are.
-     - [ ] **Two model answers raise a warning**: the reference layouts of `lift-interlock-bb`
+     - [x] **Two model answers raise a warning**: the reference layouts of `lift-interlock-bb`
        and `transistor-buzzer-bb` trigger `link-under-body`, so "Show the answer" shows a board
        the checker warns about. Re-route those links.
-     - [ ] **Much smaller banks than the stripboard builder**: Convert 3 circuits (stripboard 12),
+     - [x] **Much smaller banks than the stripboard builder**: Convert 3 circuits (stripboard 12),
        Trace 8 (10), Fault-finder 7 (10), Reverse 10 (10). Add circuits if the teacher wants parity.
        **Decided 17 Oct: leave for now** — a later job.
-     - [ ] No `v-read` reading layout (same as the Breadboard Planner).
-     - [ ] Version chip v1.0.
+     - [x] No `v-read` reading layout (same as the Breadboard Planner).
+     - [x] Version chip v1.0.
 
      **All four**: the Beta panel (`#betaBox`) is hidden because `VARIANT.beta` is `false`, so
      it can simply be dropped from the shell. The selected-level buttons (`.lvl[aria-pressed]`)
@@ -148,3 +150,58 @@ these. **Delete this file, and its pointer in `CLAUDE.md`, once every box is tic
    content gaps such as LED series resistors and E12), the learning path (which simulator and
    practice tool belongs in each section), a simulator plan and the order of work. Block 6
    (job 6) comes first. Needs a teacher decision on the hub's course order.
+
+8. **Practice pages job: leftovers** (cloud session, 23 Dec 2026; pull request #372).
+   - [x] **Mac: `copyright-provenance-checklist.csv`** (24 Dec 2026): one row for each new crop in pull requests
+     #372 and #373.
+   - [ ] **Site size.** The built site is about 945 MB; the Pages limit is 1000 MB. PDFs are 729 MB of it (answer decks
+     212 MB). Decide what happens to the PDFs before any more pictures are added (teacher is dealing with this).
+   - [ ] **Pictures with no acknowledgement in the paper.** N5 2024 Section 2 Q15 (Voyager), 2025 Section 2 Q11 (wave park);
+     Electronics specimen Q2 and 2018 Q7. N5 2019 Paper 2 Q9 shows the RNLI logo. Keep or take off.
+   - [ ] **Question tool.** Nine written questions are marked as a whole because their specs hold no parts: `s3-sqp-q2a`,
+     `-q2b`, `-q2dii` and six Engineering assignment tasks (`sqa-asg-*`).
+   - [ ] **Not used.** 11 older stress and strain items in Engineering (option: add to Materials, section M2), and the
+     light-year and star-data items in N5 Space. Both lists are in the page plans (private repo).
+   - [ ] **Thin pages**, few current questions: Frames and the speed of light (4), Gravitation part 3 (5), AH Electromagnetic
+     radiation (3), S3 Electricity E1 L1 (5), Electronics comparator (2) and costing (3), Engineering select and justify (7).
+   - [ ] **Bank labels to check** (private repo): AH 2021 Q7(b)(ii) and 2022 Q14(d)(ii) are tagged "show that" and are not;
+     AH 2022 Q16(c)(ii) is one and is not tagged; AH specimen Q7(b)(ii) is tagged "justify" and is a sketch.
+     Higher 2024 Paper 1 Q20 has a fault in its box.
+   - [ ] **A real iPad in Safari**: one page of each course and each question tool.
+
+   **Teacher's reading list** (the wording that is mine, not SQA's). The full list for units 2 to 4 is in the private
+   repo, `analysis/plans/practice-pages/READING-LIST.md`. First:
+   - Higher multiple choice feedback that guesses the slip behind a wrong number: internal resistance (2025 Q22, 0.77 Ω),
+     a.c. (2023 Q19, 1.4 W), energy (2024 Q5), length contraction (2017 Q4, 124 m).
+   - Charged particles: feedback says "the hand rule" and uses conventional current, as the deck does.
+   - Time dilation, Wave-particle duality and Nuclear reactions: the gap-fill sentences.
+   - Electronics notes beside marking instructions with a misprint: 2026 Q3(a)(iii), 2026 Q8, 2026 Q10, 2025 Q11, 2021 Q11.
+   - AH notes beside marking instructions with a misprint: specimen Q2(b)(ii) and Q6(b)(i), 2021 Q1(b), 2026 Q14(a)(ii),
+     2025 Q16.
+   - N5 2024 Section 2 Q15: the passage calls the decay of plutonium-238 "a nuclear fission reaction".
+   - Engineering skills pages: the "errors" and gap-fill lines, written from the marking instructions and course reports.
+9. **DONE 24 Dec** (branch `planner-fixes`, not merged: nothing goes live before 5 January 2027). All
+   100 findings dealt with, tests in `test/planner/report.mjs` and `engine/project-tests.js`. RS still
+   to do: the real iPad checklist, and the merge from 5 January.
+   Same pull request, 24 Dec: nine How to use clips (made by `tools/generators/planner-clips/record.mjs`)
+   and the Beta launch (search, Board tools link, What's new).
+   **Fix the new Stripboard Planner** (cloud test, 23 Dec 2026). Read
+   **`docs/board-planner-test-report-2026-12.md`**: 100 findings (2 blocks, 31 wrong, 39 confusing,
+   28 polish), each with steps, cause and file. Nothing on the site was changed. Start with "Must fix
+   before the new planner replaces the old". Engine fixes go in `tools/generators/stripboard/engine/`,
+   then rebuild the bundle. Decided by RS, 23 Dec: the name
+   stays "Stripboard Planner" (change "Board Planner" on prints, pictures and saved files to match),
+   refuse diagonal links, and no PNP transistors. The report ends with a checklist for a real iPad.
+
+## Breadboard apps (cloud session, 29 Dec 2026)
+
+Plan Breadboard (Beta) and Learn Breadboard were built in the cloud. Left for the Mac and the teacher:
+
+- [ ] **Teacher:** the physics of the 14 worked breadboard layouts (`node test/learn-bb/sheet.cjs <folder>` draws them all), and
+  that the boards in school match the drawing: row a at the bottom, rails with gaps after every fifth hole.
+- [ ] **Real iPad in Safari:** drag, tap-tap and an iPad keyboard on both pages, and a print from the iPad.
+- [ ] **Print on paper:** Plan Breadboard to scale at 100%. Measure the 50 mm check line.
+- [ ] **Clips:** record the How to use clips with `tools/generators/planner-clips/record.mjs` and swap them in for the still
+  pictures (`bb-*.jpg`, made by `bb-stills.mjs`).
+- [ ] **Engine:** run `engine/run-all.sh`. Stage 4 and the hole check only run on the Mac.
+- [ ] **`copyright-provenance-checklist.csv`** is not in this repo: add a row for each `bb-*.jpg` (own work, R Stewart, December 2026).

@@ -191,6 +191,7 @@ diagram: c2_circuit
 ask: Use the graph to determine the internal resistance of the battery.
 diagram: c2_graph
 answer: c2_r
+tol: 0.04
 unit: Ω
 sf: 2
 mi: The line meets the <var>R</var> axis at −{c2_r_disp}&nbsp;Ω, so <var>r</var> = <strong>{c2_r_disp}&nbsp;Ω</strong> **(1)**<br>A negative value for <var>r</var> is not accepted.
@@ -198,6 +199,7 @@ mi: The line meets the <var>R</var> axis at −{c2_r_disp}&nbsp;Ω, so <var>r</v
 @part b | 2 | value | auto 1
 ask: Use the graph to determine the e.m.f. of the battery.
 answer: c2_emf
+tol: 0.04
 unit: V
 sf: 2
 mi: <var>E</var> = gradient = Δ<var>R</var> / Δ(1/<var>I</var>) **(1)** — using two points on the line, for example ({c2_x1}, {c2_y1}) and ({c2_x2}, {c2_y2}): ({c2_y2} − {c2_y1}) / ({c2_x2} − {c2_x1})<br>= <strong>{c2_emf_disp}&nbsp;V</strong> **(1)**<br>The first mark is for a correct gradient calculation using points on the line, not data points off it.

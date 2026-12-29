@@ -51,7 +51,7 @@ option: W motor, X resistor, Y fuse, Z voltmeter
 option: W ammeter, X resistor, Y variable resistor, Z ohmmeter
 key: C
 mi: A circle containing M is a motor; a rectangle with an arrow through it is a variable resistor; a rectangle with the conductor drawn through it is a fuse; a circle containing Ω is an ohmmeter.
-wrong: A voltmeter and an ohmmeter are both circles — the letter inside is what tells them apart.
+wrong: A voltmeter and an ohmmeter are both circles — the letter inside is what tells them apart. The letter A is an ammeter. A plain rectangle is a resistor. An arrow through it makes it a variable resistor. A line through it makes it a fuse.
 @end
 
 @q W2 | warmup | mcq | 1 | auto 1
@@ -65,7 +65,7 @@ option: II and III only
 option: I, II and III
 key: C
 mi: Statements I and II are the standard definitions. Statement III is a common misconception — current is the same at every point in a series circuit; it is the <em>voltage</em> that is shared between the components.
-wrong: Charge is not used up as it goes round a circuit, so the current cannot get smaller after each resistor.
+wrong: Charge is not used up as it goes round a circuit, so the current cannot get smaller after each resistor. "I only" and "II only" each leave out a true statement.
 @end
 
 @q W3 | warmup | mcq | 1 | auto 1
@@ -76,7 +76,7 @@ stem: The circuit shown is set up. The reading on voltmeter V<sub>1</sub> is {w3
 options_from: w3
 key: computed
 mi: In a series circuit the supply voltage is shared between the components: V<sub>s</sub> = V<sub>1</sub> + V<sub>2</sub>, so V<sub>2</sub> = {w3_supply} − {w3_v1} = {w3_v2} V.
-wrong: The two readings add up to the supply voltage — they are not each equal to it, and one reading is not divided by the other.
+wrong: The two readings add up to the supply voltage — they are not each equal to it, and one reading is not divided by the other. 15·3&nbsp;V adds the two readings. Subtract to find what is left. 1·4&nbsp;V divides them. 6·3&nbsp;V is <var>V</var><sub>1</sub> copied, and 9·0&nbsp;V is the whole supply voltage.
 @end
 
 @q W4 | warmup | mcq | 1 | auto 1
@@ -98,7 +98,7 @@ stem: Three {w5_series} Ω resistors are connected as shown. The total resistanc
 options_from: w5
 key: computed
 mi: The two resistors in parallel combine first: 1/R<sub>P</sub> = 1/{w5_parallel} + 1/{w5_parallel}, so R<sub>P</sub> = {w5_rp} Ω. That is in series with the third resistor: R<sub>T</sub> = {w5_rp} + {w5_series} = {w5_total} Ω.
-wrong: Adding all three in series gives 90 Ω; treating all three as parallel gives 10·0 Ω. Work out the parallel pair first, then add the series resistor.
+wrong: Adding all three in series gives 90 Ω; treating all three as parallel gives 10·0 Ω. Work out the parallel pair first, then add the series resistor. 15·0&nbsp;Ω is the parallel pair on its own. 30&nbsp;Ω is one resistor on its own.
 @end
 
 @q C1 | core | struct | 3

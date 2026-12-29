@@ -1,0 +1,82 @@
+{
+ "findings": [
+  {
+   "id": "robust-01",
+   "title": "Boards with more than 26 tracks go wrong below track Z: parts are refused, and lower tracks act on tracks at the top",
+   "severity": "wrong",
+   "area": "Board size",
+   "who": "both",
+   "devices": "PC 1366x768, Chromium. The cause is not device-specific.",
+   "steps": [
+    "Set the board size to 40 tracks (the size box allows up to 40).",
+    "Try to place a resistor or a cut on the 27th track or below."
+   ],
+   "actual": "Tracks 27 to 32 are labelled [ \\ ] ^ _ ` and refuse everything with \"That does not fit there.\". Tracks 33 and below are labelled a, b, c... and act on tracks A, B, C...: a pad clicked on track 33 is stored as a5 and treated as A5, and a cut aimed at track 34 cuts track B. A resistor at Y5 shows its lower leg as \"\\5\". Run twice, same result.",
+   "expected": "Either no board above 26 tracks, or track names that carry on past Z and work.",
+   "cause": "tools/generators/stripboard/engine/sbd-engine.js:59-65 (rowLetter runs past Z; parseRef accepts one letter and upper-cases it). The size limit of 40 is in assets/js/board-planner.js (readFile/sound and the board size box).",
+   "screenshots": [
+    "img/robust/robust-01-tracks-past-Z.jpg",
+    "img/robust/robust-02-lower-tracks-jump-to-top.jpg"
+   ],
+   "suggestion": "Limit the size box to 26 tracks. The largest class board has 24."
+  },
+  {
+   "id": "robust-02",
+   "title": "A file refused as unreadable can still leave a broken project in My projects",
+   "severity": "confusing",
+   "area": "Opening files",
+   "who": "both",
+   "devices": "PC 1366x768, Chromium. The cause is not device-specific.",
+   "steps": [
+    "Make a saved file with a value the planner cannot draw (for example a resistor with \"rot\": 45).",
+    "Open it with My projects, Open a file.",
+    "Read the message, then open My projects."
+   ],
+   "actual": "The message says \"This file could not be read.\", but My projects now lists the file as a second project. Opening that project gives an error in the browser console, and it uses one of the ten places. The pupil's own project is safe. Run twice, same result.",
+   "expected": "A refused file leaves nothing behind.",
+   "cause": "assets/js/board-planner.js, openFileText: startProject saves the project before it is drawn; the catch puts the open project back but does not take the new entry out of store.projects.",
+   "screenshots": [
+    "img/robust/robust-04-refused-file-ghost-project.jpg"
+   ],
+   "suggestion": "In the catch, also remove the new entry from store.projects and save."
+  },
+  {
+   "id": "robust-03",
+   "title": "Open the example fails with no network, and the advice to refresh would lose the page",
+   "severity": "polish",
+   "area": "Offline",
+   "who": "pupil",
+   "devices": "PC 1366x768, Chromium. The cause is not device-specific.",
+   "steps": [
+    "Open the planner, then turn the network off.",
+    "Start a new project and pick Open the example."
+   ],
+   "actual": "\"The example could not be opened. Refresh the page and try again.\" Refreshing with no network loses the planner. Everything else tried offline works: placing, checking, the print box and Save file. Run twice, same result.",
+   "expected": "Say that the network is needed, for example \"Check your internet connection and try again.\"",
+   "cause": "assets/js/board-planner.js:1621",
+   "screenshots": [],
+   "suggestion": "Change the wording."
+  }
+ ],
+ "passed": [
+  "Baseline suites, run on a copy of the repository: test/planner edit 40, tiles 138, save 142, read 68, feedback 84, print 112 checks pass, and rebuild passes. Engine suites 301, 64, 14, 52 and 10 pass (run in Node, not the Mac's jsc). None of them catches the faults in this report.",
+  "Live page against main: the CSS, all JavaScript, the example project and the data sheet PDF match byte for byte. The HTML differs only by the front matter that Jekyll removes.",
+  "The built stripboard.js and stripboard-project.js match their engine sources.",
+  "Fast clicks: double-click places one part only. Holding undo returns to the loaded state, and holding redo puts everything back.",
+  "Keys pressed during a drag (Esc, Delete, Ctrl+Z, R, L, C) do not damage the board. Esc does not cancel the drag.",
+  "Resizing the window during a drag, and dropping a part off the board, lose nothing. A part dropped off the board goes back.",
+  "Rapid tool changes leave no stuck tool. Ten fast clicks on Add board stop at four boards.",
+  "Four full boards (24 x 37, 76 parts and 20 links each) with the CPU slowed 4 times: cut or check about 0.1 s or less, copper side twice 0.2 s, All boards and back 0.4 s, print 0.3 s or less. No errors.",
+  "Offline after load: placing, checking, print box and Save file work.",
+  "A file with HTML and script in the title, name, board name, part names, values, notes and connection names opens and shows them as plain text everywhere tried, including Lists, Check, the print sheet, All boards and the saved picture. Nothing ran.",
+  "Undo keeps 50 steps."
+ ],
+ "not_tested": [
+  "run-stage4.sh and hole_check.py: their private files are only on the Mac.",
+  "run-all.sh as one command: it needs the Mac's jsc, so its parts were run one by one in Node.",
+  "A real slow school laptop. The slow CPU was simulated."
+ ],
+ "unconfirmed": [
+  "Hand-made files with two parts of the same name, links to parts that do not exist, or a colour that is not text open with no warning. The planner never writes such files."
+ ]
+}

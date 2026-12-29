@@ -1,4 +1,4 @@
-/* "Revise for the test" I-can checklist on a topic hub (_includes/topic-hub.html, hub.revise_test).
+/* "Revise for the test" I-can checklist on a topic hub (_includes/topic-hub-ui.html, hub.revise_test).
    The checklist is server-rendered; this only saves ticks (localStorage, this device only),
    keeps the counts and bar up to date, and runs the two-tap "Clear all ticks". */
 (function () {

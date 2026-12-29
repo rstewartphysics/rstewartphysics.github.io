@@ -1,0 +1,358 @@
+{
+ "findings": [
+  {
+   "id": "usability-01",
+   "title": "Check my board says nothing about missing cuts under a chip (the old planner does)",
+   "severity": "wrong",
+   "area": "Check my board / comparison with old planner",
+   "who": "both",
+   "devices": "PC 1366x768 Chromium, seen three times in separate fresh sessions (9 V battery, 5 V bench supply unpowered, 5 V bench supply powered). Logic is not device dependent. Old planner checked on PC 1366x768.",
+   "steps": [
+    "Open the beta, tick the box, Start planning.",
+    "Search 'bench', pick Bench supply, pick hole A1 then I1.",
+    "Search '7408', pick 7408 AND, pick hole C12 (chip sits on tracks C to I... or B10 on tracks B to H). Make no cuts.",
+    "Link wire: A16 to C16 (power to pin 14). Stop.",
+    "Pick Check my board and read the whole list.",
+    "For comparison open classes/electronics/stripboard-planner.html, place a 7408 at B10, pick Check my layout."
+   ],
+   "actual": "Beta lists 'IC1 pin 2/5/10/13 has no pull-down resistor' (Will not work) and link-colour tidy-ups. Nothing says the tracks under the chip are uncut, although pin 1 is joined to pin 14, pin 7 to pin 8 and so on (the Connections list shows 'IC1 pin 1, IC1 pin 14' as one connection). Placing a chip also gives no hint about cuts. The old planner, same layout, says: 'IC1 has no cuts under it: each pin is still joined to the pin opposite it on 7 tracks ... Cut every track the chip crosses, between the two rows of pins.'",
+   "expected": "The beta's own How to use calls this 'the most common fault in the verifiers' reports' (rule 2). Check my board should name it first and plainly, as the old planner does, and the hint after placing a chip could say 'Now cut every track under it'.",
+   "cause": "tools/generators/stripboard/engine/sbd-project-checks.js:23-24 and 30-86 (bundled into assets/js/stripboard-project.js): the check codes are C1-C11, C15, C16, C20-C22. There is no check for a chip whose opposite pins share a track, so the fault only shows up indirectly as pull-down messages.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/usability/usability-01-chip-no-cuts-not-flagged.jpg"
+   ]
+  },
+  {
+   "id": "usability-02",
+   "title": "How to use step 1 says 'Or drag it on' but nothing can be dragged from Components; on a tablet parts cannot be dragged at all",
+   "severity": "confusing",
+   "area": "How to use, step 1 / placing parts",
+   "who": "pupil",
+   "devices": "PC 1366x768 with real mouse drag: nothing placed. iPad landscape 1180x820 emulated with real touch drag (CDP touch events): nothing placed. Dragging a part already on the board works with a mouse (existing test) but not with a finger.",
+   "steps": [
+    "Start planning on an empty board.",
+    "Press on Resistor in Recently used, drag to hole E8 on the board and let go.",
+    "Then place a resistor by picking it and picking a hole. On a tablet, press on its body and drag to another hole."
+   ],
+   "actual": "The drag from Components does nothing: no part, hint still reads 'Pick a part in Components. Then pick a hole on the board.' On touch, dragging a placed part also does nothing (the finger is treated as a scroll). No message either time.",
+   "expected": "Either the statement is removed from step 1, or dragging from Components works. On a tablet the hint could point to the Move button.",
+   "cause": "assets/js/board-planner.js:99-101: the Components panel only has a click handler (startPlace). board-planner.js:1726 sets 'grab' only when pointerType is not touch, and :1732 'a finger scrolls the sheet itself'. The text is at classes/electronics/board-planner-beta.html:131.",
+   "screenshots": []
+  },
+  {
+   "id": "usability-03",
+   "title": "Searching Components for 'chip' finds nothing; 'and gate' finds nothing; 'IC' also finds capacitors; 'wire' misses Link wire",
+   "severity": "confusing",
+   "area": "Components search",
+   "who": "pupil",
+   "devices": "iPad landscape 1180x820 emulated and PC 1366x768, same result.",
+   "steps": [
+    "Start planning. Tap Search components and type: chip",
+    "Clear it and type: and gate",
+    "Clear it and type: IC",
+    "Clear it and type: wire"
+   ],
+   "actual": "'chip': '0 found for \"chip\". Try another word, or open a group.' 'and gate': 0 found. 'IC': 8 found, the six logic chips plus Capacitor and Electrolytic capacitor (matched on 'ceramic' and 'electrolytic'); the 555 and 741 are not found. 'wire': only Wire pad, with no pointer to the Link wire button above the board.",
+   "expected": "The How to use and the rules call these parts 'chips' throughout, so 'chip' and 'IC' should find all eight chips. Two-word searches should match each word.",
+   "cause": "assets/js/board-planner.js:81-83: one substring test of the whole query against 'name + also-known-as'. The also-known-as lists at :28-30 hold 'logic gate', 'timer', 'op-amp' but not 'chip' or 'IC'.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/usability/usability-03-search-chip-finds-nothing-ipad-emulated.jpg"
+   ]
+  },
+  {
+   "id": "usability-04",
+   "title": "On an iPad the holes are about 20 px apart (17 px after a battery is added), so a tap 11 px out lands on the wrong hole",
+   "severity": "confusing",
+   "area": "Board size on tablets",
+   "who": "pupil",
+   "devices": "iPad landscape 1180x820 emulated (touch). With both side panels open the small 9 x 25 board opens at 85% (20.4 px from hole to hole) and Fit gives 73% after an off-board part is added. With both panels folded it is 150% (36 px). PC 1366x768: 105% (about 25 px), fine with a mouse.",
+   "steps": [
+    "Open the page at iPad landscape size, Start planning.",
+    "Look at the board: it uses 549 x 221 px of a 586 x 567 px area. Row letters are about 9 px high.",
+    "Tap 11 px diagonally away from the centre of hole F12."
+   ],
+   "actual": "A tap 9 px off still picks F12; a tap 11 px off picks G13. A finger pad is roughly 40 px wide. Nothing on screen suggests folding the panels, which nearly doubles the size, and pinch zoom works but is not mentioned anywhere on screen (only in step 10 of How to use, as folding).",
+   "expected": "On a touch screen the board should open at a size a finger can hit, for example by opening with the Details panel folded, or the first hint should offer 'More room'.",
+   "cause": "Layout: the two side panels take about 594 px of 1180 (assets/css/board-planner.css panel widths), and the fit is to width (board-planner.js:690 zoomFit / fitZoom). Hole picking is nearest-hole (holeAt), so the target is half the pitch each way.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/usability/usability-02-ipad-small-holes-key-hint-icon-buttons-emulated.jpg"
+   ]
+  },
+  {
+   "id": "usability-05",
+   "title": "Tablet hints name keyboard keys, and the Copper side and Report a problem buttons are icons with no words",
+   "severity": "confusing",
+   "area": "Hint line and button labels on tablets",
+   "who": "pupil",
+   "devices": "iPad landscape 1180x820 emulated. On PC 1366x768 Copper side has its words; Report a problem is still icon-only below 1500 px wide.",
+   "steps": [
+    "At iPad landscape size, Start planning and pick any part in Components.",
+    "Read the hint line and the Stop button.",
+    "Look at the bottom row of buttons and the top right corner."
+   ],
+   "actual": "Hint: 'Placing a 7408 AND. Pick a hole on the board. Key R turns it.' and the Stop button shows 'Esc'. An iPad has no R key, and the hint does not say a part can be turned after placing with Rotate. The bottom row shows undo, redo and a third icon (two arrows about a line) with no words: that is Copper side, which How to use step 8 names in bold. The flag icon top right is Report a problem, which the Before you start box tells pupils to use by name.",
+   "expected": "On touch devices the hint should say 'Place it, then use Rotate'. Copper side and Report a problem should keep their words at tablet width.",
+   "cause": "assets/js/board-planner.js:722 always appends ' Key R turns it.' and :738 always shows the Esc key cap. assets/css/board-planner.css:311 hides '#flipbtn span' below 1250 px; :240-241 hide '.top .opt' below 1500 px.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/usability/usability-02-ipad-small-holes-key-hint-icon-buttons-emulated.jpg"
+   ]
+  },
+  {
+   "id": "usability-06",
+   "title": "The board jumps down the screen when a part is picked, then back up after it is placed",
+   "severity": "polish",
+   "area": "Hint line layout",
+   "who": "pupil",
+   "devices": "iPad landscape 1180x820 emulated: board top moves from y=202 to y=266 (64 px, three hole-rows) when a chip is armed after a supply, 15 px for a bench supply, about 90 px for Battery (three type buttons). PC 1366x768: 13-15 px.",
+   "steps": [
+    "At iPad size place any part so the board is not empty.",
+    "Note where track A is on the screen.",
+    "Pick 7408 AND (or Battery) in Components and look at track A again.",
+    "Pick a hole; the board jumps back."
+   ],
+   "actual": "The hint wraps to two or three lines and the type buttons and Stop drop below it, pushing the whole board down under the pupil's finger. It returns after the part is placed.",
+   "expected": "The hint area should keep a fixed height so the board does not move between the two taps.",
+   "cause": "assets/js/board-planner.js:705-739: the hint, type chooser and Stop button share one flowing row above the board (#hint in classes/electronics/board-planner-beta.html:90), with no reserved height.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/usability/usability-02-ipad-small-holes-key-hint-icon-buttons-emulated.jpg"
+   ]
+  },
+  {
+   "id": "usability-07",
+   "title": "After adding a battery or bench supply the board no longer fits; the right-hand holes and the part's button bar run off the edge",
+   "severity": "confusing",
+   "area": "Zoom / action bar",
+   "who": "both",
+   "devices": "PC 1366x768 (board right edge 1087 px, visible area ends 1002 px, zoom still 105%) and iPad 1180x820 emulated (921 vs 852, still 85%). Tapping Fit cures it (91% / 73%).",
+   "steps": [
+    "Start planning on the small board.",
+    "Supply > Battery, pick A1 then I1.",
+    "Search 7408, pick 7408 AND, pick hole B21."
+   ],
+   "actual": "Adding the supply shifts the board right to make room for its leads, but the zoom is not refitted, so holes 22-25 and pins 8-14 of the chip are off screen. The bar beside the chip shows 'Rotate, Move, Delet' with Delete cut off. The pupil has to know to tap Fit or drag the board.",
+   "expected": "Refit when an off-board part changes the drawing size (if the pupil was at the fitted zoom), and keep the bar inside the visible area.",
+   "cause": "assets/js/board-planner.js:1192 refit() runs on fold and resize only; a normal edit re-renders with the old zoom. The bar is positioned from the part's box in overlay() (:741 onwards) without clamping to the visible sheet.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/usability/usability-04-bar-and-board-cut-off-after-battery.jpg"
+   ]
+  },
+  {
+   "id": "usability-08",
+   "title": "The five 'Clip:' boxes in How to use are empty placeholders with a play icon",
+   "severity": "confusing",
+   "area": "How to use",
+   "who": "pupil",
+   "devices": "iPad landscape 1180x820 emulated and PC 1366x768. Each box is 247 x 139 px in a 284 px wide panel.",
+   "steps": [
+    "Pick How to use.",
+    "Scroll to Steps 1, 2, 3, 4 and 6.",
+    "Tap a 'Clip:' box."
+   ],
+   "actual": "Each box shows a play symbol and text such as 'Clip: placing a resistor (recorded from the finished planner)'. There is no video and tapping does nothing. Five boxes add about 700 px of scrolling to a panel that is already 5,400 px long (about 900 words).",
+   "expected": "Either real clips, or no boxes until the clips exist. The note '(recorded from the finished planner)' is a note to the author, not the pupil.",
+   "cause": "classes/electronics/board-planner-beta.html:132, 134, 136, 138, 141: static <div class=\"clip\"> blocks with no media.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/usability/usability-05-how-to-clip-boxes-empty-ipad-emulated.jpg"
+   ]
+  },
+  {
+   "id": "usability-09",
+   "title": "Every saved file has the same sort of name: no pupil name, no date; an unnamed project is 'Untitled project - Board Planner.json'",
+   "severity": "confusing",
+   "area": "Save file / collecting work from a class",
+   "who": "teacher",
+   "devices": "PC 1366x768, downloads captured. Not device dependent.",
+   "steps": [
+    "Start planning, place one part (the project is 'Untitled project'; nothing asks for a title).",
+    "Pick Save file, type the name Aisha K, pick Save file.",
+    "Look at the file name. Repeat with a project titled from My projects > New project."
+   ],
+   "actual": "File name: 'Untitled project - Board Planner.json' (or '<title> - Board Planner.json'). The pupil's name is stored inside the file only. There is no date in the name or in the file. Twenty pupils who do not title their work hand in twenty files with the same name; the second download becomes '... (1).json'. A project can only be titled through My projects (New project, or the pencil icon), which a first-time pupil has no reason to open. Each new project starts with a blank name, so the pupil retypes it per project.",
+   "expected": "Put the pupil's name (and ideally the date) in the file name, for example 'Aisha K - Light alarm - 2026-12-23.json', and offer the project title in the Save file box.",
+   "cause": "assets/js/board-planner.js:1388 fileName() uses the title only; :1389 fileText() writes no date; the Save box (:1326-1332) asks only for 'Your name'.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/usability/usability-06-save-file-name.jpg"
+   ]
+  },
+  {
+   "id": "usability-10",
+   "title": "A teacher can open only 9 or 10 pupil files before 'You have 10 projects. Delete one first.', and My projects does not show whose each one is",
+   "severity": "confusing",
+   "area": "Teacher: opening pupils' files",
+   "who": "teacher",
+   "devices": "PC 1366x768 and 1920x1080. Not device dependent.",
+   "steps": [
+    "On the teacher's PC, with one project of your own, pick My projects > Open a file and open a pupil's file.",
+    "Repeat for more pupils (the same file opened twice also counts twice).",
+    "After the tenth project, pick Open a file again.",
+    "Read the My projects list."
+   ],
+   "actual": "Each file becomes a new project (good: nothing is overwritten, and the hint says 'Opened ... from a file. It is a new project in My projects.'). At 10 the box says 'You have 10 projects. Delete one first.' Each delete is two taps on a bin icon, and there is no 'delete all' or 'look at a file without keeping it'. The list rows read only 'Untitled project. 1 board. From a file. Changed today.' The pupil's name is not shown, so ten files are told apart only by opening each. Opening the same file twice gives two identical rows with no warning.",
+   "expected": "Show the pupil's name on each row, and give the teacher a way to view a file without storing it, or to clear all 'From a file' projects in one go.",
+   "cause": "assets/js/board-planner.js:1250 MAX_PROJ = 10; :1441 openFileText refuses when full; :1300-1308 projectsHtml builds each row from title, board count, source and date but not proj.name.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/usability/usability-08-teacher-ten-files-full-no-pupil-names.jpg"
+   ]
+  },
+  {
+   "id": "usability-11",
+   "title": "The pupil's name in the top bar is cut off when the title is long",
+   "severity": "polish",
+   "area": "Teacher: whose work is this",
+   "who": "teacher",
+   "devices": "PC 1366x768 ('Night light with a long title here, A...') and 1920x1080 ('Light alarm (example), Test Pupil, ...' with free space beside it). No tooltip gives the full text.",
+   "steps": [
+    "My projects > New project, title 'Night light with a long title here', Start.",
+    "Place a part, Save file, name 'Aisha K', Save file.",
+    "Read the line under 'Stripboard Planner' in the top bar."
+   ],
+   "actual": "The line is limited to 240 px and ends in '...', so the name, 'saved' and '(opened from a file)' are hidden. The name is not shown anywhere else on screen (it does print at the foot of each printed page).",
+   "expected": "Let the line use the free width, or show the name first, or repeat it in the Details panel under 'This board'.",
+   "cause": "assets/css/board-planner.css:234 '.top .name span{ max-width:15rem; overflow:hidden; text-overflow:ellipsis }' (9rem at :444). Text built at assets/js/board-planner.js:572-573 as title, name, saved, source.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/usability/usability-07-pupil-name-cut-off-in-top-bar.jpg"
+   ]
+  },
+  {
+   "id": "usability-12",
+   "title": "Shared iPad or Chromebook: the next pupil opens straight into the last pupil's project, with their name, and can change or delete it",
+   "severity": "confusing",
+   "area": "Shared devices",
+   "who": "both",
+   "devices": "PC 1920x1080, same browser profile reloaded. Applies to any shared device that keeps browser data.",
+   "steps": [
+    "Pupil 1 makes a project and saves a file with their name.",
+    "Close and reopen the page (the next pupil). Tick the box, Start planning.",
+    "Look at the top bar and at My projects."
+   ],
+   "actual": "The last project opens with 'Light alarm (example), Test Pupil, saved'. All of the earlier pupils' projects (up to 10) are listed and can be opened, renamed or deleted. There is no 'start fresh for a new pupil' and no way to clear everything except ten two-tap deletes or clearing the browser's site data. When the list is full, a new pupil's work is not saved in the browser at all (the code marks it 'not saved'). The Before you start box does not mention any of this.",
+   "expected": "A 'Not you? Start a new project' choice on the Before you start box, and a teacher 'Clear all projects on this device' in My projects.",
+   "cause": "assets/js/board-planner.js:1250-1276: one localStorage key 'el-sbd-proj-v1' holds all projects with store.open reopened on load; autosave() at :1266 sets saved=false when 10 are held. No clear-all action exists in savePopClick (:1338-1385).",
+   "screenshots": []
+  },
+  {
+   "id": "usability-13",
+   "title": "Three or more names for the same thing; 'Net 1' and 'pin a / pin k' appear without explanation",
+   "severity": "confusing",
+   "area": "Wording and reading level",
+   "who": "pupil",
+   "devices": "All; text only.",
+   "steps": [
+    "Place a resistor with both legs free, pick an empty hole on its track and read Details.",
+    "Open Lists > Connections.",
+    "Read How to use steps 1-2, 5, 10 and the two lower sections."
+   ],
+   "actual": "part / component: step 1 'Place a component', step 2 'Pick the part', hint 'Pick a part in Components', list tab 'Components'. chip / IC: steps and rules say 'chip', the parts are IC1, the links say 'IC data sheet', the assessment note says 'of an IC', and search does not know 'chip'. connection / Net: How to use says 'connection'; the tool names them 'Net 1', 'Net 6' (Details: 'right leg C12, Net 1'; 'On the connection Net 6'). leg / pin / lead: Details says 'top leg', 'anode (+)'; Connections says 'R1 pin 1', 'LED1 pin a', 'LED1 pin k', 'VR1 pin w'. strip: used for the fold bars in step 10 ('The strips marked Components and Details'), for Terminal strip, and in 'stripboard'. Details: names both the whole right-hand panel (fold bar) and one of its three tabs. Product name: 'Stripboard Planner' on screen, 'Board Planner' in file names and the print footer. Grammar: 'On the Board 1', 'to the Board 2' wherever a board has its default name. Messages that start lower case with no full stop: 'the link E20-E22 and IC1 are both in E20. Two things cannot go in one hole'. Words above a reading age of about 12 used with no explanation in How to use: 'verifiers' reports' (twice), 'footprint', 'item ID', 'wiring schedule', 'sub-system', 'signal order', 'held', 'tie it', 'floats', 'colour-coded'. Sentences are short and 'pick' is used consistently, which is good.",
+   "expected": "One word per thing: component (or part), chip with '(IC)' once, connection instead of Net, leg names in the lists as in Details. Explain footprint, item ID and wiring schedule in a few words or link them.",
+   "cause": "assets/js/stripboard-project.js:310 names connections 'Net n'. assets/js/board-planner.js:1055, 942, 1021 'On the ' + bword(name). classes/electronics/board-planner-beta.html:131-161 for the How to use wording. Collision messages come from the engine and pass through tidy() at board-planner.js:131, which does not capitalise the first letter or add a stop.",
+   "screenshots": []
+  },
+  {
+   "id": "usability-14",
+   "title": "Small wrong or stale hints: 'Details on the right' when Details is folded; 'Recently used' on first visit; Fixed items pile up",
+   "severity": "polish",
+   "area": "Hint line and panels",
+   "who": "pupil",
+   "devices": "PC 1366x768 and 1920x1080; iPad 1180x820 emulated.",
+   "steps": [
+    "Fold both side panels (keys [ and ], or the strips). Pick a part.",
+    "Open the page for the first time and read the Components panel.",
+    "Make and fix several problems with Checks open."
+   ],
+   "actual": "(a) With Details folded the hint still says 'Use the bar beside it, or the Details on the right.' (for a track it correctly offers a 'Show what it joins' button). (b) The bar is drawn above the part, not beside it, and covers the two tracks above (A and B when the part is on C). (c) A first-time pupil sees 'Recently used' over six parts they have never used. (d) Fixed problems stay in the list; after one chip was wired the list held 3 live items and 9 Fixed ones, pushing live ones off screen on a small panel. (e) Print box at 1366x768: the 'Your name' field is half hidden behind the button row until scrolled. (f) The bar beside a picked part shows through the dimmed background behind My projects. (g) The rules say 'Every print says Planning copy, not for hand-in'; board pages do, the 'Lists and checks' pages do not.",
+   "expected": "Hint should follow the fold state; label the starter set 'Common parts' until something is used; collapse Fixed items; watermark the list pages or change the wording to 'every board page'.",
+   "cause": "assets/js/board-planner.js:712 (fold state only checked for tracks at :709); :39 RECENT starter list; :1055 Fixed rows kept; :1554 dialog says 'Every board page' while :1611 says 'Every print'.",
+   "screenshots": [
+    "/home/user/rstewartphysics.github.io/docs/board-planner-test-report-2026-12/img/usability/usability-07-pupil-name-cut-off-in-top-bar.jpg"
+   ]
+  },
+  {
+   "id": "usability-15",
+   "title": "What the old planner has that pupils would miss, and where the beta contradicts it",
+   "severity": "confusing",
+   "area": "Comparison with classes/electronics/stripboard-planner.html (v3.5)",
+   "who": "both",
+   "devices": "Both pages at PC 1366x768.",
+   "steps": [
+    "Open the old planner and the beta side by side.",
+    "Compare the Components lists, the buttons and the result of Check with one 7408 placed."
+   ],
+   "actual": "Missing in the beta: (1) the 'no cuts under the chip' check (see usability-01); (2) PNP transistors (2N2905A can, BC557B plastic); (3) 'input terminal IN1' and 'output terminal OUT1' parts; (4) the one-line tip beside each part ('band marks the cathode', '3 legs: wiper is the middle pin', 'flat face to you, legs c, b, e') and the next ID shown before placing; (5) the always-visible 'What is joined to what' panel under the board (now two taps away in Lists > Connections); (6) one-tap Reset, Renumber, Testing table, Open a file and Save the picture (now inside Board settings, Lists, My projects and Print); (7) the site menu and badges. Contradictions: IDs change from Q1 to TR1, SW1 to S1, FS1 to F1; 'potentiometer' becomes 'Preset'; 'Track cut' becomes 'Cut a track'; 'Check my layout' becomes 'Check my board'; the old planner puts relay, motor, buzzer, lamp and fuse 'off-board, on a 2-way block' while the beta lets their leads go straight into holes and puts the relay and fuse on the board; the old warning tells pupils to draw 'each component's real shape', the beta says 'footprint'.",
+   "expected": "Decide which IDs and names the class uses and keep them the same in both tools, the planning sheet and the slides; carry the chip-cut check and the per-part tips across.",
+   "cause": "Parts list: assets/js/board-planner-parts.js:42-76 (prefixes TR, S, F; no pnp). Groups and labels: assets/js/board-planner.js:14-38.",
+   "screenshots": []
+  },
+  {
+   "id": "usability-16",
+   "title": "'Before you start' appears on every open and every reload; Report a problem leaves the planner in the same tab",
+   "severity": "polish",
+   "area": "'Not your hand-in' notice",
+   "who": "both",
+   "devices": "PC and iPad emulated.",
+   "steps": [
+    "Open the page, tick 'I understand these rules', Start planning.",
+    "Reload, or pick the flag (Report a problem) and then go back."
+   ],
+   "actual": "The box returns each time (two taps), including for a teacher opening ten pupils' files across sessions. The wording itself is clear and short: four numbered lines, the hand-in rule boxed in red, and Start planning stays grey until the box is ticked. Report a problem opens the About & Contact page in the same tab; work is saved, but coming back means the box again. The contact page (not the planner) loads a GoatCounter visit counter and has a Formspree form.",
+   "expected": "Clear enough without nagging once per day per device; consider showing it once per day, and opening Report a problem in a new tab.",
+   "cause": "assets/js/board-planner.js:1606 'the rules box, on every open (D23)' is a deliberate decision. classes/electronics/board-planner-beta.html:71 feedback link has no target.",
+   "screenshots": []
+  },
+  {
+   "id": "usability-17",
+   "title": "The built-in example, described as 'a finished project', has no test points",
+   "severity": "polish",
+   "area": "Example project",
+   "who": "both",
+   "devices": "PC 1366x768.",
+   "steps": [
+    "My projects > New project > Open the example.",
+    "Pick Lists > Testing."
+   ],
+   "actual": "'No test points yet.' The How to use says the assessment needs 'a numbered test point for each sub-system input and output' and that verifiers flag 'no test points' every year. The example's Connections also still show 'Net 1' to 'Net 8' for eight of its connections.",
+   "expected": "The model pupils copy should show test points with 'should read' values and named connections.",
+   "cause": "assets/boards/planner/light-alarm.json (fetched by loadExample, assets/js/board-planner.js:1619-1620) has no testpoints entries.",
+   "screenshots": []
+  }
+ ],
+ "passed": [
+  "Privacy, PC 1366x768 and 1920x1080: across full sessions (place, check, print, save picture, save file, open file, My projects) the planner made only same-site GET requests for its own page, CSS, four scripts and the example JSON. No POST, no third-party host, no analytics on the planner page. The feedback link carries only ?about=Stripboard%20Planner, no project data.",
+  "First use, iPad emulated and PC: pick part then pick hole places it in 2 taps; the hint line changes at every step (armed, placed, refused) and refusals say why ('IC1 falls off the board at K14', 'That hole is in use. A link wire goes in two empty holes').",
+  "Off-board parts (Battery, Toggle switch), iPad emulated: hint walks through each lead in turn ('Pick a hole for its + lead', then '− lead').",
+  "Link wire stays armed for several links and Stop / Esc ends it; Cut a track, and picking a cut again mends it (PC and iPad emulated).",
+  "How to use step 2 (PC): pick by leg hole or body, bar gives Rotate, Legs, Colour (LED), Move, Delete; chip with no room turns right round (rot 0 to 180); value and type editable in Details.",
+  "How to use step 3 (PC): picking a link, at an end or in the middle, gives Colour and Delete.",
+  "How to use step 4 (PC): hole, other board (tab or the buttons in the hint), hole; 'Wire 1 added. The planner put a wire pad at each end.'; picking the pad gives colour and 'Go to the other end', which works.",
+  "How to use step 5 (PC): empty hole lights the track, Details lists what it joins, the other board's tab gets a dot and a tooltip, Rename is offered for unnamed connections.",
+  "How to use step 6 (PC): 'Could damage parts' sorts first, list updates live, fixed items get a tick and the word Fixed.",
+  "How to use step 7 (PC): Lists has Components, Connections, Wires, Testing; test point from Components search or 'Add a test point'; 'Should read' field present.",
+  "How to use step 8 (PC): Copper side mirrors the board with hole 1 on the right, faint part shapes with names, parts cannot be picked; choosing a tool flips back to the component side by itself.",
+  "How to use step 9 (PC): All boards shows the four example boards in a row with wires; Fit shows them all (34%); picking a board opens it.",
+  "How to use step 10 (PC and iPad emulated): both strips fold and unfold; board refits (150% on both).",
+  "How to use step 11 (PC): Print box offers To scale / Enlarged, Component / Copper / Both, this board / all; Save the picture downloads an SVG; Save file downloads JSON; autosave survives reload; My projects holds 10 and opens a file.",
+  "Keys list (PC, real key presses): L, C, W, /, R, Delete, [ and ], +, -, 0, Esc, Ctrl+Z and arrow keys all did what the list says. Ctrl+Shift+Z and Ctrl+Y redo also work.",
+  "'Stuck?' line: My projects > New project > Open the example opens the four-board example (3 taps); also offered in Details on an empty board.",
+  "Pinch zoom, iPad emulated (two-finger CDP touch): 85% to 200%.",
+  "Teacher opening a pupil file, 1920x1080 fresh browser: file opens as a new project, teacher's own project untouched, hint confirms it, top bar shows title, pupil name and '(opened from a file)'; Checks tab reviews the pupil's board.",
+  "Projecting at 1920x1080: interface text 16 px (tabs and Recently used 14.4 px), dark navy on white or pale grey; board at 123% with labels about 13.5 px, zoom to 200%; with both panels folded the board has the full 1832 px width and the demo is unobstructed.",
+  "Printing (PC, print to A4 PDF): 6 pages for the example; each board page has title, board name, size, side, 50 mm check line and a repeated 'Planning copy, not for hand-in' mark; footer has project title, pupil name, date and site; list pages give Components, Connections, Wires and Checks.",
+  "Save file box (PC): asks for 'Your name' and says 'It is not sent anywhere'; the name is stored in the file and shown after opening.",
+  "Before you start box (PC and iPad emulated): Start planning stays disabled until the box is ticked; wording is short and plain.",
+  "Old planner (PC): loads and its Check names the uncut chip fault; it still links to the beta with a Beta banner."
+ ],
+ "not_tested": [
+  "Real iPad Safari and real Android Chrome: only Chromium emulation was available, so touch feel, Safari downloads to Files, the on-screen keyboard covering the board, and printing from iPadOS were not tested.",
+  "Whether pupils' apps can open the saved picture (it is an SVG file); not tested in Word, Pages or Google Docs.",
+  "Projected legibility was judged from pixel sizes at 1920x1080, not from the back of a real room.",
+  "Dragging a file onto the page to open it, and the 'board saved from the old planner' banner.",
+  "Dark appearance, and portrait tablet layout.",
+  "The Testing table on a print (the example has no test points).",
+  "Paper print on a real printer at 100% scale (the 50 mm check line was not measured)."
+ ],
+ "unconfirmed": [
+  "Both legs of one component in the same track (a fault the How to use says verifiers flag every year) does not seem to have its own check either: no such code exists in sbd-project-checks.js, and a resistor placed along track C showed 'right leg C12, Net 1; left leg C8, Net 1' in Details with no warning, but I did not run Check my board on that exact layout.",
+  "In one run LED1 on tracks A/B with R1 from track B to an otherwise empty track E was reported as 'LED1 has no resistor in series' (Could damage parts). The resistor was not yet connected onward, so this may be correct; not investigated.",
+  "Once, with the Components and Details fold buttons just clicked, an arrow key did not move the picked part; in a clean rerun the arrow keys worked. Possibly keyboard focus was left on the fold button.",
+  "After Undo the picked part appears to lose its selection, so a following Delete key does nothing; seen once, not rerun."
+ ]
+}

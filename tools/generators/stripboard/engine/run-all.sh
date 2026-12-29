@@ -8,6 +8,7 @@ for t in run.sh run-bb.sh run-verify.sh run-project.sh run-planner-parts.sh run-
   out=$(./$t 2>&1) || bad=1
   printf '%-16s %s\n' "$t" "$(printf '%s\n' "$out" | grep -v '^ *$' | tail -1 | sed 's/^ *//')"
 done
+export SBD_ENGINE="${SBD_ENGINE:-$PWD}"        # the drawing check reads this checkout's engine, not the shared one
 out=$(python3 "$STAGE4/tools/hole_check.py" 2>&1) || bad=1
 printf '%-16s %s\n' "hole_check.py" "$(printf '%s\n' "$out" | tail -1)"
 exit $bad

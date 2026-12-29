@@ -139,8 +139,9 @@ mi: <var>E</var><sub>k</sub> = ½<var>mω</var><sup>2</sup>(<var>A</var><sup>2</
 ask: Calculate the maximum acceleration of the child during the motion.
 relationship: accel
 answer: c2_amax
+sign: either
 unit: m s⁻²
-mi: <var>a</var> = −<var>ω</var><sup>2</sup><var>y</var>, and the acceleration is greatest in magnitude at <var>y</var> = <var>A</var> **(1)**<br><var>a</var> = {c2_omega}<sup>2</sup> × {c2_amp} = <strong>{c2_amax_disp} m s⁻²</strong> **(1)**<br>The question asks for the size, so give {c2_amax_disp} m s⁻²; the minus sign only gives the direction. (In the exam −{c2_amax_disp} m s⁻² is also accepted, but this page marks the size.)
+mi: <var>a</var> = −<var>ω</var><sup>2</sup><var>y</var>, and the acceleration is greatest in magnitude at <var>y</var> = <var>A</var> **(1)**<br><var>a</var> = {c2_omega}<sup>2</sup> × {c2_amp} = <strong>{c2_amax_disp} m s⁻²</strong> **(1)**<br>−{c2_amax_disp} m s⁻² is also accepted. The minus sign gives the direction.
 @end
 @part c | 1 | explain | self 1
 ask: Take upwards as positive. The child is at the top of the bounce, at maximum positive displacement, at time <var>t</var> = 0. Which graph shows how the acceleration of the child varies with time over the first full oscillation?
@@ -174,6 +175,6 @@ ask: Determine the time taken for the free end of the board to travel from its r
 relationship: period_omega
 answer: p2_quarter
 unit: s
-mi: Comparing <var>y</var> = {p2_amp} sin {p2_omega}<var>t</var> with <var>y</var> = <var>A</var> sin <var>ωt</var> gives <var>ω</var> = {p2_omega} rad s⁻¹, so <var>T</var> = 2π / <var>ω</var> = {p2_period_disp} s **(1)**<br>The board goes from the rest position to maximum displacement in a <strong>quarter</strong> of a period **(1)**<br><var>t</var> = <var>T</var> / 4 = 2π / (4 × {p2_omega}) = <strong>{p2_quarter_disp} s</strong> **(1)**<br>Sketching one cycle of the sine curve is the quickest way to see the quarter: rest position → maximum → rest position → minimum → rest position, four equal steps.<br>{p2_period_disp} s is the full period — the answer to the question the 2025 paper asked, not to this one. Half of it, {p2_half_disp} s, is the time from one extreme to the other.
+mi: Comparing <var>y</var> = {p2_amp} sin {p2_omega}<var>t</var> with <var>y</var> = <var>A</var> sin <var>ωt</var> gives <var>ω</var> = {p2_omega} rad s⁻¹, so <var>T</var> = 2π / <var>ω</var> = {p2_period_disp} s **(1)**<br>The board goes from the rest position to maximum displacement in a <strong>quarter</strong> of a period **(1)**<br><var>t</var> = <var>T</var> / 4 = 2π / (4 × {p2_omega}) = <strong>{p2_quarter_disp} s</strong> **(1)**<br>Sketching one cycle of the sine curve is the quickest way to see the quarter: rest position → maximum → rest position → minimum → rest position, four equal steps.<br>You can also use <var>ω</var> = 2π<var>f</var> and then <var>T</var> = 1 / <var>f</var>. If you chose one of those and it led you to the right period, give yourself the relationship mark too: the page cannot add it.<br>{p2_period_disp} s is the full period — the answer to the question the 2025 paper asked, not to this one. Half of it, {p2_half_disp} s, is the time from one extreme to the other.
 @end
 @end

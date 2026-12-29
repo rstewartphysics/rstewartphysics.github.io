@@ -48,40 +48,50 @@
     { id: "FF1", from: "lift-interlock",
       apply: a => { a.cuts = a.cuts.filter(c => c !== "F11"); },
       choices: ["dil-uncut", "dil-along-tracks", "split", "self-short"],
-      why: "One track under the chip was never cut, so the two pins facing each other " +
-           "across it are still joined by copper. Every track the package crosses has to " +
-           "be cut between the two rows of pins — this is the single most common fault " +
-           "the verification reports pick up." },
+      why: "One track under the chip was never cut. The two pins facing each other across it are still joined by copper. Cut every track the chip crosses, between the two rows of pins.",
+      not: {
+        "dil-along-tracks": "The chip sits across the tracks. Each pin down one side is on its own track. Look at the cuts.",
+        "split": "No join is missing here. Look for two pins that are joined and should not be.",
+        "self-short": "Each resistor and LED has its legs in two different tracks. Look at the cuts." } },
 
     { id: "FF2", from: "lift-interlock",
       apply: a => { a.cuts = ["I7"]; a.placements.find(p => p.id === "IC1").rot = 90; },
       choices: ["dil-along-tracks", "dil-uncut", "merged", "floating"],
-      why: "The chip has been laid ALONG a track, so all seven pins down one side share " +
-           "one piece of copper and are shorted together. A DIL package always sits " +
-           "across the tracks." },
+      why: "The chip lies ALONG the tracks. All seven pins down one side share one piece of copper, so they are shorted together. Turn the chip so it sits across the tracks.",
+      not: {
+        "dil-uncut": "Cuts go between the two rows of pins when a chip sits across the tracks. Look at which way this chip lies.",
+        "merged": "Nets are joined here, but only because of how the chip lies. Name the cause.",
+        "floating": "No chip pin is alone. Seven pins share one track on each side." } },
 
     { id: "FF3", from: "lift-interlock",
       apply: a => { a.links = a.links.filter(l => l.a !== "H9"); },
       choices: ["split", "merged", "floating", "unplaced"],
-      why: "Gate a's output and gate b's input are on different tracks and nothing joins " +
-           "them. Adjacent pins down one side of a chip are NOT connected to each other — " +
-           "that pair needs a link wire." },
+      why: "Gate a's output and gate b's input are on different tracks, and nothing joins them. Two pins side by side on a chip are NOT joined. Add a link wire.",
+      not: {
+        "merged": "Nothing extra is joined. Look for a join that is missing.",
+        "floating": "Pins 3 and 4 are each alone, because the join between them is missing. Name the missing join.",
+        "unplaced": "Every part is on the board. Look at the link wires." } },
 
     { id: "FF4", from: "lift-interlock",
       // straight, not diagonal: a diagonal link is its own (higher-ranked) fault,
       // and this item is about the short, not the routing
       apply: a => { a.links.push({ a: "F21", b: "O21", colour: "purple", num: 9 }); },
       choices: ["merged", "split", "self-short", "pointless-cut"],
-      why: "A link wire has joined the +5 V rail to the 0 V rail. On a real board that is " +
-           "a dead short across the supply." },
+      why: "A link wire joins the +5 V track to the 0 V rail. On a real board that is a short across the supply. Take the link out.",
+      not: {
+        "split": "No join is missing. Look for a link that should not be there.",
+        "self-short": "Each resistor and LED has its legs in two different tracks. Look at the link wires.",
+        "pointless-cut": "Every cut is under the chip, where it is needed. Look at the link wires." } },
 
     { id: "FF5", from: "lift-interlock",
       apply: a => { const r = a.placements.find(p => p.id === "R1");
                     r.rot = 0; r.at = "B3"; },
       choices: ["self-short", "split", "reversed", "floating"],
-      why: "Both legs of the resistor have landed in the same track, so the copper joins " +
-           "them and the resistor does nothing. A part has to sit ACROSS the tracks, or " +
-           "have a cut between its legs." },
+      why: "Both legs of the resistor are in the same track. The copper joins them, so no current flows through the resistor. Turn it to sit ACROSS the tracks, or cut the track between its legs.",
+      not: {
+        "split": "R1 is not joined to the chip or to LED1, but only because of how it sits. Look at R1's two legs.",
+        "reversed": "A resistor works either way round, and LED1 is the right way round. Look at R1's two legs.",
+        "floating": "LED1's anode is alone on its track, but only because of how R1 sits. Look at R1's two legs." } },
 
     { id: "FF6", from: "lift-interlock",
       /* An extra cut in the wrong place, isolating pin 7 while the rest of the
@@ -90,31 +100,39 @@
          that as "split". */
       apply: a => { a.cuts.push("L9"); },
       choices: ["floating", "split", "unplaced", "merged"],
-      why: "There is a cut in the wrong place. It has sliced the 0 V track between the " +
-           "chip's pin 7 and the rest of the 0 V net, leaving that pin on a stub of copper " +
-           "with nothing else on it. The rest of the 0 V net is still fine, which is what " +
-           "makes this one hard to spot." },
+      why: "There is a cut in the wrong place, at L9. It cuts the 0 V track between pin 7 and the rest of the 0 V net. Pin 7 is left alone on a short piece of copper. The rest of the 0 V net still works, so this fault is hard to see.",
+      not: {
+        "split": "Pin 7 and its 0 V link are on the same track, not different tracks. A cut leaves pin 7 on its own.",
+        "unplaced": "Every part is on the board. Look at the cuts.",
+        "merged": "Nothing extra is joined. Count the cuts: there is one too many." } },
 
     { id: "FF7", from: "two-inverters",
       apply: a => { a.placements = a.placements.filter(p => p.id !== "LED2"); },
       choices: ["unplaced", "split", "floating", "no-testpoint"],
-      why: "A component from the bill of materials never made it onto the board. A layout " +
-           "diagram has to show every part, or whoever builds it cannot." },
+      why: "One part was never put on the board. A layout diagram must show every part, or nobody can build from it.",
+      not: {
+        "split": "Every link wire is there. Each sensor needs its own LED. Count the LEDs.",
+        "floating": "R2's far leg is alone on its track, but only because a part is missing. Name the cause.",
+        "no-testpoint": "Both outputs have a test point: TP1 for pin 2 and TP2 for pin 4." } },
 
     { id: "FF8", from: "greenhouse-irrigation",
       apply: a => { a.testpoints = []; },
       choices: ["no-testpoint", "no-prediction", "unplaced", "floating"],
-      why: "The layout has no test point on the process output. Qualifications Scotland: each sub-system input " +
-           "and output needs an appropriate test point, planned on the layout before the " +
-           "board is built — not added afterwards." },
+      why: "There is no test point on the output of the process sub-system. Qualifications Scotland asks for a test point on each sub-system input and output. Plan them on the layout before you build.",
+      not: {
+        "no-prediction": "A reading needs a test point first. There is no test point on this board.",
+        "unplaced": "Every part is on the board. A test point is not a part.",
+        "floating": "Every pin this circuit uses is joined to its net. Look for something the layout should show for testing." } },
 
     { id: "FF9", from: "lift-interlock",
       apply: a => { a.links = a.links.map(l =>
                       l.a === "H9" ? { a: "H9", b: "I8", colour: l.colour, num: l.num } : l); },
       choices: ["diagonal-link", "split", "merged", "self-short"],
-      why: "A link wire has been drawn at an angle. Link wires run straight — along a track " +
-           "or straight down between tracks — so that the wiring schedule can describe them " +
-           "and whoever builds the board can follow them." },
+      why: "One link wire is at an angle. Run every link wire straight: along a track, or straight down between tracks. Then the wiring schedule can describe it and anyone can build it.",
+      not: {
+        "split": "The link still joins pin 3 to pin 4. Look at how it runs.",
+        "merged": "The link joins only the two pins that should be joined. Look at how it runs.",
+        "self-short": "Each resistor and LED has its legs in two different tracks. Look at the link wires." } },
 
     /* Two SIGNAL links share a colour. It has to be two signal links: recolouring
        a supply link is a different fault now (a link on a rail must carry that
@@ -124,9 +142,11 @@
       apply: a => { a.links = a.links.map(l =>
                       l.a === "K7" ? Object.assign({}, l, { colour: "blue" }) : l); },
       choices: ["colour-reused", "red-not-supply", "split", "merged"],
-      why: "Two link wires are the same colour but they carry different signals. Qualifications Scotland: " +
-           "there should be different colours for different signals, and every wire " +
-           "coloured AND numbered." }
+      why: "Two link wires are the same colour but carry different signals. Use a different colour for each signal. Colour AND number every wire.",
+      not: {
+        "red-not-supply": "Every red link is on the +5 V rail. Look at the other colours.",
+        "split": "No join is missing. Look at the link colours.",
+        "merged": "The two signals are not joined. Look at the link colours." } }
   ];
 
   /* Build one item: mutate, run the engine, and take its own top diagnostic as

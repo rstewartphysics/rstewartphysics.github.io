@@ -305,9 +305,9 @@ main .gar-btn { min-width:48px; }
         <p class="sim-q"><b>Predict</b> the total resistance when a 10 Ω and a 20 Ω resistor are joined in parallel.</p>
         <div class="sim-choices">
           <button type="button" data-predict="30" aria-pressed="false">30 Ω<template data-feedback><p>That is the series total: in series the resistances add. In parallel the charge has two paths, so it is easier for charge to flow.</p></template></button>
-          <button type="button" data-predict="15" aria-pressed="false">15 Ω<template data-feedback><p>15 Ω is the average of the two. A second path makes it easier for charge to flow than through either resistor on its own, so the total is not the average.</p></template></button>
-          <button type="button" data-predict="lt10" aria-pressed="false">Less than 10 Ω<template data-feedback><p><strong>Right.</strong> Two paths make it easier for charge to flow than through the 10 Ω on its own, so the total is less than the smaller resistor. It comes out at 6.67 Ω. Switch the circuit to parallel to see it.</p></template></button>
-          <button type="button" data-predict="20" aria-pressed="false">20 Ω<template data-feedback><p>Adding a path never makes it harder for charge to flow. In parallel the total cannot be bigger than either resistor.</p></template></button>
+          <button type="button" data-predict="15" aria-pressed="false">15 Ω<template data-feedback><p>15 Ω is the average of the two. A second path makes it easier for charge to flow. Is the total more or less than one resistor on its own?</p></template></button>
+          <button type="button" data-predict="lt10" aria-pressed="false">Less than 10 Ω<template data-feedback><p><strong>Right.</strong> Two paths make it easier for charge to flow than one path. So the total is less than the smaller resistor. It is 6.67 Ω. Switch the circuit to parallel to see it.</p></template></button>
+          <button type="button" data-predict="20" aria-pressed="false">20 Ω<template data-feedback><p>20 Ω is one resistor on its own. The charge also has a path through the 10 Ω resistor. That makes it easier for charge to flow.</p></template></button>
         </div>
         <div data-reveal hidden aria-live="polite"></div>
       </div>
@@ -613,7 +613,7 @@ function buildQuiz(containerId, questions, scoreId, opts2) {
 
 buildQuiz('check-l5', [
   { q: 'Two resistors in series: the total resistance is…', opts: ['Their sum', 'Smaller than either', 'Their average'], a: 0, fb: [
-    '<strong>Right.</strong> In series the charge goes through one resistor and then the next, so the resistances add: <var>R</var><sub>T</sub> = <var>R</var><sub>1</sub> + <var>R</var><sub>2</sub>.',
+    '<strong>Right.</strong> In series the charge goes through one resistor, then the next. So the resistances add: <var>R</var><sub>T</sub> = <var>R</var><sub>1</sub> + <var>R</var><sub>2</sub>.',
     'That is true in parallel, where charge has more than one path. In series there is only one path, through both resistors.',
     'An average would sit between the two values. In series the charge must pass through both, so the total is bigger than either.'] },
   { q: 'Four equal 12 Ω resistors in parallel give…', opts: ['48 Ω', '3 Ω', '12 Ω'], a: 1, fb: [
@@ -636,7 +636,7 @@ buildQuiz('check-l6', [
     '<strong>Right.</strong> For different values in parallel use the reciprocal method, then flip the answer.',
     'Dividing by 2 only works when the two parallel resistors are equal.'] },
   { q: 'A parallel total is always…', opts: ['Bigger than the biggest', 'Smaller than the smallest', 'Equal to the average'], a: 1, fb: [
-    'Adding a branch gives charge another path, which makes flow easier, not harder.',
+    'Adding a branch gives charge another path. That makes it easier for charge to flow, not harder.',
     '<strong>Right.</strong> Each extra path makes it easier for charge to flow, so the total is less than the smallest branch resistor.',
     'The average sits between the two values. In parallel the total is below both.'] }
 ], 'check-l6-done', { challenge: 'ch-check-l6', pts: 10 });
@@ -802,14 +802,14 @@ buildGAR();
     $("ord-check").addEventListener("click", function(){
       var filled=slots.every(function(s){ return s.getAttribute("data-word"); });
       if(!filled){ fb($("ord-fb"), false, "Place all four steps first."); return; }
-      var allOk=true;
+      var allOk=true, why="";
       slots.forEach(function(s,i){
         var ok=s.getAttribute("data-word")===CORRECT[i];
         s.classList.toggle("ok",ok); s.classList.toggle("no",!ok); mk(s.querySelector(".ord-word"), ok);
-        if(!ok) allOk=false;
+        if(!ok){ allOk=false; if(!why) why={ series:"You cannot add the series resistor until the pair is one resistance. ", flip:"You cannot flip 1/R until you have found it for the pair. ", state:"State the total only when every sum is done. " }[s.getAttribute("data-word")]; }
       });
-      if(allOk){ fb($("ord-fb"), true, "Correct: parallel pair, flip it, add the series resistor, then state the total."); award("ch-order-combo",10,true); }
-      else { fb($("ord-fb"), false, "Not in order yet. Tap each step marked ✗ to clear it. Then try again."); award("ch-order-combo",0,false); }
+      if(allOk){ fb($("ord-fb"), true, "Right. Find the parallel pair, flip it, add the series resistor, then state the total."); award("ch-order-combo",10,true); }
+      else { fb($("ord-fb"), false, "Not in order yet. "+why+"Tap each step marked ✗ to clear it."); award("ch-order-combo",0,false); }
     });
     $("ord-reset").addEventListener("click", function(){
       slots.forEach(clearSlot);
@@ -926,11 +926,11 @@ document.addEventListener("DOMContentLoaded", function(){
   $("comb-check").addEventListener("click", function(){
     if(lastRt < 4){
       fb.className = "csim-fb ok";
-      fb.textContent = "Right. " + K.fmt(lastRt, 3) + " Ω is under 4 Ω. Only parallel can do this: it gives the charge two paths, so the total is always less than the smaller resistor. Series just adds up.";
+      fb.textContent = "Right. " + K.fmt(lastRt, 3) + " Ω is less than 4 Ω. Parallel gives the charge two paths, so the total is less than the smaller resistor. In series the smallest total here is 2 + 2 = 4 Ω.";
       if(window.Progress) Progress.complete("ch-combine-target");
     } else {
       fb.className = "csim-fb no";
-      fb.textContent = "Not yet. " + K.fmt(lastRt, 3) + " Ω is not below 4 Ω. Which connection makes the total smaller than either resistor?";
+      fb.textContent = "Not yet. " + K.fmt(lastRt, 3) + " Ω is not below 4 Ω. Use the connection that makes the total smaller than either resistor. Then make the resistors smaller.";
       if(window.Progress) Progress.miss();
     }
   });

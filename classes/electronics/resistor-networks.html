@@ -19,7 +19,7 @@ search_keywords: series, parallel, total resistance, resistor network, reciproca
   <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261201b">
   <link rel="stylesheet" href="/assets/css/electronics.css?v=el-20261119a">
   <link rel="stylesheet" href="/assets/css/sbd-figs.css?v=sf-20261217a">
-  <link rel="stylesheet" href="/assets/css/elec-learn.css?v=ell-20261222a">
+  <link rel="stylesheet" href="/assets/css/elec-learn.css?v=ell-20261225a">
   <link rel="stylesheet" href="/assets/css/elec-themes.css?v=elt-20261218a">
   <link rel="stylesheet" href="/assets/css/site-ui.css">
   <style>
@@ -72,7 +72,7 @@ search_keywords: series, parallel, total resistance, resistor network, reciproca
       <table class="symtable">
         <thead><tr><th scope="col">Part</th><th scope="col">Symbol</th><th scope="col">On stripboard</th><th scope="col">Legs</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Resistor<span class="sym-job">Sets the current. Its value does not change.</span></th><td class="sym-pic" role="img" aria-label="Resistor symbol: a plain rectangle.">{% include elec-figs/sym-res.svg %}</td><td class="sym-pic fp-pic" role="img" aria-label="A resistor lying along one track, a leg in a hole at each end.">{% include elec-figs/fp-res.svg %}</td><td>Two legs. Either way round.</td></tr>
+          <tr><th scope="row">Resistor<span class="sym-job">Sets the current. Its value does not change.</span></th><td class="sym-pic" role="img" aria-label="Resistor symbol: a plain rectangle.">{% include elec-figs/sym-res.svg %}</td><td class="sym-pic fp-pic" role="img" aria-label="A resistor across the tracks, each leg in a different track.">{% include elec-figs/fp-res.svg %}</td><td>Two legs. Either way round.</td></tr>
           <tr><th scope="row">Switch<span class="sym-job">Open: no current flows. Closed: current flows.</span></th><td class="sym-pic" role="img" aria-label="Switch symbol: a line hinged on one contact, angled away from the other.">{% include elec-figs/sym-sw.svg %}</td><td class="sym-pic fp-pic"><span aria-hidden="true">–</span><span class="visually-hidden">No stripboard footprint shown.</span></td><td>Two connections.</td></tr>
           <tr><th scope="row">Ammeter<span class="sym-job">Measures the current through a part.</span></th><td class="sym-pic" role="img" aria-label="Ammeter symbol: a circle with A inside.">{% include elec-figs/sym-am.svg %}</td><td class="sym-pic fp-pic"><span aria-hidden="true">–</span><span class="visually-hidden">No stripboard footprint shown.</span></td><td>Two leads. Join it into the circuit, in series.</td></tr>
           <tr><th scope="row">Ohmmeter<span class="sym-job">Measures resistance. Use it with the supply off.</span></th><td class="sym-pic" role="img" aria-label="Ohmmeter symbol: a circle with the ohm sign inside.">{% include elec-figs/sym-om.svg %}</td><td class="sym-pic fp-pic"><span aria-hidden="true">–</span><span class="visually-hidden">No stripboard footprint shown.</span></td><td>Two leads. Join them across the part.</td></tr>
@@ -333,7 +333,7 @@ search_keywords: series, parallel, total resistance, resistor network, reciproca
           "You added them, which is the rule for series. In parallel the total is always smaller than the smallest resistor.",
           "That is the average of the two. In parallel the total must be less than the smallest resistor, 6.0 Ω.",
           "Right. 1/<var>R</var><sub>T</sub> = 1/12 + 1/6.0 = 0.25, so <var>R</var><sub>T</sub> = 1 ÷ 0.25 = 4.0 Ω. It is less than 6.0 Ω, as it must be.",
-          "Too small. Add 1/12 + 1/6.0, then do 1 ÷ the answer to get <var>R</var><sub>T</sub>."
+          "That is 12 ÷ 6.0. Add 1/12 + 1/6.0. Then do 1 ÷ the answer to get <var>R</var><sub>T</sub>."
         ] }
     ],
     crit: ["Find total resistance in series and parallel."]
@@ -358,16 +358,16 @@ search_keywords: series, parallel, total resistance, resistor network, reciproca
     }
     function makeQ(){
       var t = ["s2","s3","p2","peq"][Math.floor(Math.random()*4)];
-      var r1, r2, r3, a, q;
-      if(t === "s2"){ r1=pick(); r2=pick(); a=r1+r2;
+      var r1, r2, r3, a, q, w;
+      if(t === "s2"){ r1=pick(); r2=pick(); a=r1+r2; w="In series, add: " + r1 + " + " + r2 + ".";
         q = "Series: <b>" + r1 + " Ω</b> + <b>" + r2 + " Ω</b>. Total = ? Ω"; }
-      else if(t === "s3"){ r1=pick(); r2=pick(); r3=pick(); a=r1+r2+r3;
+      else if(t === "s3"){ r1=pick(); r2=pick(); r3=pick(); a=r1+r2+r3; w="In series, add: " + r1 + " + " + r2 + " + " + r3 + ".";
         q = "Series: <b>" + r1 + " Ω</b> + <b>" + r2 + " Ω</b> + <b>" + r3 + " Ω</b>. Total = ? Ω"; }
-      else if(t === "peq"){ r1=pick(); a=r1/2;
+      else if(t === "peq"){ r1=pick(); a=r1/2; w="Two equal resistors in parallel give half of one: " + r1 + " ÷ 2.";
         q = "Parallel: two <b>" + r1 + " Ω</b> resistors. Total = ? Ω"; }
-      else { r1=pick(); do { r2=pick(); } while(r2 === r1); a=(r1*r2)/(r1+r2);
+      else { r1=pick(); do { r2=pick(); } while(r2 === r1); a=(r1*r2)/(r1+r2); w="In parallel, add 1/" + r1 + " + 1/" + r2 + ". Then do 1 ÷ the answer.";
         q = "Parallel: <b>" + r1 + " Ω</b> with <b>" + r2 + " Ω</b>. Total = ? Ω"; }
-      return { q: q, a: a };
+      return { q: q, a: a, w: w, exact: t.charAt(0) === "s" };
     }
 
     var current = [];
@@ -381,7 +381,7 @@ search_keywords: series, parallel, total resistance, resistor network, reciproca
           '<span class="rc-ans"><input class="num" type="text" inputmode="decimal" ' +
             'id="rc-i' + i + '" aria-label="Total resistance for network ' + (i+1) + ' in ohms">' +
             '<span class="rc-unit">Ω</span></span>' +
-          '<span class="rc-note" id="rc-n' + i + '"></span>';
+          '<span class="rc-note" style="white-space:normal" id="rc-n' + i + '"></span>';
         list.appendChild(row);
       });
       document.getElementById("rc-score").textContent = "";
@@ -393,12 +393,12 @@ search_keywords: series, parallel, total resistance, resistor network, reciproca
       if(anyBlank){ document.getElementById("rc-score").textContent = "Fill in every box first."; return; }
       var score = 0;
       current.forEach(function(item, i){
-        var val = parseFloat(document.getElementById("rc-i"+i).value.trim().replace(/,/g, ""));
+        var val = parseFloat(document.getElementById("rc-i"+i).value.trim().replace(/[,\s]/g, ""));
         var ok = !isNaN(val) && Math.abs(val - item.a) <= Math.abs(item.a) * 0.02;
         if(ok) score++;
         var row = list.children[i], note = document.getElementById("rc-n"+i);
         row.classList.toggle("ok", ok); row.classList.toggle("no", !ok);
-        note.textContent = ok ? "Correct" : "Answer: " + sig3(item.a) + " Ω";
+        note.textContent = ok ? "Correct" : "Answer: " + (item.exact ? item.a : sig3(item.a)) + " Ω. " + item.w;
       });
       var msg = "Score: " + score + " / " + NQ;
       if(window.Progress){
