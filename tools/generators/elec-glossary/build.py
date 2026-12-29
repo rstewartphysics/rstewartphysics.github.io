@@ -19,6 +19,9 @@ ORDER = ['quantities', 'resistor-networks', 'testing', 'construction', 'voltage-
 SYMS = 'Signs and numbers'   # the heading for words that start with a sign, a number or µ
 SAME = {'frequency (f)': 'frequency', 'period (t)': 'period'}
 
+# a word whose first meaning is true for one of its pages only
+MEANING = {'charge': 'C1 fills up and the voltage across it rises. Monostable: through R2. Astable: through R1 and R2.'}
+
 def plain(s): return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', s)).strip()
 
 def pages():
@@ -50,6 +53,7 @@ def gather():
         src = (EL / page).read_text()
         words[key] = {'word': html.escape(word, quote=False), 'meaning': html.escape(meaning, quote=False),
                       'links': [(f'/classes/electronics/{page}', title(src, page))]}
+    for key, meaning in MEANING.items(): words[key]['meaning'] = meaning
     return words
 
 def sort_key(e):
