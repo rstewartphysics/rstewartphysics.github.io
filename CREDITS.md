@@ -62,8 +62,9 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
 
 ## Open-licensed & third-party material
 
-- **PhET Interactive Simulations**, University of Colorado Boulder — embedded under
-  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://phet.colorado.edu>
+- **PhET Interactive Simulations**, University of Colorado Boulder — one simulation, shown from
+  PhET's own site for non-commercial school use. Versions published before 29 March 2026 are
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); later ones are CC BY-NC. <https://phet.colorado.edu>
 - **Pagefind** (© Pagefind) — the site search index and the search code it serves, used under
   the [MIT licence](https://github.com/Pagefind/pagefind/blob/main/LICENSE) (added 12 October 2026).
   <https://pagefind.app>
@@ -1458,8 +1459,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
     (`classes/s3-n5-physics/electricity-1/circuits-symbols-meters.html`), Resistance and Ohm's law
     (`classes/s3-n5-physics/electricity-1/resistance-ohms-law.html`) and Combining resistors
     (`classes/s3-n5-physics/electricity-1/combining-resistors.html`). The RS Electricity B1 booklet © R
-    Stewart, 2025. Circuit simulation by PhET Interactive Simulations, University of Colorado Boulder (CC BY
-    4.0). Videos © Mr Bell – Practical Electronics and The Other Mr Stewart (YouTube @mrstewartphysics), via
+    Stewart, 2025. Circuit simulation by PhET Interactive Simulations, University of Colorado Boulder. Videos © Mr Bell – Practical Electronics and The Other Mr Stewart (YouTube @mrstewartphysics), via
     YouTube.
   - Electricity 2 (`classes/s3-n5-physics/electricity-2.html`): the RS Electricity B2 booklet © R Stewart,
     2025; the four switching circuits (`assets/s3-n5-physics/electricity-2/*-switch.svg`) drawn by R Stewart, 2026,
