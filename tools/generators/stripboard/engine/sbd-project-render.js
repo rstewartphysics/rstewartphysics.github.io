@@ -255,15 +255,10 @@
      cp[pin] = that pin's page point, and returns the body's box.  g is the pen
      plus the page-level marks: g.leg, g.pin, g.label. */
 
-  function ohmsOf(v) {
-    var m = /([\d.]+)\s*([kKmMR]?)/.exec(String(v || ""));
-    if (!m) return null;
-    var x = parseFloat(m[1]);
-    if (/k/i.test(m[2])) x *= 1e3; else if (m[2] === "M") x *= 1e6;
-    return x > 0 ? x : null;
-  }
+  function ohmsOf(v) { var x = SBD.project.ohms(v); return isNaN(x) ? null : x; }      // the reader the checks use
   function bandsFor(ohms) {        // four bands from the value typed: two digits, multiplier, gold
-    if (!ohms) return [BANDS[1], BANDS[0], BANDS[2], GOLD];
+    if (ohms === null || isNaN(ohms)) return [];      // no value: a plain body
+    if (!ohms) return [null, null, BANDS[0]];         // a 0 ohm link has one black band
     var e = 0, d;
     while (ohms >= 100) { ohms /= 10; e++; }
     while (ohms < 10) { ohms *= 10; e--; }
@@ -293,7 +288,7 @@
     g.raw('<path d="' + d + '" fill="' + g.c.shade("#dcc597") + '" stroke="' + INK + '" stroke-width="1.3"/>');
     var ys = [t + mm(1.0), t + mm(2.0), t + mm(2.9), b - mm(1.5)], bands = bandsFor(ohmsOf(part.value));
     ys.forEach(function (yy, i) {
-      g.raw('<rect x="' + n(x - D / 2 + 1) + '" y="' + n(yy) + '" width="' + n(D - 2) + '" height="' + n(mm(0.6)) + '" fill="' + bands[i] + '"/>');
+      if (bands[i]) g.raw('<rect x="' + n(x - D / 2 + 1) + '" y="' + n(yy) + '" width="' + n(D - 2) + '" height="' + n(mm(0.6)) + '" fill="' + bands[i] + '"/>');
     });
     g.raw('<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="1.3"/>');
     g.pin("1"); g.pin("2");

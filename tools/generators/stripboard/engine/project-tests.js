@@ -137,13 +137,13 @@
   test("good: RGB LED, a resistor on each colour leg", rgb(null), []);
   test("good: relay with its diode", relay(270), []);
   test("good: IRF520 on 12 V", (function () { var f = mosfet("IRF520", true); f.supply = 12; return f; })(), []);
-  function timer(outputJoined) {   // a 555 with its timing pins wired; pin 3 feeds R11
+  function timer(outputJoined) {   // a 555 with its timing pins wired, C2 on pins 6 and 7; pin 3 feeds R11
     var f = mini(
       [{ id: "IC2", footprint: "dip-8", at: "C5", value: "555" }, { id: "R9", footprint: "res-4", at: "A9", rot: 90, value: "1 k\u03a9" },
        { id: "R10", footprint: "res-4", at: "D1", rot: 90, value: "10 k\u03a9" }, { id: "C2", footprint: "cap-2", at: "G7", rot: 90, value: "10 nF" }]
         .concat(outputJoined ? [{ id: "R11", footprint: "res-4", at: "E3", rot: 90, value: "330 \u03a9" }] : []),
       [{ a: "A10", b: "C10", colour: "red" }, { a: "C2", b: "H2", colour: "black" }, { a: "A4", b: "F4", colour: "red" },
-       { a: "D11", b: "E11", colour: "green" }],
+       { a: "D11", b: "E11", colour: "green" }, { a: "E12", b: "G12", colour: "green" }],
       ["C6", "D6", "E6", "F6"]);
     f.supply = 9;
     return f;
@@ -248,7 +248,7 @@
   // W11: a spare gate held high is tied
   test("W11: spare gate tied to +5 V", change(function (f) { unlink(f, 3, "C19"); unlink(f, 3, "D18"); board(f, 3).links.push(L("A19", "C19", "red"), L("C18", "D18", "red")); }), []);
   // W12, W13
-  test("W12: 555 trigger open", (function () { var f = timer(true); drop(f.boards[0].parts, function (p) { return p.id === "R10"; }); return f; })(), ["C10", "C9"], ["IC2 pin 2 (trigger) is an input joined to nothing"]);
+  test("W12: 555 trigger open", (function () { var f = timer(true); drop(f.boards[0].parts, function (p) { return p.id === "R10"; }); return f; })(), ["C10"], ["IC2 pin 2 (trigger) is an input joined to nothing"]);
   test("W13: 741 input open", mini([{ id: "IC1", footprint: "dip-8", at: "C5", value: "741" }, res("R1", "D2", 4, "10 k\u03a9")], [L("A9", "D9", "red"), L("F4", "H4", "black"), L("G3", "H3", "black")], ["C6", "D6", "E6", "F6"]), ["C10"], ["IC1 pin 3 is an input joined to nothing. The op-amp"]);
   // W14: a toggle switch in a signal lead needs a pull-down; one in the supply lead does not
   var toggle = function (held) {

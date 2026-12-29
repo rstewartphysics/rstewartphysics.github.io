@@ -59,6 +59,17 @@
     return m ? m[1] : null;
   }
 
+  /* A resistor's value as a pupil types it: 330, 330R, 330E, 4k7, 4R7, R22, 2,2k, 10 k\u03a9, 47R 0.25 W.  NaN if it cannot be read.
+     A small m means milli, so "1 m\u03a9" is not read as a million. */
+  function ohms(value) {
+    var s = String(value === undefined || value === null ? "" : value).trim().replace(/(\s*[\u00b1]?\d+(\.\d+)?\s*%|\s+[\d.\/]+\s*W)+$/i, "");
+    s = /^\d{1,3}(,\d{3})+(?!\d)\s*(\u03a9|\u2126|ohms?|R)?$/i.test(s) ? s.replace(/,/g, "") : s.replace(/^(\d+),(\d)/, "$1.$2");
+    var m = /^(\d*)([kKMRE])(\d+)\s*(?:\u03a9|\u2126|ohms?)?$/.exec(s), by = { k: 1e3, K: 1e3, M: 1e6 };
+    if (m && (m[1] || m[2] === "R")) return Number((m[1] || "0") + "." + m[3]) * (by[m[2]] || 1);
+    m = /^(\d+(?:\.\d+)?|\.\d+)\s*([kKM])?\s*(?:\u03a9|\u2126|ohms?|R|E)?$/i.exec(s);
+    return !m || m[2] === "m" ? NaN : Number(m[1]) * (by[m[2]] || 1);
+  }
+
   /* The holes a round body hides although its legs are not in them.  The drawing's own radius, in mm, about a
      centre given in holes from the first pin at rot 0.  Kept here, not in the engine's hole patterns, because the
      one-board apps' approved answers use those patterns as they are. */
@@ -333,9 +344,34 @@
       var on = (openPins.get(open.find(pinNode(lead))) || []).filter(function (id) { return parts[pins[id].comp].chip; });
       return on.length > 0 && on.every(function (id) { return (CHIP_SUPPLY[parts[pins[id].comp].chip] || ["7", "14"]).indexOf(pins[id].pin) < 0; });
     };
+    /* The same for a MOSFET's gate, directly or through its resistor: nothing else is on the net but the gate and
+       resistors, one of them going to the gate, and the others to a net the supply's 0 V lead is on. */
+    var onNet = function (id) { return openPins.get(open.find(pinNode(id))) || []; };
+    var isGate = function (id) { return parts[pins[id].comp].kind === "mosfet" && pins[id].pin === "g"; };
+    var feedsGate = function (lead) {
+      var gate = false, own = pins[lead].comp;
+      return onNet(lead).every(function (id) {
+        var p = parts[pins[id].comp]; if (p.id === own) return true;
+        if (isGate(id)) return gate = true;
+        if (p.kind !== "resistor") return false;
+        var far = onNet(p.pins.filter(function (x) { return x !== id; })[0]);
+        if (far.some(isGate)) return gate = true;
+        return far.some(function (x) { return parts[pins[x].comp].kind === "supply" && pins[x].pin !== "+"; });
+      }) && gate;
+    };
     toggles.forEach(function (t) {
-      if (feedsInput(t.a) || feedsInput(t.b)) parts[t.id].signal = true;
+      if (feedsInput(t.a) || feedsInput(t.b) || feedsGate(t.a) || feedsGate(t.b)) parts[t.id].signal = true;
       else closedJoins.push([pinNode(t.a), pinNode(t.b)]);
+    });
+    /* A changeover switch with one side free, in the lead from the supply to a chip's supply pin, is an on/off supply switch: it is ON too. */
+    var inLead = [];
+    Object.keys(parts).forEach(function (id) {
+      var p = parts[id]; if (p.kind !== "switch" || p.pins.length !== 3) return;
+      var mid = id + (p.offBoard ? ".2" : ".c"), ends = p.pins.filter(function (x) { return x !== mid && onNet(x).length > 1; });
+      if (ends.length !== 1 || !pins[mid]) return;
+      var side = [mid, ends[0]], fed = function (x) { return onNet(x).some(function (y) { var k = parts[pins[y].comp].kind; return k === "supply" || k === "fuse"; }); };
+      var chip = function (x) { return onNet(x).some(function (y) { var c = parts[pins[y].comp].chip; return c && (CHIP_SUPPLY[c] || ["7", "14"]).indexOf(pins[y].pin) >= 0; }); };
+      if ((fed(side[0]) && chip(side[1])) || (fed(side[1]) && chip(side[0]))) { closedJoins.push([pinNode(side[0]), pinNode(side[1])]); inLead.push(id); }
     });
     /* With no battery or bench supply, the "+V supply lead" and "0 V supply lead" pads are the supply. */
     var padRail = function (plus) {
@@ -358,7 +394,7 @@
     });
     var supply = { volts: proj.supply.volts, label: proj.supply.volts === null ? "+V" : volts(proj.supply.volts),
                    part: supplyPart ? supplyPart.id : null, plus: null, minus: null, pos: null, neg: null,
-                   switches: Object.keys(parts).filter(function (id) { return parts[id].offBoard && parts[id].kind === "switch"; }),
+                   switches: Object.keys(parts).filter(function (id) { return parts[id].offBoard ? parts[id].kind === "switch" : inLead.indexOf(id) >= 0; }),
                    fuses: Object.keys(parts).filter(function (id) { return parts[id].kind === "fuse"; }) };
     if (supplyPart) {
       supplyPart.pins.forEach(function (id) {
@@ -425,7 +461,7 @@
           var gate = null;       // the fuse or switch with a pin on the source net
           source.pins.forEach(function (id) {
             var k = parts[pins[id].comp].kind;
-            if (!gate && (k === "fuse" || (k === "switch" && parts[pins[id].comp].offBoard))) gate = pins[id].comp;
+            if (!gate && (k === "fuse" || (k === "switch" && (parts[pins[id].comp].offBoard || inLead.indexOf(pins[id].comp) >= 0)))) gate = pins[id].comp;
           });
           var bench = supplyPart && /^bench/.test(supplyPart.kindName || "");
           source.kind = "supply-side";
@@ -483,7 +519,7 @@
       .map(function (n) { return { name: n.name, kind: n.kind, pins: n.pins.slice(), wires: n.wires.slice(), boards: n.boards.slice() }; });
   }
 
-  SBD.project = { load: load, build: build, netList: netList, kindOf: kindOf, chipOf: chipOf, boardFor: boardFor,
+  SBD.project = { load: load, build: build, netList: netList, kindOf: kindOf, chipOf: chipOf, ohms: ohms, boardFor: boardFor,
                   holeWords: holeWords, netWords: netWords, breadPart: breadPart,
                   LEVELS: { 1: "Could damage parts", 2: "Will not work", 3: "Tidy up" } };
 })(typeof globalThis !== "undefined" ? globalThis : this);
