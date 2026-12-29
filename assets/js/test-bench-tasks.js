@@ -169,7 +169,7 @@
     showLine: "<b>Show me:</b> watch the bench check +5 V to 0 V for a short.",
     show: [
       { hl: "power", say: "<b>The power is off.</b> A short check is done before the board is ever switched on. The meter makes its own small current." },
-      { do: { dial: "OHM 200" }, hl: "dial", say: "<b>Turn the dial</b> to <b>OHM 200</b>, the continuity setting (the beep symbol). It beeps when two points are joined." },
+      { do: { dial: "OHM 200" }, hl: "dial", say: "<b>Turn the dial</b> to <b>OHM 200</b>, the continuity setting (the beep mark). It beeps when two points are joined. On some meters it is the diode symbol." },
       { do: { lead: "red", at: "T1" }, hl: "tp:T1", say: "<b>Touch</b> the red lead on <b>T1</b>, the +5 V test pin." },
       { do: { lead: "black", at: "T2" }, hl: "tp:T2", say: "<b>Touch</b> the black lead on <b>T2</b>, the 0 V test pin." },
       { hl: "meter", say: "The meter shows <b>{v}</b> and does not beep. <b>1 on the left, no beep: not joined.</b> There is no short across the supply." }
@@ -345,7 +345,7 @@
     showLine: "<b>Show me:</b> watch the bench check SW1 slid to Red.",
     show: [
       { hl: "power", say: "Continuity: are two points joined? <b>The power is off.</b> The meter makes its own small current and beeps when they are." },
-      { do: { dial: "OHM 200" }, hl: "dial", say: "<b>Turn the dial</b> to <b>OHM 200</b>, the setting with the beep." },
+      { do: { dial: "OHM 200" }, hl: "dial", say: "<b>Turn the dial</b> to <b>OHM 200</b>, the setting with the beep mark. On some meters it is the diode symbol." },
       { do: { lead: "red", at: "SW1.c" }, say: "<b>Touch</b> the red lead on SW1's middle pin. SW1 is slid to Red." },
       { do: { lead: "black", at: "SW1.1" }, hl: "meter", say: "<b>Touch</b> the black lead on pin 1. The meter shows <b>{v}</b>: <b>joined</b>." },
       { do: { lead: "black", at: "SW1.2" }, hl: "meter", say: "<b>Move</b> the black lead to pin 2. The meter shows <b>{v}</b>, no beep: <b>not joined</b>. Slid to Red, the middle pin joins pin 1 only." }

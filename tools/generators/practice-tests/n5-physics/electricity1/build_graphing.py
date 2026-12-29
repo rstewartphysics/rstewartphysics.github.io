@@ -357,7 +357,7 @@ description: "Practise drawing current and voltage graphs for S3 and National 5 
 
 <div class="lead">
   <h2>Drawing V–I graphs by hand</h2>
-  <p>Every other page in this topic marks itself. This one does not, because the skill
+  <p>The other pages in this topic can check answers for you. This one cannot, because the skill
   being practised is one only your own hand can learn: choosing a scale, plotting
   accurately and reading a value off a line you drew yourself. It is worth marks in the
   real test, and it is the part pupils most often lose them on.</p>

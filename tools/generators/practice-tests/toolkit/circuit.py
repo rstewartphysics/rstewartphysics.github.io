@@ -42,6 +42,11 @@ def _dot(x, y):
     return '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (x, y, DOT, INK)
 
 
+def _ring(x, y):
+    return ('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="%s" stroke-width="%.1f"/>'
+            % (x, y, DOT, INK, SW))
+
+
 # ---------------------------------------------------------------- components
 
 class Element(object):
@@ -79,7 +84,7 @@ class Element(object):
         """x is the left edge of the footprint; the body is centred in it.
         `direction` is where the rail's parallel groups expand, so an `across`
         meter is hung on the opposite side and stays clear of them."""
-        bx = x + LEAD
+        bx = x + (self.w - self.body) / 2.0          # not LEAD: a meter can be wider than the body
         out = [_line(x, cy, bx, cy), _line(bx + self.body, cy, x + self.w, cy)]
         out.append(self.symbol(bx, cy))
         out.extend(self.labels(x + self.w / 2.0, cy))
@@ -227,11 +232,11 @@ class Switch(Element):
 
     def symbol(self, bx, cy):
         x2 = bx + self.body
-        s = _dot(bx, cy) + _dot(x2, cy)
+        s = _ring(bx + DOT, cy) + _ring(x2 - DOT, cy)
         if self.closed:
-            s += _line(bx, cy, x2, cy)
+            s += _line(bx + 2 * DOT, cy, x2 - 2 * DOT, cy)
         else:
-            s += _line(bx, cy, x2 - 4, cy - 18)
+            s += _line(bx + DOT + 3, cy - 1.7, x2 - 4, cy - 18)
         return s
 
     @property

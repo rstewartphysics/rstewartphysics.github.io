@@ -2374,7 +2374,7 @@
         : r.kind === "amps" ? (dialList ? dialList.indexOf(st.dial) >= 0 : g === "DCA" && rng !== "20" && !rd.over) : false;
       if (!P.dial) why.push(r.dialMsg || (r.kind === "dcv" ? (g !== "DCV" || rng === "D" ? "Dial: a voltage is measured on <b>DCV</b>." : rd.over ? "Dial: 1 on the left means over range. Turn up to <b>DCV 20</b>."
           : "Dial: DCV " + rng + " shows fewer decimal places. <b>DCV 20</b> is the range just above 5 V.")
-        : r.kind === "cont" ? "Dial: continuity is <b>OHM 200</b>, the setting that beeps."
+        : r.kind === "cont" ? "Dial: continuity is <b>OHM 200</b>, the setting with the beep mark."
         : r.kind === "diode" ? "Dial: the diode check is the <b>diode symbol</b>, next to DCV 200m."
         : r.kind === "amps" ? (g !== "DCA" ? "Dial: current is measured on <b>DCA</b>." : "Dial: use <b>" + dialList[0] + "</b>, the range just above the current.")
         : "Dial: use <b>" + (dialList ? dialList[0] : "the lowest OHM range that shows a value") + "</b>."));
