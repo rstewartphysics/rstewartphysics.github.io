@@ -859,13 +859,16 @@ document.addEventListener("DOMContentLoaded", function(){
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     while(svg.firstChild) svg.removeChild(svg.firstChild);
     var cx = W / 2;
-    /* outer loop: left wire with the ammeter, bottom wire with the cell, right wire */
-    wire("M" + xl + " " + yt + "V" + (ay - 15) + "M" + xl + " " + (ay + 15) + "V" + yb + "H" + (cx - 6) + "M" + (cx + 6) + " " + yb + "H" + xr + "V" + yt);
+    /* outer loop: left wire with the ammeter, bottom wire with the battery, right wire */
+    wire("M" + xl + " " + yt + "V" + (ay - 15) + "M" + xl + " " + (ay + 15) + "V" + yb + "H" + (cx - 30) + "M" + (cx + 30) + " " + yb + "H" + xr + "V" + yt);
     el("circle", { cx: xl, cy: ay, r: 15, "class": "w-meter" });
     text(xl, ay + 6, "A", "middle", "w-t w-sym");
     text(xl + 24, ay + 6, "<i>I</i> = " + amps(I), "start", "w-t w-cur");
-    el("line", { x1: cx - 6, y1: yb - 18, x2: cx - 6, y2: yb + 18, "class": "w-plate" });
-    el("line", { x1: cx + 6, y1: yb - 9, x2: cx + 6, y2: yb + 9, "class": "w-plate w-thick" });
+    [cx - 30, cx + 18].forEach(function(x){
+      el("line", { x1: x, y1: yb - 18, x2: x, y2: yb + 18, "class": "w-plate" });
+      el("line", { x1: x + 12, y1: yb - 9, x2: x + 12, y2: yb + 9, "class": "w-plate w-thick" });
+    });
+    el("path", { d: "M" + (cx - 18) + " " + yb + "H" + (cx + 18), "class": "w-wire", "stroke-dasharray": "6 4" });
     text(cx, yb + 34, "<i>V</i> = " + K.fmt(s.V, 2) + " V");
     var l1 = "<i>R</i><sub>1</sub> = " + s.R1 + " Ω", l2 = "<i>R</i><sub>2</sub> = " + s.R2 + " Ω";
     if(s.mode === "series"){
@@ -879,7 +882,7 @@ document.addEventListener("DOMContentLoaded", function(){
       dot(xa, yt); dot(xb, yt);
       resistor(xm, yt, rw, l1); resistor(xm, y2, rw, l2);
     }
-    svg.setAttribute("aria-label", "Circuit diagram: a " + K.fmt(s.V, 2) + " volt cell, an ammeter and resistors R1, " + s.R1 + " ohms, and R2, " + s.R2 +
+    svg.setAttribute("aria-label", "Circuit diagram: a " + K.fmt(s.V, 2) + " volt battery, an ammeter and resistors R1, " + s.R1 + " ohms, and R2, " + s.R2 +
       " ohms, in " + s.mode + ". Total resistance " + K.fmt(rt, 3) + " ohms; the ammeter reads " + K.fmt(I, 2) + " amps.");
   }
 
