@@ -330,18 +330,18 @@ description: "Higher Physics special relativity simulation: trains and light, li
               <figure class="sim-fig">
                 <svg class="rel-fig" id="clockSvg" viewBox="0 0 600 300" role="img" aria-labelledby="clockTitle">
                   <title id="clockTitle">A light clock at rest beside you and an identical light clock moving past you</title>
-                  <text x="80" y="24" text-anchor="middle" class="small">mirror</text>
-                  <line class="mirror" x1="52" y1="50" x2="108" y2="50"/>
+                  <text x="80" y="60" text-anchor="middle" class="small">mirror</text>
+                  <line class="mirror" x1="52" y1="74" x2="108" y2="74"/>
                   <line class="mirror" x1="52" y1="230" x2="108" y2="230"/>
                   <circle class="photon" id="restPhoton" cx="80" cy="230" r="7"/>
                   <text x="80" y="262" text-anchor="middle">clock at rest</text>
                   <text x="80" y="284" text-anchor="middle" class="small">ticks: <tspan id="restTicksSvg">0</tspan></text>
                   <polyline class="trace" id="trace" points=""/>
-                  <line class="mirror" id="mTop" x1="0" y1="50" x2="56" y2="50"/>
+                  <line class="mirror" id="mTop" x1="0" y1="74" x2="56" y2="74"/>
                   <line class="mirror" id="mBot" x1="0" y1="230" x2="56" y2="230"/>
                   <circle class="photon" id="movePhoton" cx="0" cy="230" r="7"/>
-                  <text x="390" y="262" text-anchor="middle">moving clock</text>
-                  <text x="390" y="284" text-anchor="middle" class="small">ticks: <tspan id="moveTicksSvg">0</tspan> · slanted line = light path</text>
+                  <text x="360" y="262" text-anchor="middle">moving clock</text>
+                  <text x="360" y="284" text-anchor="middle" class="small">ticks: <tspan id="moveTicksSvg">0</tspan> · slanted line = light path</text>
                   <path class="arrow" d="M420 22 H500 M490 14 L500 22 L490 30"/>
                   <text class="sym warm" x="410" y="29" text-anchor="end">v</text>
                 </svg>
@@ -652,7 +652,14 @@ description: "Higher Physics special relativity simulation: trains and light, li
 
     /* ---------- marking a typed answer the way the MIs do ---------- */
     function mark(str, ans) {
-      var s = String(str).trim().replace(/\s+/g, "").replace(",", ".");
+      var s = String(str).trim().replace(/\s+/g, "");
+      if (/^[1-9]\d{0,2},\d{3}(\.\d+)?$/.test(s)) {   // 2,160 is two thousand; if that is not right, 2,160 may be 2.160
+        var asDecimal = markOne(s.replace(",", "."), ans);
+        return asDecimal.kind === "ok" ? asDecimal : markOne(s.replace(",", ""), ans);
+      }
+      return markOne(s.replace(",", "."), ans);
+    }
+    function markOne(s, ans) {
       if (!/^\d*\.?\d+$/.test(s)) { return { kind: "bad" }; }
       var x = parseFloat(s), dec = (s.split(".")[1] || "").length, half, sf;
       var digits = s.replace(".", "").replace(/^0+/, "");
@@ -663,7 +670,7 @@ description: "Higher Physics special relativity simulation: trains and light, li
         if (tz > 0 && Math.abs(x - ans) <= 0.5001) { half = 0.5; sf = digits.length; }
       } else { half = 0.5 * Math.pow(10, -dec); sf = digits.length; }
       var rounds = Math.abs(x - ans) <= half * 1.0001 + 1e-12;
-      if (rounds && sf >= 2) { return { kind: "ok", x: x }; }
+      if (rounds && (sf >= 2 || Math.abs(x - ans) <= 1e-4 * ans)) { return { kind: "ok", x: x }; }
       if (rounds && Math.abs(x - ans) / ans < 0.05) { return { kind: "fewsf", x: x }; }
       if (Math.abs(x - ans) / ans < 0.019) { return { kind: "near", x: x }; }
       return { kind: "wrong", x: x };
@@ -922,7 +929,8 @@ description: "Higher Physics special relativity simulation: trains and light, li
       K.poeCard($("predictTrains"), { answer: "same", onPredict: function () { predicted.simTrains = true; done("simTrains", "sim-rel-intro"); } });
 
       /* ===== 2. light clocks ===== */
-      var SPAN = 180, TOP = 50, BOT = 230, LANE0 = 200, LANE1 = 560, CPX = 150;
+      /* the lane holds one whole tick at 0.8c: 2 × 156 × 0.8 ÷ 0.6 = 416 */
+      var SPAN = 156, BOT = 230, LANE0 = 150, LANE1 = 570, CPX = 150;
       /* the slider snaps v/c to 0.001; a speed typed in m s-1 keeps its exact value or t' is off in the third figure */
       var exactClock = null, exactLen = null;
       function exactOr(ex, v) { return ex !== null && Math.abs(ex - v) < 0.0006 ? ex : v; }
@@ -959,6 +967,7 @@ description: "Higher Physics special relativity simulation: trains and light, li
         if (clk && clk.running()) { drawClocks(); } else { staticPath(); }
       }
       function step(dt) {
+        if (!(dt > 0)) { return; }   // the first frame after Play has no time in it: it is not a tick
         var r = root(beta);
         restY += -restDir * CPX * dt;
         if (restY >= SPAN) { restY = 2 * SPAN - restY; restDir = 1; }
@@ -967,17 +976,23 @@ description: "Higher Physics special relativity simulation: trains and light, li
         moveY += -moveDir * CPX * r * dt;
         moveX += CPX * beta * dt;
         if (moveY >= SPAN) { moveY = 2 * SPAN - moveY; moveDir = 1; }
-        if (moveY <= 0) { moveY = -moveY; moveDir = -1; moveTicks++; }
+        if (moveY <= 0) {
+          moveY = -moveY; moveDir = -1; moveTicks++;
+          // start the next tick at the left if the whole of it would not fit in what is left of the lane
+          var wide = 2 * SPAN * beta / Math.max(r, 1e-6);
+          if (wide <= LANE1 - LANE0 && moveX + wide > LANE1) { moveX = LANE0; trace = [[moveX, BOT]]; oldDir = moveDir; }
+        }
         if (oldDir !== moveDir) { trace.push([moveX, BOT - moveY]); }
         if (moveX > LANE1) { moveX = LANE0 + (moveX - LANE1); trace = [[moveX, BOT - moveY]]; }
         if (trace.length > 8) { trace.shift(); }
         drawClocks();
       }
       var clk = K.clock({ onFrame: function (dt) { step(dt); }, button: $("playBtn") });
-      $("playBtn").addEventListener("click", function () { if (clk.running()) { trace = [[moveX, BOT - moveY]]; } touch("simClock", "sim-rel-clock"); });
+      $("playBtn").addEventListener("click", function () { touch("simClock", "sim-rel-clock"); });
       $("resetBtn").addEventListener("click", resetClocks);
 
       var sClock = K.liveSim($("simClock"), { render: function (s) {
+        var was = beta;
         beta = exactOr(exactClock, s.v); if (beta === s.v) { exactClock = null; }
         var t = s.t > 0 ? s.t : 1, tp = t / root(beta);
         $("oT").innerHTML = numH(t) + " s";
@@ -990,7 +1005,7 @@ description: "Higher Physics special relativity simulation: trains and light, li
           : "The stationary observer measures " + K.fmt(tp / t, 3) + " times as long as the time in the clock's own frame.";
         gT.marker("now", beta, Math.min(8, tp / t), { label: "" });
         gT.describe("At " + bStr(beta) + "c, t prime over t is " + K.fmt(tp / t, 3) + ".");
-        if (!clk.running()) { staticPath(); }
+        if (beta !== was) { resetClocks(); }   // ticks counted at the old speed cannot be compared with ticks at the new one
       } });
       $("vmsClock").addEventListener("change", function () {
         var x = parseFloat(this.value); if (!isFinite(x)) { return; }
