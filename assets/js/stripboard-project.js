@@ -659,7 +659,7 @@
 
     C7: { base: "{id}'s base has no resistor. Too much current can flow into the base. Add a resistor in series with it.",
           preset: "{id}'s base has no fixed resistor. {vr} can be turned down to 0 \u03a9, and then too much current flows into the base. Put a resistor in series too.",
-          gate: "{id}'s gate has no resistor. Put one between the gate and the signal that drives it. It stops a rush of current each time the MOSFET switches." },
+          gate: "{id}'s gate has no resistor. It is good practice to put one between the gate and the signal that drives it. It stops a rush of current each time the MOSFET switches." },
 
     C8: { vcc:  "{id} has no power. Pin {pin} (+V) is not joined to {V}.",
           gnd:  "{id} has no power. Pin {pin} (0 V) is not joined to 0 V.",
@@ -1543,7 +1543,7 @@
         case "mosfet":
           if (model.isNeg(pin("d")) || model.isPos(pin("s")))
             add("C23", 1, b, id, fill(WORDS.C23.mosfet, { id: id, leg: model.isNeg(pin("d")) ? "drain" : "source", rail: model.isNeg(pin("d")) ? "0 V" : V }));
-          if (driven(pin("g"))) add("C7", 1, b, id, fill(WORDS.C7.gate, { id: id }));
+          if (driven(pin("g"))) add("C7", 1, b, id, fill(WORDS.C7.gate, { id: id }), { level: 3 });
           var gate = pin("g"), at = { rest: true, sw: [] };
           if (!alone(gate) && !model.isPos(gate) && !model.isNeg(gate) && !stuck(gate, "g") && !reach(gate, true, at) && !reach(gate, false, { rest: true }) && at.sw.length) {
             var sw = at.sw[0];

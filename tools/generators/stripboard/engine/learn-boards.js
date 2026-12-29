@@ -119,7 +119,7 @@
       pads: ["S1 E2", "S2 G2"],
       links: ["B3-L3 black", "I12-K12 black", "K4-L4 black", "F19-H19 black", "H20-J20 black", "J21-L21 black"],
       cuts: ["E15", "F15", "G15", "H15", "I15", "J15", "K15"], tps: ["F6", "H6"],
-      ask: [PLAN, "S1 and S2 are wires from two sensors. Each LED lights when its sensor is logic 0.", CHIP],
+      ask: [PLAN, "S1 and S2 come from active-low sensors. Each one gives logic 0 when it is on, and its LED lights.", CHIP],
       why: ["One 7404 has six NOT gates, so both signals use the same chip.",
             CUTS,
             "R3 and R4 are pull-down resistors. They hold S1 and S2 at logic 0 when the sensors are not joined to +5 V.",

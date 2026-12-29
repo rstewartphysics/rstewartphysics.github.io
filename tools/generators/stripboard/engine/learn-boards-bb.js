@@ -77,7 +77,7 @@
       parts: ["IC1 dip-14-bb G13 0 7404", "R3 res-4 K10 0 10 k\u03a9", "R1 res-7 J8 0 270 \u03a9", "LED1 led-2 H7 180 red 5 mm",
               "R4 res-6 I10 0 10 k\u03a9", "R2 res-7 K16 0 270 \u03a9", "LED2 led-2 I22 0 red 5 mm"], pads: ["S1 L13", "S2 L15"],
       links: ["B13-C13 red", "A14-C14 black", "A16-C16 black", "D16-D18 black", "L7-M7 black", "L10-M10 black", "L17-M17 black", "L19-M19 black", "L23-M23 black", FEED], tps: ["L14", "L16"],
-      ask: [PLAN, "S1 and S2 are wires from two sensors. Each LED lights when its sensor is logic 0.", CHIP],
+      ask: [PLAN, "S1 and S2 come from active-low sensors. Each one gives logic 0 when it is on, and its LED lights.", CHIP],
       why: ["One 7404 has six NOT gates, so both signals use the same chip.", ACROSS,
             "R3 and R4 are pull-down resistors. They hold S1 and S2 at logic 0 when the sensors are not joined to +5 V.", SPARE, RAILS]
     },

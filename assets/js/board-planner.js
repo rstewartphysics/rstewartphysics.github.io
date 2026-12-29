@@ -1710,7 +1710,7 @@
       (state.look ? '<p class="note"><b>' + esc(state.proj.title || "Untitled project") + '</b> is open, but only to look at. It is not saved here. <button type="button" class="linkbtn" data-p="keep">Keep it in My projects</button></p>' : "") +
       (rows || '<p>Nothing is saved yet. Your work is saved here as soon as you start.</p>') +
       '<p class="err" id="mp-err" role="alert"' + (mp.err ? "" : " hidden") + ">" + esc(mp.err) + "</p>" +
-      '<div class="row mp-row"><button type="button" class="btn" data-p="new">' + ic("plus") + 'New project</button><button type="button" class="btn" data-p="pupil" title="Starts an empty project and keeps this one">New pupil</button><button type="button" class="btn" data-p="file">' + ic("folder") + "Open a file</button>" +
+      '<div class="row mp-row"><button type="button" class="btn" data-p="new">' + ic("plus") + 'New project</button><button type="button" class="btn" data-p="file">' + ic("folder") + "Open a file</button>" +
       '<button type="button" class="btn" data-p="look" title="Open a file without saving it here">Look at a file</button>' + (oldBoard() ? '<button type="button" class="btn" data-p="old">Open my old board</button>' : "") +
       '<button type="button" class="btn" data-b="cancel">Close</button></div>' +
       '<p class="note"><b>Look at a file</b> opens it without saving it here, so it does not use one of the 10 places. You can also drag a planner file onto this page to open it.</p>' +
@@ -1759,11 +1759,6 @@
       tabs(); hint(); again();
     }
     else if (a === "new") { if (store.projects.length >= MAX_PROJ) return again(FULL); newProjectPop(); }
-    else if (a === "pupil") {
-      if (store.projects.length >= MAX_PROJ) return again(FULL);
-      try { localStorage.removeItem(RULESKEY); } catch (e2) { /* private mode: the box opens anyway */ }      // the next pupil has not read the rules
-      closePop(); startProject(emptyProject()); rulesBox();
-    }
     else if (a === "file" || a === "look") { if (a === "file" && store.projects.length >= MAX_PROJ) return again(FULL); lookNext = a === "look"; $("pl-file").value = ""; $("pl-file").click(); }
     else if (a === "keep") { if (store.projects.length >= MAX_PROJ) return again(FULL); keepFile(); again(); }
     else if (a === "old") { if (store.projects.length >= MAX_PROJ) return again(FULL); closePop(); openOld(); }

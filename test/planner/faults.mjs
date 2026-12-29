@@ -1,4 +1,4 @@
-// The page faults from the December 2026 audit, on either planner: search, Turn round, legs in Details, New pupil, an empty check and short links.
+// The page faults from the December 2026 audit, on either planner: search, Turn round, legs in Details, an empty check and short links.
 //   node test/planner/faults.mjs <page url>
 import { ready } from './enter.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
@@ -35,6 +35,5 @@ await set(board([{ id: 'LED1', footprint: 'led-rgb-rd', at: AT, rot: BREAD ? 0 :
   const o = await page.evaluate(L => [...document.querySelectorAll('[data-linkno]')].map(g => { const l = L.find(x => g.dataset.link === x.join('-')) || L[0], a = PL.xy(l[0]), b = PL.xy(l[1]), r = g.querySelector('rect').getBoundingClientRect(), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; return m.x > r.left && m.x < r.right && m.y > r.top && m.y < r.bottom ? 'on' : 'beside'; }).join(), L);
   is('short link: tag beside the wire, long link: tag on it', o, 'beside,on'); }
 
-await set({ ...board([{ id: 'R1', footprint: 'res-4', at: AT, rot: 0, value: '1 kΩ' }]), title: 'Theirs' }); await page.waitForTimeout(400); await page.click('#projbtn'); await page.click('[data-p=pupil]');
-is('New pupil shows the rules', await text('#pop'), /Before you start/); is('on an empty board', await page.evaluate(() => PL.state.proj.boards[0].parts.length), 0); await page.check('#agree'); await page.click('#rules-go'); if (await page.locator('#howto[data-full]').count()) await page.click('#how-go'); await page.click('#projbtn'); is('and keeps the last project', await text('#pop'), /Theirs/); if (dir) await page.screenshot({ path: `${dir}/projects.png` }); await page.click('#pop [data-b=cancel]');
+if (dir) { await page.click('#projbtn'); await page.screenshot({ path: `${dir}/projects.png` }); await page.click('#pop [data-b=cancel]'); }
 is('errors', log.join(' | '), ''); console.log(bad ? `${bad} of ${n} FAILED` : `ok  ${n} page checks from the audit, ${BREAD ? 'breadboard' : 'stripboard'}`); await browser.close(); process.exit(bad ? 1 : 0);

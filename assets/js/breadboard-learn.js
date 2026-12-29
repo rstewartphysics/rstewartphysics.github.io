@@ -1797,7 +1797,7 @@
       pads: ["S1 E2", "S2 G2"],
       links: ["B3-L3 black", "I12-K12 black", "K4-L4 black", "F19-H19 black", "H20-J20 black", "J21-L21 black"],
       cuts: ["E15", "F15", "G15", "H15", "I15", "J15", "K15"], tps: ["F6", "H6"],
-      ask: [PLAN, "S1 and S2 are wires from two sensors. Each LED lights when its sensor is logic 0.", CHIP],
+      ask: [PLAN, "S1 and S2 come from active-low sensors. Each one gives logic 0 when it is on, and its LED lights.", CHIP],
       why: ["One 7404 has six NOT gates, so both signals use the same chip.",
             CUTS,
             "R3 and R4 are pull-down resistors. They hold S1 and S2 at logic 0 when the sensors are not joined to +5 V.",
@@ -1934,7 +1934,7 @@
       parts: ["IC1 dip-14-bb G13 0 7404", "R3 res-4 K10 0 10 k\u03a9", "R1 res-7 J8 0 270 \u03a9", "LED1 led-2 H7 180 red 5 mm",
               "R4 res-6 I10 0 10 k\u03a9", "R2 res-7 K16 0 270 \u03a9", "LED2 led-2 I22 0 red 5 mm"], pads: ["S1 L13", "S2 L15"],
       links: ["B13-C13 red", "A14-C14 black", "A16-C16 black", "D16-D18 black", "L7-M7 black", "L10-M10 black", "L17-M17 black", "L19-M19 black", "L23-M23 black", FEED], tps: ["L14", "L16"],
-      ask: [PLAN, "S1 and S2 are wires from two sensors. Each LED lights when its sensor is logic 0.", CHIP],
+      ask: [PLAN, "S1 and S2 come from active-low sensors. Each one gives logic 0 when it is on, and its LED lights.", CHIP],
       why: ["One 7404 has six NOT gates, so both signals use the same chip.", ACROSS,
             "R3 and R4 are pull-down resistors. They hold S1 and S2 at logic 0 when the sensors are not joined to +5 V.", SPARE, RAILS]
     },
@@ -2176,6 +2176,19 @@
     });
     return out;
   }
+  /* Two inputs that are only swapped with each other on one gate: the circuit works the same, so it needs its own words. */
+  function sameGate(q, y, m, want) {
+    var maps = choices(y, want), nets = q.target.map(function (net) { return net.map(function (id) { return pinHere(y, id); }); }), found = null;
+    var pad = function (pin) { var net = nets.filter(function (n) { return n.indexOf(pin) >= 0; })[0] || []; return net.filter(function (p) { return m.parts[p.slice(0, -2)] && m.parts[p.slice(0, -2)].kind === "pad"; })[0]; };
+    y.parts.forEach(function (s) {
+      var w = s.split(" ");
+      (GATES[w[4]] || []).forEach(function (g) {
+        var a = pad(w[0] + "." + g[0]), b = pad(w[0] + "." + g[1]); if (g.length < 3 || found || !a || !b) return;
+        if (maps.some(function (map) { var r = read(q, y, m, map, [a, b]); return !r.apart.length && !r.joined.length; })) found = { pins: [a, b], chip: w[0] };
+      });
+    });
+    return found;
+  }
   function match(q, y, m) {
     var want = {}, best = null; q.target.forEach(function (net) { net.forEach(function (id) { if ((q.dontcare || []).indexOf(id) < 0) want[pinHere(y, id)] = 1; }); });
     choices(y, want).some(function (map) {
@@ -2183,9 +2196,10 @@
       if (!best || r.n < best.n) best = r;
       return !best.n;
     });
+    if (best.n && !best.unplaced.length && !best.order) best.swap = sameGate(q, y, m, want);
     return best;
   }
-  function read(q, y, m, map) {
+  function read(q, y, m, map, sw) {
     var skip = {}, want = {}, pins = [], unplaced = {};
     (q.dontcare || []).forEach(function (id) { skip[pinHere(y, id)] = 1; });
     q.target.forEach(function (net, i) {
@@ -2203,6 +2217,7 @@
       if (part && ((fp && fp.symmetric) || part.kind === "button" || part.kind === "motor" || (part.kind === "switch" && /\.[12]$/.test(p)))) (two[c] = two[c] || []).push(p);
     });
     var at = {}, real = {}; pins.forEach(function (p) { at[p] = m.pins[p].net; real[p] = p; });      // real = the leg on the board that is read as this one
+    if (sw) { var held = at[sw[0]]; at[sw[0]] = at[sw[1]]; at[sw[1]] = held; }
     function faults() {
       var apart = [], joined = [];
       for (var i = 0; i < pins.length; i++) for (var j = i + 1; j < pins.length; j++) {

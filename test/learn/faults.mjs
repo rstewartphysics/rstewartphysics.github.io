@@ -1,7 +1,7 @@
 // The faults found in the December 2026 audit, in either Learn app: what Check my board says, how a plan is marked, and saved work in two tabs.
 //   node test/learn/faults.mjs <page url>      (Learn Stripboard or Learn Breadboard)
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
-const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), url = process.argv[2];
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), url = process.argv[2], shotAt = process.argv.indexOf('--shots'), dir = shotAt > 0 && process.argv[shotAt + 1];
 let n = 0, bad = 0; const log = [];
 const is = (what, got, want) => { n++; if (!(want instanceof RegExp ? want.test(got) : got === want)) { bad++; console.log(`FAIL ${what}\n   got  ${got}\n   want ${want}`); } };
 const wide = { viewport: { width: 1180, height: 760 } };
@@ -66,6 +66,28 @@ for (const id of await page.evaluate(() => T.ids)) { const r = await page.evalua
   is('one thing missing: always a message', r.filter(x => /\| right$/.test(x)).length === 0 || r.filter(x => /\| right$/.test(x)).join('\n'), true);
   is('no loose output on a spare gate', r.filter(x => /and-gate-led.*IC1 pin (6|8|11) is an output/.test(x)).join('\n'), ''); }
 if (process.argv.includes('-v')) console.log((await page.evaluate(() => T.ids.flatMap(id => { const p = T.board(id); return ['links', 'cuts'].flatMap(w => (p.boards[0][w] || []).map((l, i) => { const x = T.copy(p); x.boards[0][w].splice(i, 1); return id + ' no ' + JSON.stringify(l) + ' ' + T.say(id, x); })); }))).join('\n'));
+// A3-12: two inputs swapped on one gate are refused, in words that say why; swapped onto different gates they are not called the same
+{ const gates = { 'and-gate-led': ['A', 'B'], 'lift-interlock': ['A', 'B', 'C'], 'kiln-interlock': ['D', 'T', 'H'], 'carpark-full': ['S1', 'S2', 'S3'], 'greenhouse-irrigation': ['SD', 'TK', 'EN'] };
+  const swap = "const f = i => p.boards[0].parts.find(x => x.id === i), [a, b] = arg.map(f); [a.at, b.at] = [b.at, a.at];";
+  for (const [id, [a, b, c]] of Object.entries(gates)) {
+    is(`${id}: ${a} and ${b} swapped`, await say(id, swap, [a, b]), `${a} and ${b} are swapped on one gate of IC1. The circuit works the same, but a layout must match its diagram. Swap them over.`);
+    is(`${id}: ${a} and ${b} swapped costs one mark`, await page.evaluate(([id, a, b]) => { const p = T.board(id), f = i => p.boards[0].parts.find(x => x.id === i), A = f(a), B = f(b); [A.at, B.at] = [B.at, A.at]; const m = T.mark(id, p); return m.of - m.got; }, [id, a, b]), 1);
+    if (c) is(`${id}: ${b} and ${c} are on different gates`, /works the same|^right$/.test(await say(id, swap, [b, c])), false); }
+  await page.evaluate(() => { const p = T.board('and-gate-led'), f = i => p.boards[0].parts.find(x => x.id === i), a = f('A'), b = f('B'); [a.at, b.at] = [b.at, a.at]; LEARN.open('and-gate-led'); PL.setProject(p); }); await page.click('#checkbtn');
+  is('the hint says it works the same', await page.locator('#info').innerText(), /The circuit works the same, but a layout must match its diagram/); if (dir) await page.screenshot({ path: `${dir}/swap-${BREAD ? 'bb' : 'sb'}.png` }); }
+// A1-07: a chip board with no cuts keeps its other marks and says not to switch it on
+if (!BREAD) { const r = await page.evaluate(() => T.ids.filter(id => T.board(id).boards[0].cuts.length).map(id => { const p = T.board(id); p.boards[0].cuts = []; const m = T.mark(id, p); LEARN.begin('short', [{ t: 'convert', id, work: p }]); LEARN.finishTest(); return [id, m.got + '/' + m.of, document.getElementById('ltest').innerText]; }));
+  is('chip boards tried', r.length, 11); for (const [id, got, t] of r) { is(`${id}, no cuts: marks`, got, '9/10'); is(`${id}, no cuts: do not switch on`, /^Do not switch this board on until the tracks are cut\.$/m.test(t) || t, true); }
+  if (dir) await page.screenshot({ path: `${dir}/uncut.png` }); }
+// A3-23: active-low in plain words
+await page.evaluate(() => LEARN.open('two-inverters')); is('active-low is explained', await page.locator('#info').innerText(), /come from active-low sensors\. Each one gives logic 0 when it is on/); if (dir) await page.screenshot({ path: `${dir}/active-low-${BREAD ? 'bb' : 'sb'}.png` });
+// A3-10: how a breadboard is joined, over question 1 of Trace until it is folded or the question is answered
+for (const [w, h, act] of BREAD ? [[1180, 760, 'fold'], [820, 1106, 'answer']] : [[1180, 760, '']]) { const c = await browser.newContext({ viewport: { width: w, height: h } }), p = await c.newPage(), go = async () => { await p.goto(url); await p.waitForSelector('body[data-ready]'); }, open = () => p.locator('details.lhow[open]').count(); await go();
+  if (!BREAD) { is('no breadboard panel on stripboard', await p.locator('.lhow').count(), 0); await c.close(); continue; }
+  is(`${w}: open for a new pupil`, await open(), 1); is(`${w}: its three lines`, await p.locator('.lhow li').allInnerTexts().then(x => x.join(' ')), 'The five holes in a half-column are joined. The centre gap separates the two halves. Each long rail is joined along its length.'); is(`${w}: the picture has a title`, await p.locator('.lhow svg[role=img] > title').count(), 1);
+  is(`${w}: question 1 is still on the screen`, await p.evaluate(() => { const b = document.querySelector('.lq').getBoundingClientRect(), i = document.getElementById('info').getBoundingClientRect(); return b.bottom <= Math.min(innerHeight, i.bottom); }), true);
+  if (act === 'fold') await p.click('.lhow summary'); else await p.click('[data-l=pick][data-v=yes]'); await p.waitForTimeout(150); is(`${w}: ${act} folds it`, await open(), 0); is('it is still there', await p.locator('.lhow').count(), 1); if (act === 'answer') is('and not in the way of the reason', await p.locator('#info .lfb').innerText(), /Right/);
+  await go(); is(`${w}: folded next time`, await open(), 0); await p.click('.lhow summary'); is('it opens again', await open(), 1); await p.evaluate(() => LEARN.ask('trace', 'trace-2')); is('only over question 1', await p.locator('.lhow').count(), 0); await c.close(); }
 // A1-15: a damaged test starts
 await page.evaluate(() => { const s = LEARN.store(), k = window.PL_BOARD === 'breadboard' ? 'el-bb-learn-v1' : 'el-sbd-learn-v1'; localStorage.setItem(k, JSON.stringify({ v: 1, task: 'test', done: [], work: {}, test: { len: 'short', qs: [{ t: 'trace', id: 'trace-1' }], at: 7, done: false } })); });
 await page.reload(); await page.waitForSelector('body[data-ready]', { timeout: 8000 }).catch(() => {}); is('a damaged test still opens', await page.locator('body[data-ready]').count(), 1); is('at its first question', await page.locator('#info').innerText(), /Question 1/);

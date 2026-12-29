@@ -77,7 +77,7 @@
       if (Array.isArray(raw.done)) store.done = raw.done.filter(function (x) { return typeof x === "string"; });
       if (raw.work && typeof raw.work === "object") store.work = raw.work;
       if (raw.was && typeof raw.was === "object") store.was = raw.was;
-      store.at = raw.at; store.task = raw.task; store.test = goodTest(raw.test); return;
+      store.how = raw.how; store.at = raw.at; store.task = raw.task; store.test = goodTest(raw.test); return;
     }
     try { old = JSON.parse(localStorage.getItem(OLD) || "null"); } catch (e) { /* no ticks to carry over */ }
     if (old && Array.isArray(old.done)) store.done = old.done.filter(function (x) { return typeof x === "string" && (!BREAD || /-bb$/.test(x)); }).map(function (x) { return BREAD ? x.slice(0, -3) : x; });      // circuits finished on the page before this one
@@ -199,6 +199,7 @@
     C35: "A component is joined straight to a chip. Look at the diagram for the transistor.",
     C33: "One track cut is in the wrong place. Look at the +5 V and 0 V tracks.",
     unused: "A chip pin that the diagram does not use is joined to something. ",
+    inputs: "Two inputs of one gate are swapped. The circuit works the same, but a layout must match its diagram. Look at which resistor each input joins.",
     order: "Two components are in the other order from the diagram. Follow the diagram from +5 V to 0 V.",
     diode: "The diode is not in the right place. Look at the diagram for what joins each end of it.",
     joined: "Two connections are joined, but the diagram keeps them separate. Look for a track or link that joins too much.",
@@ -275,6 +276,7 @@
         return { key: "C9|" + pair[0], hint: KIND.C9, text: cap(leg(pair[0])) + " is joined to nothing. In the diagram it joins " + leg(pair[1]) + ". " + JOIN, pair: pair }; }
     }
     if (bad) return of(bad);
+    if (t.swap) return { key: "inputs", hint: KIND.inputs, pair: t.swap.pins, text: t.swap.pins.map(function (p) { return p.slice(0, -2); }).join(" and ") + " are swapped on one gate of " + t.swap.chip + ". The circuit works the same, but a layout must match its diagram. Swap them over." };
     if (t.joined.length) { pair = worst(t.joined); return { key: "joined|" + pair.join(), hint: KIND.joined, text: cap(leg(pair[0])) + " is joined to " + leg(pair[1]) + ". In the diagram they are separate. " + SAY.move, pair: pair }; }
     if (t.unused.length) { pair = t.unused[0]; return { key: "unused|" + pair.pin, hint: KIND.unused + SAY.unused, text: cap(leg(pair.pin)) + " is joined to " + (pair.rail ? pair.rail === "+" ? "+5 V" : "0 V" : leg(pair.to)) + ". In the diagram it is joined to nothing. " + SAY.unused, pair: pair.rail ? [pair.pin] : [pair.pin, pair.to] }; }
     if (t.apart.length) { pair = worst(t.apart); return { key: "apart|" + pair.join(), hint: KIND.apart, text: cap(leg(pair[0])) + " is not joined to " + leg(pair[1]) + ". In the diagram they are joined. " + JOIN, pair: pair }; }
@@ -488,7 +490,7 @@
     if (ans.tries > 1) finish(false); else PL.say("Not right yet. Read the hint, then try again.");
   }
   function finish(right, shown) {
-    var s = PL.state; ans.over = true; ans.right = right; ans.shown = !!shown; s.sel = null; s.msg = "";
+    var s = PL.state; if (!exam && task === "trace") { howOpen = false; store.how = "read"; } ans.over = true; ans.right = right; ans.shown = !!shown; s.sel = null; s.msg = "";
     if (task === "trace") { s.marks = [it.a, it.b]; s.sel = { t: "track", ref: it.a }; }
     else if (task === "fault") s.marks = it.at;
     else if (it.type === "probe") s.marks = right ? ans.picks.slice() : ans.key.right;
@@ -590,7 +592,7 @@
   }
   function marksHtml(r) {
     var uncut = r.rows.some(function (x) { return x.key === "cuts" && x.why === "uncut"; });
-    return '<ul class="lmarks">' + r.rows.map(function (x) { return "<li>" + ic(x.got === x.of ? "ok" : "l2") + "<span>" + esc(x.key === "joins" ? (uncut ? "With the tracks cut, " : "") + x.why[0] + " of " + x.why[1] + " connections " + (uncut ? "would be" : x.why[0] === 1 ? "is" : "are") + " right." : uncut && x.key === "safe" && x.why !== "danger" && x.why !== "none" ? "Do not switch this board on until the tracks are cut." : MARK[x.key][x.why]) + "</span><b>" + x.got + "<i>/</i>" + x.of + "</b></li>"; }).join("") + "</ul>" +
+    return '<ul class="lmarks">' + r.rows.map(function (x) { var off = uncut && x.key === "safe" && x.why !== "danger" && x.why !== "none"; return "<li" + (off ? ' class="off"' : "") + ">" + ic(off ? "warn" : x.got === x.of ? "ok" : "l2") + "<span>" + esc(x.key === "joins" ? (uncut ? "With the tracks cut, " : "") + x.why[0] + " of " + x.why[1] + " connections " + (uncut ? "would be" : x.why[0] === 1 ? "is" : "are") + " right." : off ? "Do not switch this board on until the tracks are cut." : MARK[x.key][x.why]) + "</span><b>" + x.got + "<i>/</i>" + x.of + "</b></li>"; }).join("") + "</ul>" +
       (r.fix ? '<p><b>First thing to fix:</b> ' + esc(r.fix) + "</p>" : "");
   }
   function markOne(x) {
@@ -662,10 +664,27 @@
       return '<button type="button" data-l="' + verb + '" data-v="' + esc(o[0]) + '" aria-pressed="' + on + '" class="' + (hit ? "yes" : no ? "no" : "") + '"' + (ans.over || no ? " disabled" : "") + "><span>" + esc(o[1]) + "</span>" +
         (hit ? ic("check") + '<span class="vh">Right answer</span>' : no ? ic("x") + '<span class="vh">Not right</span>' : "") + "</button>"; }).join("") + "</div>";
   }
+  /* How the holes are joined, over the first question only.  It is open until the pupil folds it or answers. */
+  var howOpen = false, howPicture = "";
+  function howJoined() {
+    if (!howPicture) {
+      var p = SBD.learn.project(cur.q, cur.y), b = p.boards[0], P = SBD.projectRender.P, y = SBD.project.boardFor("breadboard", 14, 63).rowY;
+      ["parts", "links", "offBoard", "testpoints"].forEach(function (k) { b[k] = []; });
+      var at = function (c, r) { return [(c - 1) * P, y[r] * P]; }, mark = "#1d5fa5";
+      var ring = function (a, z) { var w = P * 0.52; return '<rect x="' + (a[0] - w) + '" y="' + (a[1] - w) + '" width="' + (z[0] - a[0] + 2 * w) + '" height="' + (z[1] - a[1] + 2 * w) + '" rx="' + w + '" fill="' + mark + '" fill-opacity=".16" stroke="' + mark + '" stroke-width="4"/>'; };
+      var tag = function (q, t) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="17" fill="' + mark + '"/><text x="' + q[0] + '" y="' + (q[1] + 9) + '" text-anchor="middle" font-size="25" font-weight="700" fill="#fff" style="font-size:25px">' + t + "</text>"; };
+      var gap = (y[6] + y[7]) / 2 * P;
+      howPicture = SBD.projectRender.board(SBD.project.build(p), 1, { scale: 1 }).svg.replace(/^<svg[^>]*>/, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -30 560 402" role="img"><title>Part of a breadboard. 1: one half-column of five holes, ringed. 2: the gap between the two halves. 3: one long rail, ringed.</title>')
+        .replace(/<\/svg>$/, ring(at(6, 2), at(6, 6)) + ring(at(1, 0), [600, 0]) + '<path d="M -36 ' + gap + ' H 520" stroke="' + mark + '" stroke-width="4" stroke-dasharray="12 8"/>' +
+          tag([at(6, 2)[0] + 40, at(6, 4)[1]], 1) + tag([at(12, 0)[0], gap], 2) + tag([at(15, 0)[0], 0], 3) + "</svg>");
+    }
+    return '<details class="lsheet lhow"' + (howOpen ? " open" : "") + '><summary>How a breadboard is joined</summary><div class="lhowin"><div class="lhowpic">' + howPicture + "</div><ol><li>The five holes in a half-column are joined.</li><li>The centre gap separates the two halves.</li><li>Each long rail is joined along its length.</li></ol></div></details>";
+  }
   function questionHtml() {
     var h = '<section class="ltask"><div class="body lqa">' + (exam ? testHead() : '<label class="lpick"><span>' + (task === "points" ? "Board" : "Question") + '</span><select id="lrn-q">' + SETS[task].map(function (x, i) {
       return '<option value="' + x.id + '"' + (x === it ? " selected" : "") + ">" + esc(named(x, i)) + (isDone(x.id) ? " (done)" : "") + "</option>"; }).join("") + "</select></label>"), k;
     if (task === "fault" || task === "points") h += figure();
+    if (BREAD && !exam && task === "trace" && it === SETS.trace[0]) h += howJoined();
     h += '<div class="lq"><p class="ldo">' + esc(askWords()) + "</p>";
     if (task === "trace") h += "<p>" + SAY.trace + "</p>" + opts([["yes", "Joined"], ["no", "Not joined"]], "pick", true);
     if (task === "fault") { k = it.not.slice(); k.splice((it.id.charCodeAt(it.id.length - 1) * 3) % 4, 0, it.is); h += opts(k.map(function (x) { return [x, KINDS[x][0]]; }), "pick"); }
@@ -728,11 +747,11 @@
       else { var fb = at.querySelector(".lfb"); if (fb) fb.scrollIntoView({ block: "nearest" }); }
     },
     start: function (pl) {
-      PL = pl; load();
+      PL = pl; load(); howOpen = !store.how;
       window.addEventListener("storage", function (e) { if (e.key === KEY) reread(); });
       window.addEventListener("pageshow", function (e) { if (e.persisted) reread(); });
       $("info").addEventListener("change", function (e) { if (e.target.id === "lrn-q") { if (it) ask(task, e.target.value); else open(e.target.value); $("lrn-q").focus(); } });
-      $("info").addEventListener("toggle", function (e) { if (e.target.className === "lsheet") sheetOpen = e.target.open; }, true);
+      $("info").addEventListener("toggle", function (e) { if (e.target.className === "lsheet") sheetOpen = e.target.open; if (e.target.className === "lsheet lhow") { howOpen = e.target.open; if (!howOpen && !store.how) { store.how = "read"; save(); } } }, true);
       // the board is under the start and the results, so its keys do nothing there
       window.addEventListener("keydown", function (e) { if (task === "test" && e.key !== "Escape" && !e.target.closest(".howto,dialog") && !(e.target.closest("#tabs") && /^(Arrow|Enter$| $)/.test(e.key))) e.stopImmediatePropagation(); }, true);
       $("ltest").addEventListener("click", function (e) { lesson.click(e.target); });
