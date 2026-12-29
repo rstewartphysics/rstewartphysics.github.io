@@ -1,7 +1,7 @@
 /* ============================================================
    ah-lab.js — AH lab pages (with /assets/css/ah-lab.css).
    The page holds one <script type="application/json" id="labData">:
-     { id, fixed: { key, label, values[] }, cols: [{ key, label, group?, sub?, calc? }],
+     { id, fixed: { key, label, values[] }, cols: [{ key, label, group?, sub?, calc?, max?, maxMsg? }],
        extra: [{ key, label }], graph: { x, y, plot: [keys], runs: [names], title, xKey? } }
    With graph.xKey, each row's x is read from that column instead of the set value, and the
    x axis grows to fit (for a straight-line check such as lambda against 1/f).
@@ -44,6 +44,13 @@
     var n = Number(s);
     return isFinite(n) ? n : NaN;
   }
+
+  /* A reading can be used if it is a number and no more than its column's optional "max". */
+  function reading(r, key) {
+    var n = parseNum(store.cells[cellKey(r, key)]), c = colOf(key);
+    return n === null || isNaN(n) || (c && c.max !== undefined && n > c.max) ? null : n;
+  }
+  function colOf(key) { return CFG.cols.filter(function (c) { return c.key === key; })[0]; }
 
   /* ---------- results table ---------- */
   var table = document.getElementById("labTable");
@@ -119,13 +126,14 @@
         inp.value = store.cells[k] || "";
         inp.addEventListener("input", function () {
           store.cells[k] = inp.value;
-          mark(inp);
+          mark(inp, c);
+          warnMax();
           recalc(r);
           save();
           if (CFG.graph) { drawGraph(); }
         });
         inputs[k] = inp;
-        mark(inp);
+        mark(inp, c);
         cell.appendChild(inp);
         tr.appendChild(cell);
       });
@@ -137,6 +145,11 @@
   }
   var calcs = [];
   function dps(s) { var m = String(s).trim().replace(",", ".").match(/\.(\d+)/); return m ? m[1].length : 0; }
+  /* Halves round up: plain toFixed turns 0.0075 into 0.007 or 0.008 depending on the readings. */
+  function fix(v, p) {
+    var t = Math.pow(10, p), n = Math.round(Number((Math.abs(v) * t).toPrecision(10))) / t;
+    return (v < 0 && n ? "-" : "") + n.toFixed(p);
+  }
   function work(r, c) {
     var k = c.calc;
     if (k.mean || k.range) {
@@ -150,7 +163,7 @@
       var v = k.mean
         ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length
         : (Math.max.apply(null, vals) - Math.min.apply(null, vals)) / vals.length;
-      return v.toFixed(dp + 1);
+      return fix(v, dp + 1);
     }
     var n = parseNum(store.cells[cellKey(r, k.from)]);
     if (n === null || isNaN(n)) { return ""; }
@@ -165,11 +178,27 @@
       if (val) { store.cells[key] = val; } else { delete store.cells[key]; }
     });
   }
-  function mark(inp) {
-    var n = parseNum(inp.value);
-    inp.classList.toggle("bad", n !== null && isNaN(n));
-    if (n !== null && isNaN(n)) { inp.setAttribute("aria-invalid", "true"); }
+  function mark(inp, c) {
+    var n = parseNum(inp.value), over = !!c && c.max !== undefined && n !== null && n > c.max;
+    var bad = over || (n !== null && isNaN(n));
+    inp.classList.toggle("bad", bad);
+    if (bad) { inp.setAttribute("aria-invalid", "true"); }
     else { inp.removeAttribute("aria-invalid"); }
+  }
+
+  var maxMsg = "";
+  function warnMax() {
+    var msg = "";
+    CFG.cols.forEach(function (c) {
+      if (c.max === undefined) { return; }
+      CFG.fixed.values.forEach(function (v, r) {
+        var n = parseNum(store.cells[cellKey(r, c.key)]);
+        if (n !== null && n > c.max) { msg = c.maxMsg || plain(c.label) + " cannot be more than " + c.max + "."; }
+      });
+    });
+    if (msg) { if (msg !== maxMsg || (status && status.textContent !== msg)) { say(msg); } }
+    else if (maxMsg && status && status.textContent === maxMsg) { say(""); }
+    maxMsg = msg;
   }
 
   /* ---------- single extra fields (e.g. l and its uncertainty) ---------- */
@@ -201,8 +230,8 @@
       if (x === null) { return; }
       xmax = Math.max(xmax, x);
       G.plot.forEach(function (key) {
-        var n = parseNum(store.cells[cellKey(r, key)]);
-        if (n !== null && !isNaN(n)) { ymax = Math.max(ymax, n); ymin = Math.min(ymin, n); }
+        var n = reading(r, key);
+        if (n !== null) { ymax = Math.max(ymax, n); ymin = Math.min(ymin, n); }
       });
     });
     if (G.xKey) {
@@ -214,8 +243,8 @@
     graph.setY({ min: lo, max: hi });
     CFG.fixed.values.forEach(function (v, r) {
       G.plot.forEach(function (key, i) {
-        var name = "p" + r + "-" + i, n = parseNum(store.cells[cellKey(r, key)]), x = xOf(v, r);
-        if (x !== null && n !== null && !isNaN(n)) {
+        var name = "p" + r + "-" + i, n = reading(r, key), x = xOf(v, r);
+        if (x !== null && n !== null) {
           var nudge = G.xKey ? 0 : (i - 1) * G.x.step * 0.12;
           graph.marker(name, x + nudge, n, { cls: "kg-c" + (i + 1) });
           count++;
@@ -288,6 +317,7 @@
       page.querySelectorAll("input[data-lab-extra]").forEach(function (inp) { inp.value = ""; });
       save();
       drawGraph();
+      maxMsg = "";
       say("Table cleared.");
     });
   }
