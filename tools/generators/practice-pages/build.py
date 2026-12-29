@@ -88,7 +88,7 @@ def order(items, by_difficulty=False):
 
 
 def easy_first(d):
-    """S3 Engineering (24 Dec 2026): "easy_first": true puts each lesson's unrated items in easy-to-hard order."""
+    """S3 and N4 Engineering (24 Dec 2026): "easy_first": true puts each lesson's unrated items in easy-to-hard order."""
     return bool(d.get("easy_first"))
 
 

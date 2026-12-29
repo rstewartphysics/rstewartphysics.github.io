@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""S3 Engineering Test 1 — Practice Tests A and B.
+"""S3 and N4 Engineering Test 1 — Practice Tests A and B.
 
     python3 build.py a      # or b
     python3 build.py a OUT  # write the page somewhere other than this repo

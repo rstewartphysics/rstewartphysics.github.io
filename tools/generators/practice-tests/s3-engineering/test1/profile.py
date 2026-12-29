@@ -1,4 +1,4 @@
-"""The S3 Engineering Science profile for the Test 1 practice pair (Contexts and Energy).
+"""The S3 and N4 Engineering Science profile for the Test 1 practice pair (Contexts and Energy).
 
 These two tests mirror the real test's shape rather than the programme's unit
 spec: 30 marks, Section 1 (10 × 1) and Section 2 (20), because rehearsing the
@@ -60,7 +60,7 @@ p.credit-line[data-credit-note] { max-width: none; }  /* lines up with the wide 
 def apply(meta):
     P.use(css="/assets/css/engineering-science.css?v=eng-20261119a",
           # site audit 2027, Engineering batch H: drawn energy banner and theme, shared sheets
-          bb="eng-energy", bb_art="eng-energy", bb_mark="eng", bb_sub="S3 Engineering Science",
+          bb="eng-energy", bb_art="eng-energy", bb_mark="eng", bb_sub="S3 and N4 Engineering Science",
           body_class="ui unit-eng-energy theme-eng-energy",
           head_extra=('\n  <link rel="stylesheet" href="/assets/css/eng-themes.css">'
                       '\n  <link rel="stylesheet" href="/assets/css/site-ui.css">'

@@ -1,5 +1,5 @@
 /* ============================================================
-   Practical pages: a lesson on the screen (S3 Engineering, Booklet 6 pneumatics; plan:
+   Practical pages: a lesson on the screen (S3 and N4 Engineering, Booklet 6 pneumatics; plan:
    claude-work/s3-eng-b6-b7/WEB-PRACTICALS-PLAN.md). One engine; each page supplies its lesson
    as JSON in <script type="application/json" id="practicalData">.
 
