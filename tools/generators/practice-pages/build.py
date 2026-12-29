@@ -742,6 +742,8 @@ def tool_lead(lead):
     hint that the answer is in "the ideas on this page" gives nothing."""
     lead = re.sub(r"\bThis page (?:uses|shows) (parts?)\b", lambda m: ("These are " if m.group(1) == "parts" else "This is ") + m.group(1), lead)
     lead = lead.replace("not on this page", "not shown here")
+    lead = re.sub(r" ideas from Key Area \d", " ideas", lead)
+    lead = re.sub(r"(?:^|(?<=\. ))They stay with the rest of the question\.|^Another real assignment task on [a-z ]*\.", "", lead).strip()
     lead = re.sub(r",? from (?:Booklet \d\w*|(?:Quantum|Stellar|Rotational|Electric|Magnetic|Waves)[a-z ]* \d)", "", lead)
     out = [t for t in SENTENCE.split(lead) if not re.search(r"\b[Tt]his page\b|^Do that part first", t) and not PAGE_ONLY.search(strip_tags(t))]
     return " ".join(out).strip()
