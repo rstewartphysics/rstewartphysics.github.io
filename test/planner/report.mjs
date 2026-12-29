@@ -211,6 +211,7 @@ async old() {
 },
 async rules() {
   const { ctx, open } = await ctxOf(), p = await open(false), box = () => p.ev(() => { const a = document.activeElement; return !!a && !!a.closest('#pop'); });
+  await p.click('#news-go');
   let out = 0; for (let i = 0; i < 12; i++) { await p.keyboard.press('Tab'); if (!await box()) out++; } for (let i = 0; i < 5; i++) { await p.keyboard.press('Shift+Tab'); if (!await box()) out++; }
   is('W31 Tab stays in the rules box', out, 0); await p.keyboard.press('Escape'); is('W31 Escape does not shut it', await p.locator('#veil').isVisible(), true);
   is('W31 the page behind cannot be used', await p.ev(() => document.querySelector('.top').inert), true);
@@ -236,7 +237,15 @@ async rules() {
   await p.click('#clip-x'); await p.emulateMedia({ reducedMotion: null }); await p.click('#how-x');
   // How to use fills the screen for a new user, once, and for New pupil
   const nctx = await p.context().browser().newContext({ viewport: { width: 1180, height: 820 } }), q = await nctx.newPage(), how = () => q.evaluate(() => { const h = document.getElementById('howto'), r = h.getBoundingClientRect(); return [h.hasAttribute('data-show'), r.width === innerWidth && r.height === innerHeight, document.querySelector('.top').inert]; });
-  await q.goto(p.url()); await q.waitForSelector('body[data-ready]'); is('new user: the rules box comes first', await how(), [false, false, true]); await q.check('#agree'); await q.click('#rules-go');
+  await q.goto(p.url()); await q.waitForSelector('body[data-ready]');
+  // The opening note: before the rules, once in each browser, and only Next shuts it
+  const kind = () => q.evaluate(() => document.getElementById('pop').dataset.kind);
+  is('new user: the opening note comes first', [await kind(), await q.evaluate(() => document.activeElement.id), await how()], ['news', 'news-go', [false, false, true]]);
+  is('the note fits with no scrolling', await q.evaluate(() => { const e = document.getElementById('pop'); return e.scrollHeight <= e.clientHeight; }), true);
+  await q.keyboard.press('Escape'); await q.mouse.click(5, 400); for (let i = 0; i < 3; i++) await q.keyboard.press('Tab'); is('Esc, a click outside and Tab stay on the note', [await kind(), await q.evaluate(() => document.activeElement.id)], ['news', 'news-go']);
+  await q.reload(); await q.waitForSelector('body[data-ready]'); is('not read yet: it shows again', await kind(), 'news');
+  await q.keyboard.press('Enter'); is('Next opens the rules box', [await kind(), await q.evaluate(() => document.activeElement.id)], ['rules', 'agree']);
+  await q.reload(); await q.waitForSelector('body[data-ready]'); is('the note shows once', await kind(), 'rules'); is('new user: the rules box comes next', await how(), [false, false, true]); await q.check('#agree'); await q.click('#rules-go');
   is('new user: How to use fills the screen', await how(), [true, true, true]); is('new user: the keyboard starts on Go to my board', await q.evaluate(() => document.activeElement.id), 'how-go');
   for (let i = 0; i < 30; i++) await q.keyboard.press('Tab'); is('new user: Tab stays in How to use', await q.evaluate(() => !!document.activeElement.closest('#howto')), true);
   await q.click('#how-size'); is('Side panel puts it beside the board', await how(), [true, false, false]); await q.click('#how-size'); is('Full screen brings it back', await how(), [true, true, true]);

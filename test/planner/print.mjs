@@ -20,7 +20,7 @@ const rulesUp = () => page.locator('.pop[data-kind=rules]').isVisible();
 
 // ---- the rules box, on every open
 await page.goto(url); await page.waitForSelector('body[data-ready]');
-is('the rules box shows on open', await rulesUp(), true);
+await page.click('#news-go'); is('the rules box shows on open', await rulesUp(), true);
 is('it has the four rules', await page.locator('.pop[data-kind=rules] ol li').count(), 4);
 is('the hand-in rule is the boxed one', await page.locator('.pop[data-kind=rules] li.keyrule').innerText(), /^Your Qualifications Scotland practical activity: you must draw your final stripboard layout by hand\. A print from this planner can't be handed in\.$/);
 is('Start planning is off until the tick', await page.locator('#rules-go').isDisabled(), true);
