@@ -426,15 +426,27 @@
     b = /^(o|\u03a9|\u2126|\u03c9)/.test(b) ? "ohm" : b.charAt(0) === "h" ? "hz" : b.charAt(0);
     return { p: p, b: b };
   }
+  /* "10 × 10⁻⁶", "3 x 10^-3" and "3x10-3" are read as 10e-6 and 3e-3 */
+  function plainPower(v) {
+    var sup = "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079";
+    var s = String(v).replace(/[\u2212\u2013]/g, "-")
+      .replace(/10([\u207a\u207b]?)([\u2070\u00b9\u00b2\u00b3\u2074-\u2079]+)/g, function (all, sign, d) {
+        return "10^" + (sign === "\u207b" ? "-" : "") + d.split("").map(function (c) { return sup.indexOf(c); }).join("");
+      });
+    return s.replace(/(\d)\s*[x\u00d7*]\s*10\s*(?:\^\s*\(?\s*([-+]?\d+)\)?|([-+]\d+))/gi, function (all, n, a, b) { return n + "e" + (a || b); })
+      .replace(/^\s*10\s*\^\s*\(?\s*([-+]?\d+)\)?/, "1e$1");
+  }
   function wrongUnit(v, printed) {
-    var m = /^\s*[-+\u2212]?[\d.,\s]*\d\.?(?:e[-+]?\d+)?\s*(\S.*)$/i.exec(String(v));
+    var m = /^\s*[-+\u2212]?[\d.,\s]*\d\.?(?:e[-+]?\d+)?\s*(\S.*)$/i.exec(plainPower(v));
     var got = m && unitOf(m[1]);
-    if (!got) { return false; }
     var want = unitOf(printed);
+    /* "6 J" for volts: a short unit the list does not know is still the wrong one */
+    if (!got) { return !!(m && want && /^[a-z]{1,3}$/i.test(m[1].trim())); }
     if (!want) { return !!got.p; }
     return got.p !== want.p || (!!got.b && got.b !== want.b);
   }
   function printedAfter(el) {
+    if (el.getAttribute("data-unit")) { return el.getAttribute("data-unit"); }
     var t = "", n = el.nextSibling;
     while (n && !t.trim()) {
       if (!(n.classList && n.classList.contains("gap-x"))) { t += n.textContent || ""; }
@@ -444,7 +456,8 @@
   }
   function matchAns(v, ans) {
     if (ans == null) { return false; }
-    var got = String(v).trim().toLowerCase().replace(/,/g, "").replace(/(\d)\s+(?=\d{3}(?!\d))/g, "$1");
+    var got = plainPower(v).trim().toLowerCase().replace(/,/g, "")
+      .replace(/\.\d[\d\s]*\d/, function (d) { return d.replace(/\s+/g, ""); }).replace(/(\d)\s+(?=\d{3}(?!\d))/g, "$1");
     var gotN = parseFloat(got);
     return ans.split("|").some(function (o) {
       o = o.trim().toLowerCase();
