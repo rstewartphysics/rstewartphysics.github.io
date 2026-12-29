@@ -1504,7 +1504,7 @@
   function tourStep(d) {
     tourAt += d;
     var stops = DATA.tour.filter(function (t) { return document.querySelector(t.at); });
-    if (tourAt >= stops.length) { endTour(true); say("Tour finished. Try the practice card, then tap Next."); return; }
+    if (tourAt >= stops.length) { endTour(true); say("Tour finished. Finish this step, then tap Next."); return; }
     var st = stops[tourAt];
     if (tourEl) { tourEl.classList.remove("pr-spot"); }
     tourEl = document.querySelector(st.at);
