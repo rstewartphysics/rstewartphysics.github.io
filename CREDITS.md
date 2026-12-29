@@ -164,6 +164,13 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   course and assessment material and the external verification reports. © Qualifications Scotland (SQA), reproduced for
   educational use. The questions, stripboards, clips and code are © R Stewart, December 2026.
 
+  Added January 2027: **Plan Breadboard** (Beta, `classes/electronics/breadboard-planner-beta.html`) and **Learn Breadboard**
+  (`classes/electronics/breadboard-builder.html`), which replaces Learn to Plan a Breadboard Schematic. They have the same
+  data sheet, circuit symbols, fault list and test-point requirement as Plan Stripboard and Learn Stripboard, from the same
+  National 5 Practical Electronics material. © Qualifications Scotland (SQA), reproduced for educational use. The board
+  layouts, the pictures in How to use (`assets/electronics/planner-clips/bb-*.jpg`, taken from Plan Breadboard itself), the
+  questions and the code are © R Stewart, December 2026.
+
   Updated 10 September 2026: the Stripboard Builder is now two pages —
   **Learn to Plan a Stripboard Schematic** (replaced in January 2027 by Learn Stripboard, above) and
   **Plan your own Stripboard Schematic** (`classes/electronics/stripboard-planner.html`).
@@ -188,7 +195,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   Scotland (SQA), reproduced for educational use. Circuits, diagrams, sheet and code © R Stewart, 2026.
 
   Added 15 September 2026: **Learn to Plan a Breadboard Schematic**
-  (`classes/electronics/breadboard-builder.html`) — the breadboard sibling of Learn to Plan a
+  (replaced in January 2027 by Learn Breadboard, above) — the breadboard sibling of Learn to Plan a
   Stripboard Schematic, same five tasks (Trace, Convert, Fault-finder, Reverse, Test points) on
   the same three circuits, laid out fresh for a breadboard rather than invented. Neither
   reproduces a figure; the task, fault list, test-point requirement and wording quoted in the

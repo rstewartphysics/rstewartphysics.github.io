@@ -86,4 +86,26 @@
     "Terminal strip": { pre: "TB", strip: true, types: [{ name: "white terminal strip", off: "terminal-strip", value: "2-way",
       leads: [["1", "blue", "way 1"], ["2", "blue", "way 2"]] }] }
   };
+
+  /* On a breadboard the same parts, less the ones whose legs do not go in (SBD.project.breadPart), and each one turned so
+     that no two of its legs share a column of five. */
+  if (window.PL_BOARD === "breadboard") {
+    var FP = window.SBD.FOOTPRINTS, bread = window.SBD.project.breadPart, B = window.PL_PARTS;
+    var TIP = { "npn-92": "Flat face towards you, legs c, b, e from the left.", "npn-can": "Legs e on the left, b in the middle, c on the right.",
+                "mosfet-92": "Flat face towards you, legs s, g, d from the left.", "mosfet-3": "Legs g, d, s from the left.",
+                "button-4": "Put it across the centre channel. Legs 1 and 3 are joined inside, and so are 2 and 4.",
+                "dip-8-bb": "Pin 1 is at the bottom left. Put it across the centre channel.", "dip-14-bb": "Pin 1 is at the bottom left. Put it across the centre channel." };
+    Object.keys(B).forEach(function (name) {
+      B[name].types = B[name].types.filter(function (t) {
+        if (!t.fp) return true;
+        t.fp = bread(t.fp); if (!t.fp || t.name === "in a socket") return false;
+        var pins = FP[t.fp].pins, cols = {}; pins.forEach(function (p) { cols[p.dc] = 1; });
+        t.rot = FP[t.fp].straddle || Object.keys(cols).length === pins.length ? 0 : 90;
+        if (TIP[t.fp]) t.tip = TIP[t.fp];
+        if (/^dip-/.test(t.fp)) t.name = "chip";
+        return true;
+      });
+      if (!B[name].types.length) delete B[name];
+    });
+  }
 })();

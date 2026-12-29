@@ -54,6 +54,26 @@
 
   const isBread = b => !!b && b.topo === "bread";
 
+  /* The breadboard a PROJECT uses is measured off a real one (29 Dec 2026).  With column 1 on the left, a real
+     board has row a at the BOTTOM, so a chip with its notch to the left has pin 1 in row e.  The boards above
+     are the mirror image of that, and the older pages' banks are written in their names, so they stay.
+     Each rail has its holes in groups of five with one missing: 25 on a half board, 50 on a full one.
+     `real` also turns on the physical fit in cellsOf(): legs land on holes the right distance apart, measured
+     on `rowY`, and not merely the right number of rows apart.
+     Internal refs are still counted from the top: A is the top rail, C is row j, L is row a, N the bottom rail. */
+  const REAL_ROWS = ["\u2212", "+", "j", "i", "h", "g", "f", "e", "d", "c", "b", "a", "\u2212", "+"];
+  const REAL_RAILS = [{ r: 0,  pol: "\u2212", where: "top" },    { r: 1,  pol: "+", where: "top" },
+                      { r: 12, pol: "\u2212", where: "bottom" }, { r: 13, pol: "+", where: "bottom" }];
+  function realBread(id, cols) {
+    const from = cols > 30 ? 3 : 1, to = cols > 30 ? 61 : 29;
+    return Object.assign(bread(id, cols, cols > 30 ? "full board (63 columns)" : "half board (30 columns)"),
+      { real: true, rowDisp: REAL_ROWS, rails: REAL_RAILS,
+        hole: (r, c) => r >= 0 && r < 14 && c >= 1 && c <= cols &&
+                        ((r > 1 && r < 12) || (c >= from && c <= to && (c - from) % 6 < 5)) });
+  }
+  const isHole = (board, h) => board.hole ? board.hole(h.r, h.c)
+                                          : h.r >= 0 && h.r < board.rows && h.c >= 1 && h.c <= board.cols;
+
   /* ------------------------------------------------------------ hole refs */
 
   const rowLetter = r => String.fromCharCode(65 + r);
@@ -228,7 +248,8 @@
        channel are joined inside, so pressing it joins column c to column c + 2. */
     "button-4": { pins: [{ pin: "1", dr: 0, dc: 0 }, { pin: "2", dr: 0, dc: 2 },
                          { pin: "3", dr: 1, dc: 0 }, { pin: "4", dr: 1, dc: 2 }],
-                  body: [], symmetric: false, kind: "button", straddle: true, fixedRot: true },
+                  body: [], joined: [["1", "3"], ["2", "4"]],
+                  symmetric: false, kind: "button", straddle: true, fixedRot: true },
     /* The stripboard tactile switch (R-TECH SWTS-01, Rapid 78-0033; SPEC-ELEC-APPS
        row 23): legs 6.5 x 4.5 mm bent out to 3 x 2 holes.  Legs 1-2 are joined
        inside, and so are 3-4, so each pair sits on ONE track (0.3 in apart along
@@ -396,7 +417,8 @@
   /* Four rotations, normalised so the shape always sits at the origin.
      180 and 270 are how a polarised part gets fitted the wrong way round, so
      they are not optional: without them "reversed LED" cannot be expressed. */
-  function cellsOf(fp, at, rot) {
+  function cellsOf(fp, at, rot, board) {
+    if (board && board.real) return realCells(fp, at, rot || 0, board);
     const turn = (dr, dc) => rot === 90  ? [dc, -dr]
                            : rot === 180 ? [-dr, -dc]
                            : rot === 270 ? [-dc, dr]
@@ -410,6 +432,28 @@
       pins: all.filter(x => x.pin !== null).map(x => ({ pin: x.pin, hole: place(x) })),
       body: all.filter(x => x.pin === null).map(place)
     };
+  }
+
+  /* The same on a real breadboard, where rows e and f are three pitches apart and the rails stand off by two.
+     `at` is the hole at the top left of the LEGS.  A leg with no hole under it comes back as row -1 (`off` when
+     it is past the edge of the board); a body simply covers whatever holes are under it.
+     The two leg rows of a straddling part are three pitches apart; what lies between them counts as body, so
+     a chip pushed into one half of the board hides the holes it really hides. */
+  function realCells(fp, at, rot, board) {
+    const turn = (dr, dc) => rot === 90 ? [dc, -dr] : rot === 180 ? [-dr, -dc] : rot === 270 ? [-dc, dr] : [dr, dc];
+    const deep = fp.straddle ? 3 : 1, body = (fp.body || []).map(b => ({ dr: b.dr, dc: b.dc }));
+    if (fp.straddle) {
+      const wide = Math.max.apply(null, fp.pins.map(p => p.dc));
+      for (let c = 0; c <= wide; c++) body.push({ dr: 1, dc: c }, { dr: 2, dc: c });
+    }
+    const pins = fp.pins.map(p => ({ pin: p.pin, o: turn(p.dr * deep, p.dc) }));
+    const minR = Math.min.apply(null, pins.map(x => x.o[0])), minC = Math.min.apply(null, pins.map(x => x.o[1]));
+    const place = o => {
+      const y = board.rowY[at.r] + o[0] - minR, c = at.c + o[1] - minC, h = { r: board.rowY.indexOf(y), c };
+      return isHole(board, h) ? h : { r: -1, c, off: !(y >= 0 && y <= board.rowY[board.rows - 1] && c >= 1 && c <= board.cols) };
+    };
+    return { pins: pins.map(x => ({ pin: x.pin, hole: place(x.o) })),
+             body: body.map(b => place(turn(b.dr, b.dc))).filter(h => h.r >= 0) };
   }
 
   /* ------------------------------------------------------------- segments
@@ -463,7 +507,7 @@
 
     if (isBread(board)) {
       for (const rail of board.rails)
-        for (let c = 1; c <= board.cols; c++) nodeOf.set(rail.r * 1000 + c, "rail:" + rail.r);
+        for (let c = 1; c <= board.cols; c++) if (isHole(board, { r: rail.r, c })) nodeOf.set(rail.r * 1000 + c, "rail:" + rail.r);
       board.bands.forEach(([lo, hi], i) => {
         for (let r = lo; r <= hi; r++)
           for (let c = 1; c <= board.cols; c++) nodeOf.set(r * 1000 + c, "col:" + c + ":" + i);
@@ -503,17 +547,21 @@
     for (const p of attempt.placements || []) {
       const fp = FOOTPRINTS[p.footprint];
       if (!fp) { errors.push({ code: "no-footprint", msg: `unknown footprint "${p.footprint}" for ${p.id}` }); continue; }
-      const cells = cellsOf(fp, parseRef(p.at), p.rot || 0);
+      const cells = cellsOf(fp, parseRef(p.at), p.rot || 0, board);
+
+      const miss = board.real ? cells.pins.filter(x => x.hole.r < 0) : [];
+      if (miss.length) errors.push({ code: miss.some(x => x.hole.off) ? "off-board" : "no-hole", msg: `${p.id} has legs that miss the holes`, refs: [p.id] });
 
       // pin cells carry their coordinates on .hole, body cells are bare {r,c} —
       // flatten before the bounds test, or it silently never fires for pins
-      for (const cell of cells.pins.map(x => x.hole).concat(cells.body)) {
+      if (!board.real) for (const cell of cells.pins.map(x => x.hole).concat(cells.body)) {
         if (cell.r < 0 || cell.r >= board.rows || cell.c < 1 || cell.c > board.cols) {
           errors.push({ code: "off-board", msg: `${p.id} falls off the board at ${holeName(board, cell)}`, refs: [p.id] });
         }
       }
       for (const { pin, hole } of cells.pins) {
         const k = hid(hole), id = p.id + "." + pin;
+        if (hole.r < 0) { pins.push({ id, comp: p.id, pin, hole: null, footprint: p.footprint, rot: p.rot || 0 }); continue; }
         if (cuts.has(k)) errors.push({ code: "pin-in-cut", msg: `${id} is in ${holeName(board, hole)}, where the copper has been cut away`, refs: [ref(hole)] });
         if (pinAt.has(k)) errors.push({ code: "hole-clash", msg: `${id} and ${pinAt.get(k)} are both in ${holeName(board, hole)} — two legs cannot share a hole`, refs: [ref(hole)] });
         else pinAt.set(k, id);
@@ -1564,6 +1612,6 @@
                isBread, nodesOf, rowName, holeName, bandName, netName,
                segmentsOf, makeDSU, topology, netsOf, stageOf,
                canonicalise, check, netlistOf, placeCheck, linkCheck, netOf, sameNet,
-               ref, parseRef, rowLetter, hid, cellsOf };
+               ref, parseRef, rowLetter, hid, cellsOf, realBread, isHole };
 
 })(typeof globalThis !== "undefined" ? globalThis : this);
