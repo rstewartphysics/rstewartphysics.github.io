@@ -1470,7 +1470,8 @@
   // One stop per tap, like a click-change slide: everything but the stop goes dim.
   var HOWTO = -1, BUSY = -1;
   DATA.screens.forEach(function (sc, k) {
-    if (sc.needTour) { HOWTO = k; }
+    // Lesson 2 offers the tour without making pupils take it, so a tour button counts too
+    if (sc.needTour || (sc.main || []).some(function (b) { return b.type === "tour"; })) { HOWTO = k; }
     if (sc.busy && BUSY < 0) { BUSY = k; }
   });
   var tourOn = false, tourAt = 0, tourTip = null, tourDim = null, tourEl = null;
