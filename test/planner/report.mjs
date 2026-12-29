@@ -220,7 +220,7 @@ async rules() {
   for (const [name, btn] of [['My projects', '#projbtn'], ['Save', '#savebtn'], ['Print', '#printbtn'], ['Board', '#boardbtn']]) {
     await p.click(btn); is('C35 ' + name + ' takes the focus', await box(), true); let o = 0; for (let i = 0; i < 30; i++) { await p.keyboard.press('Tab'); if (!await box()) o++; } is('C34 Tab stays in ' + name, o, 0); await p.keyboard.press('Escape'); }
   // C26
-  await p.ev(() => PL.place('Resistor')); await p.hit('C5'); await p.reload(); await p.waitForSelector('body[data-ready]'); await p.check('#agree'); await p.click('#rules-new'); is('New pupil sees How to use full screen', await p.locator('#howto[data-full]').count(), 1); await p.click('#how-go');
+  await p.ev(() => PL.place('Resistor')); await p.hit('C5'); await p.reload(); await p.waitForSelector('body[data-ready]'); await p.click('#news-go'); await p.check('#agree'); await p.click('#rules-new'); is('New pupil sees How to use full screen', await p.locator('#howto[data-full]').count(), 1); await p.click('#how-go');
   is('C26 New pupil starts empty and keeps the last project', [(await p.b()).parts.length, (await titles(p)).length], [0, 1]);
   // P27, P14, C23, C33, C37
   is('P27 one h1', await p.ev(() => [...document.querySelectorAll('h1')].map(h => h.textContent)), ['Plan Stripboard']); is('P14 Report opens a new tab', await p.getAttribute('.feedback-btn', 'target'), '_blank');
@@ -238,19 +238,22 @@ async rules() {
   // How to use fills the screen for a new user, once, and for New pupil
   const nctx = await p.context().browser().newContext({ viewport: { width: 1180, height: 820 } }), q = await nctx.newPage(), how = () => q.evaluate(() => { const h = document.getElementById('howto'), r = h.getBoundingClientRect(); return [h.hasAttribute('data-show'), r.width === innerWidth && r.height === innerHeight, document.querySelector('.top').inert]; });
   await q.goto(p.url()); await q.waitForSelector('body[data-ready]');
-  // The opening note: before the rules, once in each browser, and only Next shuts it
+  // The opening note: before the rules, on every open until its tick, and only Next shuts it
   const kind = () => q.evaluate(() => document.getElementById('pop').dataset.kind);
   is('new user: the opening note comes first', [await kind(), await q.evaluate(() => document.activeElement.id), await how()], ['news', 'news-go', [false, false, true]]);
   is('the note fits with no scrolling', await q.evaluate(() => { const e = document.getElementById('pop'); return e.scrollHeight <= e.clientHeight; }), true);
-  await q.keyboard.press('Escape'); await q.mouse.click(5, 400); for (let i = 0; i < 3; i++) await q.keyboard.press('Tab'); is('Esc, a click outside and Tab stay on the note', [await kind(), await q.evaluate(() => document.activeElement.id)], ['news', 'news-go']);
+  await q.keyboard.press('Escape'); await q.mouse.click(5, 400); for (let i = 0; i < 4; i++) await q.keyboard.press('Tab'); is('Esc, a click outside and Tab stay on the note', [await kind(), await q.evaluate(() => document.activeElement.id)], ['news', 'news-go']);
   await q.reload(); await q.waitForSelector('body[data-ready]'); is('not read yet: it shows again', await kind(), 'news');
   await q.keyboard.press('Enter'); is('Next opens the rules box', [await kind(), await q.evaluate(() => document.activeElement.id)], ['rules', 'agree']);
-  await q.reload(); await q.waitForSelector('body[data-ready]'); is('the note shows once', await kind(), 'rules'); is('new user: the rules box comes next', await how(), [false, false, true]); await q.check('#agree'); await q.click('#rules-go');
+  await q.reload(); await q.waitForSelector('body[data-ready]'); is('with no tick the note shows every time', await kind(), 'news'); await q.check('#again'); await q.click('#news-go');
+  await q.reload(); await q.waitForSelector('body[data-ready]'); is('ticked, the note stays away and the rules still show', await kind(), 'rules'); is('new user: the rules box comes next', await how(), [false, false, true]); await q.check('#agree'); await q.click('#rules-go');
   is('new user: How to use fills the screen', await how(), [true, true, true]); is('new user: the keyboard starts on Go to my board', await q.evaluate(() => document.activeElement.id), 'how-go');
   for (let i = 0; i < 30; i++) await q.keyboard.press('Tab'); is('new user: Tab stays in How to use', await q.evaluate(() => !!document.activeElement.closest('#howto')), true);
   await q.click('#how-size'); is('Side panel puts it beside the board', await how(), [true, false, false]); await q.click('#how-size'); is('Full screen brings it back', await how(), [true, true, true]);
   await q.click('#how-go'); is('Go to my board closes it', await how(), [false, false, false]); await q.click('#howtobtn'); is('later it opens beside the board', await how(), [true, false, false]); await q.click('#how-x');
-  await q.evaluate(() => PL.place && PL.place('Resistor')); await q.keyboard.press('Escape'); await q.reload(); await q.waitForSelector('body[data-ready]'); await q.check('#agree'); await q.click('#rules-go'); is('second open: straight to the board', await how(), [false, false, false]);
+  await q.evaluate(() => PL.place && PL.place('Resistor')); await q.keyboard.press('Escape'); await q.reload(); await q.waitForSelector('body[data-ready]'); is('with no tick the rules show every time', await kind(), 'rules'); await q.check('#again'); is('the tick alone does not start planning', await q.locator('#rules-go').isDisabled(), true); await q.check('#agree'); await q.click('#rules-go'); is('second open: straight to the board', await how(), [false, false, false]);
+  await q.reload(); await q.waitForSelector('body[data-ready]'); is('both ticked: it opens on the board', [await q.locator('#veil').isVisible(), await how(), await q.evaluate(() => document.activeElement.id)], [false, [false, false, false], 'pl-sheet']);
+  await q.evaluate(() => localStorage.removeItem('el-sbd-news-v1')); await q.reload(); await q.waitForSelector('body[data-ready]'); await q.click('#news-go'); is('rules ticked only: the note, then the board', [await q.locator('#veil').isVisible(), await how()], [false, [false, false, false]]);
   await nctx.close();
   await p.keyboard.press('Tab'); await p.focus('#projbtn'); is('C33 the ring on the top bar is white', await p.ev(() => getComputedStyle(document.activeElement).outlineColor), 'rgb(255, 255, 255)');
   await p.addStyleTag({ content: 'html{font-size:200%}' }); is('C37 Check my board stays on the page with larger text', await p.ev(() => { const r = document.getElementById('checkbtn').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), true);

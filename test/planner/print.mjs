@@ -32,7 +32,7 @@ await page.keyboard.press('Escape'); is('Esc closes How to use only', (await pag
 await page.check('#agree'); is('the tick turns Start planning on', await page.locator('#rules-go').isDisabled(), false);
 await page.uncheck('#agree'); is('unticking turns it off again', await page.locator('#rules-go').isDisabled(), true);
 await page.check('#agree'); await page.click('#rules-go'); is('Start planning closes it', await rulesUp(), false);
-await page.reload(); await page.waitForSelector('body[data-ready]'); is('it shows again after a reload', await rulesUp(), true);
+await page.reload(); await page.waitForSelector('body[data-ready]'); await page.click('#news-go'); is('it shows again after a reload', await rulesUp(), true);
 is('the tick is not remembered', await page.locator('#agree').isChecked(), false);
 await ready(page);
 
