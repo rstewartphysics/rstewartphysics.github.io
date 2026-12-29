@@ -1470,7 +1470,7 @@
      narrow screen both start folded and open over the board, one at a time.  The choice made on a
      wide screen is remembered in this browser. */
   var dragged = false;
-  var UIKEY = BREAD ? (LESSON ? "el-bb-learn-ui-v1" : "el-bb-ui-v1") : LESSON ? "el-sbd-learn-ui-v1" : "el-sbd-ui-v1", HOWKEY = BREAD ? "el-bb-how-v1" : "el-sbd-how-v1", ui = { pal: true, info: true }, shown = { pal: true, info: true }, wasNarrow = null, beforeAll = null;
+  var UIKEY = BREAD ? (LESSON ? "el-bb-learn-ui-v1" : "el-bb-ui-v1") : LESSON ? "el-sbd-learn-ui-v1" : "el-sbd-ui-v1", HOWKEY = BREAD ? "el-bb-how-v1" : "el-sbd-how-v1", NEWSKEY = BREAD ? "el-bb-news-v1" : "el-sbd-news-v1", RULESKEY = BREAD ? "el-bb-rules-v1" : "el-sbd-rules-v1", ui = { pal: true, info: true }, shown = { pal: true, info: true }, wasNarrow = null, beforeAll = null;
   function narrow() { return window.innerWidth < 1100; }
   function keepUi(k, v) { ui[k] = v; try { localStorage.setItem(UIKEY, JSON.stringify({ pal: ui.pal, info: ui.info, link: ui.link })); } catch (e) { /* private mode: the choice lasts for this visit */ } }
   function paintFolds() {
@@ -1498,7 +1498,7 @@
 
   /* ------------------------------------------------------------ board settings */
   var opener = null, showHow = null;
-  function closePop() { if ($("pop").dataset.kind === "rules") return; $("veil").removeAttribute("data-show"); fence(); if (opener) opener.focus(); opener = null; }
+  function closePop() { if (/^(rules|news)$/.test($("pop").dataset.kind)) return; $("veil").removeAttribute("data-show"); fence(); if (opener) opener.focus(); opener = null; }
   /* While a box is open the page behind it is out of reach, from the keyboard too. */
   function fence() {
     var on = $("veil").hasAttribute("data-show") || $("howto").hasAttribute("data-full");
@@ -1742,9 +1742,10 @@
       closePop(); startProject(p);
       if (a === "np-example") { var title = p.title; loadExample(title, true); }
     }
+    else if (a === "news-go") { hideNext(NEWSKEY); rulesOrBoard(); }
     else if (a === "rules-how") showHow(true, !ui.how);
-    else if (a === "rules-go") { if (!$("agree").checked) return; $("pop").dataset.kind = ""; if ($("howto").hasAttribute("data-show")) showHow(false); closePop(); toBoard(); if (!ui.how) showHow(true, true); }
-    else if (a === "rules-new") { if (!$("agree").checked) return; $("pop").dataset.kind = ""; closePop(); startProject(emptyProject()); toBoard(); showHow(true, true); }
+    else if (a === "rules-go") { if (!$("agree").checked) return; hideNext(RULESKEY); enter(); }
+    else if (a === "rules-new") { if (!$("agree").checked) return; hideNext(RULESKEY); $("pop").dataset.kind = ""; closePop(); startProject(emptyProject()); toBoard(); showHow(true, true); }
     else if (a === "pr-print" || a === "pr-pic") {
       var pn = $("pr-name").value.trim().slice(0, 40);
       if (pn !== (state.proj.name || "")) { state.proj.name = pn; autosave(); tabs(); }
@@ -2065,7 +2066,7 @@
     return r.svg.replace(/(<svg[^>]*>)/, function (t) { return t + "<style><![CDATA[" + SBD.render.STYLE + "]]></style>"; }).replace(/<\/svg>\s*$/, markTexts(vb[0], vb[1], vb[2], vb[3], 20) + "</svg>");
   }
 
-  /* ---------- the rules box, on every open (D23).  No password screen: teacher, 20 Dec 2026 (T16). ---------- */
+  /* ---------- the rules box, on every open (D23) until its "Don't show this again" is ticked (teacher, 29 Dec 2026).  No password screen: teacher, 20 Dec 2026 (T16). ---------- */
   function rulesBox() {
     var last = state.pid && entry(state.pid);
     showPop("rules", null, '<h2 id="pop-h">Before you start <span class="betatag">Beta</span></h2><ol>' +
@@ -2074,12 +2075,57 @@
       '<li>Every print says "' + MARK + '".</li>' +
       "<li><b>Check my board</b> finds wiring that could damage parts or will not work. It does not tell you if your circuit is the right one.</li></ol>" +
       '<p class="note">This planner is still being tested. Use <b>Report a problem</b> to tell me what goes wrong.</p>' +
-      '<label class="agree"><input type="checkbox" id="agree" autocomplete="off"> I understand these rules.</label>' +
+      '<label class="agree"><input type="checkbox" id="agree" autocomplete="off"> I understand these rules.</label>' + AGAIN +
       (last ? '<p class="note" id="rules-last">The last project here is <b>' + esc(last.proj.title || "Untitled project") + "</b>" + (last.proj.name ? ", by <b>" + esc(last.proj.name) + "</b>" : "") + '. If it is not yours, pick <b>New pupil</b>. That starts an empty project and keeps theirs.</p>' : "") +
       '<div class="row"><button type="button" class="linkbtn" data-p="rules-how">How to use ' + W.tool + '</button>' + (last ? '<button type="button" class="btn" id="rules-new" data-p="rules-new" disabled>New pupil</button>' : "") + '<button type="button" class="btn primary" id="rules-go" data-p="rules-go" disabled>Start planning</button></div>', "#agree");
   }
   function agreed() { var a = $("agree"); if (!a) return; $("rules-go").disabled = !a.checked; if ($("rules-new")) $("rules-new").disabled = !a.checked; }
-  function boot() { start(); if (!LESSON) rulesBox(); }
+  /* ---------- the opening note, before the rules box, on every open until its own tick (teacher, 29 Dec 2026) ---------- */
+  var AGAIN = '<label class="again"><input type="checkbox" id="again" autocomplete="off"> Don\'t show this again</label>';
+  function hideNext(key) { if ($("again") && $("again").checked) try { localStorage.setItem(key, "1"); } catch (e) { /* private mode: it opens on each visit */ } }
+  function hidden(key) { try { return localStorage.getItem(key) === "1"; } catch (e) { return false; } }
+  function rulesOrBoard() { if (hidden(RULESKEY)) enter(); else rulesBox(); }
+  function enter() { $("pop").dataset.kind = ""; if ($("howto").hasAttribute("data-show")) showHow(false); closePop(); toBoard(); if (!ui.how) showHow(true, true); }
+  function newsBox() {
+    var list = function (h, rows) { return "<section><h3>" + h + "</h3><ul>" + rows.map(function (r) { return "<li><b>" + r[0] + ":</b> " + r[1] + "</li>"; }).join("") + "</ul></section>"; };
+    if (BREAD) {
+      showPop("news", null, '<h2 id="pop-h">What\'s new in Plan Breadboard <span class="betatag">Beta</span></h2><p>This is what has changed from the first Breadboard Planner.</p><div class="cols">' +
+        list("New", [
+          ["Up to four boards", "join them with numbered wires. All boards shows them together."],
+          ["Values and supply", "type each component's value. Pick a battery or a bench supply, and its voltage."],
+          ["My projects", "keep up to ten projects in this browser. Your board from the first planner opens too."],
+          ["Zoom and more room", "zoom in, or fold the side panels away."],
+          ["Keyboard shortcuts", "L for a jumper wire, W for a wire between boards. How to use lists them all."],
+          ["Help", "How to use has a picture for each step. Open the example to see a finished project."]]) +
+        list("Improved", [
+          ["The board", "it is drawn like a real one. Row a is at the bottom, and the rails have gaps."],
+          ["Check my board", "it finds more faults, such as a rail with no supply. Pick a problem to see where it is."],
+          ["Components", "there are more, such as batteries, panel switches and multi-colour LEDs. You can search."],
+          ["Changing a component", "drag it with a mouse, or pick Move. You can also turn it or stretch its legs."],
+          ["Lists", "see your components, connections, jumper wires and test points. You can name a connection."],
+          ["Print", "print to scale or enlarged."]]) +
+        '</div><div class="row">' + AGAIN + '<button type="button" class="btn primary" id="news-go" data-p="news-go">Next</button></div>', "#news-go");
+      return;
+    }
+    showPop("news", null, '<h2 id="pop-h">What\'s new in Plan Stripboard <span class="betatag">Beta</span></h2><p>This is what has changed from the first Stripboard Planner.</p><div class="cols">' +
+      list("New", [
+        ["Up to four boards", "join them with numbered wires. All boards shows them together."],
+        ["Values and supply", "type each component's value. Pick a battery or a bench supply, and its voltage."],
+        ["Copper side", "turn the board over to see your solder joints and track cuts."],
+        ["My projects", "keep up to ten projects in this browser. Your board from the first planner opens too."],
+        ["Zoom and more room", "zoom in, or fold the side panels away."],
+        ["Keyboard shortcuts", "L for a link, C for a cut, W for a wire. How to use lists them all."],
+        ["Help", "How to use has nine short clips. Open the example to see a finished project."]]) +
+      list("Improved", [
+        ["Check my board", "it finds more faults, such as an LED with no resistor. Pick a problem to see where it is."],
+        ["Components", "there are more, such as batteries, panel switches and multi-colour LEDs. You can search."],
+        ["Changing a component", "drag it with a mouse, or pick Move. You can also turn it or stretch its legs."],
+        ["Board size", "pick any size from 4 to 26 tracks. Change it later and keep your work."],
+        ["Lists", "see your components, connections, links, cuts and test points. You can name a connection."],
+        ["Print", "print to scale or enlarged, on the component side, the copper side or both."]]) +
+      '</div><div class="row">' + AGAIN + '<button type="button" class="btn primary" id="news-go" data-p="news-go">Next</button></div>', "#news-go");
+  }
+  function boot() { start(); if (LESSON) return; if (hidden(NEWSKEY)) rulesOrBoard(); else newsBox(); }
   /* The example takes the place of a board with nothing on it and no title.  Otherwise it is a new project, so
      nothing the pupil has made or named is replaced.  over: the empty project just made for it. */
   function loadExample(title, over) {

@@ -3,6 +3,7 @@
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 import { open, tools, is, done, json, ready } from './kit.mjs';
 const page = await open({ raw: true }), { ev } = tools(page), out = process.env.OUT || fs.mkdtempSync(path.join(os.tmpdir(), 'bb-print-')); await page.waitForSelector('body[data-ready]');
+is('the opening note is about breadboard', await page.locator('.pop[data-kind=news]').innerText(), /^(?![\s\S]*(stripboard|copper|track|\bcut))[\s\S]*What's new in Plan Breadboard/i); is('the note fits with no scrolling', await page.evaluate(() => { const e = document.getElementById('pop'); return e.scrollHeight <= e.clientHeight; }), true); await page.click('#news-go');
 const box = page.locator('.pop[data-kind=rules]'); is('the rules box shows on open', await box.isVisible(), true); is('three rules: no hand-in rule for a practical activity', await box.locator('ol li').count(), 3);
 is('it does not talk about the practical activity or stripboard', await box.innerText(), /^(?![\s\S]*(practical activity|stripboard))/i); is('it says Beta', await box.locator('.betatag').innerText(), 'Beta'); is('Start planning waits for the tick', await page.locator('#rules-go').isDisabled(), true);
 await ready(page); await ev(p => PL.setProject(p), json('projects/two-switches.json'));
