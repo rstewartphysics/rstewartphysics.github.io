@@ -69,12 +69,18 @@
     if (p.footprint === "npn-can") return { r: /BC10[789]|TO-?18/i.test(words) ? 2.92 : 4.69, dr: 1, dc: 0 };
     return null;
   }
-  function covered(p) {
+  function covered(p, board) {
     var cv = coverOf(p), fp = SBD.FOOTPRINTS[p.footprint];
     if (!cv || !fp) return [];
-    var o = SBD.cellsOf(fp, SBD.parseRef(p.at), p.rot || 0).pins[0].hole, f0 = fp.pins[0], out = [], R = (cv.r - 0.3) / 2.54;
+    var o = SBD.cellsOf(fp, SBD.parseRef(p.at), p.rot || 0, board).pins[0].hole, f0 = fp.pins[0], out = [], R = (cv.r - 0.3) / 2.54;
     var dr = cv.dr - f0.dr, dc = cv.dc - f0.dc, rot = p.rot || 0;
     var t = rot === 90 ? [dc, -dr] : rot === 180 ? [-dr, -dc] : rot === 270 ? [-dc, dr] : [dr, dc], cr = o.r + t[0], cc = o.c + t[1];
+    if (board.real) {
+      if (o.r < 0) return [];
+      cr = board.rowY[o.r] + t[0];
+      board.rowY.forEach(function (y, r) { for (var c = Math.ceil(cc - R); c <= cc + R; c++) if (SBD.isHole(board, { r: r, c: c }) && Math.pow(y - cr, 2) + Math.pow(c - cc, 2) <= R * R) out.push({ r: r, c: c }); });
+      return out;
+    }
     for (var r = Math.ceil(cr - R); r <= cr + R; r++) for (var c = Math.ceil(cc - R); c <= cc + R; c++)
       if (Math.pow(r - cr, 2) + Math.pow(c - cc, 2) <= R * R) out.push({ r: r, c: c });
     return out;
@@ -82,8 +88,9 @@
 
   /* The one-board engine's placement errors, in words for this app.  Its own words stay as they are for the
      one-board apps.  Here a refusal never names a hole that is not on the board. */
-  function placeWords(e, rows, cols) {
+  function placeWords(e, rows, cols, board) {
     var out = { code: e.code, msg: e.msg, refs: e.refs }, m;
+    if (board.real) return breadWords(out);
     if (e.code === "off-board") out.msg = e.refs[0] + " does not fit there. It would hang off the board.";
     if (e.code === "link-in-cut" && (m = /the link (\S+)\u2013(\S+) lands/.exec(e.msg))) {
       var off = [m[1], m[2]].some(function (x) { var h = SBD.parseRef(x); return h.r >= rows || h.c < 1 || h.c > cols; });
@@ -93,6 +100,33 @@
     out.msg = out.msg.charAt(0).toUpperCase() + out.msg.slice(1);
     return out;
   }
+  /* The same for a breadboard.  A hole is named as the board names it: "e12", "top + rail 12". */
+  var HOLE = "((?:[a-j]|[+\u2212])\\d+(?: \\((?:top|bottom) rail\\))?)", IN_HOLE = new RegExp(HOLE, "g"), LINK = new RegExp("the link " + HOLE + "\u2013" + HOLE, "g");
+  function breadWords(out) {
+    if (out.code === "off-board") out.msg = out.refs[0] + " does not fit there. It would hang off the board.";
+    if (out.code === "no-hole") out.msg = out.refs[0] + " does not fit there. Some of its legs would miss the holes.";
+    if (out.code === "link-in-cut") { out.code = "link-off-board"; out.msg = out.msg.replace(/ lands in .*$/, " would miss the holes."); }
+    out.msg = out.msg.replace(LINK, "the jumper wire $1 to $2").replace(/([+\u2212])(\d+) \((top|bottom) rail\)/g, "$3 $1 rail $2");
+    out.msg = out.msg.charAt(0).toUpperCase() + out.msg.slice(1);
+    return out;
+  }
+  function holeWords(board, ref) {
+    if (!board.real) return ref;
+    var h = SBD.parseRef(ref), rail = board.rails.filter(function (x) { return x.r === h.r; })[0];
+    return rail ? rail.where + " " + rail.pol + " rail " + h.c : board.rowDisp[h.r] + h.c;
+  }
+  /* What a hole is joined to before anything is placed: "track C", "column 12 (a to e)", "the top + rail". */
+  function netWords(board, ref) {
+    var h = SBD.parseRef(ref); if (!board.real) return "track " + SBD.rowLetter(h.r);
+    var rail = board.rails.filter(function (x) { return x.r === h.r; })[0];
+    return rail ? "the " + rail.where + " " + rail.pol + " rail" : "column " + h.c + (h.r < 7 ? " (f to j)" : " (a to e)");
+  }
+  /* The parts that change or have no place on a breadboard.  A chip sits across the centre channel; the four-leg
+     switch is made for it.  The rest have legs that cannot go in without joining two of them, or are too thick. */
+  var BREAD = { swap: { "dip-8": "dip-8-bb", "dip-14": "dip-14-bb", "button-s4": "button-4" },
+                never: ["relay-g5v1", "fuse-clips", "term-2", "term-3", "led-rgb-sq"] };
+  function breadPart(fp) { return BREAD.swap[fp] || (BREAD.never.indexOf(fp) >= 0 || !SBD.FOOTPRINTS[fp] || fp === "dip-16" ? null : fp); }
+
   var slug = function (s) { return String(s || "").trim().toLowerCase().replace(/\s+/g, "-"); };
 
   /* ------------------------------------------------------------------ load
@@ -108,8 +142,10 @@
     var supply = (sup && typeof sup === "object")
       ? { volts: Number(sup.volts), part: sup.part || null, switch: sup.switch || null }
       : { volts: sup === undefined || sup === null ? null : Number(sup), part: null, switch: null };
+    var bread = file.boardType === "breadboard";
     var boards = file.boards.map(function (b, i) {
       var size = Array.isArray(b.size) ? { tracks: b.size[0], holes: b.size[1] } : (b.size || {});
+      if (bread) size = { tracks: 14, holes: size.holes > 30 ? 63 : 30 };      // two boards, and no other size
       return {
         index: i + 1,
         name: b.name || ("Board " + (i + 1)),
@@ -121,7 +157,7 @@
                    kind: kindOf(KIND_BY_FOOTPRINT, p.footprint), chip: chipOf(p.value) };
         }),
         links: (b.links || []).map(function (l) { var k = { a: l.a, b: l.b, colour: l.colour || null }; if (l.n > 0) k.n = l.n; return k; }),
-        cuts: (b.cuts || []).slice(),
+        cuts: bread ? [] : (b.cuts || []).slice(),
         testpoints: (b.testpoints || []).map(function (t, k) { return { id: t.id || ("TP" + (k + 1)), at: t.at, desc: t.desc || "" }; }),
         offBoard: (b.offBoard || []).map(function (o) {
           var kind = slug(o.kind || o.part);
@@ -146,13 +182,15 @@
         return { n: w.n, from: w.from || null, to: w.to || null, via: w.via || null,
                  colour: w.colour || null, signal: w.signal || null };
       }),
+      mend: file.mend || null,      // rails taken as fed while the checks look at the rest (C37); never saved
       netNames: file.netNames || {}
     };
   }
 
   /* A project board is any size, so each size gets its own entry in the
      engine's board table the first time it is met. */
-  function boardFor(rows, cols) {
+  function boardFor(type, rows, cols) {
+    if (type === "breadboard") { var k = "proj-bb-" + cols; return SBD.BOARDS[k] || (SBD.BOARDS[k] = SBD.realBread(k, cols)); }
     var id = "proj-" + rows + "x" + cols;
     if (!SBD.BOARDS[id]) SBD.BOARDS[id] = { id: id, rows: rows, cols: cols, topo: "strip", label: "project board" };
     return SBD.BOARDS[id];
@@ -170,12 +208,12 @@
     var pinNode = function (id) { return "pin:" + id; };
 
     var boards = proj.boards.map(function (b) {
-      var board = boardFor(b.rows, b.cols);
+      var board = boardFor(proj.boardType, b.rows, b.cols);
       var cuts = b.cuts.slice();
       // cuts that are part of a footprint (the relay's two) belong to the board's copper
       b.parts.forEach(function (p) {
         var fp = SBD.FOOTPRINTS[p.footprint];
-        if (!fp || !fp.cuts) return;
+        if (!fp || !fp.cuts || board.real) return;
         SBD.cellsOf({ pins: fp.cuts.map(function (c, i) { return { pin: "x" + i, dr: c.dr, dc: c.dc }; })
                              .concat(fp.pins.map(function (q) { return { pin: "p" + q.pin, dr: q.dr, dc: q.dc }; })),
                       body: fp.body }, SBD.parseRef(p.at), p.rot)
@@ -185,8 +223,9 @@
                       placements: b.parts.map(function (p) { return { id: p.id, footprint: p.footprint, at: p.at, rot: p.rot }; }) };
       var top = SBD.topology(board, attempt);
       var B = { index: b.index, name: b.name, rows: b.rows, cols: b.cols, board: board,
-                attempt: attempt, top: top, errors: top.errors.map(function (e) { return placeWords(e, b.rows, b.cols); }) };
+                attempt: attempt, top: top, errors: top.errors.map(function (e) { return placeWords(e, b.rows, b.cols, board); }) };
       var copper = function (hole) {
+        if (!hole) return null;
         var node = top.nodeOf.get(SBD.hid(hole));
         return node === undefined ? null : "cu:" + b.index + ":" + top.dsu.find(node);
       };
@@ -199,7 +238,7 @@
       });
       top.pins.forEach(function (tp) {
         pins[tp.id] = { id: tp.id, comp: tp.comp, pin: tp.pin, board: b.index, hole: tp.hole,
-                        ref: SBD.ref(tp.hole), offBoard: false, to: null,
+                        ref: tp.hole ? SBD.ref(tp.hole) : null, offBoard: false, to: null,
                         colour: parts[tp.comp].colour, net: null };
         parts[tp.comp].pins.push(tp.id);
         var cu = copper(tp.hole);
@@ -225,12 +264,13 @@
           parts[o.id].pins.push(id);
           if (hole) {
             var k = SBD.hid(hole), where = SBD.holeName(board, hole);
-            if (hole.r < 0 || hole.r >= b.rows || hole.c < 1 || hole.c > b.cols)
-              B.errors.push({ code: "off-board", msg: id + " lead is off the board at " + where, refs: [o.id] });
+            if (board.real) where = holeWords(board, l.at);
+            if (!SBD.isHole(board, hole))
+              B.errors.push({ code: "off-board", msg: id + (board.real ? " lead has no hole at " : " lead is off the board at ") + where, refs: [o.id] });
             else if (top.cuts.has(k))
               B.errors.push({ code: "pin-in-cut", msg: id + " lead is in " + where + ", where the copper has been cut away", refs: [l.at] });
             else if (top.pinAt.has(k) || leadAt.has(k) || top.linkAt.has(k))
-              B.errors.push({ code: "hole-clash", msg: id + " lead and " + (top.pinAt.get(k) || leadAt.get(k) || top.linkAt.get(k)) +
+              B.errors.push({ code: "hole-clash", msg: id + " lead and " + (top.pinAt.get(k) || leadAt.get(k) || (board.real ? "a jumper wire" : top.linkAt.get(k))) +
                               " are both in " + where + " \u2014 two things cannot go in one hole", refs: [l.at] });
             leadAt.set(k, id);
             var cu = copper(hole);
@@ -246,15 +286,24 @@
       B.leadAt = leadAt;
       B.coverAt = new Map();
       b.parts.forEach(function (p) {
-        covered(p).forEach(function (h) {
+        covered(p, board).forEach(function (h) {
           var k = SBD.hid(h), who = top.pinAt.get(k) || leadAt.get(k), lk = top.linkAt.get(k);
           if (!B.coverAt.has(k)) B.coverAt.set(k, p.id);
           if (top.bodyAt.has(k)) return;                      // the engine has already said so
           if (who && who.split(".")[0] !== p.id)
-            B.errors.push({ code: "under-body", msg: who.split(".")[0] + " does not fit there. " + p.id + " covers hole " + SBD.ref(h) + ".", refs: [] });
-          else if (lk) B.errors.push({ code: "under-body", msg: "A link ends in hole " + SBD.ref(h) + ", under " + p.id + ".", refs: [] });
+            B.errors.push({ code: "under-body", msg: who.split(".")[0] + " does not fit there. " + p.id + " covers hole " + holeWords(board, SBD.ref(h)) + ".", refs: [] });
+          else if (lk) B.errors.push({ code: "under-body", msg: (board.real ? "A jumper wire" : "A link") + " ends in hole " + holeWords(board, SBD.ref(h)) + ", under " + p.id + ".", refs: [] });
         });
       });
+      /* On a breadboard: the strip a chip or switch lies in, legs and all.  A jumper wire may not cross it. */
+      if (board.real) {
+        B.chipAt = new Map();
+        b.parts.forEach(function (p) {
+          var fp = SBD.FOOTPRINTS[p.footprint]; if (!fp || !fp.straddle) return;
+          var c = SBD.cellsOf(fp, SBD.parseRef(p.at), p.rot, board);
+          c.pins.map(function (x) { return x.hole; }).concat(c.body).forEach(function (h) { if (h.r >= 0) B.chipAt.set(SBD.hid(h), p.id); });
+        });
+      }
       B.errors.forEach(function (e) { e.board = b.index; errors.push(e); });
       return B;
     });
@@ -262,6 +311,14 @@
     // board-to-board wires: pin to pin.  The strip way it passes through (`via`) is a label.
     proj.wires.forEach(function (w) {
       if (w.from && w.to && pins[w.from] && pins[w.to]) joins.push([pinNode(w.from), pinNode(w.to)]);
+    });
+
+    (proj.mend || []).forEach(function (d) {
+      var to = Object.keys(parts).filter(function (id) { return parts[id].offBoard && parts[id].kind === "supply"; })[0], cu = boards[d.board - 1].copper(SBD.parseRef(d.at));
+      if (proj.supply.part && parts[proj.supply.part]) to = proj.supply.part;
+      var lead = to ? parts[to].pins.filter(function (id) { return (pins[id].pin === "+") === d.plus; })[0]
+                    : Object.keys(parts).filter(function (id) { var p = parts[id]; return p.kind === "pad" && (d.plus ? /^\+/ : /^0 V/).test(String(p.value || "")) && p.colour === (d.plus ? "red" : "black"); }).map(function (id) { return id + ".1"; })[0];
+      if (lead && cu) joins.push([pinNode(lead), cu]);
     });
 
     var open = SBD.makeDSU(), closed = SBD.makeDSU();
@@ -414,6 +471,8 @@
     return { proj: proj, boards: boards, parts: parts, pins: pins, nets: nets, wires: proj.wires,
              supply: supply, errors: errors, netOf: netOf, closedOf: closedOf, isPos: isPos, isNeg: isNeg,
              netAt: netAt,
+             /* "pos", "neg" or null: what a hole's metal is joined to, legs on it or not */
+             fedAt: function (boardIndex, ref) { var cu = boards[boardIndex - 1].copper(SBD.parseRef(ref)), r = cu && closed.find(cu); return !cu ? null : r === supply.pos ? "pos" : r === supply.neg ? "neg" : null; },
              sameNet: function (a, b) { return open.find(pinNode(a)) === open.find(pinNode(b)); },
              sameClosed: function (a, b) { return closedOf(a) === closedOf(b); } };
   }
@@ -424,6 +483,7 @@
       .map(function (n) { return { name: n.name, kind: n.kind, pins: n.pins.slice(), wires: n.wires.slice(), boards: n.boards.slice() }; });
   }
 
-  SBD.project = { load: load, build: build, netList: netList, kindOf: kindOf, chipOf: chipOf,
+  SBD.project = { load: load, build: build, netList: netList, kindOf: kindOf, chipOf: chipOf, boardFor: boardFor,
+                  holeWords: holeWords, netWords: netWords, breadPart: breadPart,
                   LEVELS: { 1: "Could damage parts", 2: "Will not work", 3: "Tidy up" } };
 })(typeof globalThis !== "undefined" ? globalThis : this);
