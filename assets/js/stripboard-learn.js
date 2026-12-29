@@ -1975,7 +1975,9 @@
      SBD.learn.match(q, layout, m) -> { ok, unplaced: [ids], apart: [[pin, pin]], joined: [[pin, pin]] }
                                       m is SBD.project.build()'s model of the pupil's board.
                                       apart  = should be one connection, and is not
-                                      joined = should be separate, and is not */
+                                      joined = should be separate, and is not
+
+   A layout with board: "breadboard" (learn-boards-bb.js) makes a breadboard project, and is marked and described as one. */
 (function (root) {
   "use strict";
   var SBD = root.SBD;
@@ -2000,13 +2002,14 @@
     return out;
   }
 
+  function onBread(y) { return y.board === "breadboard"; }
   function project(q, y) {
     var b = { name: "Board 1", size: { tracks: y.size[0], holes: y.size[1] }, parts: [], links: [], cuts: y.cuts.slice(), offBoard: [], testpoints: [] };
     y.parts.forEach(function (s) {
       var w = s.split(" "), x = { id: w[0], footprint: w[1], at: w[2], rot: Number(w[3]), value: w.slice(4).join(" ") };
       if (/^led-/.test(x.footprint)) x.type = "5 mm";
       if (/^ldr-/.test(x.footprint)) x.type = "small 5 mm";
-      if (/^dip-/.test(x.footprint)) x.socket = true;
+      if (/^dip-/.test(x.footprint) && !onBread(y)) x.socket = true;
       b.parts.push(x);
     });
     y.pads.forEach(function (s) { var w = s.split(" "); b.parts.push({ id: w[0], footprint: "term-1", at: w[1], rot: 0, value: "", colour: "blue" }); });
@@ -2015,7 +2018,7 @@
     b.offBoard.push({ id: "PSU1", kind: "bench-supply", value: "Bench supply 5 V",
                       leads: [{ pin: "+", colour: "red", at: y.psu[0] }, { pin: "-", colour: "black", at: y.psu[1] }] });
     (y.off || []).forEach(function (o) { b.offBoard.push(JSON.parse(JSON.stringify(o))); });
-    return { app: "board-planner", v: 1, title: q.title, name: "", boardType: "stripboard", supply: 5, boards: [b], strips: [], wires: [], netNames: {} };
+    return { app: "board-planner", v: 1, title: q.title, name: "", boardType: onBread(y) ? "breadboard" : "stripboard", supply: 5, boards: [b], strips: [], wires: [], netNames: {} };
   }
 
   function pinHere(y, id) {
@@ -2108,6 +2111,7 @@
        no chip   6 = supply 1, connections 4, safe 1
        a chip   10 = supply 1, chip across its tracks 1, cuts 1, connections 5, spare inputs and pull-downs 1, safe 1
                      (a chip with no gates has no spare inputs or pull-downs: that mark goes to connections)
+     On a breadboard the chip goes across the centre channel, and "every rail in use is fed" takes the place of the cuts.
 
      One mistake is not marked twice.  So a swapped supply, a turned chip and a missing cut each lose their own mark, and
      the rest is marked as if they were right; and a mistake that loses the safe mark is not taken off connections too. */
@@ -2132,6 +2136,31 @@
     });
     return { lost: Math.min(total, n + turned), total: total, at: at };
   }
+  function across(c) {                    // one row of pins on each side of the channel, whichever way the notch points
+    var pins = SBD.cellsOf(SBD.FOOTPRINTS[c.footprint], SBD.parseRef(c.at), c.rot || 0, SBD.project.boardFor("breadboard", 14, 63)).pins;
+    return c.rot % 180 === 0 && pins.every(function (x) { return x.hole.r === 6 || x.hole.r === 7; });
+  }
+  /* The rails: both supply leads go in rails, and every rail with something in it is joined to one of them.
+     Gives the links that would put it right, so the rest is marked as if they were there. */
+  function rails(now, psu) {
+    var real = now.m.boards[0].board, on = {}, add = [], used = {}, b = now.p.boards[0], sees = now.m;
+    // a missing supply has lost its own mark: see whether the rails would be fed with one on the top pair
+    if (!psu) { psu = { id: "PSU1", kind: "bench-supply", value: "Bench supply 5 V", leads: [{ pin: "+", colour: "red", at: "B1" }, { pin: "-", colour: "black", at: "A1" }] };
+      psu.leads.forEach(function (l) { for (var k = 1; k <= real.cols; k++) { var h = SBD.ref({ r: SBD.parseRef(l.at).r, c: k }); if (SBD.isHole(real, { r: SBD.parseRef(h).r, c: k }) && !b.links.some(function (x) { return x.a === h || x.b === h; })) { l.at = h; return; } } });
+      var t = copy(now.p); t.boards[0].offBoard.push(psu); sees = SBD.project.build(t); }
+    psu.leads.forEach(function (l) { var h = l.at && SBD.parseRef(l.at), r = h && real.rails.filter(function (x) { return x.r === h.r; })[0]; if (r) on[l.pin] = r; });
+    if (!on["+"] || !on["-"]) return { why: "off", add: add };
+    var busy = function (pol) { return b.links.some(function (l) { return [l.a, l.b].some(function (h) { return real.rails.some(function (x) { return x.r === SBD.parseRef(h).r && x.pol === pol; }); }); }); };
+    if (!busy("+") || !busy(on["-"].pol)) return { why: "empty", add: add };
+    Object.keys(now.m.pins).forEach(function (p) { if (now.m.pins[p].ref) used[now.m.pins[p].ref] = 1; });
+    b.links.forEach(function (l) { used[l.a] = used[l.b] = 1; }); b.testpoints.forEach(function (t) { used[t.at] = 1; });
+    var dry = SBD.project.check(sees).messages.filter(function (x) { return x.code === "C37"; }).length;
+    if (dry) real.rails.forEach(function (r) {
+      var from = on["+"].pol === r.pol ? on["+"] : on["-"], a, z, c; if (r === from) return;
+      for (c = 1; c <= real.cols; c++) { a = SBD.ref({ r: from.r, c: c }); z = SBD.ref({ r: r.r, c: c }); if (SBD.isHole(real, { r: r.r, c: c }) && !used[a] && !used[z] && now.m.netAt(1, a) !== now.m.netAt(1, z)) { add.push({ a: a, b: z, colour: r.pol === "+" ? "red" : "black" }); used[a] = used[z] = 1; return; } }
+    });
+    return { why: dry ? "unfed" : "right", add: add };
+  }
   function mark(q, y, project0) {
     var p = copy(project0), b = p.boards[0], ids = {}, P = SBD.project, rows = [], none = function () { return false; };
     b.parts.concat(b.offBoard).forEach(function (x) { ids[x.id] = x; });
@@ -2150,8 +2179,9 @@
       if (psu.leads.length === 2) { better = alter(function (B) { B.offBoard.forEach(function (o) { if (o.id === "PSU1") { var t = o.leads[0].at; o.leads[0].at = o.leads[1].at; o.leads[1].at = t; } }); }); if (better.n <= now.n - 2) { sup = "swapped"; now = better; } }
     }
     if (chip) {
-      var c = ids.IC1, way = !c ? "none" : c.rot % 180 ? "along" : "right", cut = c && way === "right" ? "right" : "none";
-      if (cut === "right" && P.check(now.m).messages.some(function (x) { return x.code === "C12"; })) cut = "uncut";
+      var c = ids.IC1, bread = onBread(y), way = !c ? "none" : (bread ? !across(c) : c.rot % 180) ? "along" : "right", cut = c && (bread || way === "right") ? "right" : "none";
+      if (bread && c) { var fed = rails(now, psu); cut = fed.why; if (fed.add.length) now = alter(function (B) { B.links = B.links.concat(fed.add); }); }
+      if (!bread && cut === "right" && P.check(now.m).messages.some(function (x) { return x.code === "C12"; })) cut = "uncut";
       if (cut === "uncut") now = alter(function (B) {
         var h = SBD.cellsOf(SBD.FOOTPRINTS[c.footprint], SBD.parseRef(c.at), c.rot).pins.map(function (x) { return x.hole; });
         h.forEach(function (x) { var o = h.filter(function (z) { return z.r === x.r && z.c > x.c; })[0], k; if (!o) return;
@@ -2161,7 +2191,7 @@
         better = alter(function (B) { B.parts.forEach(function (x) { if (x.id === "IC1") x.rot = (x.rot + 180) % 360; }); });
         if (better.n <= now.n - 2) { way = "turned"; now = better; }
       }
-      row("chip", way === "right" ? 1 : 0, 1, way); row("cuts", cut === "right" ? 1 : 0, 1, cut);
+      row("chip", way === "right" ? 1 : 0, 1, way); row(bread ? "rails" : "cuts", cut === "right" ? 1 : 0, 1, cut);
     }
     // is each supply lead on its own connection?  A lead whose components are not on the board yet cannot be on the wrong one
     var on = lost(now.r, none, turn).at, w = now.r.want;
@@ -2226,24 +2256,25 @@
   function reverse(it, m) {
     var list = function (a) { return a.length < 2 ? a.join() : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; };
     var net = function (id) { return m.netOf(id); }, chip = function (id) { return /^IC/.test(id); }, own = function (n) { return n.pins.map(function (p) { return p.split("."); }); };
+    var P = SBD.project, B = m.boards[0].board, hole = function (r) { return B.real ? P.holeWords(B, r) : r; };
     if (it.type === "probe") {
       var legs = Object.keys(m.pins).filter(function (p) { return p.split(".")[0] === it.of; });
       return { ask: "Pick two holes to measure the voltage across " + it.of + ".", right: legs.map(function (p) { return m.pins[p].ref; }), nets: legs.map(function (p) { return net(p).i; }),
-               why: "The legs of " + it.of + " are in holes " + list(legs.map(function (p) { return m.pins[p].ref; })) + ". One probe goes on the track of each leg. Any hole on that track is right." };
+               why: "The legs of " + it.of + " are in holes " + list(legs.map(function (p) { return hole(m.pins[p].ref); })) + (B.real ? ". One probe goes in the column of each leg. Any hole joined to that leg is right." : ". One probe goes on the track of each leg. Any hole on that track is right.") };
     }
     if (it.type === "rail") {
       var seen = {}, all = Object.keys(m.parts).filter(function (id) { var p = m.parts[id]; return id !== "PSU1" && p.footprint !== "term-1"; });
       own(net("PSU1." + it.of)).forEach(function (p) { seen[p[0]] = p[1]; });
       var right = all.filter(function (id) { return seen[id]; }), v = it.of === "+" ? "+5 V" : "0 V";
       return { ask: "Which components are joined to " + v + "?", options: all, right: right, at: m.pins["PSU1." + it.of].ref,
-               why: "Start at the " + (it.of === "+" ? "red" : "black") + " supply lead. Follow the tracks and the link wires. They go to " + list(right) + "." };
+               why: "Start at the " + (it.of === "+" ? "red" : "black") + " supply lead. Follow the " + (B.real ? "rail, the jumper wires and the columns" : "tracks and the link wires") + ". They go to " + list(right) + "." };
     }
     var home = own(net(it.of + ".1")).filter(function (p) { return chip(p[0]); })[0], skip = {};
     ["PSU1.+", "PSU1.-"].forEach(function (s) { own(net(s)).forEach(function (p) { skip[p.join(".")] = 1; }); });
     var pins = Object.keys(m.pins).filter(function (p) { return p.split(".")[0] === home[0] && !skip[p]; }).map(function (p) { return +p.split(".")[1]; }).sort(function (a, b) { return a - b; });
     var near = pins.filter(function (p) { return p !== +home[1]; }).slice(0, 3).concat([+home[1]]).sort(function (a, b) { return a - b; });
     return { ask: "Input " + it.of + " goes to which pin of " + home[0] + "?", options: near.map(function (p) { return "Pin " + p; }), right: ["Pin " + home[1]], at: m.pins[it.of + ".1"].ref,
-             why: "Input " + it.of + " is on track " + m.pins[it.of + ".1"].ref.charAt(0) + ". This track goes to pin " + home[1] + " of " + home[0] + "." };
+             why: "Input " + it.of + (B.real ? " is in " + P.netWords(B, m.pins[it.of + ".1"].ref) + ". This column goes to pin " : " is on track " + m.pins[it.of + ".1"].ref.charAt(0) + ". This track goes to pin ") + home[1] + " of " + home[0] + "." };
   }
   SBD.learn = { mark: mark, reverse: reverse, diagram: diagram, question: question, project: project, match: match };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -1,11 +1,14 @@
-/* Learn Stripboard (classes/electronics/stripboard-builder.html).
+/* Learn Stripboard (classes/electronics/stripboard-builder.html) and Learn Breadboard (breadboard-builder.html).
 
    The board, the tools and the keys are Plan Stripboard's own (board-planner.js).  This file is the lesson it
    reads from window.PL_LESSON: which circuit, which components, the Task and Checks panel, and "is it the right
    circuit?".  Load order: stripboard.js, stripboard-project.js, stripboard-learn.js, board-planner-parts.js,
    this file, board-planner.js.
 
-   Circuits come from questions.js and learn-boards.js.  Answers are worked out from the board, never typed in. */
+   Circuits come from questions.js and learn-boards.js.  Answers are worked out from the board, never typed in.
+
+   A page that sets window.PL_BOARD = "breadboard" loads breadboard-learn.js in place of stripboard-learn.js.  The lesson is
+   the same; its layouts, its questions and the words in SAY that name the board are a breadboard's. */
 (function () {
   "use strict";
   var SBD = window.SBD, $ = function (id) { return document.getElementById(id); }, PL = null;
@@ -13,18 +16,58 @@
   var ic = function (n) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
   var copy = function (x) { return JSON.parse(JSON.stringify(x)); };
 
+  var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+  var BREAD = window.PL_BOARD === "breadboard", BOARDS = BREAD ? window.LEARN_BOARDS_BB : window.LEARN_BOARDS, POINTS = BREAD ? window.LEARN_POINTS_BB : window.LEARN_POINTS;
+  var SP = SBD.project, BB = BREAD && SP.boardFor("breadboard", 14, 63);
+  /* hole f9 is on the board; hole 3 of the top \u2212 rail is on a rail */
+  function bh(r) { var w = SP.holeWords(BB, r), m = / rail (\d+)$/.exec(w); return m ? "hole " + m[1] + " of the " + w.replace(/ \d+$/, "") : "hole " + w; }
+  function onRail(r) { return / rail /.test(SP.holeWords(BB, r)); }
+  /* Everything a pupil reads that names the board.  The stripboard words do not change. */
+  var SAY = {
+    strip: {
+      hole: function (r) { return "hole " + r; }, leg: function (r) { return "hole " + r; }, holes: function (a) { return "Holes " + a.join(" and "); },
+      joinedQ: function (a, b) { return "Are holes " + a + " and " + b + " joined?"; },
+      join: "Put both on one track, or add a link wire.", move: "Move one of them to another track.", links: "The numbers are on the links.",
+      rightPoints: "Each one is on the right track, with the right reading.", plan: "/classes/electronics/board-planner-beta.html",
+      hand: '<p class="lhand">For your practical activity, draw your final layout by hand.</p>',
+      Link: "Link ", Links: "Links ", wrongColour: " link wires are the wrong colour. Red is for +5 V and black is for 0 V.", pickLink: "Pick a link, then pick Colour.",
+      tpLine: "Pick Test point. Then pick an empty hole on the track.", faultLine: "Pick a track to see what it joins.",
+      probes: function (a) { return "Probes in holes " + a[0] + " and " + a[1] + ". Pick a hole to start again."; },
+      same: "Both probes are on the same connection, so the meter reads 0 V. Put one probe on the track of each leg of ", off: " Find its two legs. Then follow the track from each one.",
+      toPin: ". Follow the track to IC1. Then read the pin number.", toRail: ". Follow the track, then each link wire on it.",
+      tpHint: "One test point is on the wrong track. ", tpWrong: function (id, r) { return id + " in hole " + r + " is on the wrong track. Move it to the track of "; },
+      start: "Then plan the stripboard layout.", trace: "Follow the tracks and link wires. A component does not join two holes.", anyHole: "Pick them on the board. Any hole on the right track counts.",
+      oneEach: function (a, b) { return "One probe on the track of hole " + a + ", one on the track of hole " + b; }
+    },
+    bread: {
+      hole: bh, leg: function (r) { return onRail(r) ? "the " + SP.holeWords(BB, r).replace(/ \d+$/, "") : bh(r); },
+      holes: function (a) { return a.some(onRail) ? cap(a.map(bh).join(" and ")) : "Holes " + a.map(function (r) { return SP.holeWords(BB, r); }).join(" and "); },
+      joinedQ: function (a, b) { return "Is " + bh(a) + " joined to " + bh(b) + "?"; },
+      join: "Put both in one column, or add a jumper wire.", move: "Move one of them to another column.", links: "The numbers are on the jumper wires.",
+      rightPoints: "Each one is in the right column, with the right reading.", plan: "/classes/electronics/breadboard-planner-beta.html", hand: "",
+      Link: "Jumper wire ", Links: "Jumper wires ", wrongColour: " jumper wires are the wrong colour. Red is for +5 V and black is for 0 V.", pickLink: "Pick a jumper wire, then pick Colour.",
+      tpLine: "Pick Test point. Then pick an empty hole in the column.", faultLine: "Pick a hole to see what it joins.",
+      probes: function (a) { return "Probes in " + bh(a[0]) + " and " + bh(a[1]) + ". Pick a hole to start again."; },
+      same: "Both probes are on the same connection, so the meter reads 0 V. Put one probe in the column of each leg of ", off: " Find its two legs. Then follow the column from each one.",
+      toPin: ". Follow the column to IC1. Then read the pin number.", toRail: ". Follow the rail, then each jumper wire on it.",
+      tpHint: "One test point is in the wrong column. ", tpWrong: function (id, r) { return id + " in " + bh(r) + " is in the wrong " + (onRail(r) ? "place" : "column") + ". Move it to the column of "; },
+      start: "Then plan the breadboard layout.", trace: "Follow the columns, rails and jumper wires. A component does not join two holes.", anyHole: "Pick them on the board. Any hole joined to the right leg counts.",
+      oneEach: function (a, b) { return "One probe in the column of " + bh(a) + ", one in the column of " + bh(b); }
+    }
+  }[BREAD ? "bread" : "strip"];
+
   /* V output is written with its subscript wherever a pupil reads it; the ID is plain Voutput */
   var sub = function (html) { return html.replace(/>[^<]+/g, function (t) { return t.replace(/\bVoutput\b/g, "V<sub>output</sub>"); }); };
 
   var TASKS = [["trace", "Trace"], ["convert", "Convert"], ["fault", "Fault-finder"], ["reverse", "Reverse"], ["points", "Test points"], ["test", "Test yourself"]];
   var LIST = window.QUESTIONS.map(function (q) {                  // easy to hard
-    var id = q.id, y = window.LEARN_BOARDS[id];
+    var id = q.id, y = BOARDS[id];
     return { id: id, y: y, q: SBD.learn.question(q, y), title: y.title || q.title };
   });
 
   /* ------------------------------------------------------------ saved work
      A key of its own.  The planner's projects are never read or written here. */
-  var KEY = "el-sbd-learn-v1", OLD = "el-sbd-v1", store = { v: 1, at: null, task: null, was: {}, done: [], work: {}, test: null };
+  var KEY = BREAD ? "el-bb-learn-v1" : "el-sbd-learn-v1", OLD = "el-sbd-v1", store = { v: 1, at: null, task: null, was: {}, done: [], work: {}, test: null };
   function load() {
     var raw = null, old = null;
     try { raw = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { /* damaged: start clean */ }
@@ -35,7 +78,7 @@
       store.at = raw.at; store.task = raw.task; store.test = goodTest(raw.test); return;
     }
     try { old = JSON.parse(localStorage.getItem(OLD) || "null"); } catch (e) { /* no ticks to carry over */ }
-    if (old && Array.isArray(old.done)) store.done = old.done.filter(function (x) { return typeof x === "string"; });      // circuits finished on the page before this one
+    if (old && Array.isArray(old.done)) store.done = old.done.filter(function (x) { return typeof x === "string" && (!BREAD || /-bb$/.test(x)); }).map(function (x) { return BREAD ? x.slice(0, -3) : x; });      // circuits finished on the page before this one
   }
   /* Two tabs can be open.  Ticks from both are kept, and a board this tab has not changed is taken from the saved copy. */
   var touched = {}, unsaved = false;
@@ -136,6 +179,22 @@
     joined: "Two connections are joined, but the diagram keeps them separate. Look for a track or link that joins too much.",
     apart: "One connection in the diagram is not on your board. Follow each line in the diagram and find its track."
   };
+  if (BREAD) (function (B) { delete KIND.C12; delete KIND.C33; Object.keys(B).forEach(function (k) { KIND[k] = B[k]; }); })({
+    C1: "There is a short circuit: +5 V is joined to 0 V. Follow the jumper wires from each rail.",
+    C4: "An LED has no resistor in series. Follow the column from each leg of the LED.",
+    C9: "One leg is joined to nothing. Look for a column with only one leg in it.",
+    C10: "A chip input is joined to nothing. Look for a pin with nothing else in its column.",
+    C13: "A chip is not across the centre channel. Its two rows of pins go in rows e and f.",
+    C14: "Both legs of one component are joined together. Look for two legs in the same column.",
+    C18: "One jumper wire is in the way. Look for a jumper wire over a component or at an angle.",
+    C25: "A switch makes a short circuit. Follow the column from each side of the switch.",
+    C27: "A component is turned the wrong way. Look for legs joined by one column.",
+    C30: "One jumper wire does nothing. Look for a jumper wire with both ends in one column.",
+    C32: "A diode makes a short circuit. Look at its band and follow the column from each leg.",
+    C37: "A rail is not joined to the supply. Look at each rail with a wire in it.",
+    joined: "Two connections are joined, but the diagram keeps them separate. Look for a column or jumper wire that joins too much.",
+    apart: "One connection in the diagram is not on your board. Follow each line in the diagram and find its column or rail."
+  });
   /* one code can cover two kinds of problem, and the hint has to be true of the board */
   function hintFor(x) {
     if (x.code === "C10" && /resistor/.test(x.text)) return "A chip input needs a resistor. Look at the diagram for the resistor joined to each input.";
@@ -149,9 +208,8 @@
     var n = {}; list.forEach(function (p) { p.forEach(function (x) { n[x] = (n[x] || 0) + 1; }); });
     return list.slice().sort(function (a, b) { return Math.max(n[b[0]], n[b[1]]) - Math.max(n[a[0]], n[a[1]]) || n[b[0]] + n[b[1]] - n[a[0]] - n[a[1]]; })[0];
   }
-  function leg(id) { return (id.indexOf("PSU1.") === 0 ? "the " + (id.slice(-1) === "+" ? "+" : "\u2212") + " lead of the supply" : (/ pad$/.test(PL.pinWords(id)) ? "the " : "") + PL.pinWords(id).replace(/ pad$/, " wire")) + " in hole " + PL.state.model.pins[id].ref; }
-  var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
-  var JOIN = "Put both on one track, or add a link wire.";
+  function leg(id) { return (id.indexOf("PSU1.") === 0 ? "the " + (id.slice(-1) === "+" ? "+" : "\u2212") + " lead of the supply" : (/ pad$/.test(PL.pinWords(id)) ? "the " : "") + PL.pinWords(id).replace(/ pad$/, " wire")) + " in " + SAY.leg(PL.state.model.pins[id].ref); }
+  var JOIN = SAY.join;
   function alone(id) { var n = PL.state.model.netOf(id); return !n || n.pins.length < 2; }
   function findProblem() {
     var m = PL.state.model, t = SBD.learn.match(cur.q, cur.y, m), on = placed();
@@ -168,7 +226,7 @@
         return { key: "C9|" + pair[0], hint: KIND.C9, text: cap(leg(pair[0])) + " is joined to nothing. In the diagram it joins " + leg(pair[1]) + ". " + JOIN, pair: pair }; }
     }
     if (bad) return of(bad);
-    if (t.joined.length) { pair = worst(t.joined); return { key: "joined|" + pair.join(), hint: KIND.joined, text: cap(leg(pair[0])) + " is joined to " + leg(pair[1]) + ". In the diagram they are separate. Move one of them to another track.", pair: pair }; }
+    if (t.joined.length) { pair = worst(t.joined); return { key: "joined|" + pair.join(), hint: KIND.joined, text: cap(leg(pair[0])) + " is joined to " + leg(pair[1]) + ". In the diagram they are separate. " + SAY.move, pair: pair }; }
     if (t.apart.length) { pair = worst(t.apart); return { key: "apart|" + pair.join(), hint: KIND.apart, text: cap(leg(pair[0])) + " is not joined to " + leg(pair[1]) + ". In the diagram they are joined. " + JOIN, pair: pair }; }
     var tint = msgs.filter(function (x) { return x.code === "C20" && x.link; });
     if (tint.length > 1 && msgs[0].code === "C20") return colours(tint);
@@ -178,9 +236,9 @@
   function colours(tint) {
     var m = PL.state.model, by = { black: [], red: [], other: [] };
     tint.forEach(function (x) { var n = m.netAt(1, x.link.a), id = n && n.pins[0]; by[id && m.isNeg(id) ? "black" : id && m.isPos(id) ? "red" : "other"].push(x.link.n); });
-    var list = function (a) { return a.length < 2 ? a.join() : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }, say = function (a, end) { return a.length ? [(a.length === 1 ? "Link " : "Links ") + list(a.sort(function (p, q) { return p - q; })) + (a.length === 1 ? " is " : " are ") + end] : []; };
-    return { key: "colours", hint: "The connections are right. " + tint.length + " link wires are the wrong colour. Red is for +5 V and black is for 0 V.",
-      text: say(by.black, "on 0\u00a0V. Make " + (by.black.length === 1 ? "it" : "them") + " black.").concat(say(by.red, "on +5\u00a0V. Make " + (by.red.length === 1 ? "it" : "them") + " red."), say(by.other, "not on +5 V or 0 V. Choose a colour that is not red or black."), "Pick a link, then pick Colour.").join(" ") };
+    var list = function (a) { return a.length < 2 ? a.join() : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }, say = function (a, end) { return a.length ? [(a.length === 1 ? SAY.Link : SAY.Links) + list(a.sort(function (p, q) { return p - q; })) + (a.length === 1 ? " is " : " are ") + end] : []; };
+    return { key: "colours", hint: "The connections are right. " + tint.length + SAY.wrongColour,
+      text: say(by.black, "on 0\u00a0V. Make " + (by.black.length === 1 ? "it" : "them") + " black.").concat(say(by.red, "on +5\u00a0V. Make " + (by.red.length === 1 ? "it" : "them") + " red."), say(by.other, "not on +5 V or 0 V. Choose a colour that is not red or black."), SAY.pickLink).join(" ") };
   }
   function point(p) {
     var s = PL.state, b = s.proj.boards[0], x = p.at, li = -1;
@@ -206,7 +264,7 @@
     }
     PL.seeInfo(); PL.render(false);
     var small = window.innerWidth < 1100;
-    PL.say(res.ok ? RIGHT[task] : small ? (res.shown ? res.text : res.hint) : res.key === "left" ? (pts ? "Finish the test points, then check again." : "Place the rest, then check again.") : res.shown ? res.key === "colours" ? "The numbers are on the links." : "It is marked on the board." : "One thing to fix. Read the hint in Checks.", true);
+    PL.say(res.ok ? RIGHT[task] : small ? (res.shown ? res.text : res.hint) : res.key === "left" ? (pts ? "Finish the test points, then check again." : "Place the rest, then check again.") : res.shown ? res.key === "colours" ? SAY.links : "It is marked on the board." : "One thing to fix. Read the hint in Checks.", true);
     if (small && !res.ok) PL.fold("info", false, true);      // on a small screen the panel is over the board
     if (res.shown) PL.intoView();
   }
@@ -215,18 +273,18 @@
     if (lesson.locked) return '<section class="checks"><div class="body"><p>This is the answer. Go back to your own board to check it.</p><div class="row"><button type="button" class="btn" data-l="mine">Back to my board</button></div></div></section>';
     if (!res) return '<section class="checks"><div class="body"><p class="sum">Not checked yet.</p><p>' + (task === "points" ? "Place the test points and choose each reading." : "Place everything.") + ' Then pick <b>Check my board</b>.</p></div></section>';
     if (res.stale) return '<section class="checks"><div class="body"><p class="sum">You have changed the board.</p>' + (res.ok ? "" : "<p>Last time: " + esc(res.shown ? res.text : res.hint) + "</p>") + again + "</div></section>";
-    if (res.ok) return '<section class="checks"><div class="okbox">' + ic("ok") + '<div><p class="sum">' + RIGHT[task] + "</p><p>" + (task === "points" ? "Each one is on the right track, with the right reading." : "The wiring is safe, and it matches the diagram.") + '</p></div></div>' + whyHtml() + '<div class="body"><div class="row">' + onward() + "</div></div></section>";
+    if (res.ok) return '<section class="checks"><div class="okbox">' + ic("ok") + '<div><p class="sum">' + RIGHT[task] + "</p><p>" + (task === "points" ? SAY.rightPoints : "The wiring is safe, and it matches the diagram.") + '</p></div></div>' + whyHtml() + '<div class="body"><div class="row">' + onward() + "</div></div></section>";
     return '<section class="checks"><div class="lprob">' + ic("warn") + '<div><p class="sum">' + (res.key === "left" ? "Not finished yet" : "One thing to fix") + "</p><p>" + esc(res.shown ? res.text : res.hint) + "</p></div></div>" +
       '<div class="body"><p>' + (res.key === "left" ? (task === "points" ? "Finish it, then check again." : "Place the rest, then check again.") : res.shown ? "Fix it, then check again." : "Fix it, then check again. Still stuck? The next check shows you where it is.") + "</p>" + again + "</div></section>";
   }
 
   /* ------------------------------------------------------------ the Task panel */
-  function whyHtml() { return '<div class="body"><h3 class="sub3">Why this works</h3>' + (task === "points" ? [window.LEARN_POINTS[cur.id].why] : cur.y.why || []).map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div>"; }
+  function whyHtml() { return '<div class="body"><h3 class="sub3">Why this works</h3>' + (task === "points" ? [POINTS[cur.id].why] : cur.y.why || []).map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div>"; }
   function onward() {
     if (nextOf()) return '<button type="button" class="btn primary" data-l="next">Next ' + (task === "convert" ? "circuit" : "question") + "</button>";
     var t = TASKS[TASKS.map(function (x) { return x[0]; }).indexOf(task) + 1];
     return t && task !== "convert" ? '<button type="button" class="btn primary" data-l="go" data-v="' + t[0] + '">Go to ' + t[1] + "</button>"
-                : '<a class="btn primary" href="/classes/electronics/board-planner-beta.html">Now plan your own board</a>';
+                : '<a class="btn primary" href="' + SAY.plan + '">Now plan your own board</a>';
   }
   function figure() {
     var d = SBD.learn.diagram(cur.q);
@@ -251,13 +309,13 @@
       figure() +
       (cur.y.ask || []).map(function (t, i) { return (i ? "<p>" : '<p class="ldo">') + esc(t) + "</p>"; }).join("") + sheet() + "</div>" + (lesson.locked ? whyHtml() : "") +
       '<div class="body"><div class="row">' + (lesson.locked ? '<button type="button" class="btn" data-l="mine">Back to my board</button>' : '<button type="button" class="btn" data-l="answer">Show the answer</button>') +
-      (isDone(cur.id) ? onward() : "") + '</div><p class="lhand">For your practical activity, draw your final layout by hand.</p></div></section>';
+      (isDone(cur.id) ? onward() : "") + '</div>' + SAY.hand + "</div></section>";
   }
 
   /* ------------------------------------------------------------ moving between circuits and the answer */
   var mine = null, last = "";
   function fresh() {
-    return { app: "board-planner", v: 1, title: cur.title, name: "", boardType: "stripboard", supply: null, strips: [], wires: [], netNames: {},
+    return { app: "board-planner", v: 1, title: cur.title, name: "", boardType: BREAD ? "breadboard" : "stripboard", supply: null, strips: [], wires: [], netNames: {},
              boards: [{ name: "Board 1", size: { tracks: cur.y.size[0], holes: cur.y.size[1] }, parts: [], links: [], cuts: [], offBoard: [], testpoints: [] }] };
   }
   /* saved work is only used if it still fits this circuit: its board size and its components */
@@ -297,17 +355,17 @@
   /* ------------------------------------------------------------ Trace, Fault-finder, Reverse and Test points
      One finished board and one question.  Trace has two choices, so an answer ends it.  In the others the first
      wrong answer gets a hint and the second shows the answer. */
-  var task = "convert", it = null, ans = null, KINDS = window.LEARN_KINDS;
-  var SETS = { trace: window.LEARN_TRACE, fault: window.LEARN_FAULTS, reverse: window.LEARN_REVERSE,
-               points: Object.keys(window.LEARN_POINTS).map(function (id) { return { id: "tp-" + id, on: id }; }) };
+  var task = "convert", it = null, ans = null, KINDS = BREAD ? window.LEARN_KINDS_BB : window.LEARN_KINDS;
+  var SETS = { trace: BREAD ? window.LEARN_TRACE_BB : window.LEARN_TRACE, fault: BREAD ? window.LEARN_FAULTS_BB : window.LEARN_FAULTS, reverse: BREAD ? window.LEARN_REVERSE_BB : window.LEARN_REVERSE,
+               points: Object.keys(POINTS).map(function (id) { return { id: "tp-" + id, on: id }; }) };
   var RIGHT = { convert: "This is the right circuit.", points: "The test points are right." };
   function tick(id) { if (!isDone(id)) store.done.push(id); save(); badge(); }
   /* The Layout Reader badge: one right in each of the five tasks.  Tasks passed on the page before this one still count. */
   function badge() {
     if (!window.Progress) return;
-    var had = []; try { had = JSON.parse(localStorage.getItem("el-sbd-prog-learn") || "[]"); } catch (e) { /* damaged: count this page only */ }
+    var had = []; try { had = JSON.parse(localStorage.getItem(BREAD ? "el-sbd-prog-bread-learn" : "el-sbd-prog-learn") || "[]"); } catch (e) { /* damaged: count this page only */ }
     if (!Array.isArray(had)) had = [];
-    window.Progress.record("sbd-lp", TASKS.slice(0, 5).filter(function (t) {
+    window.Progress.record(BREAD ? "sbd-bl" : "sbd-lp", TASKS.slice(0, 5).filter(function (t) {
       return had.indexOf(t[0]) >= 0 || (t[0] === "convert" ? LIST : SETS[t[0]]).some(function (x) { return isDone(x.id); }); }).length, 5);
   }
   window.addEventListener("DOMContentLoaded", badge);
@@ -316,7 +374,7 @@
   function worked(points) {
     var p = SBD.learn.project(cur.q, cur.y), b = p.boards[0];
     if (!points) b.testpoints = [];
-    else if (task === "points") { var m = SBD.project.build(copy(p)), k = window.LEARN_POINTS[cur.id].read;
+    else if (task === "points") { var m = SBD.project.build(copy(p)), k = POINTS[cur.id].read;
       b.testpoints.forEach(function (t) { Object.keys(k).forEach(function (pin) { if (m.netAt(1, t.at).i === m.netOf(pin).i) t.desc = String(k[pin]); }); }); }
     return p;
   }
@@ -336,18 +394,18 @@
     PL.render(true); save();
   }
   function askWords() {
-    return task === "trace" ? "Are holes " + it.a + " and " + it.b + " joined?" : task === "fault" ? "Find the fault on this board." : task === "reverse" ? (ans.key || { ask: "" }).ask : window.LEARN_POINTS[cur.id].ask;
+    return task === "trace" ? SAY.joinedQ(it.a, it.b) : task === "fault" ? "Find the fault on this board." : task === "reverse" ? (ans.key || { ask: "" }).ask : POINTS[cur.id].ask;
   }
   /* the line above the board */
   function line() {
     if (task === "test") return "";
     if (task === "convert") return lesson.locked;
     var s = PL.state.sel;
-    if (task === "points") return lesson.locked || (s ? "" : "Pick Test point. Then pick an empty hole on the track.");
+    if (task === "points") return lesson.locked || (s ? "" : SAY.tpLine);
     if (ans.over) return ans.right ? "Right." : "This is the answer.";
-    if (task === "fault") return s ? "" : "Pick a track to see what it joins.";
-    if (exam && ans.picks.length === 2) return "Probes in holes " + ans.picks[0] + " and " + ans.picks[1] + ". Pick a hole to start again.";
-    if (it.type === "probe") return ans.picks.length ? "First probe: hole " + ans.picks[0] + ". Pick a hole for the second probe." : "Pick a hole for the first probe.";
+    if (task === "fault") return s ? "" : SAY.faultLine;
+    if (exam && ans.picks.length === 2) return SAY.probes(ans.picks);
+    if (it.type === "probe") return ans.picks.length ? "First probe: " + SAY.hole(ans.picks[0]) + ". Pick a hole for the second probe." : "Pick a hole for the first probe.";
     return askWords();
   }
   /* a hole on the board was picked: true if this task has dealt with it */
@@ -364,7 +422,7 @@
     else if (ans.picks.length === 2) {
       n = ans.picks.map(function (r) { var x = s.model.netAt(1, r); return x ? x.i : -1; });
       if (n.slice().sort().join() === ans.key.nets.slice().sort().join()) finish(true);
-      else { ans.picks = []; miss(n[0] === n[1] && n[0] !== -1 ? "Both probes are on the same connection, so the meter reads 0 V. Put one probe on the track of each leg of " + it.of + "." : "One probe is not on a leg of " + it.of + ". Find its two legs. Then follow the track from each one."); }
+      else { ans.picks = []; miss(n[0] === n[1] && n[0] !== -1 ? SAY.same + it.of + "." : "One probe is not on a leg of " + it.of + "." + SAY.off); }
     }
     PL.render(true); return true;
   }
@@ -387,7 +445,7 @@
     if (exam) { exam.a = v; save(); PL.render(true); return; }
     if (task === "trace") return finish((v === "yes") === it.joined);
     if (task === "fault") { if (v === it.is) return finish(true); ans.out.push(v); miss(KINDS[v][1]); }
-    else { if (ans.key.right.indexOf(v) >= 0) return finish(true); ans.out.push(v); miss("Start at hole " + ans.key.at + ". Follow the track to IC1. Then read the pin number."); }
+    else { if (ans.key.right.indexOf(v) >= 0) return finish(true); ans.out.push(v); miss("Start at " + SAY.hole(ans.key.at) + SAY.toPin); }
     PL.render(true);
   }
   function tickBox(v) { var i = ans.boxes.indexOf(v); if (i < 0) ans.boxes.push(v); else ans.boxes.splice(i, 1); ans.note = ""; if (exam) { exam.boxes = ans.boxes.slice(); save(); } PL.render(true); }
@@ -395,18 +453,18 @@
     if (!ans.boxes.length) { PL.say("Choose one or more components first."); return; }
     if (ans.boxes.slice().sort().join() === ans.key.right.slice().sort().join()) return finish(true);
     var extra = ans.boxes.some(function (x) { return ans.key.right.indexOf(x) < 0; });
-    miss((extra ? "One you chose is not joined to it. " : "There are more. ") + "Start at hole " + ans.key.at + ". Follow the track, then each link wire on it.");
+    miss((extra ? "One you chose is not joined to it. " : "There are more. ") + "Start at " + SAY.hole(ans.key.at) + SAY.toRail);
     PL.render(true);
   }
   /* Test points: is there one on each output asked for, and is each reading right? */
   /* the place a reading belongs to, in words */
-  function pointAt(p, low) { var w = (window.LEARN_POINTS[cur.id].where || {})[p] || "pin " + p.split(".")[1] + " of IC1"; return low ? w : w.charAt(0).toUpperCase() + w.slice(1); }
+  function pointAt(p, low) { var w = (POINTS[cur.id].where || {})[p] || "pin " + p.split(".")[1] + " of IC1"; return low ? w : w.charAt(0).toUpperCase() + w.slice(1); }
   function pointProblem() {
-    var m = PL.state.model, k = window.LEARN_POINTS[cur.id].read, want = Object.keys(k), tps = PL.state.proj.boards[0].testpoints;
+    var m = PL.state.model, k = POINTS[cur.id].read, want = Object.keys(k), tps = PL.state.proj.boards[0].testpoints;
     var on = function (t) { var n = m.netAt(1, t.at); return want.filter(function (p) { return n && m.netOf(p).i === n.i; })[0]; }, say = function (p) { return pointAt(p, true); }, bad;
     if (!tps.length) return { key: "left", shown: true, text: "There are no test points yet." };
     bad = tps.filter(function (t) { return !on(t); })[0];
-    if (bad) return { key: "tp|" + bad.at, hint: "One test point is on the wrong track. " + (window.LEARN_POINTS[cur.id].hint || "Look for the output pin on the data sheet."), text: bad.id + " in hole " + bad.at + " is on the wrong track. Move it to the track of " + say(want.filter(function (p) { return !tps.some(function (t) { return on(t) === p; }); })[0] || want[0]) + ".", tp: bad.id };
+    if (bad) return { key: "tp|" + bad.at, hint: SAY.tpHint + (POINTS[cur.id].hint || "Look for the output pin on the data sheet."), text: SAY.tpWrong(bad.id, bad.at) + say(want.filter(function (p) { return !tps.some(function (t) { return on(t) === p; }); })[0] || want[0]) + ".", tp: bad.id };
     bad = want.filter(function (p) { return !tps.some(function (t) { return on(t) === p; }); })[0];
     if (bad) return { key: "no|" + bad, hint: "One test point is missing. Read the question again.", text: "There is no test point on " + say(bad) + ".", pair: [bad] };
     bad = tps.filter(function (t) { return t.desc !== "0" && t.desc !== "1"; })[0];
@@ -467,6 +525,12 @@
     inputs: { right: "The pull-down resistors and the spare inputs are right.", pull: "A pull-down resistor is missing or on the wrong track.", spare: "A spare input is joined to nothing. Join it to 0 V.", none: "The chip has no inputs on the board yet." },
     safe: { right: "The board is safe to switch on.", "else": "Nothing else on the board could be damaged.", danger: "Do not switch this board on. It could damage a component.", none: "This mark needs every component on the board." }
   };
+  if (BREAD) {
+    MARK.supply.right = "The supply leads are right."; MARK.supply.loose = "A supply lead is in the wrong place.";
+    MARK.chip.right = "The chip goes across the centre channel."; MARK.chip.along = "The chip is not across the centre channel. One row of pins goes in row e and the other in row f.";
+    MARK.rails = { right: "Every rail you use is joined to the supply.", unfed: "A rail you use is not joined to the supply.", off: "The supply leads are not both in rails.", empty: "Nothing takes the supply from the rails to the board.", none: "This mark needs the chip on the board." };
+    MARK.inputs.pull = "A pull-down resistor is missing or in the wrong column."; delete MARK.cuts;
+  }
   function marksHtml(r) {
     return '<ul class="lmarks">' + r.rows.map(function (x) { return "<li>" + ic(x.got === x.of ? "ok" : "l2") + "<span>" + esc(x.key === "joins" ? x.why[0] + " of " + x.why[1] + " connections " + (x.why[0] === 1 ? "is" : "are") + " right." : MARK[x.key][x.why]) + "</span><b>" + x.got + "<i>/</i>" + x.of + "</b></li>"; }).join("") + "</ul>" +
       (r.fix ? '<p><b>First thing to fix:</b> ' + esc(r.fix) + "</p>" : "");
@@ -481,18 +545,18 @@
     if (x.t === "trace") { r.got = x.a === (i.joined ? "yes" : "no") ? 1 : 0; r.yours = x.a ? (x.a === "yes" ? "Joined" : "Not joined") : say(); r.right = i.joined ? "Joined" : "Not joined"; r.why = i.why; }
     else if (x.t === "fault") { r.got = x.a === i.is ? 1 : 0; r.yours = x.a ? KINDS[x.a][0] : say(); r.right = KINDS[i.is][0]; r.why = i.why; }
     else if (x.t === "points") {
-      var key = window.LEARN_POINTS[cur.id], pins = Object.keys(key.read), tps = PL.state.proj.boards[0].testpoints; m = PL.state.model;
+      var key = POINTS[cur.id], pins = Object.keys(key.read), tps = PL.state.proj.boards[0].testpoints; m = PL.state.model;
       var on = function (t) { var n = m.netAt(1, t.at); return pins.filter(function (p) { return n && m.netOf(p).i === n.i; })[0]; };
       var each = pins.every(function (p) { return tps.some(function (t) { return on(t) === p; }); });
       if (each && tps.every(on)) r.got++;                                              // one mark for the place, one for the reading
       if (each && tps.filter(on).every(function (t) { return +t.desc === key.read[on(t)] && t.desc !== ""; })) r.got++;
-      r.yours = tps.length ? tps.map(function (t) { return t.id + " in hole " + t.at + (t.desc === "0" || t.desc === "1" ? ", logic " + t.desc : ", no reading"); }).join(". ") : say();
+      r.yours = tps.length ? tps.map(function (t) { return t.id + " in " + SAY.hole(t.at) + (t.desc === "0" || t.desc === "1" ? ", logic " + t.desc : ", no reading"); }).join(". ") : say();
       r.right = pins.map(function (p) { return pointAt(p) + ", logic " + key.read[p]; }).join(". "); r.why = key.why;
     } else {
       k = ans.key; r.why = k.why;
       if (i.type === "probe") {
         var want = k.nets.slice(); (x.picks || []).forEach(function (h) { var n = PL.state.model.netAt(1, h), j = n ? want.indexOf(n.i) : -1; if (j >= 0) { want.splice(j, 1); r.got++; } });
-        r.yours = x.picks && x.picks.length ? "Holes " + say(x.picks) : say(); r.right = "One probe on the track of hole " + k.right[0] + ", one on the track of hole " + k.right[1];
+        r.yours = x.picks && x.picks.length ? SAY.holes(x.picks) : say(); r.right = SAY.oneEach(k.right[0], k.right[1]);
       } else if (i.type === "pin") { r.got = k.right.indexOf(x.a) >= 0 ? 1 : 0; r.yours = x.a || say(); r.right = k.right[0]; }
       else { r.got = (x.boxes || []).slice().sort().join() === k.right.slice().sort().join() ? 1 : 0; r.yours = (x.boxes || []).join(", ") || say(); r.right = k.right.join(", "); }
       r.ask = k.ask;
@@ -511,16 +575,17 @@
   }
   function practise(t) { var x = store.test.qs.filter(function (q) { return q.t === t && q.r.got < q.r.of; })[0]; if (t === "convert") open(x.id); else ask(t, x.id); }
   /* the start and the results: a page of their own over the board, which is locked under it */
+  function low(t) { return t.charAt(0).toLowerCase() + t.slice(1); }
   function screen(which) {
     into(null); cur = cur || LIST[0]; task = "test"; it = null; ans = null; mine = null; res = null; mode = which; store.task = "test"; document.body.setAttribute("data-task", "test");
     lesson.locked = "Choose a test first."; PL.state.marks = null; PL.state.ptab = "task"; setParts(cur); PL.setProject(worked()); save();
     var t = store.test, h, w, page = $("ltest");
-    if (which === "start") h = '<h2 tabindex="-1">Test yourself</h2><p>Answer the quick questions. Then plan the stripboard layout. Your marks and the answers are at the end.</p><div class="lstart">' +
+    if (which === "start") h = '<h2 tabindex="-1">Test yourself</h2><p>Answer the quick questions. ' + SAY.start + ' Your marks and the answers are at the end.</p><div class="lstart">' +
       [["short", "Short test", "About 10 minutes", "5 quick questions and 1 board to plan"], ["long", "Long test", "About 20 minutes", "8 quick questions and 2 boards to plan"]].map(function (x) {
         return '<button type="button" data-l="begin" data-v="' + x[0] + '"><b>' + x[1] + "</b><span>" + x[2] + "</span><span>" + x[3] + "</span></button>"; }).join("") + "</div><p class=\"lsmall\">Your score stays on this device.</p>";
     else { w = weakest(t); h = '<h2 tabindex="-1">Your result: ' + score(t) + "</h2><p>" + (w ? "Practise <b>" + NAME[w] + "</b> next. It has your lowest score." : "You got every mark.") + '</p><div class="row">' +
-      (w ? '<button type="button" class="btn primary" data-l="weak" data-v="' + w + '">Practise ' + NAME[w] + "</button>" : '<a class="btn primary" href="/classes/electronics/board-planner-beta.html">Now plan your own board</a>') + '<button type="button" class="btn" data-l="fresh">Start a new test</button></div><ol class="lres">' +
-      t.qs.map(function (x, i) { var r = x.r, e = item(x), head = x.t === "convert" ? "Plan: " + e.title : NAME[x.t] + ": " + (x.t === "trace" ? "are holes " + e.a + " and " + e.b + " joined?" : x.t === "fault" ? "find the fault" : x.t === "points" ? LIST.filter(function (l) { return l.id === e.on; })[0].title : r.ask.charAt(0).toLowerCase() + r.ask.slice(1));
+      (w ? '<button type="button" class="btn primary" data-l="weak" data-v="' + w + '">Practise ' + NAME[w] + "</button>" : '<a class="btn primary" href="' + SAY.plan + '">Now plan your own board</a>') + '<button type="button" class="btn" data-l="fresh">Start a new test</button></div><ol class="lres">' +
+      t.qs.map(function (x, i) { var r = x.r, e = item(x), head = x.t === "convert" ? "Plan: " + e.title : NAME[x.t] + ": " + (x.t === "trace" ? low(SAY.joinedQ(e.a, e.b)) : x.t === "fault" ? "find the fault" : x.t === "points" ? LIST.filter(function (l) { return l.id === e.on; })[0].title : low(r.ask));
         return '<li class="' + (r.got === r.of ? "full" : "") + '"><h3><span>' + (i + 1) + ". " + esc(head) + "</span><b>" + r.got + " out of " + r.of + "</b></h3>" +
           (r.rows ? marksHtml(r) : "<p><b>Your answer:</b> " + esc(r.yours) + "</p>" + (r.got === r.of ? "" : "<p><b>Right answer:</b> " + esc(r.right) + "</p>") + "<p>" + esc(r.why) + "</p>") +
           '<button type="button" class="btn" data-l="look" data-v="' + i + '">See the board<span class="vh"> for question ' + (i + 1) + "</span></button></li>"; }).join("") + "</ol>"; }
@@ -543,20 +608,20 @@
       return '<option value="' + x.id + '"' + (x === it ? " selected" : "") + ">" + esc(named(x, i)) + (isDone(x.id) ? " (done)" : "") + "</option>"; }).join("") + "</select></label>"), k;
     if (task === "fault" || task === "points") h += figure();
     h += '<div class="lq"><p class="ldo">' + esc(askWords()) + "</p>";
-    if (task === "trace") h += "<p>Follow the tracks and link wires. A component does not join two holes.</p>" + opts([["yes", "Joined"], ["no", "Not joined"]], "pick", true);
+    if (task === "trace") h += "<p>" + SAY.trace + "</p>" + opts([["yes", "Joined"], ["no", "Not joined"]], "pick", true);
     if (task === "fault") { k = it.not.slice(); k.splice((it.id.charCodeAt(it.id.length - 1) * 3) % 4, 0, it.is); h += opts(k.map(function (x) { return [x, KINDS[x][0]]; }), "pick"); }
     if (task === "reverse" && ans.key) {
-      if (it.type === "probe") h += ans.over ? "" : "<p>Pick them on the board. Any hole on the right track counts.</p>";
+      if (it.type === "probe") h += ans.over ? "" : "<p>" + SAY.anyHole + "</p>";
       else if (it.type === "pin") h += opts(ans.key.options.map(function (x) { return [x, x]; }), "pick");
       else h += "<p>Choose all of them.</p>" + opts(ans.key.options.map(function (x) { return [x, x]; }), "box") + (ans.over || exam ? "" : '<div class="row"><button type="button" class="btn primary" data-l="sum">Check</button></div>');
     }
     if (task === "points") {
       var tps = PL.state.proj.boards[0].testpoints;
-      h += "<p>Then choose " + (Object.keys(window.LEARN_POINTS[cur.id].read).length > 1 ? "each" : "its") + " reading when " + esc(window.LEARN_POINTS[cur.id].given).replace(/ = /g, "&nbsp;=&nbsp;") + ".</p>" + tps.map(function (t) {
+      h += "<p>Then choose " + (Object.keys(POINTS[cur.id].read).length > 1 ? "each" : "its") + " reading when " + esc(POINTS[cur.id].given).replace(/ = /g, "&nbsp;=&nbsp;") + ".</p>" + tps.map(function (t) {
         return '<div class="lread" role="group" aria-label="Reading at ' + esc(t.id) + '"><b>' + esc(t.id) + "</b>" + ["0", "1"].map(function (v) {
           return '<button type="button" data-l="read" data-tp="' + esc(t.id) + '" data-v="' + v + '" aria-pressed="' + (t.desc === v) + '"' + (lesson.locked ? " disabled" : "") + ">Logic " + v + "</button>"; }).join("") + "</div>"; }).join("");
       if (exam) return h + (looking ? '<div class="lfb ' + (exam.r.got === exam.r.of ? "good" : "") + '">' + ic(exam.r.got === exam.r.of ? "ok" : "warn") + '<div><p class="sum">' + esc(exam.r.right) + "</p><p>" + esc(exam.r.why) + "</p></div></div>" : "") + sheet() + testFoot() + "</div></div></section>";
-      h += (lesson.locked ? "<p>" + esc(window.LEARN_POINTS[cur.id].why) + "</p>" : "") + sheet() + '<div class="row">' + (lesson.locked ? '<button type="button" class="btn" data-l="mine">Back to my board</button>' : '<button type="button" class="btn" data-l="answer">Show the answer</button>') + (isDone(it.id) ? onward() : "") + "</div>";
+      h += (lesson.locked ? "<p>" + esc(POINTS[cur.id].why) + "</p>" : "") + sheet() + '<div class="row">' + (lesson.locked ? '<button type="button" class="btn" data-l="mine">Back to my board</button>' : '<button type="button" class="btn" data-l="answer">Show the answer</button>') + (isDone(it.id) ? onward() : "") + "</div>";
       return h + "</div></div></section>";
     }
     if (ans.over) h += '<div class="lfb ' + (ans.right ? "good" : "") + '">' + ic(ans.right ? "ok" : "warn") + '<div><p class="sum">' + (ans.right ? "Right." : ans.shown ? "The answer" : task === "trace" ? "Not right." : "This is the answer.") + "</p><p>" + esc(it.why || ans.key.why) + "</p></div></div>";

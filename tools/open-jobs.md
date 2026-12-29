@@ -78,44 +78,46 @@ these. **Delete this file, and its pointer in `CLAUDE.md`, once every box is tic
      (Tab to a part, Enter, arrows on the board, Enter) and tap-tap placement work.
 
      **Stripboard Builder** (`stripboard-builder.html`, "Learn to Plan a Stripboard Schematic"):
-     - [ ] One-screen rule fails in **Convert**: the circuit diagram takes the right-hand column,
+     *Overtaken: replaced by Learn Stripboard.*
+     - [x] One-screen rule fails in **Convert**: the circuit diagram takes the right-hand column,
        so the Components bank starts at 717 px of 760 and runs to 933 px. Put the bank beside
        the board and the circuit above or in "Enlarge", as the planner does.
-     - [ ] **Test points**: the Check button sits at 760–804 px, just below the screen.
-     - [ ] Version chip says v3.0; the planner is v3.4. Same engine, so bump it or explain.
-     - [ ] No "How to use" guide link (the guide is `plan-only`). Decide whether the Learn page
+     - [x] **Test points**: the Check button sits at 760–804 px, just below the screen.
+     - [x] Version chip says v3.0; the planner is v3.4. Same engine, so bump it or explain.
+     - [x] No "How to use" guide link (the guide is `plan-only`). Decide whether the Learn page
        gets its own guide or a link to the planner's.
        **Decided 17 Oct: link the planner's guide** from all four pages; no new guide.
 
      **Breadboard Planner** (`breadboard-planner.html`, "Plan your own Breadboard Circuit"),
      the page that should match the planner most closely:
-     - [ ] `VARIANT.features` is `false`, so **Undo/Redo, Renumber, Print my board, Save to a
+     - [x] `VARIANT.features` is `false`, so **Undo/Redo, Renumber, Print my board, Save to a
        file, Open a file and Save the picture are all missing**. Set `features: true` for the
        `bread` variant and check each tool on a breadboard.
-     - [ ] `<body>` has no `v-read` class and the page carries **none of the 76 `v-read`
+     - [x] `<body>` has no `v-read` class and the page carries **none of the 76 `v-read`
        reading-layout rules** the stripboard pages have, so text is smaller and denser. Give it
        the planner's page shell.
      - [ ] The intro is the old 600-character paragraph; the planner replaced it with two short
        sentences (`$("qscenario")` in the `VARIANT.id === "plan"` branch). Do the same for `bread`.
      - [ ] One-screen rule fails: the board runs to 774 px and Check my layout sits at 882 px.
-     - [ ] No "How to use" guide (there is no breadboard guide). Decide whether to write one.
+     - [x] No "How to use" guide (there is no breadboard guide). Decide whether to write one.
        **Decided 17 Oct: link the planner's guide**; no breadboard guide.
      - [ ] Version chip v3.0 (planner v3.4).
 
      **Breadboard Builder** (`breadboard-builder.html`, "Learn to Plan a Breadboard Schematic"):
-     - [ ] **Wrong words for a breadboard.** The Convert intro (`CONVERT_LEDE`) says "Turn the
+     *Overtaken: replaced by Learn Breadboard (29 Dec 2026), written by hand, 14 circuits.*
+     - [x] **Wrong words for a breadboard.** The Convert intro (`CONVERT_LEDE`) says "Turn the
        circuit diagram into a stripboard layout … cut a track"; the task line always adds "cut
        the tracks that need cutting" (`bits.push(...)` in the task builder); the board label
        reads "bb-400 · 14 tracks × 30 holes" (every `$("qsrc").textContent = … " tracks × "`).
        Make all three board-aware (`BB ? … : …`), as the mode cards already are.
-     - [ ] **Two model answers raise a warning**: the reference layouts of `lift-interlock-bb`
+     - [x] **Two model answers raise a warning**: the reference layouts of `lift-interlock-bb`
        and `transistor-buzzer-bb` trigger `link-under-body`, so "Show the answer" shows a board
        the checker warns about. Re-route those links.
-     - [ ] **Much smaller banks than the stripboard builder**: Convert 3 circuits (stripboard 12),
+     - [x] **Much smaller banks than the stripboard builder**: Convert 3 circuits (stripboard 12),
        Trace 8 (10), Fault-finder 7 (10), Reverse 10 (10). Add circuits if the teacher wants parity.
        **Decided 17 Oct: leave for now** — a later job.
-     - [ ] No `v-read` reading layout (same as the Breadboard Planner).
-     - [ ] Version chip v1.0.
+     - [x] No `v-read` reading layout (same as the Breadboard Planner).
+     - [x] Version chip v1.0.
 
      **All four**: the Beta panel (`#betaBox`) is hidden because `VARIANT.beta` is `false`, so
      it can simply be dropped from the shell. The selected-level buttons (`.lvl[aria-pressed]`)
@@ -190,3 +192,16 @@ these. **Delete this file, and its pointer in `CLAUDE.md`, once every box is tic
    then rebuild the bundle. Decided by RS, 23 Dec: the name
    stays "Stripboard Planner" (change "Board Planner" on prints, pictures and saved files to match),
    refuse diagonal links, and no PNP transistors. The report ends with a checklist for a real iPad.
+
+## Breadboard apps (cloud session, 29 Dec 2026)
+
+Plan Breadboard (Beta) and Learn Breadboard were built in the cloud. Left for the Mac and the teacher:
+
+- [ ] **Teacher:** the physics of the 14 worked breadboard layouts (`node test/learn-bb/sheet.cjs <folder>` draws them all), and
+  that the boards in school match the drawing: row a at the bottom, rails with gaps after every fifth hole.
+- [ ] **Real iPad in Safari:** drag, tap-tap and an iPad keyboard on both pages, and a print from the iPad.
+- [ ] **Print on paper:** Plan Breadboard to scale at 100%. Measure the 50 mm check line.
+- [ ] **Clips:** record the How to use clips with `tools/generators/planner-clips/record.mjs` and swap them in for the still
+  pictures (`bb-*.jpg`, made by `bb-stills.mjs`).
+- [ ] **Engine:** run `engine/run-all.sh`. Stage 4 and the hole check only run on the Mac.
+- [ ] **`copyright-provenance-checklist.csv`** is not in this repo: add a row for each `bb-*.jpg` (own work, R Stewart, December 2026).
