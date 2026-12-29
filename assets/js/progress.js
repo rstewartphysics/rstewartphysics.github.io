@@ -415,6 +415,33 @@
       { id: "page-all", emoji: "✅", name: "Page complete", earned: done >= total }
     ];
   }
+  /* "6 mV" is not 6 V: a unit typed after the number has to be the one printed after the gap */
+  function unitOf(t) {
+    var m = /^(milli|micro|nano|pico|kilo|mega|giga|[mu\u00b5\u03bcnpkKMG])?\s*(volts?|v|amps?|amperes?|a|ohms?|\u03a9|\u2126|\u03c9|seconds?|secs?|s|farads?|f|hertz|hz|watts?|w)?(?![a-z])/i.exec(String(t || "").trim());
+    if (!m || (!m[1] && !m[2])) { return null; }
+    var p = m[1] || "", b = (m[2] || "").toLowerCase();
+    p = p.length > 1 ? { milli: "m", micro: "u", nano: "n", pico: "p", kilo: "k", mega: "M", giga: "G" }[p.toLowerCase()] : p;
+    if (p === "\u00b5" || p === "\u03bc") { p = "u"; }
+    if (p === "K") { p = "k"; }
+    b = /^(o|\u03a9|\u2126|\u03c9)/.test(b) ? "ohm" : b.charAt(0) === "h" ? "hz" : b.charAt(0);
+    return { p: p, b: b };
+  }
+  function wrongUnit(v, printed) {
+    var m = /^\s*[-+\u2212]?[\d.,\s]*\d\.?(?:e[-+]?\d+)?\s*(\S.*)$/i.exec(String(v));
+    var got = m && unitOf(m[1]);
+    if (!got) { return false; }
+    var want = unitOf(printed);
+    if (!want) { return !!got.p; }
+    return got.p !== want.p || (!!got.b && got.b !== want.b);
+  }
+  function printedAfter(el) {
+    var t = "", n = el.nextSibling;
+    while (n && !t.trim()) {
+      if (!(n.classList && n.classList.contains("gap-x"))) { t += n.textContent || ""; }
+      n = n.nextSibling;
+    }
+    return t;
+  }
   function matchAns(v, ans) {
     if (ans == null) { return false; }
     var got = String(v).trim().toLowerCase().replace(/,/g, "").replace(/(\d)\s+(?=\d{3}(?!\d))/g, "$1");
@@ -523,16 +550,22 @@
         var fb = box.querySelector(".fb-line");
         if (check) {
           check.addEventListener("click", function () {
-            var allRight = true, answered = true;
+            var allRight = true, answered = true, unitSlip = false;
             Array.prototype.forEach.call(ins, function (inp) {
               var v = (inp.value || "").trim();
               if (!v) { answered = false; }
               var ok = v && matchAns(v, inp.getAttribute("data-answer"));
+              if (ok && !/^\s*\d+[rkm]\d*(\||$)/i.test(inp.getAttribute("data-answer")) && wrongUnit(v, printedAfter(inp))) { ok = false; unitSlip = true; }
               markGap(inp, ok);
               if (!ok) { allRight = false; }
             });
             if (!answered) { if (fb) { fb.textContent = "Fill in every gap first."; } return; }
             gapFeedback(fb, ins, allRight);
+            if (fb && unitSlip) {
+              var us = document.createElement("span");
+              us.className = "fb-why"; us.textContent = "Check your unit. The number is right, but the unit you typed is not.";
+              fb.appendChild(us);
+            }
             if (allRight) { complete(id); }
             else if (!challengeDone(id)) { miss(); }
           });
