@@ -1936,21 +1936,24 @@
   function agreed() { var a = $("agree"); if (!a) return; $("rules-go").disabled = !a.checked; if ($("rules-new")) $("rules-new").disabled = !a.checked; }
   /* ---------- the opening note, once in each browser, before the rules box (teacher, 29 Dec 2026) ---------- */
   function newsBox() {
-    var list = function (h, rows) { return "<section><h3>" + h + "</h3><ul>" + rows.map(function (r) { return "<li><b>" + r[0] + "</b> " + r[1] + "</li>"; }).join("") + "</ul></section>"; };
+    var list = function (h, rows) { return "<section><h3>" + h + "</h3><ul>" + rows.map(function (r) { return "<li><b>" + r[0] + ":</b> " + r[1] + "</li>"; }).join("") + "</ul></section>"; };
     showPop("news", null, '<h2 id="pop-h">What\'s new in Plan Stripboard <span class="betatag">Beta</span></h2><p>This is what has changed from the first Stripboard Planner.</p><div class="cols">' +
       list("New", [
-        ["Up to four boards", "Join them with numbered wires."],
-        ["Copper side", "Turn the board over to see your solder joints and track cuts."],
-        ["My projects", "Keep up to ten projects in this browser."],
-        ["Zoom and more room", "Zoom in, or fold the side panels away."],
-        ["How to use", "Nine short clips show you what to do."]]) +
+        ["Up to four boards", "join them with numbered wires. All boards shows them together."],
+        ["Values and supply", "type each component's value. Pick a battery or a bench supply, and its voltage."],
+        ["Copper side", "turn the board over to see your solder joints and track cuts."],
+        ["My projects", "keep up to ten projects in this browser. Your board from the first planner opens too."],
+        ["Zoom and more room", "zoom in, or fold the side panels away."],
+        ["Help", "How to use has nine short clips. Open the example to see a finished project."]]) +
       list("Improved", [
-        ["Check my board", "It finds more faults. Pick a problem to see where it is."],
-        ["Components", "There are more to pick from, and you can search."],
-        ["Moving a component", "Drag it with a mouse. On a tablet, pick Move."],
-        ["Board size", "Change it and keep your work."],
-        ["Print", "Print to scale or enlarged. Pick the component side, the copper side or both."]]) +
-      '</div><div class="row end"><button type="button" class="btn primary" id="news-go" data-p="news-go">Next</button></div>', "#news-go");
+        ["Check my board", "it finds more faults, such as an LED with no resistor. Pick a problem to see where it is."],
+        ["Components", "there are more, such as batteries, panel switches and multi-colour LEDs. You can search."],
+        ["Changing a component", "drag it with a mouse, or pick Move. You can also turn it or stretch its legs."],
+        ["Board size", "pick any size from 4 to 26 tracks. Change it later and keep your work."],
+        ["Lists", "see your components, connections, links, cuts and test points. You can name a connection."],
+        ["Print", "print to scale or enlarged, on the component side, the copper side or both."]]) +
+      '</div><p class="also"><b>Also changed:</b> there is no Place part button. Pick a component, then a hole. Check my layout is now Check my board. There are no pnp transistors.</p>' +
+      '<div class="row end"><button type="button" class="btn primary" id="news-go" data-p="news-go">Next</button></div>', "#news-go");
   }
   function newsSeen() { try { return localStorage.getItem(NEWSKEY) === "1"; } catch (e) { return false; } }
   function boot() { start(); if (LESSON) return; if (newsSeen()) rulesBox(); else newsBox(); }
