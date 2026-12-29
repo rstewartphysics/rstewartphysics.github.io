@@ -194,6 +194,7 @@
                  colour: w.colour || null, signal: w.signal || null };
       }),
       mend: file.mend || null,      // rails taken as fed while the checks look at the rest (C37); never saved
+      tried: file.tried || null,    // legs taken as joined somewhere else, to see if that puts a fault right: { "LED1.a": "LED1.k", "D1.k": "+" }; never saved
       netNames: file.netNames || {}
     };
   }
@@ -217,6 +218,7 @@
     var toggles = [];      // on/off switches off the board
     var closedJoins = [];  // extra pairs true only with fuses in and supply switches ON
     var pinNode = function (id) { return "pin:" + id; };
+    var spot = function (id) { return proj.tried ? "spot:" + id : pinNode(id); };      // the place a leg was put in
 
     var boards = proj.boards.map(function (b) {
       var board = boardFor(proj.boardType, b.rows, b.cols);
@@ -253,7 +255,7 @@
                         colour: parts[tp.comp].colour, net: null };
         parts[tp.comp].pins.push(tp.id);
         var cu = copper(tp.hole);
-        if (cu) joins.push([pinNode(tp.id), cu]);
+        if (cu) joins.push([spot(tp.id), cu]);
       });
       b.parts.forEach(function (p) {
         var fp = SBD.FOOTPRINTS[p.footprint];
@@ -285,9 +287,9 @@
                               " are both in " + where + " \u2014 two things cannot go in one hole", refs: [l.at] });
             leadAt.set(k, id);
             var cu = copper(hole);
-            if (cu) joins.push([pinNode(id), cu]);
+            if (cu) joins.push([spot(id), cu]);
           }
-          if (l.to) joins.push([pinNode(id), pinNode(l.to)]);
+          if (l.to) joins.push([spot(id), pinNode(l.to)]);
         });
         // an off-board supply switch counts as ON when the checks look for +V (rule 9): see isSupplySwitch
         if (o.kind === "switch" && o.leads.length === 2) toggles.push({ id: o.id, a: o.id + "." + o.leads[0].pin, b: o.id + "." + o.leads[1].pin });
@@ -330,6 +332,12 @@
       var lead = to ? parts[to].pins.filter(function (id) { return (pins[id].pin === "+") === d.plus; })[0]
                     : Object.keys(parts).filter(function (id) { var p = parts[id]; return p.kind === "pad" && (d.plus ? /^\+/ : /^0 V/).test(String(p.value || "")) && p.colour === (d.plus ? "red" : "black"); }).map(function (id) { return id + ".1"; })[0];
       if (lead && cu) joins.push([pinNode(lead), cu]);
+    });
+
+    if (proj.tried) Object.keys(pins).forEach(function (id) {
+      var t = proj.tried[id], s = parts[proj.supply.part] || Object.keys(parts).map(function (x) { return parts[x]; }).filter(function (x) { return x.kind === "supply"; })[0];
+      if (t === "+" || t === "-") t = s && s.pins.filter(function (x) { return (pins[x].pin === "+") === (t === "+"); })[0];
+      joins.push([pinNode(id), spot(t || id)]);
     });
 
     var open = SBD.makeDSU(), closed = SBD.makeDSU();

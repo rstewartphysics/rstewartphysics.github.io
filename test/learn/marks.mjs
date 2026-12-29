@@ -2,7 +2,7 @@
 //   node test/learn/marks.mjs [-v]
 import fs from 'node:fs'; import vm from 'node:vm'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../tools/generators/stripboard/engine'), c = vm.createContext({ console });
-for (const f of ['sbd-engine', 'sbd-render', 'sbd-circuit', 'sbd-project', 'sbd-project-checks', 'sbd-project-render', 'questions', 'learn-boards', 'sbd-learn']) vm.runInContext(fs.readFileSync(path.join(ENG, f + '.js'), 'utf8'), c, { filename: f });
+for (const f of ['sbd-engine', 'sbd-render', 'sbd-circuit', 'sbd-project', 'sbd-project-solve', 'sbd-project-checks', 'sbd-project-render', 'questions', 'learn-boards', 'sbd-learn']) vm.runInContext(fs.readFileSync(path.join(ENG, f + '.js'), 'utf8'), c, { filename: f });
 const { SBD, QUESTIONS, LEARN_BOARDS } = c, copy = o => JSON.parse(JSON.stringify(o)), v = process.argv.includes('-v'); let n = 0, bad = 0; const costs = {}; let agreed = 0;
 const ok = (t, s) => { n++; if (!t) { bad++; console.log('FAIL ' + s); } }, show = r => r.rows.map(x => `${x.key} ${x.got}/${x.of} ${x.why}`).join('  ');
 for (const q0 of QUESTIONS) { const y = LEARN_BOARDS[q0.id], q = SBD.learn.question(q0, y), p = SBD.learn.project(q, y), chip = y.parts.some(s => / dip-/.test(s)), full = chip ? 10 : 6; p.boards[0].testpoints = [];

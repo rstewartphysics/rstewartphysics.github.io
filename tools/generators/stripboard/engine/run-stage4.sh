@@ -17,5 +17,5 @@ for f in sorted(glob.glob(os.path.join(s4, "projects", "*.json")), key=lambda p:
 print("var STAGE4 = " + json.dumps(out) + ";")
 PY
 EXTRA=""
-[ -f sbd-project-checks.js ] && EXTRA="sbd-project-checks.js"
+[ -f sbd-project-checks.js ] && EXTRA="sbd-project-solve.js sbd-project-checks.js"
 exec "$JSC" sbd-engine.js sbd-project.js $EXTRA .stage4-fixture.js stage4-tests.js

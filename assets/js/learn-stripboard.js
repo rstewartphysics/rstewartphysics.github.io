@@ -169,7 +169,7 @@
   var KIND = {
     C1: "There is a short circuit: +5 V is joined to 0 V. Follow the track from each supply lead.",
     C2: "A chip is the wrong way round. Look at its notch.",
-    C3: "A capacitor is the wrong way round. Look for its stripe (\u2212 leg).",
+    C3: "A capacitor is the wrong way round, or in the wrong place. Look for its stripe (\u2212 leg).",
     C4: "An LED has no resistor in series. Follow the track from each leg of the LED.",
     C5: "A component needs a diode across it. Look at the diagram for the diode.",
     C6: "A diode is the wrong way round. Look at its band.",
@@ -194,7 +194,7 @@
     C32: "A diode makes a short circuit. Look at its band and follow the track from each leg.",
     C38: "Part of the circuit is not joined to a supply rail. Follow each line in the diagram to +5 V and to 0 V.",
     C39: "The timer cannot run. Look at its pins, the resistors and the capacitor in the diagram.",
-    C41: "A component goes straight across the supply. Look at the diagram for what is in series with it.",
+    C41: "Too much current can flow through a component. Look at the diagram for what is in series with it.",
     C43: "A switch changes nothing. Look at the diagram for the resistor beside it.",
     C44: "Something never switches, because it cannot get to both rails. Follow each line in the diagram to +5 V and to 0 V.",
     C45: "Two things are joined that must not be, or the current goes past a component. Compare each connection with the diagram.",

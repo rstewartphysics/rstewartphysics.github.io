@@ -4,7 +4,7 @@
 import fs from 'node:fs'; import vm from 'node:vm'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../tools/generators/stripboard/engine');
 export const c = vm.createContext({ console });
-for (const f of ['sbd-engine', 'sbd-render', 'sbd-circuit', 'sbd-project', 'sbd-project-checks', 'sbd-project-render', 'questions', 'learn-boards', 'learn-items', 'sbd-learn']) vm.runInContext(fs.readFileSync(path.join(ENG, f + '.js'), 'utf8'), c, { filename: f });
+for (const f of ['sbd-engine', 'sbd-render', 'sbd-circuit', 'sbd-project', 'sbd-project-solve', 'sbd-project-checks', 'sbd-project-render', 'questions', 'learn-boards', 'learn-items', 'sbd-learn']) vm.runInContext(fs.readFileSync(path.join(ENG, f + '.js'), 'utf8'), c, { filename: f });
 export const { SBD } = c;
 const T = 25, W = 70, psu = x => x === '+' ? 'PSU1.+' : x === '-' ? 'PSU1.-' : x, ref = (r, k) => SBD.ref({ r, c: k });
 export function board(parts, nets, volts = 5) {

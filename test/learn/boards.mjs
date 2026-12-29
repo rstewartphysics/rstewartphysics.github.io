@@ -4,7 +4,7 @@
 import fs from 'node:fs'; import vm from 'node:vm'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../tools/generators/stripboard/engine');
 const c = vm.createContext({ console });
-for (const f of ['sbd-engine', 'sbd-render', 'sbd-circuit', 'sbd-project', 'sbd-project-checks', 'sbd-project-render', 'questions', 'learn-boards', 'sbd-learn'])
+for (const f of ['sbd-engine', 'sbd-render', 'sbd-circuit', 'sbd-project', 'sbd-project-solve', 'sbd-project-checks', 'sbd-project-render', 'questions', 'learn-boards', 'sbd-learn'])
   vm.runInContext(fs.readFileSync(path.join(ENG, f + '.js'), 'utf8'), c, { filename: f });
 const { SBD, QUESTIONS, LEARN_BOARDS } = c, svg = process.argv.indexOf('--svg');
 let bad = 0, tried = 0; const fail = s => { bad++; console.log('FAIL ' + s); }, copy = o => JSON.parse(JSON.stringify(o));

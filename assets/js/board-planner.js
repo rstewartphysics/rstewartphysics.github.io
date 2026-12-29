@@ -1337,7 +1337,9 @@
   /* An output that never changes has a heading of its own: "No problems found" would be wrong, and it may be the only thing wrong. */
   function fixedWords(r) {
     var on = r.bad.concat(r.tidy).filter(function (x) { return x.fixed; }); if (!on.length || r.bad.some(function (x) { return !x.fixed; })) return "";
-    return on.some(function (x) { return x.fixed === "on"; }) ? "The output never changes" : "The output may never change";
+    // the message is about one transistor or gate, so with more than one output on the project it is "an" output
+    var outs = state.model.parts, one = Object.keys(outs).filter(function (id) { return /^(led|lamp|motor|solenoid|buzzer|loudspeaker|relay)/.test(outs[id].kind); }).length < 2, the = one ? "The" : "An";
+    return the + (on.some(function (x) { return x.fixed === "on"; }) ? " output never changes" : " output may never change");
   }
   function countWords(r) { var f = fixedWords(r), n = r.tidy.length; if (f) f += ". "; if (f && !r.bad.length) return f + n + (n === 1 ? " thing" : " things") + " to look at"; return f + (r.bad.length ? r.bad.length + (r.bad.length === 1 ? " problem" : " problems") + " found" : "No problems found") + (r.tidy.length ? ", and " + tidyCount(r.tidy.length) : ""); }
   function checksHtml() {
