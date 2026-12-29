@@ -8,7 +8,7 @@ const unsafe = (what, code, who, p, nets, v) => { n++; const m = codes(p, nets, 
 const sound = (what, p, nets, v) => { n++; const m = codes(p, nets, v); if (m.length) { bad++; console.log(`FAIL ${what} is sound: ${m.map(x => x.code + ' ' + x.text).join(' | ')}`); } };
 
 // An LED on far too little current is a tidy-up note: it is safe, and it does light.
-const dim = (what, who, r, p, nets, v) => { n++; const m = check(board(p, nets, v)).filter(x => x.code === 'C36'); if (r ? !(m.length === 1 && m[0].part === who && m[0].level === 3 && m[0].text.includes('Try ' + r + ' ')) : m.length) { bad++; console.log(`FAIL ${what}: want ${r ? 'one note, ' + r : 'no note'}, got ${m.map(x => x.part + ' ' + x.level + ' ' + x.text).join(' | ')}`); } };
+const dim = (what, who, r, p, nets, v) => { n++; const m = check(board(p, nets, v)).filter(x => x.code === 'C36'); if (r ? !(m.length === 1 && m[0].part === who && m[0].level === 3 && m[0].text.includes('About ' + r + ' ')) : m.length) { bad++; console.log(`FAIL ${what}: want ${r ? 'one note, ' + r : 'no note'}, got ${m.map(x => x.part + ' ' + x.level + ' ' + x.text).join(' | ')}`); } };
 const ONE = r => [{ R1: B12(r), LED1: [L, 'red'] }, [['+', 'R1.1'], ['R1.2', 'LED1.a'], ['LED1.k', '-']]];
 dim('10 kΩ on 5 V, 0.3 mA', 'R1', '270', ...ONE('10 kΩ')); dim('10 kΩ on 9 V, 0.7 mA', 'R1', '680', ...ONE('10 kΩ'), 9);
 dim('10 kΩ on the 0 V side', 'R1', '270', { R1: B12('10 kΩ'), LED1: [L, 'red'] }, [['+', 'LED1.a'], ['LED1.k', 'R1.1'], ['R1.2', '-']]);

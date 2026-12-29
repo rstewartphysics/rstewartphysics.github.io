@@ -35,5 +35,13 @@ await set(board([{ id: 'LED1', footprint: 'led-rgb-rd', at: AT, rot: BREAD ? 0 :
   const o = await page.evaluate(L => [...document.querySelectorAll('[data-linkno]')].map(g => { const l = L.find(x => g.dataset.link === x.join('-')) || L[0], a = PL.xy(l[0]), b = PL.xy(l[1]), r = g.querySelector('rect').getBoundingClientRect(), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; return m.x > r.left && m.x < r.right && m.y > r.top && m.y < r.bottom ? 'on' : 'beside'; }).join(), L);
   is('short link: tag beside the wire, long link: tag on it', o, 'beside,on'); }
 
+// R-N8: swapped supply leads are named at every check, not only the first, and after a reload
+{ const { board: make } = await import('../learn-bb/wire.mjs'), small = { ...board([{ id: 'R1', footprint: 'res-4', at: 'B4', rot: 90, value: '330 Ω' }, { id: 'LED1', footprint: 'led-2', at: 'E6', rot: 90, value: 'red' }]) };
+  small.boards[0].offBoard = [{ id: 'PSU1', kind: 'supply', value: '5 V', leads: [{ pin: '+', colour: 'red', at: 'B2' }, { pin: '-', colour: 'black', at: 'F2' }] }];
+  const p = BREAD ? make({ R1: ['res-4', '330 Ω'], LED1: ['led-2', 'red'] }, [['+', 'R1.1'], ['R1.2', 'LED1.a'], ['LED1.k', '-']], () => 0) : small, l = p.boards[0].offBoard[0].leads, t = l[0].at; l[0].at = l[1].at; l[1].at = t;
+  const says = async w => { await page.click('#checkbtn'); const s = (await text('#info')).replace(/\s+/g, ' '); is(`${w}: the supply leads are named`, s, BREAD ? /supply leads look swapped/ : /Or the supply leads are swapped\. Check them first/); if (BREAD) is(`${w}: the LED is not blamed`, /LED1 is the wrong way round/.test(s), false); return s; };
+  await set({ ...blank, ...JSON.parse(JSON.stringify(p)), title: 'Swapped' }); const first = await says('check 1'); is('check 2 says the same', (await says('check 2')).replace(/Fixed.*/, ''), first.replace(/Fixed.*/, '')); await says('check 3');
+  await page.waitForTimeout(700); await page.reload(); await ready(page); await says('after a reload'); await says('and again'); }
+
 if (dir) { await page.click('#projbtn'); await page.screenshot({ path: `${dir}/projects.png` }); await page.click('#pop [data-b=cancel]'); }
 is('errors', log.join(' | '), ''); console.log(bad ? `${bad} of ${n} FAILED` : `ok  ${n} page checks from the audit, ${BREAD ? 'breadboard' : 'stripboard'}`); await browser.close(); process.exit(bad ? 1 : 0);

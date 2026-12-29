@@ -89,7 +89,7 @@
   fault("diode the wrong way round", (function () { var f = three(); f.boards.unshift(f.boards.pop()); return f; })(), function (b) { b.p("D1").rot = 0; }, "C6", ["Turn D1 round"], true);
   fault("base with no resistor", (function () { var f = three(); f.boards.unshift(f.boards.pop()); return f; })(), function (b) { b.parts = b.parts.filter(function (p) { return p.id !== "R2"; }); b.add("b4 b7 blue"); }, "C7", ["TR1's base has no resistor"], true);
   fault("chip with no +5 V", G, function (b) { b.cut("T+10 j10 red"); }, "C8", ["Pin 14 (+V) is not joined to +5 V"], true);
-  fault("a leg on its own", L, function (b) { b.cut("j8 T-8 black"); }, "C9", ["LED1's cathode (\u2212) is in column 8 (f to j) (board 1), but nothing else is joined to it", "jumper wires in column 8 (f to j)"]);
+  fault("a leg on its own", L, function (b) { b.cut("j8 T-8 black"); }, "C9", ["LED1's cathode (\u2212) is in column 8 (f to j) (board 1), but nothing else is joined to it", "A part or a jumper wire is missing there"]);
   fault("no pull-down", G, function (b) { b.parts = b.parts.filter(function (p) { return p.id !== "R1"; }); }, "C10", ["Join a pull-down resistor from this column to 0 V"]);
   fault("output joined to nothing", G, function (b) { b.cut("b12 b19 green"); }, "C11", ["IC1 pin 3 is an output"]);
   fault("chip in one half of the board", G, function (b) { b.p("IC1").at = h("d10"); b.links = []; b.parts = b.parts.slice(0, 2); }, "C13", ["IC1 is not across the centre channel", "row e", "row f"]);
@@ -111,7 +111,7 @@
   fault("a spare gate left open", G, function (b) { b.cut("a13 B-13 black"); b.cut("a14 B-14 black"); }, "C21", ["pins 4, 5"], true);
   fault("IRF520 on 5 V", L, function (b) { b.parts.push(part("TR1", "mosfet-3", "c10", 0, "IRF520")); }, "C22", ["IRF520"]);
   fault("LED turned round", L, function (b) { b.p("LED1").rot = 180; }, "C23", ["LED1 is the wrong way round"], true);
-  fault("an output joined to a rail", G, function (b) { b.add("c12 B-12 black"); b.links.pop(); b.add("d12 d13 black"); }, "C24", ["IC1 pin 3 is an output, but it is joined straight to 0 V", "Take out the jumper wire d12 to d13"]);
+  fault("an output joined to a rail", G, function (b) { b.add("c12 B-12 black"); b.links.pop(); b.add("d12 d13 black"); }, "C24", ["IC1 pin 3 is an output, but it is joined straight to 0 V", "Check where the jumper wire d12 to d13 should go"]);
   fault("a switch across the supply", L, function (b) { b.parts.push(part("SW1", "button-4", "f13", 0, "push switch")); b.add("T+13 j13 red", "T-15 j15 black"); }, "C25", ["Pressing SW1 joins +5 V straight to 0 V"], true);
   fault("no supply", L, function (b) { b.offBoard = []; }, "C26", ["There is no supply"]);
   fault("a push switch turned round", G, function (b) { b.parts = [part("SW1", "button-4", "d4", 90, "push switch"), b.p("R2"), b.p("LED1")]; b.links = []; b.add("T+4 j4 red"); }, "C27", ["SW1 is turned the wrong way"]);

@@ -2,7 +2,7 @@
 //   node test/breadboard/checks.mjs
 import { board, SBD } from '../learn-bb/wire.mjs';
 const P = SBD.project, copy = o => JSON.parse(JSON.stringify(o)), top = () => 0; let n = 0, bad = 0;
-const run = (name, p, want, not = []) => { n++; const said = P.check(P.build(copy(p))).messages.filter(m => m.code !== 'C18').map(m => `${m.level} ${m.code} ${m.text}`);
+const run = (name, p, want, not = []) => { n++; const m = P.build(copy(p)); P.check(m); P.check(m); const said = P.check(m).messages.filter(m => m.code !== 'C18').map(m => `${m.level} ${m.code} ${m.text}`);
   if (want.length ? want.some(w => !said.some(s => w.test(s))) || said.some(s => not.some(w => w.test(s))) : said.length) { bad++; console.log(`FAIL ${name}\n     got  ${said.join('\n          ') || 'nothing'}\n     want ${want.join('  ') || 'nothing'}`); } };
 const R = v => ['res-4', v], LED = ['led-2', 'red'], swap = p => { const l = p.boards[0].offBoard[0].leads, t = l[0].at; l[0].at = l[1].at; l[1].at = t; return p; };
 const led = () => board({ R1: R('330 Ω'), LED1: LED }, [['+', 'R1.1'], ['R1.2', 'LED1.a'], ['LED1.k', '-']], top);
@@ -18,5 +18,5 @@ run('A4-06 a preset the right way', pot(0), [/C9 VR1/], [/C14/]);
 // A4-01 in a breadboard's words
 const light = [{ LDR1: ['ldr-3', 'GL5528'], R1: R('10 kΩ'), R2: R('1 kΩ'), TR1: ['npn-92', 'BC547B'], R3: R('330 Ω'), LED1: LED, R9: R('330 Ω'), LED9: LED }, zero => [['+', 'LDR1.1', 'R3.1', 'R9.1'], ['LDR1.2', 'R1.1', 'R2.1'], ['R2.2', 'TR1.b'], ['R3.2', 'LED1.a'], ['LED1.k', 'TR1.c'], ...(zero ? [['TR1.e', 'R1.2', 'LED9.k', '-']] : [['TR1.e', 'R1.2'], ['LED9.k', '-']]), ['R9.2', 'LED9.a']]];
 run('A4-01 light switch', board(light[0], light[1](true), top), []);
-run('A4-01 no way to 0 V', board(light[0], light[1](false), top), [/^2 C38 TR1's emitter and R1's right leg .*nothing joins them to 0 V.*Join column \d+/]);
+run('A4-01 no way to 0 V', board(light[0], light[1](false), top), [/^2 C38 TR1's emitter and R1's right leg .*nothing joins them to 0 V\. No current can flow\. A part or a jumper wire is missing/]);
 console.log(`${n} boards, ${bad} failures`); process.exit(bad ? 1 : 0);

@@ -196,6 +196,7 @@
     C39: "The timer cannot run. Look at its pins, the resistors and the capacitor in the diagram.",
     C41: "A component goes straight across the supply. Look at the diagram for what is in series with it.",
     C43: "A switch changes nothing. Look at the diagram for the resistor beside it.",
+    C44: "Something never switches, because it cannot get to both rails. Follow each line in the diagram to +5 V and to 0 V.",
     C35: "A component is joined straight to a chip. Look at the diagram for the transistor.",
     C33: "One track cut is in the wrong place. Look at the +5 V and 0 V tracks.",
     unused: "A chip pin that the diagram does not use is joined to something. ",
@@ -225,7 +226,7 @@
   function hintFor(x) {
     if (x.code === "C10" && /other end/.test(x.text)) return "One end of a resistor is loose. Look at the diagram for what joins each end.";
     if (x.code === "C10" && /resistor/.test(x.text)) return "A chip input needs a resistor. Look at the diagram for the resistor joined to each input.";
-    if (x.code === "C23" && /collector|emitter/.test(x.text)) return "A transistor is the wrong way round. Look at its letters: c, b and e.";
+    if (x.code === "C23" && /collector|emitter/.test(x.text)) return "A transistor has a leg on the wrong rail. Look at its letters: c, b and e.";
     if (x.code === "C24" && /discharge/.test(x.text)) return "A chip pin is joined straight to +5 V. Look at the diagram for the resistor.";
     return KIND[x.code];
   }
@@ -252,7 +253,7 @@
       if (x.level > 3 || (x.code === "C20" && /^TB/.test(x.part))) return false;
       if (/^C(10|11)$/.test(x.code) && /^IC/.test(x.part) && !used(pinOf(x))) return false;      // a gate the diagram does not use is said below
       if (/^C(10|11)$/.test(x.code) && used(pinOf(x)) && alone(pinOf(x))) return true;
-      if ((/^C(10|11|38|39|43)$/.test(x.code) || /cannot light/.test(x.text)) && (t.apart.length || t.joined.length)) return false;      // every component is on the board, so the connection that is wrong says more
+      if ((/^C(10|11|38|39|43|44)$/.test(x.code) || /cannot light/.test(x.text)) && (t.apart.length || t.joined.length)) return false;      // every component is on the board, so the connection that is wrong says more
       return !(x.code === "C21" && t.spare.length);
     }), bad = msgs.filter(function (x) { return x.level < 3; })[0];
     var plain = function (x) { return x.text.replace(/ \(board 1\)/g, "").replace(/ on board 1\b/g, ""); };

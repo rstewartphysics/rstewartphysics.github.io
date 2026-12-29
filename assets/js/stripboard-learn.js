@@ -2289,7 +2289,7 @@
     if (logic) {                                                 // the last pin in a gate's list is its output
       var ok = Object.keys(r.want).filter(function (x) { return pull[of(x)]; }).every(function (x) { return r.at[x] !== undefined && Object.keys(r.want).some(function (z) { return !pull[of(z)] && r.want[z] === r.want[x] && r.at[z] === r.at[x]; }); });
       // a pull-down that never reaches 0 V holds nothing, even with other legs on its track
-      if (msgs.some(function (x) { return x.code === "C10" && /pull-down|other end/.test(x.text); })) ok = false;
+      if (msgs.some(function (x) { return x.code === "C10" && /pull-(down|up)|other end/.test(x.text); })) ok = false;
       var wrong = r.spare.some(function (x) { return x.to; }), spare = r.spare.length || msgs.some(function (x) { return x.code === "C21"; }); got = ids.IC1 && ok && !spare;
       row("inputs", got ? 1 : 0, 1, got ? "right" : !ids.IC1 ? "none" : !ok ? "pull" : wrong ? "output" : "spare");
     }

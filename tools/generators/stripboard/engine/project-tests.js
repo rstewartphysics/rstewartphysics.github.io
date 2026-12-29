@@ -133,10 +133,11 @@
 
   /* ------------------------------------------------------------ good boards */
   test("good: three boards", base(), []);
-  test("good: MOSFET with a gate resistor", mosfet("IRL540", true), []);
+  // these three are held on all the time by a resistor to +V, so there is tidy-up advice and nothing worse
+  test("good: MOSFET with a gate resistor", mosfet("IRL540", true), ["C44"], ["never switches off"]);
   test("good: RGB LED, a resistor on each colour leg", rgb(null), []);
-  test("good: relay with its diode", relay(270), []);
-  test("good: IRF520 on 12 V", (function () { var f = mosfet("IRF520", true); f.supply = 12; return f; })(), []);
+  test("good: relay with its diode", relay(270), ["C44"], ["Nothing can switch TR3 off"]);
+  test("good: IRF520 on 12 V", (function () { var f = mosfet("IRF520", true); f.supply = 12; return f; })(), ["C44"], ["never switches off"]);
   function timer(outputJoined) {   // a 555 with its timing pins wired, C2 on pins 6 and 7; pin 3 feeds R11
     var f = mini(
       [{ id: "IC2", footprint: "dip-8", at: "C5", value: "555" }, { id: "R9", footprint: "res-4", at: "A9", rot: 90, value: "1 k\u03a9" },
@@ -164,13 +165,13 @@
   test("C4: RGB blue leg", rgb("R7"), ["C4"], ["LED3's blue leg"]);
   test("C5: motor with no diode", change(function (f) { drop(board(f, 2).parts, function (p) { return p.id === "D1"; }); }),
        ["C5"], ["M1 has no diode across it"]);
-  test("C5: relay with no diode", relay(null), ["C5"], ["RLY1 has no diode across its coil"]);
+  test("C5: relay with no diode", relay(null), ["C5", "C44"], ["RLY1 has no diode across its coil", "Nothing can switch"]);
   test("C6: motor diode turned round", change(function (f) { part(f, "D1").rot = 90; }), ["C6"], ["D1 is across the motor the wrong way round"]);
-  test("C6: relay diode turned round", relay(90), ["C6"], ["D2 is across the coil the wrong way round"]);
+  test("C6: relay diode turned round", relay(90), ["C6", "C44"], ["D2 is across the coil the wrong way round", "Nothing can switch"]);
   test("C7: base driven straight from the gate", change(function (f) {
     drop(board(f, 2).parts, function (p) { return p.id === "R2"; }); board(f, 2).links.push({ a: "B5", b: "E5", colour: "blue" });
   }), ["C7"], ["TR1's base has no resistor"]);
-  test("C7: MOSFET gate with no resistor", mosfet("IRL540", false), ["C7"], ["TR2's gate has no resistor"]);
+  test("C44: MOSFET gate straight to +V", mosfet("IRL540", false), ["C44"], ["TR2's gate is joined straight to +5 V, so TR2 never switches off"]);
   test("C8: 0 V link to the chip left out", change(function (f) { unlink(f, 3, "H8"); }), ["C8"], ["Pin 7 (0 V) is not joined to 0 V"]);
   test("C9: a leg alone on its track", change(function (f) { unlink(f, 2, "H9"); }),
        ["C9"], ["LED1's cathode (\u2212) is on track H (board 2)"]);
@@ -188,7 +189,7 @@
   test("C20: red link on a signal", change(function (f) { board(f, 3).links[0].colour = "red"; }), ["C20"], ["The red link B5-C5 (board 3) is not on +5 V"]);
   test("C21: spare gate left loose", change(function (f) { unlink(f, 3, "C19"); unlink(f, 3, "D18"); }),
        ["C21"], ["IC1 has a spare gate with loose inputs (pins 12, 13)"]);
-  test("C22: IRF520 on 5 V", mosfet("IRF520", true), ["C22"], ["TR2 is an IRF520"]);
+  test("C22: IRF520 on 5 V", mosfet("IRF520", true), ["C22", "C44"], ["TR2 is an IRF520", "never switches off"]);
 
   /* ------------------------------------------------------ across the boards */
   test("cross-board: supply on board 1, chip on board 3, +5 V wire left out",
@@ -232,7 +233,7 @@
   };
   test("W3: LED behind a push button, no resistor", pushLed(false), ["C4"], ["LED1 has no resistor in series"]);
   // W6
-  test("W6: gate output tied to 0 V", change(function (f) { board(f, 3).links.push(L("D3", "J3", "black")); }), ["C24"], ["IC1 pin 3 is an output, but it is joined straight to 0 V. This can damage the chip. Take out the link D3-J3."]);
+  test("W6: gate output tied to 0 V", change(function (f) { board(f, 3).links.push(L("D3", "J3", "black")); }), ["C24"], ["IC1 pin 3 is an output, but it is joined straight to 0 V. This can damage the chip. Check where the link D3-J3 should go."]);
   test("W6: gate output tied to +5 V", change(function (f) { board(f, 3).links.push(L("A3", "D3", "red")); }), ["C24"], ["joined straight to +5 V"]);
   // W7
   test("W7: push button across the supply", mini([{ id: "S1", footprint: "button-s4", at: "A3" }], [L("C7", "H7", "black")]), ["C25"], ["Pressing S1 joins +5 V straight to 0 V"]);
