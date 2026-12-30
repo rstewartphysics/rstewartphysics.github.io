@@ -965,7 +965,7 @@ t("13.13 chip-unpowered names the right pins, off the data sheet", () => {
   if (!posNet || posNet.indexOf("IC1.14") < 0) return "Q2 no longer feeds pin 14 from +5 V";
   a.placements = a.placements.filter(p => p.id !== "+5V");
   const res = FREE.freeCheck(freeQ2.board, a, freeQ2.components.filter(c => c.id !== "+5V"));
-  if (!res.warnings.some(w => w.code === "no-supply"))
+  if (!res.faults.some(w => w.code === "no-supply"))
     return "removing the +5 V terminal was not noticed";
   return true;
 });
@@ -1756,9 +1756,11 @@ const hasF = (res, code) =>
   res.faults.some(f => f.code === code) || res.warnings.some(w => w.code === code);
 
 t("13.6 a rail with legs in it and no supply is reported", () => {
-  const comps = [{ id: "R1", footprint: "res-4", key: "res" }];
+  const comps = [{ id: "R1", footprint: "res-4", key: "res" },
+                 { id: "+5V1", footprint: "term-1", key: "pos", pos: true }];
   const a = Object.assign(clone(EMPTY), {
-    placements: [{ id: "R1", footprint: "res-4", at: "C5", rot: 0 }],
+    placements: [{ id: "R1", footprint: "res-4", at: "C5", rot: 0 },
+                 { id: "+5V1", footprint: "term-1", at: "C20", rot: 0 }],
     links: [{ a: "A6", b: "E5", colour: "red" }] });     // + rail -> column 5
   const res = FC(comps, a);
   return hasF(res, "rail-not-fed") || "not reported: " +
@@ -1956,6 +1958,95 @@ t("16.5 a socket flag on a chip changes no net", () => {
   };
   return eq(mk(true), mk(false));
 });
+
+/* ---- 17: the older planners' layout check (audit of 30 Dec 2026, A56) ---- */
+const refOf = (r, c) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[r] + c;
+function maker(board) {
+  const m = { comps: [], a: { cuts: [], placements: [], links: [], testpoints: [] } };
+  m.add = (id, key, r, c, o) => {
+    const comp = FREE.mint(m.comps, key, board); comp.id = id;
+    Object.assign(comp, (o && o.fp) ? { footprint: o.fp } : {}, (o && o.colour) ? { colour: o.colour } : {});
+    m.comps.push(comp);
+    m.a.placements.push({ id, footprint: comp.footprint, at: refOf(r, c), rot: (o && o.rot) || 0 }); return m; };
+  m.link = (r1, c1, r2, c2, colour) => { m.a.links.push({ a: refOf(r1, c1), b: refOf(r2, c2), colour }); return m; };
+  m.rm = id => { m.comps = m.comps.filter(c => c.id !== id); m.a.placements = m.a.placements.filter(p => p.id !== id); return m; };
+  m.unlink = i => { m.a.links.splice(i, 1); return m; };
+  m.check = () => FREE.freeCheck(board, m.a, m.comps);
+  return m;
+}
+// a right AND gate board: two inputs with pull-downs, an LED, every spare input on 0 V
+function andBoard() {
+  const b = maker("34-0411");
+  b.add("+5V(1)", "pos", 0, 1).add("0V(1)", "neg", 22, 1).add("IC1", "7408", 7, 10);
+  for (let r = 7; r < 14; r++) b.a.cuts.push(refOf(r, 11));
+  b.add("IN1", "in", 7, 1, { colour: "blue" }).add("IN2", "in", 8, 1, { colour: "green" });
+  b.add("R1", "res", 7, 5, { fp: "res-7", rot: 90 }).add("R2", "res", 8, 7, { fp: "res-6", rot: 90 }).add("R3", "res", 9, 9, { fp: "res-7", rot: 90 });
+  b.add("LED1", "led", 15, 6, { rot: 90 });
+  b.link(0, 20, 7, 20, "red").link(13, 2, 22, 2, "black").link(16, 4, 22, 4, "black");
+  b.link(10, 4, 13, 4, "black").link(11, 3, 13, 3, "black");
+  [[8, 15], [9, 16], [11, 17], [12, 18]].forEach(([r, c]) => b.link(r, c, 22, c, "black"));
+  return b;
+}
+const all = res => res.faults.map(f => f.code).concat(res.warnings.map(w => w.code)).sort().join(",");
+const says = (res, re) => res.faults.concat(res.warnings).some(f => re.test(f.msg)) || "said: " + res.faults.concat(res.warnings).map(f => f.code + " " + f.msg).join(" | ");
+
+t("17.1 a right board with its spare outputs left alone gives nothing to look at", () => eq(all(andBoard().check()), "", ""));
+t("17.2 a spare output on a supply is a fault, by pin", () => {
+  for (const [row, rail, colour] of [[22, "0 V", "black"], [0, "+5 V", "red"]]) {
+    const res = andBoard().link(10, 30, row, 30, colour).check();
+    if (all(res) !== "output-on-supply") return rail + ": " + all(res);
+    const said = says(res, new RegExp("IC1 pin 11 is an output, and it is joined straight to " + rail.replace("+", "\\+") + "\\."));
+    if (said !== true) return said;
+  }
+  return true;
+});
+t("17.3 an input on +5 V, or pulled up to it, is held", () => {
+  const tied = andBoard().unlink(8).link(12, 18, 0, 18, "red").check();
+  if (all(tied)) return "tied to +5 V: " + all(tied);
+  const up = andBoard().rm("R1").add("R1", "res", 0, 9, { fp: "res-7", rot: 90 });
+  up.link(7, 3, 6, 3, "blue");                       // pin 1 up to the resistor's track
+  up.a.placements.find(p => p.id === "R1").at = "A9";
+  const res = up.check();
+  if (/input-/.test(all(res))) return "pull-up: " + all(res);
+  const bare = andBoard().rm("R1").check();
+  return /input-no-pulldown/.test(all(bare)) || "no resistor at all was passed: " + all(bare);
+});
+t("17.4 a second supply terminal is the supply too", () => {
+  const b = andBoard().unlink(1).add("0V(2)", "neg", 13, 1);
+  if (all(b.check())) return "second 0 V: " + all(b.check());
+  const p = andBoard().unlink(0).add("+5V(2)", "pos", 1, 1).link(1, 20, 7, 20, "red").add("R9", "res", 0, 30, { fp: "res-4", rot: 90 }).link(3, 32, 22, 32, "black");
+  const res = p.check();
+  return !/colour|supply|unpowered/.test(all(res)) || "second +5 V: " + all(res);
+});
+t("17.5 a chip turned round is one fault, and it is first", () => {
+  const b = andBoard(); b.a.placements.find(p => p.id === "IC1").rot = 180;
+  const res = b.check();
+  return res.faults[0].code === "chip-backwards" && !/input-|unpowered|output-on/.test(all(res)) &&
+    /pin 14\) is on 0 V/.test(res.faults[0].msg) || res.faults[0].code + " / " + all(res);
+});
+t("17.5b a missing track cut is said, not a wire to take off", () => {
+  const b = andBoard(); b.a.cuts.splice(3, 1);
+  const got = all(b.check()); return !/output-on|chip-back|supply-pin/.test(got) && /chip-first/.test(got) || got;
+});
+t("17.6 a missing terminal is the one fault", () => {
+  const res = andBoard().rm("0V(1)").check();
+  if (res.faults.length !== 1 || res.faults[0].code !== "no-supply") return res.faults.map(f => f.code).join(",");
+  return says(res, /no 0 V terminal/);
+});
+t("17.7 all the legs of a three-legged part on one track", () => {
+  const b = maker("34-0411").add("+5V(1)", "pos", 0, 1).add("0V(1)", "neg", 20, 1).add("Q1", "tr92", 10, 10);
+  const fp = b.comps[2].footprint; let hit = "";
+  for (const rot of [0, 90]) { b.a.placements[2].footprint = b.comps[2].footprint = "npn-92"; b.a.placements[2].rot = rot; hit += all(b.check()).includes("legs-joined") ? "1" : "0"; }
+  return hit === "10" || hit === "01" || "joined at 0 and 90: " + hit;
+});
+t("17.8 breadboard: a terminal on the wrong rail, and a part in one column named once", () => {
+  const b = maker("bb-400").add("+5V(1)", "pos", 1, 1).add("0V(1)", "neg", 13, 1);
+  const w = says(b.check(), /The \+5 V terminal is on a − rail\. Put it on a \+ rail\./); if (w !== true) return w;
+  const c = maker("bb-400").add("+5V(1)", "pos", 0, 1).add("0V(1)", "neg", 13, 1).add("LED1", "led", 3, 10, { rot: 90 });
+  const n = c.check().faults.filter(f => /LED1/.test(f.msg)).length; if (n !== 1) return "LED in one column named " + n + " times";
+  return says(c.check(), /on a rail with nothing else/);
+});
+t("17.9 held is said only when there is a gate chip", () => eq([!!andBoard().check().held, !!maker("34-0411").add("R1", "res", 1, 1).check().held].join(), "true,false"));
 
 /* ========================================================================== */
 

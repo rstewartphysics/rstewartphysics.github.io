@@ -277,6 +277,7 @@ title: Breadboard Planner — plan your own · National 5 Electronics
         border-top:.6pt solid rgba(6,35,29,.2);
         font-size:7.4pt;color:#4a5868;page-break-inside:avoid}
       #printSheet .pfoot b{color:#3a4a5c;font-weight:700}
+      #printSheet .pnote{margin:0 0 3mm;font-size:9.5pt}
       #printSheet .pname{margin:3.5mm 0 0;font-size:9pt;color:#4a5868}
       #printSheet .pname span{display:inline-block;border-bottom:.5pt solid rgba(6,35,29,.45);
         min-width:55mm;margin-left:2mm}
@@ -519,6 +520,9 @@ title: Breadboard Planner — plan your own · National 5 Electronics
     #sbd .btn.primary{background:linear-gradient(135deg,#00c79a,#00705a);color:#fff;border-color:transparent}
     #sbd .btn.ghost{background:transparent}
     #sbd .arm{border-color:var(--bad);color:var(--bad);font-weight:900}
+    #sbd .layonly{margin:.5rem 0 0}
+    #sbd .layonly strong{color:var(--text);font-weight:900}
+    #sbd .nosave{margin:12px 0 0;padding:.7rem .9rem;border:2px solid var(--warn,#b45309);border-radius:6px}
     #sbd .feedback{margin-top:12px;border-radius:14px;overflow:hidden;display:none}
     #sbd .feedback.show{display:block}
     #sbd .fb-head{padding:10px 14px;font-weight:800;font-size:.93rem}
@@ -756,7 +760,7 @@ title: Breadboard Planner — plan your own · National 5 Electronics
     }
     @media (max-width:820px){
       #sbd .workarea{grid-template-columns:1fr}
-      #sbd .bank{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));max-height:none!important}
+      #sbd .bank{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));max-height:264px!important;overflow-y:auto}
       #sbd .circwrap{max-width:340px}
     }
     /* Toolbox shell (17 Dec 2026, PLAN-ELEC-STEP4 S4-0: look only). Cream page and flat slate buttons, as the other
@@ -1032,6 +1036,7 @@ title: Breadboard Planner — plan your own · National 5 Electronics
 
         <p class="sr" id="liveMsg" role="status" aria-live="polite"></p>
 
+        <p class="nosave" id="noSave" role="alert" hidden><strong>This browser is not saving your board.</strong> Use <strong>Save to a file</strong> to keep it.</p>
         <div class="feedback" id="feedback">
           <div class="fb-head" id="fbHead"></div>
           <div class="fb-body" id="fbBody"></div>
@@ -1120,7 +1125,7 @@ title: Breadboard Planner — plan your own · National 5 Electronics
      page/build.py writes both from engine/*.js — the same files the test
      harness runs.  Never edit them here; edit the source and rebuild.
      ========================================================================== -->
-<script src="/assets/js/stripboard.js?v=sbd-03bdffa6"></script>
+<script src="/assets/js/stripboard.js?v=sbd-f0e131b6"></script>
 <script>
 /* ---- questions.js ---- */
 /* ============================================================================
@@ -3508,7 +3513,7 @@ title: Breadboard Planner — plan your own · National 5 Electronics
     const q = Object.assign({}, base, { target: nl.nets || [] });
     const res = SBD.check(q, attempt);
 
-    const faults = res.faults.slice(), warnings = res.warnings.slice();
+    let faults = res.faults.slice(), warnings = res.warnings.slice();
     const nets = netReport(boardId, attempt, comps);
 
     const BREAD = SBD.isBread(SBD.BOARDS[boardId]);
@@ -3524,22 +3529,49 @@ title: Breadboard Planner — plan your own · National 5 Electronics
           refs: shorted.holes.slice(0, 2) });
 
       if (comps.length && (!posC || !negC))
-        warnings.push({ rank: 20, code: "no-supply",
+        faults.push({ rank: 0.3, code: "no-supply",
           msg: "There is no " + (!posC && !negC ? "+5 V or 0 V terminal" :
                !posC ? "+5 V terminal" : "0 V terminal") + " on the board yet. " +
-               "Every sub-system needs both to work.", refs: [] });
+               "Every sub-system needs both to work. Put " + (!posC && !negC ? "them" : "it") + " on first.", refs: [] });
+      // with no terminal there is no rail for a red or black link to be on: the terminal is the one fault
+      const heldBack = (!posC ? ["red", "red-not-supply"] : []).concat(!negC ? ["black", "black-not-supply"] : []);
+      faults = faults.filter(f => heldBack.indexOf(f.code) < 0 &&
+                                  !(f.code === "colour-reused" && heldBack.indexOf(f.colour) >= 0));
 
       /* A chip with no supply is the commonest reason an otherwise sensible
          board is dead, and nothing else on this page would say so. */
-      const supplyNet = which => nets.find(n => n.role === which);
+      const supplyNets = which => nets.filter(n => n.role === which);
       for (const c of comps) {
         const pp = POWER_PINS[c.part];
         if (!pp) continue;
-        const on = (pin, role) => {
-          const net = supplyNet(role);
-          if (!net) return true;                       // no rail placed: already warned
-          return net.parts.indexOf(c.id + " pin " + pin) >= 0;
-        };
+        const isOn = (pin, role) => supplyNets(role).some(n => n.parts.indexOf(c.id + " pin " + pin) >= 0);
+        const on = (pin, role) => !supplyNets(role).length || isOn(pin, role);   // no rail placed: already said
+
+        /* These read one pin and one rail, nothing else on the board.  A chip with
+           cuts missing joins its own pins to the rails: the cuts are the fault. */
+        const cutsWrong = faults.some(f => f.code === "chip-first");
+        const vccLow = !cutsWrong && isOn(pp.vcc, "0 V"), gndHigh = !cutsWrong && isOn(pp.gnd, "+5 V");
+        if (vccLow && gndHigh) {
+          faults = faults.filter(f => !/^input-/.test(f.code) || String((f.refs || [])[0]).split(".")[0] !== c.id);
+          faults.push({ rank: 0.35, code: "chip-backwards",
+            msg: c.id + " is the wrong way round. Its +V pin (pin " + pp.vcc + ") is on 0 V and its 0 V pin (pin " +
+                 pp.gnd + ") is on +5 V. This will damage the chip. Turn it round.", refs: [c.id] });
+          continue;
+        }
+        if (vccLow || gndHigh) {
+          faults.push({ rank: 0.35, code: "chip-supply-pin",
+            msg: vccLow ? c.id + " pin " + pp.vcc + " is its +V pin, but it is on 0 V. It must go to +5 V. Check the chip is the right way round."
+                        : c.id + " pin " + pp.gnd + " is its 0 V pin, but it is on +5 V. It must go to 0 V. Check the chip is the right way round.",
+            refs: [c.id] });
+        }
+        const outs = cutsWrong ? [] : (SBD.gatesOf(c.part) || []).map(g => g.out).concat(SBD.DRIVER_PINS[c.part] || []);
+        for (const pin of outs) {
+          const rail = isOn(pin, "0 V") ? "0 V" : isOn(pin, "+5 V") ? "+5 V" : null;
+          if (rail) faults.push({ rank: 0.5, code: "output-on-supply",
+            msg: c.id + " pin " + pin + " is an output, and it is joined straight to " + rail + ". This can damage the chip. " +
+                 "Take off the wire that joins them. Leave a spare output joined to nothing.", refs: [c.id] });
+        }
+        if (vccLow || gndHigh) continue;
         const miss = [];
         if (!on(pp.vcc, "+5 V")) miss.push("pin " + pp.vcc + " to +5 V");
         if (!on(pp.gnd, "0 V")) miss.push("pin " + pp.gnd + " to 0 V");
@@ -3559,6 +3591,14 @@ title: Breadboard Planner — plan your own · National 5 Electronics
       if (SBD.isBread(SBD.BOARDS[boardId])) {
         const board = SBD.BOARDS[boardId];
         const top = SBD.topology(board, attempt);
+        for (const p of attempt.placements || []) {
+          const c = comps.find(x => x.id === p.id) || {}, r = SBD.parseRef(p.at).r;
+          const rail = (c.pos || c.neg) && board.rails.find(x => x.r === r);
+          if (!rail || (rail.pol === "+") === !!c.pos) continue;
+          faults.push({ rank: 0.36, code: "terminal-wrong-rail",
+            msg: "The " + (c.pos ? "+5 V" : "0 V") + " terminal is on a " + (rail.pol === "+" ? "+" : "−") +
+                 " rail. Put it on a " + (c.pos ? "+" : "−") + " rail.", refs: [c.id] });
+        }
         const fedRoots = new Set();
         for (const pin of top.pins) {
           const c = comps.find(x => x.id === pin.comp) || {};
@@ -3575,6 +3615,7 @@ title: Breadboard Planner — plan your own · National 5 Electronics
             return n2 !== undefined && top.dsu.find(n2) === root;
           });
           if (!users.length) continue;                    // an unused rail is fine
+          if (!(rail.pol === "+" ? posC : negC)) continue; // the missing terminal is said already
           faults.push({ rank: 0.45, code: "rail-not-fed",
             msg: SBD.rowName(board, rail.r).replace(/^the /, "The ") + " has " +
                  (users.length === 1 ? "a leg" : users.length + " legs") +
@@ -3610,11 +3651,27 @@ title: Breadboard Planner — plan your own · National 5 Electronics
          it, not through it.  Always a mistake, so a fault (plan D7). */
       for (const c of twoLeg) {
         const rs = rootsOf.get(c.id);
-        if (rs[0] !== rs[1]) continue;
+        if (rs[0] !== rs[1] || faults.some(f => f.code === "self-short" && f.refs[0].split(".")[0] === c.id)) continue;
         faults.push({ rank: 0.6, code: "part-shorted",
           msg: "Both legs of " + c.id + " are on the same " + track + ", so it is " +
                "shorted out. The current goes round it, not through it. " +
                "Its two ends must be on " + (BREAD ? "different nets." : "different tracks."),
+          refs: [c.id] });
+      }
+
+      /* All the legs of a three-legged part (or a relay) on one net.  Two of
+         them together can be right: a potentiometer used as a variable
+         resistor is wired that way. */
+      for (const c of comps) {
+        const fp = SBD.FOOTPRINTS[c.footprint] || {}, rs = rootsOf.get(c.id) || [];
+        if (fp.kind === "dil" || rs.length < 3 || rs.length !== fp.pins.length || new Set(rs).size > 1) continue;
+        const own = top2.pins.filter(p => p.comp === c.id), oneTrack = new Set(own.map(p => top2.nodeOf.get(SBD.hid(p.hole)))).size === 1;
+        const onRail = BREAD && SBD.BOARDS[boardId].rails.some(x => x.r === own[0].hole.r);
+        faults.push({ rank: 0.6, code: "legs-joined",
+          msg: "All " + rs.length + " legs of " + c.id + " are " +
+               (oneTrack ? (BREAD ? (onRail ? "on the same rail" : "in the same column") : "on the same track") + ", so they are " : "") +
+               "joined together. " + (oneTrack && !onRail ? "Turn it to sit across the " + (BREAD ? "columns" : "tracks") + "."
+                                              : "Put its legs on different " + (BREAD ? "nets." : "tracks.")),
           refs: [c.id] });
       }
 
@@ -3718,9 +3775,16 @@ title: Breadboard Planner — plan your own · National 5 Electronics
         loneBy.get(id).labels.push(n.parts[0]);
         loneBy.get(id).holes.push(n.holes[0]);
       }
+      const railHole = h => BREAD && SBD.BOARDS[boardId].rails.some(x => x.r === SBD.parseRef(h).r);
       for (const [id, e] of loneBy) {
         const c = comps.find(x => x.id === id) || {};
         const legs = ((SBD.FOOTPRINTS[c.footprint] || {}).pins || []).length;
+        // a spare output, or a pin the data sheet marks NC, is meant to be joined to nothing
+        if (e.labels.length < legs) {
+          const keep = e.labels.map(x => !/^(output|NC)$/.test((SBD.pinRole(c.part, x.split(" ").pop()) || {}).role));
+          e.holes = e.holes.filter((h, i) => keep[i]); e.labels = e.labels.filter((l, i) => keep[i]);
+          if (!e.labels.length) continue;
+        }
         // "all 1 of its legs" is not a sentence — a one-legged part (a supply
         // terminal, an input) takes the labelled branch instead
         const all = legs > 1 && e.labels.length >= legs;
@@ -3729,7 +3793,8 @@ title: Breadboard Planner — plan your own · National 5 Electronics
             ? id + " is not wired up yet: all " + legs + " of its legs are " + (BREAD ? "in columns" : "on tracks") + " with " +
               "nothing else on them."
             : (e.labels.length === 1 ? e.labels[0] + " is" : e.labels.join(", ") + " are") +
-              (BREAD ? " in a column with nothing else in it, so joined to nothing."
+              (BREAD ? (e.holes.every(railHole) ? " on a rail with nothing else on it, so joined to nothing."
+                                                : " in a column with nothing else in it, so joined to nothing.")
                      : " on a track with nothing else, so joined to nothing."),
           refs: e.holes.slice(0, 4) });
       }
@@ -3737,7 +3802,7 @@ title: Breadboard Planner — plan your own · National 5 Electronics
 
     faults.sort((x, y) => x.rank - y.rank);
     warnings.sort((x, y) => x.rank - y.rank);
-    return { ok: faults.length === 0, stage: res.stage, faults, warnings, nets,
+    return { ok: faults.length === 0, held: comps.some(c => SBD.gatesOf(c.part)), stage: res.stage, faults, warnings, nets,
              counts: { parts: (attempt.placements || []).length,
                        cuts: (attempt.cuts || []).length,
                        links: (attempt.links || []).length,
@@ -3971,11 +4036,8 @@ const FAULT_LEDE = "Every board here is somebody's finished layout with exactly 
   "with it. Tap the hole where you think the fault is, choose what the fault is, and check.";
 // the stripboard planner's is short so it sits beside the how-to button (RS, 29 Sep 2026);
 // the breadboard pair keeps its own until A3
-const FREE_LEDE = BB ? "A blank board, the whole parts box and nothing to copy. Build what you like: the panel " +
-  "below the board says what the board has joined together for you, updating as you work, and Check tells you " +
-  "whether it could actually be built \u2014 there is no right answer here, so nothing is marked."
-  : "Build any board you like. The panel under the board shows what your copper joins. " +
-    "Check tells you if it could be built.";
+const FREE_LEDE = "Build any board you like. The panel under the board shows what your " + (BB ? "columns and rails join. " : "copper joins. ") +
+  "Check looks at the layout, not the circuit.";
 const REVERSE_LEDE = "Every board here is correct. The question is what circuit it builds — " +
   "follow the copper and answer, the way the question paper asks you to.";
 
@@ -3995,15 +4057,23 @@ function saveStore(){
     const work = loadStoreRaw();
     // Free build has to save its PARTS as well as its layout — nothing else on
     // the page knows what a board with no question is made of
-    if (mode === "free") work[FREE_KEY] = { board: freeBoard, title: boardTitle, comps: FREEC, a: A };
+    if (mode === "free"){
+      if (newerInOtherTab(work[FREE_KEY])){ takeNewer(work[FREE_KEY]); return; }
+      work[FREE_KEY] = boardRecord();
+    }
     /* Test points hands the pupil the SAME questions Convert does, already
        built, so its board is saved under its own key — otherwise marking test
        points on Q5 would quietly wipe the Q5 layout they were half way through. */
     else if (mode === "points" && Q && A) work[Q.id + "#tp"] = A;
     else if (Q && A) work[Q.id] = A;   // the read-only modes have no board to save
 
+    // ticks won in another tab are kept
+    const raw = JSON.parse(localStorage.getItem(STORE) || "null");
+    if (raw && raw.v === 1 && raw.hash === BANK_HASH && Array.isArray(raw.done)) raw.done.forEach(x => done.add(x));
     localStorage.setItem(STORE, JSON.stringify({ v:1, hash:BANK_HASH, done:[...done], work }));
-  } catch(e){}
+    if (mode === "free") slotSeen = JSON.stringify(work[FREE_KEY]);
+    $("noSave").hidden = true;
+  } catch(e){ $("noSave").hidden = false; }
 }
 function loadStoreRaw(){
   try {
@@ -4236,11 +4306,11 @@ function holeFromEvent(e){
 }
 
 /* what is in a hole — used by the tools, the remover and the announcer */
-function atHole(h){
+function atHole(h, legFirst){
   const key = SBD.ref(h);
   if ((A.cuts || []).includes(key)) return { kind: "cut", key };
   const tp = (A.testpoints || []).find(t => t.at === key);
-  if (tp) return { kind: "tp", key, tp };
+  if (tp && !legFirst) return { kind: "tp", key, tp };
   for (const p of A.placements){
     const cells = SBD.cellsOf(SBD.FOOTPRINTS[p.footprint], SBD.parseRef(p.at), p.rot || 0);
     const pin = cells.pins.find(z => z.hole.r === h.r && z.hole.c === h.c);
@@ -4249,6 +4319,7 @@ function atHole(h){
   }
   const link = (A.links || []).find(l => l.a === key || l.b === key);
   if (link) return { kind: "link", key, link };
+  if (tp) return { kind: "tp", key, tp };
   return { kind: "empty", key };
 }
 
@@ -4302,14 +4373,15 @@ function actEdit(h){
      2026, wiped every nudge the "renum" tool tap could ever show, in the
      same tick it was set, so a pupil saw nothing and no reason why. */
   clearFeedback();
-  const what = atHole(h), key = what.key;
+  // a test point can share its hole with a leg: only the test point and Remove tools want the test point first
+  const what = atHole(h, tool === "cut" || tool === "place" || tool === "renum"), key = what.key;
 
   if (tool === "cut"){
     /* Only a PIN blocks a cut.  Under a body is exactly where the cuts belong:
        the seven cuts an IC needs run between its two rows of pins, under the
        package — that is the column of X's on the planning sheet. */
     if (what.kind === "pin"){
-      say("You cannot cut " + hn(key) + " — " + what.p.id + " pin " + what.pin + " is soldered there."); return;
+      nudge("You cannot cut " + hn(key) + ". " + what.p.id + " has a leg in it."); return;
     }
     const i = A.cuts.indexOf(key);
     if (i >= 0){ A.cuts.splice(i, 1); say("Cut removed at " + hn(key) + "."); }
@@ -4322,7 +4394,9 @@ function actEdit(h){
            say("Test point " + A.testpoints.find(t => t.at === key).id + " at " + hn(key) + "."); }
 
   } else if (tool === "link"){
-    if (!linkStart){ linkStart = key; say("Link wire started at " + hn(key) + ". Tap the other end."); }
+    const taken = !linkStart && SBD.linkHoleCheck(Q, A, key);
+    if (taken && !taken.ok){ nudge("Cannot start a link there. " + taken.msg); flashHole(h); }
+    else if (!linkStart){ linkStart = key; say("Link wire started at " + hn(key) + ". Tap the other end."); }
     else if (linkStart === key){ linkStart = null; say("Link wire cancelled."); }
     else {
       /* Refused at the point it is drawn, the same way a part overlap is:
@@ -4363,7 +4437,7 @@ function actEdit(h){
       // tapping a part you have already placed picks it up again, rotation and all
       if (what.kind === "pin" || what.kind === "body"){
         sel = what.p.id; rot = what.p.rot || 0;
-        if (mode === "free") pending = what.p.id;   // now in hand — see abandonPending()
+        if (mode === "free"){ pending = what.p.id; pendingFrom = what.p; }   // now in hand — see abandonPending()
         A.placements = A.placements.filter(p => p.id !== what.p.id);
         say(sel + " picked up. Tap a hole to put it down.");
       } else say("Pick a component from the list first.");
@@ -6006,6 +6080,7 @@ const FREE_BOARDS = VARIANT.boards;
    question. */
 function boardOf(){ return (mode === "free" || !Q) ? freeBoard : Q.board; }
 /* How a board describes its own size, in the units it is actually divided into. */
+const shortSize = id => SBD.isBread(SBD.BOARDS[id]) ? SBD.BOARDS[id].cols + " columns" : SBD.BOARDS[id].rows + " × " + SBD.BOARDS[id].cols;
 function boardSize(id){
   const b = SBD.BOARDS[id];
   return SBD.isBread(b) ? b.cols + " columns, rows a\u2013j plus four power rails"
@@ -6022,8 +6097,36 @@ let pending = null;                        // the one part currently off the boa
                                            // freshly minted and never placed, or an existing part
                                            // picked back up — so there is always exactly one thing
                                            // to clean up if it is abandoned rather than put down
+let pendingFrom = null;                    // where the part in hand was on the board, if it was on it
+let slotSeen = null;                       // this board as this tab last read or saved it
 let netSig = null;                         // paint() runs on every pointer move; the netlist only
                                            // changes on an edit, so it is rebuilt on a signature
+
+/* The board as it is saved.  A part in hand is saved where it was, so a reload does not lose it; a part that has
+   never been put down is not on the board yet, so it is left out. */
+function boardRecord(){
+  const back = pending && pendingFrom && pendingFrom.id === pending ? pendingFrom : null;
+  return JSON.parse(JSON.stringify({ board: freeBoard, title: boardTitle,
+    comps: FREEC.filter(c => c.id !== pending || back),
+    a: back ? Object.assign({}, A, { placements: A.placements.concat([back]) }) : A }));
+}
+/* Two tabs of one page share one saved board.  The tab that is behind takes the newer board: it never saves over it. */
+function newerInOtherTab(slot){ return !!slot && slotSeen !== JSON.stringify(slot) && !boardIsBlank(sanitiseBoard(slot)); }
+function takeNewer(slot){
+  const rec = sanitiseBoard(slot);
+  slotSeen = JSON.stringify(slot); overtaken = true;
+  clearUndo(); showBoard(rec);
+  nudge("You changed this board in another tab. This is the newer board.");
+}
+let overtaken = false;
+function lookForNewer(){
+  if (mode !== "free" || !Q) return;
+  const slot = loadStoreRaw()[FREE_KEY];
+  if (newerInOtherTab(slot)){ takeNewer(slot); overtaken = false; }
+}
+window.addEventListener("storage", e => { if (e.key === STORE) lookForNewer(); });
+window.addEventListener("focus", lookForNewer);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) lookForNewer(); });
 
 function dropPart(id){
   const i = FREEC.findIndex(c => c.id === id);
@@ -6070,16 +6173,18 @@ function abandonPending(){
 const UNDO_MAX = 50;
 const undoStack = [], redoStack = [];
 let mutating = false;
-function snapState(){ return JSON.stringify({ a: A, c: FREEC }); }
+// the part in hand and the way it is turned go with the board, so Undo after a placement puts the part back in the hand
+function snapState(){ return JSON.stringify({ a: A, c: FREEC, p: pending, r: pending ? rot : 0, f: pendingFrom }); }
 function mutate(fn){
   /* Re-entrant on purpose: the Renumber TOOL reaches renumberPart() through
      act(), so one pupil action would otherwise snapshot twice and need Undo
      pressed twice to get past it.  The outermost call owns the step. */
   if (!FEATURES || mode !== "free" || mutating) return fn();
   const before = snapState();
-  mutating = true;
+  mutating = true; overtaken = false;
   let out;
   try { out = fn(); } finally { mutating = false; }
+  if (overtaken){ overtaken = false; paintUndo(); return out; }
   if (snapState() !== before){
     undoStack.push(before);
     if (undoStack.length > UNDO_MAX) undoStack.shift();
@@ -6098,10 +6203,12 @@ function restoreState(js){
   /* Everything in flight belonged to the state being left behind: a part half
      picked up, a link with one end down.  Carrying any of it across would let
      the next tap finish an action against a board that no longer exists. */
-  sel = null; pending = null; rot = 0; len = null; linkStart = null;
+  sel = pending = s.p || null; pendingFrom = s.f || null; rot = s.r || 0; len = null; linkStart = null;
   marks = []; hl = []; bankKey = null; netSig = null;
   clearFeedback();
-  drawBank(); paint(); saveStore();
+  if (pending && tool !== "place") setTool("place");
+  drawBank(); fit(); paint(); saveStore();
+  if ($("tpTablePanel").classList.contains("show")) buildTpTable();
   paintUndo();
 }
 function undo(){
@@ -6142,7 +6249,9 @@ function sanitiseBoard(rec){
     const a = rec.a && typeof rec.a === "object" ? rec.a : null;
     if (!a) return null;
     const arr = k => Array.isArray(a[k]) ? a[k] : [];
-    const ids = new Set(comps.map(c => c.id));
+    const down = new Set(arr("placements").map(x => x && x.id));
+    const kept = comps.filter(c => down.has(c.id));      // an old save can hold a part that was in the hand
+    const ids = new Set(kept.map(c => c.id));
     const out = { cuts: arr("cuts").filter(x => typeof x === "string"),
                   // a placement whose part is gone would place a phantom
                   placements: arr("placements").filter(x => x && ids.has(x.id) && SBD.FOOTPRINTS[x.footprint]),
@@ -6152,7 +6261,7 @@ function sanitiseBoard(rec){
                   stage: 0 };
     SBD.topology(SBD.BOARDS[rec.board], out);        // throws if it does not fit the board
     const title = typeof rec.title === "string" ? rec.title.trim().slice(0, 60) : "";
-    return { board: rec.board, title, comps, a: out };
+    return { board: rec.board, title, comps: kept, a: out };
   } catch(e){ return null; }
 }
 /* The Undo/Renumber/save tools were tried on a beta page with a board slot of
@@ -6181,6 +6290,8 @@ function savedFree(){
 
 function loadFree(keepScroll){
   const saved = savedFree();
+  const slot = loadStoreRaw()[FREE_KEY];
+  slotSeen = slot ? JSON.stringify(slot) : null;
   if (saved) freeBoard = saved.board;
   boardTitle = saved ? saved.title : "";
   FREEC.length = 0;
@@ -6196,7 +6307,7 @@ function loadFree(keepScroll){
   $("qsrc").textContent = freeBoard + " · " + boardSize(freeBoard);
   // two short sentences on one line instead of a 600-character paragraph (D4, D9); the guide has the rest
   $("qscenario").innerHTML =
-    "<p>Nothing here is marked. <strong>Check my layout</strong> tells you if it could be built.</p>";
+    "<p>Nothing here is marked. <strong>Check my layout</strong> checks the layout, not the circuit.</p>";
   paintBoardPick();
   clearFeedback();
   hideTpTable();
@@ -6235,6 +6346,7 @@ function pickFromPaletteNow(key){
   if (wasOpen){ say("Selection cleared."); }
   else {
     const c = FREE.mint(FREEC, key, freeBoard);
+    pendingFrom = null;
     /* Was "a board has one +5 V and one 0 V terminal, and both are already on
        it" — true until v3.0 took the `only` flag off the supply entries (D1).
        mint() now returns null only when it has run out of numbers, so the
@@ -6319,6 +6431,7 @@ function renumberPart(id){
       else if (p.id === want) p.id = was;
     });
     if (sel === was) sel = want; else if (sel === want) sel = was;
+    if (pendingFrom && pendingFrom.id === was) pendingFrom.id = want;
     if (pending === was) pending = want; else if (pending === want) pending = was;
     bankKey = null; netSig = null;
     drawFreeBank(); paint(); saveStore();
@@ -6520,7 +6633,7 @@ function paintNets(){
    assignment.  Named slots were considered and dropped (D5) — a file is
    something a pupil can already email, upload and keep.
    ============================================================ */
-const OWNER_FOOTER = "R Stewart - September 2026";   // §6, the month last revised
+const OWNER_FOOTER = "R Stewart - December 2026";   // §6, the month last revised
 const SITE_HOME = "mrstewartphysics.co.uk";          // where the full credits live
 const PAGE_TITLE = document.title;   // restored after printing — see afterprint below
 
@@ -6558,16 +6671,16 @@ const fileBase = () => (boardTitle && slugify(boardTitle)) || (BB ? "my-breadboa
 
 function boardSvg(){
   return R.renderBoard({ board: freeBoard, question: Q, attempt: A, standalone: true,
-                         title: (boardTitle || freeBoard) + " stripboard layout, component side" });
+                         title: (boardTitle || shortSize(freeBoard)) + (BB ? " breadboard layout" : " stripboard layout, component side") });
 }
 
 function exportBoard(){
   if (!A.placements.length && !A.cuts.length && !A.links.length){
-    say("There is nothing on the board to save yet."); return;
+    nudge("There is nothing on the board to save yet."); return;
   }
   saveAs(fileBase() + "-" + stamp() + ".json",
          JSON.stringify({ tool: "stripboard-planner", v: 1, saved: stamp(),
-                          board: freeBoard, title: boardTitle, comps: FREEC, a: A }, null, 1),
+                          ...boardRecord() }, null, 1),
          "application/json");
   say("Saved to a file. Keep it somewhere you can find it again.");
 }
@@ -6579,15 +6692,19 @@ function exportSvg(){
 
 function importBoard(file){
   const fr = new FileReader();
-  fr.onerror = () => say("That file could not be read.");
+  fr.onerror = () => nudge("That file could not be read.");
   fr.onload = () => {
-    let rec = null;
-    try { rec = sanitiseBoard(JSON.parse(fr.result)); } catch(e){ rec = null; }
+    let rec = null, raw = null;
+    try { raw = JSON.parse(fr.result); rec = sanitiseBoard(raw); } catch(e){ rec = null; }
     /* sanitiseBoard is the SAME check a board read back from storage goes
        through — a file off a memory stick is no more to be trusted than last
        term's localStorage, and one set of rules means one place to fix them. */
     if (!rec){
-      say("That is not a board file this tool can open, so nothing has changed."); return;
+      const other = raw && SBD.BOARDS[raw.board] && FREE_BOARDS.indexOf(raw.board) < 0;
+      nudge((other ? "That file is from the " + (BB ? "Stripboard" : "Breadboard") + " Planner. Open it there."
+             : raw && raw.app === "board-planner" ? "That file is from Plan " + (raw.boardType === "breadboard" ? "Breadboard" : "Stripboard") + " (Beta). Open it there."
+             : "That is not a board file this planner can open.") + " Your board has not changed.");
+      return;
     }
     /* Undoable only when the file is for the SAME board: a snapshot of a 9×25
        layout cannot be restored onto a 24×37 one, which is the rule the board
@@ -6600,7 +6717,8 @@ function importBoard(file){
   fr.readAsText(file);
 }
 
-function applyBoard(rec){
+function applyBoard(rec){ showBoard(rec); saveStore(); }
+function showBoard(rec){
   freeBoard = rec.board;
   boardTitle = rec.title || "";
   FREEC.length = 0;
@@ -6608,11 +6726,11 @@ function applyBoard(rec){
   Q = FREE.freeQ(freeBoard, FREEC);
   Q.components = FREEC;
   A = rec.a;
-  sel = null; pending = null; rot = 0; len = null; linkStart = null;
+  sel = null; pending = null; pendingFrom = null; rot = 0; len = null; linkStart = null;
   marks = []; hl = []; bankKey = null; netSig = null; cur = { r: 0, c: 1 };
   $("qsrc").textContent = freeBoard + " · " + boardSize(freeBoard);
   paintBoardPick();
-  clearFeedback(); hideTpTable(); saveStore();
+  clearFeedback(); hideTpTable();
   drawGrid(); drawBank(); paint(); fit();
 }
 
@@ -6669,12 +6787,14 @@ function buildPrintSheet(){
      back (see the beforeprint/afterprint wiring above). */
   document.title = boardTitle || PAGE_TITLE;
   el.innerHTML =
-    "<div class='phead'><h1>" + esc(boardTitle || ("Stripboard layout — " + freeBoard)) + "</h1>" +
-    "<p class='psub'>" + (boardTitle ? esc(freeBoard) + " · " : "") + esc(boardSize(freeBoard)) + " · " +
+    "<div class='phead'><h1>" + esc(boardTitle || ((BB ? "Breadboard" : "Stripboard") + " layout — " + shortSize(freeBoard))) + "</h1>" +
+    "<p class='psub'>" + (BB ? esc(boardSize(freeBoard)) : esc(freeBoard) + " · " + esc(boardSize(freeBoard))) + " · " +
       plural(A.placements.length, "part") + " · " +
-      plural(A.cuts.length, "track cut") + " · " +
+      (BB ? "" : plural(A.cuts.length, "track cut") + " · ") +
       plural(A.links.length, "link wire") + " · printed " + stamp() + "</p></div>" +
     "<div class='pboard'>" + boardSvg() + "</div>" +
+    "<p class='pnote'><b>For planning only.</b> Do not hand this in for your assignment." +
+      (BB ? "" : " Draw your final layout by hand.") + "</p>" +
     "<p class='pname'>Name: <span></span> Class: <span style='min-width:30mm'></span></p>" +
     (rows ? "<h2>Parts on the board</h2><table><thead><tr><th>Item</th><th>What it is</th>" +
             "<th>Where it lies</th><th>Value / description</th></tr></thead><tbody>" + rows + "</tbody></table>"
@@ -6758,6 +6878,8 @@ function fitFree(){
 }
 
 /* ------------------------------------------------------------- check, free */
+const LAYOUT_ONLY = "<p class='layonly'><strong>This checks the layout only.</strong> It does not check that LEDs, diodes and " +
+  "capacitors are the right way round, or that an LED has a resistor. Compare your board with your circuit diagram.</p>";
 function checkFree(){
   const res = FREE.freeCheck(freeBoard, A, FREEC);
   const fb = $("feedback"), head = $("fbHead"), body = $("fbBody");
@@ -6779,11 +6901,8 @@ function checkFree(){
     if (res.counts && res.counts.parts >= 5 && res.counts.nets >= 3) progScored("free");
     head.textContent = "✓ That board could be built";
     body.innerHTML =
-      "<p>Nothing here breaks the layout rules. Every part fits its holes and every link wire runs straight. " +
-      "Every gate input is held at 1 or 0. " +
-      "<strong>This does not say the circuit works.</strong> " +
-      "There is no circuit diagram to check it against. The panel beside the board shows " +
-      "what is joined to what.</p>" +
+      "<p>Nothing here breaks the layout rules. Every part fits its holes" + (A.links.length ? " and every link wire runs straight" : "") + ". " +
+      (res.held ? "Every gate input is held at 1 or 0. " : "") + "</p>" + LAYOUT_ONLY +
       (res.warnings.length
         ? "<p class='msnote'>Worth looking at before you build it:</p>" + list(res.warnings, "warn")
         : "");
@@ -6792,7 +6911,7 @@ function checkFree(){
     head.textContent = nf === 1 ? "1 thing to fix" : nf + " things to fix";
     body.innerHTML = "<p>Tap a line to see where it is on the board.</p>" +
       list(res.faults, "fault") +
-      (res.warnings.length ? "<p class='msnote'>Also worth checking:</p>" + list(res.warnings, "warn") : "");
+      (res.warnings.length ? "<p class='msnote'>Also worth checking:</p>" + list(res.warnings, "warn") : "") + LAYOUT_ONLY;
   }
   saveStore();
   wireFaultButtons(res);

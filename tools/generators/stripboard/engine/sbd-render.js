@@ -847,9 +847,13 @@
              margin is already carrying the printed + and − rail marks and the
              row letters: there the label goes to the RIGHT of the terminal. */
           const leftGutter = !isBread(board) || Math.min(...cs) > 3;
+          // "+5V(1)" is too long for the gap beside column 1, where it covered the row letter: the number goes under it
+          const br = p.id.indexOf("("), tx = n(X(1) - P * 0.55);
+          const twoLines = !isBread(board) && Math.min(...cs) === 1 && br > 0 &&
+            `<tspan x="${tx}" dy="-6">${esc(p.id.slice(0, br))}</tspan><tspan x="${tx}" dy="10">${esc(p.id.slice(br))}</tspan>`;
           layers.id += `<text class="${comp.pos ? "sbd-posid" : "sbd-id"}" ` +
             `x="${n(X(leftGutter ? Math.min(...cs) : Math.max(...cs)) + (leftGutter ? -P * 0.55 : P * 0.55))}" ` +
-            `y="${n(Y(topR) + 4)}" text-anchor="${leftGutter ? "end" : "start"}">${esc(p.id)}</text>`;
+            `y="${n(Y(topR) + 4)}" text-anchor="${leftGutter ? "end" : "start"}">${twoLines ? twoLines : esc(p.id)}</text>`;
         } else {
           /* Row A has the column numbers directly above it — label below
              instead.  On a breadboard the same is true of row a and of both

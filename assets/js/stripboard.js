@@ -754,6 +754,15 @@
     return { ok: true };
   }
 
+  /* The same rule for the FIRST end of a link, so a pupil is told at once and
+     not after choosing the second hole. */
+  function linkHoleCheck(q, attempt, at) {
+    const board = BOARDS[q.board], h = parseRef(at), k = hid(h);
+    const pin = topology(board, Object.assign({}, attempt)).pins.find(p => hid(p.hole) === k);
+    return pin ? { ok: false, msg: `${holeName(board, h)} already has ${pin.id.split(".")[0]} in it. ` +
+                                   `Two things cannot go in one hole.` } : { ok: true };
+  }
+
   /* ---------------------------------------------------------------- nets */
 
   function netsOf(top) {
@@ -1049,18 +1058,17 @@
         const node = top.nodeOf.get(hid(parseRef(h)));
         return node === undefined ? undefined : top.dsu.find(node);
       };
-      const posComp = (q.components || []).find(c => c.pos);
-      const negComp = (q.components || []).find(c => c.neg);
-      const posPlacement = posComp && (attempt.placements || []).find(p => p.id === posComp.id);
-      const negPlacement = negComp && (attempt.placements || []).find(p => p.id === negComp.id);
-      const posRoot = posPlacement && rootOfHole(posPlacement.at);
-      const negRoot = negPlacement && rootOfHole(negPlacement.at);
+      // a board can have more than one +5 V or 0 V terminal, and every one of them is the supply
+      const rootsOfSupply = which => new Set((attempt.placements || [])
+        .filter(p => (q.components || []).some(c => c[which] && c.id === p.id))
+        .map(p => rootOfHole(p.at)).filter(r => r !== undefined));
+      const posRoots = rootsOfSupply("pos"), negRoots = rootsOfSupply("neg");
 
       /* If a fault has shorted the two rails together they are ONE net, and
          "which rail is this link on" has no answer — every link on it would be
          reported as the wrong colour twice over. The short is the fault worth
          reporting, so the colour-of-a-supply-link rules stand down. */
-      const railsMerged = posRoot !== undefined && posRoot === negRoot;
+      const railsMerged = [...posRoots].some(r => negRoots.has(r));
 
       /* An input or output terminal is a wire leaving the board, and its colour
          IS that wire's colour \u2014 so a link carrying the same signal has to match
@@ -1074,7 +1082,7 @@
         const colour = (p && p.colour) || c.colour;
         if (!p || !colour || colour === "red" || colour === "black") continue;
         const root = rootOfHole(p.at);
-        if (root === undefined || root === posRoot || root === negRoot) continue;
+        if (root === undefined || posRoots.has(root) || negRoots.has(root)) continue;
         if (!termsAt.has(root)) termsAt.set(root, []);
         termsAt.get(root).push({ id: c.id, colour });
       }
@@ -1099,11 +1107,11 @@
             msg: `The ${l.colour} link ${lname(l)} is joined to ${term.id}, and ${term.id}\u2019s ` +
                  `wire is ${term.colour}. A link carrying that signal must be ` +
                  `${term.colour} too: one signal, one colour.`, refs: [l.a, l.b] });
-        if (l.colour === "red" && root !== posRoot)
+        if (l.colour === "red" && !posRoots.has(root))
           faults.push({ rank: 0.6, code: "red-not-supply",
             msg: `The red link ${lname(l)} is not on the +5 V rail. Red is only ` +
                  `for +5 V. Pick a different colour for this link.`, refs: [l.a, l.b] });
-        if (l.colour === "black" && root !== negRoot)
+        if (l.colour === "black" && !negRoots.has(root))
           faults.push({ rank: 0.6, code: "black-not-supply",
             msg: `The black link ${lname(l)} is not on the 0 V rail. Black is only ` +
                  `for 0 V. Pick a different colour for this link.`, refs: [l.a, l.b] });
@@ -1111,19 +1119,21 @@
            convention reserves red and black FOR the supply, so a link that
            lands on a supply rail has to use the supply's colour. Reported by a
            pupil testing alpha v0.10 — a blue link onto the 0 V rail passed. */
-        if (!railsMerged && l.colour !== "red" && posRoot !== undefined && root === posRoot)
+        if (!railsMerged && l.colour !== "red" && posRoots.has(root))
           faults.push({ rank: 0.6, code: "supply-not-red",
             msg: `The ${l.colour} link ${lname(l)} is on the +5 V rail, so make it ` +
                  `red. Use red only for +5 V and black only for 0 V.`, refs: [l.a, l.b] });
-        if (!railsMerged && l.colour !== "black" && negRoot !== undefined && root === negRoot)
+        if (!railsMerged && l.colour !== "black" && negRoots.has(root))
           faults.push({ rank: 0.6, code: "supply-not-black",
             msg: `The ${l.colour} link ${lname(l)} is on the 0 V rail, so make it ` +
                  `black. Use black only for 0 V and red only for +5 V.`, refs: [l.a, l.b] });
 
         if (!byColour.has(l.colour)) byColour.set(l.colour, new Map());
         const byRootForColour = byColour.get(l.colour);
-        if (!byRootForColour.has(root)) byRootForColour.set(root, []);
-        byRootForColour.get(root).push(lname(l));
+        const signal = l.colour === "red" && posRoots.has(root) ? "+5 V"
+                     : l.colour === "black" && negRoots.has(root) ? "0 V" : root;
+        if (!byRootForColour.has(signal)) byRootForColour.set(signal, []);
+        byRootForColour.get(signal).push(lname(l));
       }
       /* A terminal is a wire too, so two terminals on different signals in one
          colour are a reused colour like two links are (RS, 2 Oct 2026). */
@@ -1137,7 +1147,7 @@
       for (const [colour, roots] of byColour) {
         if (roots.size < 2) continue;
         const allLinks = Array.from(roots.values()).reduce((a, b) => a.concat(b), []);
-        faults.push({ rank: 0.6, code: "colour-reused",
+        faults.push({ rank: 0.6, code: "colour-reused", colour,
           msg: `${colour[0].toUpperCase()}${colour.slice(1)} is used for ${roots.size} different ` +
                `signals (${allLinks.join(", ")}). Give each signal its own wire colour.`, refs: [] });
       }
@@ -1149,9 +1159,10 @@
        floats, picks up whatever the tracks beside it are doing and switches on
        its own, so a board built this way behaves differently every time it is
        switched on.  The course's rule, and the one this checks, is that EVERY
-       gate input is held down — a spare input straight to 0 V, an input fed
-       from a switch or a sensor through a pull-down resistor to 0 V.  The one
-       input that needs nothing is one driven by another gate's output (or a
+       gate input is held — a spare input straight to 0 V, an input fed
+       from a switch or a sensor through a pull-down resistor to 0 V.  An input
+       tied to +5 V, or pulled up to it by a resistor, is held at 1 and passes
+       too (a switch to 0 V is wired that way).  The one input that needs nothing is one driven by another gate's output (or a
        555 or 741 output), because that is already holding it at a level.
 
        Target-independent and never suppressed by a netlist mismatch: like the
@@ -1169,17 +1180,11 @@
       const rootOf = id => netOfPin.get(id);
       const pinsOn = root => (root === undefined ? [] : (byRoot.get(root) || []));
 
-      // the 0 V net: whatever the 0 V terminal is sitting on
-      let zeroRoot;
-      for (const c of q.components || []) {
-        if (!c.neg) continue;
-        const fp = FOOTPRINTS[c.footprint] || { pins: [] };
-        for (const pin of fp.pins) {
-          const r = rootOf(c.id + "." + pin.pin);
-          if (r !== undefined) { zeroRoot = r; break; }
-        }
-        if (zeroRoot !== undefined) break;
-      }
+      // the supply nets: whatever the 0 V and +5 V terminals are sitting on
+      const supplyRoots = which => new Set((q.components || []).filter(c => c[which])
+        .flatMap(c => (FOOTPRINTS[c.footprint] || { pins: [] }).pins.map(pin => rootOf(c.id + "." + pin.pin)))
+        .filter(r => r !== undefined));
+      const zeroRoots = supplyRoots("neg"), fiveRoots = supplyRoots("pos");
 
       // every pin on the board that drives a level
       const drivers = new Set();
@@ -1203,15 +1208,19 @@
          pull-down that is on the board but belongs to a later stage would
          otherwise go unrecognised and the board be failed for lacking it. */
       const placedFp = new Map((attempt.placements || []).map(p => [p.id, p.footprint]));
-      const pulledDownTo0V = root => {
-        if (zeroRoot === undefined || root === undefined) return false;
+      // only a fixed resistor counts as a pull-up: a sensor to +5 V still needs its lower resistor
+      const PULLUP = f => /^res-\d+$/.test(f);
+      const heldByResistor = root => {
+        if (root === undefined) return false;
         for (const id of pinsOn(root)) {
           const comp = id.split(".")[0], fpName = placedFp.get(comp);
-          if (!fpName || !PULLDOWN(fpName)) continue;
+          if (!fpName || !(PULLDOWN(fpName) || PULLUP(fpName))) continue;
           const fp = FOOTPRINTS[fpName];
           for (const pin of fp.pins) {
             const other = comp + "." + pin.pin;
-            if (other !== id && rootOf(other) === zeroRoot) return true;
+            if (other === id) continue;
+            if (PULLDOWN(fpName) && zeroRoots.has(rootOf(other))) return true;
+            if (PULLUP(fpName) && fiveRoots.has(rootOf(other))) return true;
           }
         }
         return false;
@@ -1235,7 +1244,7 @@
 
       // no 0 V terminal on the board yet: there is nothing to pull down TO, and
       // the missing rail is the fault worth reporting instead
-      if (zeroRoot !== undefined) {
+      if (zeroRoots.size) {
         for (const pl of attempt.placements || []) {
           const c = compOf.get(pl.id) || {};
           const gs = gatesOf(c.part);
@@ -1253,9 +1262,9 @@
                the pin. */
             if (driven.has(id)) continue;
             if (awaitingParts.has(id)) continue;
-            if (root === zeroRoot) continue;          // tied straight down
+            if (zeroRoots.has(root) || fiveRoots.has(root)) continue;   // tied straight to 0 V or +5 V
             if (pinsOn(root).some(x => drivers.has(x))) continue;   // driven by an output
-            if (pulledDownTo0V(root)) continue;       // held down through a resistance
+            if (heldByResistor(root)) continue;       // held through a resistance
             (pinsOn(root).length > 1 ? floatingSignal : bare).push(pin);
           }
           const list = ps => ps.length === 1 ? "pin " + ps[0]
@@ -1616,7 +1625,7 @@
   root.SBD = { BOARDS, FOOTPRINTS, AXIAL_LENGTHS, lengthsOf, GATES, DRIVER_PINS, gatesOf, pinRole,
                isBread, nodesOf, rowName, holeName, bandName, netName,
                segmentsOf, makeDSU, topology, netsOf, stageOf,
-               canonicalise, check, netlistOf, placeCheck, linkCheck, netOf, sameNet,
+               canonicalise, check, netlistOf, placeCheck, linkCheck, linkHoleCheck, netOf, sameNet,
                ref, parseRef, rowLetter, hid, cellsOf, realBread, isHole };
 
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -2470,9 +2479,13 @@
              margin is already carrying the printed + and − rail marks and the
              row letters: there the label goes to the RIGHT of the terminal. */
           const leftGutter = !isBread(board) || Math.min(...cs) > 3;
+          // "+5V(1)" is too long for the gap beside column 1, where it covered the row letter: the number goes under it
+          const br = p.id.indexOf("("), tx = n(X(1) - P * 0.55);
+          const twoLines = !isBread(board) && Math.min(...cs) === 1 && br > 0 &&
+            `<tspan x="${tx}" dy="-6">${esc(p.id.slice(0, br))}</tspan><tspan x="${tx}" dy="10">${esc(p.id.slice(br))}</tspan>`;
           layers.id += `<text class="${comp.pos ? "sbd-posid" : "sbd-id"}" ` +
             `x="${n(X(leftGutter ? Math.min(...cs) : Math.max(...cs)) + (leftGutter ? -P * 0.55 : P * 0.55))}" ` +
-            `y="${n(Y(topR) + 4)}" text-anchor="${leftGutter ? "end" : "start"}">${esc(p.id)}</text>`;
+            `y="${n(Y(topR) + 4)}" text-anchor="${leftGutter ? "end" : "start"}">${twoLines ? twoLines : esc(p.id)}</text>`;
         } else {
           /* Row A has the column numbers directly above it — label below
              instead.  On a breadboard the same is true of row a and of both

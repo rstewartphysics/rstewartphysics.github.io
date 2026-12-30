@@ -321,7 +321,7 @@
     const q = Object.assign({}, base, { target: nl.nets || [] });
     const res = SBD.check(q, attempt);
 
-    const faults = res.faults.slice(), warnings = res.warnings.slice();
+    let faults = res.faults.slice(), warnings = res.warnings.slice();
     const nets = netReport(boardId, attempt, comps);
 
     const BREAD = SBD.isBread(SBD.BOARDS[boardId]);
@@ -337,22 +337,49 @@
           refs: shorted.holes.slice(0, 2) });
 
       if (comps.length && (!posC || !negC))
-        warnings.push({ rank: 20, code: "no-supply",
+        faults.push({ rank: 0.3, code: "no-supply",
           msg: "There is no " + (!posC && !negC ? "+5 V or 0 V terminal" :
                !posC ? "+5 V terminal" : "0 V terminal") + " on the board yet. " +
-               "Every sub-system needs both to work.", refs: [] });
+               "Every sub-system needs both to work. Put " + (!posC && !negC ? "them" : "it") + " on first.", refs: [] });
+      // with no terminal there is no rail for a red or black link to be on: the terminal is the one fault
+      const heldBack = (!posC ? ["red", "red-not-supply"] : []).concat(!negC ? ["black", "black-not-supply"] : []);
+      faults = faults.filter(f => heldBack.indexOf(f.code) < 0 &&
+                                  !(f.code === "colour-reused" && heldBack.indexOf(f.colour) >= 0));
 
       /* A chip with no supply is the commonest reason an otherwise sensible
          board is dead, and nothing else on this page would say so. */
-      const supplyNet = which => nets.find(n => n.role === which);
+      const supplyNets = which => nets.filter(n => n.role === which);
       for (const c of comps) {
         const pp = POWER_PINS[c.part];
         if (!pp) continue;
-        const on = (pin, role) => {
-          const net = supplyNet(role);
-          if (!net) return true;                       // no rail placed: already warned
-          return net.parts.indexOf(c.id + " pin " + pin) >= 0;
-        };
+        const isOn = (pin, role) => supplyNets(role).some(n => n.parts.indexOf(c.id + " pin " + pin) >= 0);
+        const on = (pin, role) => !supplyNets(role).length || isOn(pin, role);   // no rail placed: already said
+
+        /* These read one pin and one rail, nothing else on the board.  A chip with
+           cuts missing joins its own pins to the rails: the cuts are the fault. */
+        const cutsWrong = faults.some(f => f.code === "chip-first");
+        const vccLow = !cutsWrong && isOn(pp.vcc, "0 V"), gndHigh = !cutsWrong && isOn(pp.gnd, "+5 V");
+        if (vccLow && gndHigh) {
+          faults = faults.filter(f => !/^input-/.test(f.code) || String((f.refs || [])[0]).split(".")[0] !== c.id);
+          faults.push({ rank: 0.35, code: "chip-backwards",
+            msg: c.id + " is the wrong way round. Its +V pin (pin " + pp.vcc + ") is on 0 V and its 0 V pin (pin " +
+                 pp.gnd + ") is on +5 V. This will damage the chip. Turn it round.", refs: [c.id] });
+          continue;
+        }
+        if (vccLow || gndHigh) {
+          faults.push({ rank: 0.35, code: "chip-supply-pin",
+            msg: vccLow ? c.id + " pin " + pp.vcc + " is its +V pin, but it is on 0 V. It must go to +5 V. Check the chip is the right way round."
+                        : c.id + " pin " + pp.gnd + " is its 0 V pin, but it is on +5 V. It must go to 0 V. Check the chip is the right way round.",
+            refs: [c.id] });
+        }
+        const outs = cutsWrong ? [] : (SBD.gatesOf(c.part) || []).map(g => g.out).concat(SBD.DRIVER_PINS[c.part] || []);
+        for (const pin of outs) {
+          const rail = isOn(pin, "0 V") ? "0 V" : isOn(pin, "+5 V") ? "+5 V" : null;
+          if (rail) faults.push({ rank: 0.5, code: "output-on-supply",
+            msg: c.id + " pin " + pin + " is an output, and it is joined straight to " + rail + ". This can damage the chip. " +
+                 "Take off the wire that joins them. Leave a spare output joined to nothing.", refs: [c.id] });
+        }
+        if (vccLow || gndHigh) continue;
         const miss = [];
         if (!on(pp.vcc, "+5 V")) miss.push("pin " + pp.vcc + " to +5 V");
         if (!on(pp.gnd, "0 V")) miss.push("pin " + pp.gnd + " to 0 V");
@@ -372,6 +399,14 @@
       if (SBD.isBread(SBD.BOARDS[boardId])) {
         const board = SBD.BOARDS[boardId];
         const top = SBD.topology(board, attempt);
+        for (const p of attempt.placements || []) {
+          const c = comps.find(x => x.id === p.id) || {}, r = SBD.parseRef(p.at).r;
+          const rail = (c.pos || c.neg) && board.rails.find(x => x.r === r);
+          if (!rail || (rail.pol === "+") === !!c.pos) continue;
+          faults.push({ rank: 0.36, code: "terminal-wrong-rail",
+            msg: "The " + (c.pos ? "+5 V" : "0 V") + " terminal is on a " + (rail.pol === "+" ? "+" : "−") +
+                 " rail. Put it on a " + (c.pos ? "+" : "−") + " rail.", refs: [c.id] });
+        }
         const fedRoots = new Set();
         for (const pin of top.pins) {
           const c = comps.find(x => x.id === pin.comp) || {};
@@ -388,6 +423,7 @@
             return n2 !== undefined && top.dsu.find(n2) === root;
           });
           if (!users.length) continue;                    // an unused rail is fine
+          if (!(rail.pol === "+" ? posC : negC)) continue; // the missing terminal is said already
           faults.push({ rank: 0.45, code: "rail-not-fed",
             msg: SBD.rowName(board, rail.r).replace(/^the /, "The ") + " has " +
                  (users.length === 1 ? "a leg" : users.length + " legs") +
@@ -423,11 +459,27 @@
          it, not through it.  Always a mistake, so a fault (plan D7). */
       for (const c of twoLeg) {
         const rs = rootsOf.get(c.id);
-        if (rs[0] !== rs[1]) continue;
+        if (rs[0] !== rs[1] || faults.some(f => f.code === "self-short" && f.refs[0].split(".")[0] === c.id)) continue;
         faults.push({ rank: 0.6, code: "part-shorted",
           msg: "Both legs of " + c.id + " are on the same " + track + ", so it is " +
                "shorted out. The current goes round it, not through it. " +
                "Its two ends must be on " + (BREAD ? "different nets." : "different tracks."),
+          refs: [c.id] });
+      }
+
+      /* All the legs of a three-legged part (or a relay) on one net.  Two of
+         them together can be right: a potentiometer used as a variable
+         resistor is wired that way. */
+      for (const c of comps) {
+        const fp = SBD.FOOTPRINTS[c.footprint] || {}, rs = rootsOf.get(c.id) || [];
+        if (fp.kind === "dil" || rs.length < 3 || rs.length !== fp.pins.length || new Set(rs).size > 1) continue;
+        const own = top2.pins.filter(p => p.comp === c.id), oneTrack = new Set(own.map(p => top2.nodeOf.get(SBD.hid(p.hole)))).size === 1;
+        const onRail = BREAD && SBD.BOARDS[boardId].rails.some(x => x.r === own[0].hole.r);
+        faults.push({ rank: 0.6, code: "legs-joined",
+          msg: "All " + rs.length + " legs of " + c.id + " are " +
+               (oneTrack ? (BREAD ? (onRail ? "on the same rail" : "in the same column") : "on the same track") + ", so they are " : "") +
+               "joined together. " + (oneTrack && !onRail ? "Turn it to sit across the " + (BREAD ? "columns" : "tracks") + "."
+                                              : "Put its legs on different " + (BREAD ? "nets." : "tracks.")),
           refs: [c.id] });
       }
 
@@ -531,9 +583,16 @@
         loneBy.get(id).labels.push(n.parts[0]);
         loneBy.get(id).holes.push(n.holes[0]);
       }
+      const railHole = h => BREAD && SBD.BOARDS[boardId].rails.some(x => x.r === SBD.parseRef(h).r);
       for (const [id, e] of loneBy) {
         const c = comps.find(x => x.id === id) || {};
         const legs = ((SBD.FOOTPRINTS[c.footprint] || {}).pins || []).length;
+        // a spare output, or a pin the data sheet marks NC, is meant to be joined to nothing
+        if (e.labels.length < legs) {
+          const keep = e.labels.map(x => !/^(output|NC)$/.test((SBD.pinRole(c.part, x.split(" ").pop()) || {}).role));
+          e.holes = e.holes.filter((h, i) => keep[i]); e.labels = e.labels.filter((l, i) => keep[i]);
+          if (!e.labels.length) continue;
+        }
         // "all 1 of its legs" is not a sentence — a one-legged part (a supply
         // terminal, an input) takes the labelled branch instead
         const all = legs > 1 && e.labels.length >= legs;
@@ -542,7 +601,8 @@
             ? id + " is not wired up yet: all " + legs + " of its legs are " + (BREAD ? "in columns" : "on tracks") + " with " +
               "nothing else on them."
             : (e.labels.length === 1 ? e.labels[0] + " is" : e.labels.join(", ") + " are") +
-              (BREAD ? " in a column with nothing else in it, so joined to nothing."
+              (BREAD ? (e.holes.every(railHole) ? " on a rail with nothing else on it, so joined to nothing."
+                                                : " in a column with nothing else in it, so joined to nothing.")
                      : " on a track with nothing else, so joined to nothing."),
           refs: e.holes.slice(0, 4) });
       }
@@ -550,7 +610,7 @@
 
     faults.sort((x, y) => x.rank - y.rank);
     warnings.sort((x, y) => x.rank - y.rank);
-    return { ok: faults.length === 0, stage: res.stage, faults, warnings, nets,
+    return { ok: faults.length === 0, held: comps.some(c => SBD.gatesOf(c.part)), stage: res.stage, faults, warnings, nets,
              counts: { parts: (attempt.placements || []).length,
                        cuts: (attempt.cuts || []).length,
                        links: (attempt.links || []).length,
