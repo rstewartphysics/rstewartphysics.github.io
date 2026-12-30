@@ -110,9 +110,10 @@ mi: <ol class="deriv"><li><var>y</var> = <var>A</var> sin <var>ωt</var> — the
 @part b | 2 | calc | auto 2
 ask: Determine the combined spring constant of the mounting.
 relationship: spring
+also: period_omega
 answer: c1_k
 unit: N m⁻¹
-mi: <var>ω</var> = 2π / <var>T</var> = 2π / {c1_period} = {c1_omega_disp} rad s⁻¹ **(1)**<br>Rearranging <var>ω</var> = √(<var>k</var> / <var>m</var>) gives <var>k</var> = <var>mω</var><sup>2</sup> = {c1_mass} × {c1_omega_disp}<sup>2</sup> = <strong>{c1_k_disp} N m⁻¹</strong> **(1)**<br>On paper, reaching <var>k</var> = 4π<sup>2</sup><var>m</var> / <var>T</var><sup>2</sup> in one step earns the same two marks; the page's relationship box marks <var>ω</var> = √(<var>k</var> / <var>m</var>).
+mi: <var>ω</var> = 2π / <var>T</var> = 2π / {c1_period} = {c1_omega_disp} rad s⁻¹ **(1)**<br>Rearranging <var>ω</var> = √(<var>k</var> / <var>m</var>) gives <var>k</var> = <var>mω</var><sup>2</sup> = {c1_mass} × {c1_omega_disp}<sup>2</sup> = <strong>{c1_k_disp} N m⁻¹</strong> **(1)**<br>On paper, reaching <var>k</var> = 4π<sup>2</sup><var>m</var> / <var>T</var><sup>2</sup> in one step earns the same two marks.
 @end
 @part c | 2 | calc | auto 2
 ask: Calculate the maximum speed of the machine as it oscillates.

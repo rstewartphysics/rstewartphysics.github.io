@@ -444,7 +444,7 @@ function l2c(step) {
   if (step > 2) {
     s += C.node(XT, m) + C.wire([[XT, m], P["7"]]) + C.node(XT, P["6"][1]) + C.wire([[XT, P["6"][1]], P["6"]]) +
       C.node(XS, P["2"][1]) + C.wire([[XS, P["2"][1]], P["2"]]) +
-      C.wire([P["3"], [XO, P["3"][1]]]) + C.term(XO + 7, P["3"][1], {}) + q(XO + 6, P["3"][1] - 14, "V_output", { anchor: "middle" });
+      C.wire([P["3"], [XO, P["3"][1]]]) + C.node(XO, P["3"][1]) + q(XO + 6, P["3"][1] - 14, "V_output", { anchor: "middle" });
   }
   return { w: 410, h: 324, body: s };
 }
