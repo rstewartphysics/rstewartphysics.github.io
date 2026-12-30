@@ -12,9 +12,9 @@ search_keywords: plan stripboard, stripboard planner, new stripboard planner, bo
 <meta name="theme-color" content="#3a4a5c" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#24303d" media="(prefers-color-scheme: dark)">
 <title>Plan Stripboard (Beta)</title>
-<link rel="stylesheet" href="/assets/css/board-planner.css?v=bp-20261229h">
+<link rel="stylesheet" href="/assets/css/board-planner.css?v=bp-20261230a">
 </head>
-<body>
+<body{% if site.check_my_board %} data-check-my-board{% endif %}>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h7M8 10h7"/></symbol>
@@ -104,12 +104,14 @@ search_keywords: plan stripboard, stripboard planner, new stripboard planner, bo
       <span class="sep"></span>
       <button class="btn" id="savebtn" title="Save a file to keep, or to hand to your teacher" disabled><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>Save file</button>
       <button class="btn" id="printbtn" title="Print a planning copy, or save a picture of the board" disabled><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Print</button>
-      <button class="btn primary" id="checkbtn"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Check my board</button>
+{% if site.check_my_board %}
+      <button class="btn primary" id="checkbtn"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Check my board</button>{% else %}
+      <p class="nocheck">This planner does not check your circuit yet. Do the <a href="/classes/electronics/testing.html#before">short check</a> and the <a href="/classes/electronics/testing.html#j5">voltage check</a> on your board before you use it.</p>{% endif %}
     </div>
   </div>
 
   <button type="button" class="fold" data-fold="info" aria-controls="infopanel" aria-expanded="true"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><span>Details</span></button>
-  <aside class="panel info" id="infopanel" aria-label="Details, checks and lists">
+  <aside class="panel info" id="infopanel" aria-label="Details{% if site.check_my_board %}, checks{% endif %} and lists">
     <div class="ptabs" role="tablist" id="ptabs"></div>
     <div id="info"></div>
   </aside>
@@ -119,13 +121,13 @@ search_keywords: plan stripboard, stripboard planner, new stripboard planner, bo
   <div class="howto" id="howto" role="dialog" aria-label="How to use Plan Stripboard">
     <header><h2>How to use Plan Stripboard</h2><button type="button" class="btn" id="how-size">Full screen</button><button type="button" class="btn ico" id="how-x" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button><button type="button" class="btn primary" id="how-go">Go to my board</button></header>
     <h3>What it is for</h3>
-    <p>Plan where each part goes on your stripboard before you solder. Then check the wiring is safe and joined up.</p>
+    <p>Plan where each part goes on your stripboard before you solder.{% if site.check_my_board %} Then check the wiring is safe and joined up.{% endif %}</p>
     <h3>The rules</h3>
     <ol>
       <li>This planner helps you plan. It is not your hand-in.</li>
       <li class="keyrule"><b>Your Qualifications Scotland practical activity:</b> you must draw your final stripboard layout by hand. A print from this planner can't be handed in.</li>
       <li>Every print says "Planning copy, not for hand-in".</li>
-      <li><b>Check my board</b> finds wiring that could damage parts or will not work. It does not tell you if your circuit is the right one.</li>
+      <li>{% if site.check_my_board %}<b>Check my board</b> finds wiring that could damage parts or will not work. It does not tell you if your circuit is the right one.{% else %}This planner does not check your circuit yet. Do the <a href="/classes/electronics/testing.html#before">short check</a> and the <a href="/classes/electronics/testing.html#j5">voltage check</a> on your board before you use it.{% endif %}</li>
     </ol>
     <h3>Steps</h3>
     <div class="steps">
@@ -139,15 +141,17 @@ search_keywords: plan stripboard, stripboard planner, new stripboard planner, bo
       <button type="button" class="clip" data-clip="wire" data-says="Wire to another board is picked, then hole C16. The Output board is picked, then hole D8. Wire 1 now joins the two boards."><img src="/assets/electronics/planner-clips/wire.jpg" width="960" height="540" alt="" loading="lazy"><span><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span><span class="vh">Watch the clip: </span>Joining two boards</span></span></button></div>
     <div class="step"><h4>5. See what a track joins</h4><p>Pick an empty hole. Its track lights up, and Details lists what it joins. A dot on a board tab shows the connection goes there too. <b>Rename</b> gives the connection a name, such as Sensor.</p>
       <button type="button" class="clip" data-clip="track" data-says="A hole on track E is picked and the track lights up. Details lists what it joins. The wire in the list opens the Logic board."><img src="/assets/electronics/planner-clips/track.jpg" width="960" height="540" alt="" loading="lazy"><span><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span><span class="vh">Watch the clip: </span>Finding what a track joins</span></span></button></div>
+    {% if site.check_my_board %}
     <div class="step"><h4>6. Check my board</h4><p>Fix anything that "Could damage parts" first. Pick a problem to find it on the board. The list updates as you work. A fixed problem gets a tick. Things to tidy up and notes do not count as problems.</p>
-      <button type="button" class="clip" data-clip="check" data-says="Check my board says both legs of LED1 are on one track. The problem is picked, then Rotate turns the LED. The problem gets a tick."><img src="/assets/electronics/planner-clips/check.jpg" width="960" height="540" alt="" loading="lazy"><span><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span><span class="vh">Watch the clip: </span>Finding and fixing a problem</span></span></button></div>
+      <button type="button" class="clip" data-clip="check" data-says="Check my board says both legs of LED1 are on one track. The problem is picked, then Rotate turns the LED. The problem gets a tick."><img src="/assets/electronics/planner-clips/check.jpg" width="960" height="540" alt="" loading="lazy"><span><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span><span class="vh">Watch the clip: </span>Finding and fixing a problem</span></span></button></div>{% else %}
+    <div class="step"><h4>6. Test your board</h4><p>This planner does not check your circuit yet. Do the <a href="/classes/electronics/testing.html#before">short check</a> and the <a href="/classes/electronics/testing.html#j5">voltage check</a> on your board before you use it.</p></div>{% endif %}
     <div class="step"><h4>7. Lists and test points</h4><p><b>Lists</b> shows your components, connections, links, cuts, wires and testing table. A <b>test point</b> marks a hole to test with a meter. Add one from Components or the Testing list, then write what it should read.</p></div>
     <div class="step"><h4>8. Copper side</h4><p><b>Copper side</b> turns the board over. It shows the solder joints and track cuts as you see them when you solder. Hole 1 is on the right. The faint shapes are the components on the other side, each with its name. You cannot move anything on this side.</p></div>
     <div class="step"><h4>9. All boards</h4><p><b>All boards</b> shows every board in one row, in signal order, with the wires between them. Drag to move along. <b>Fit</b> shows them all. Pick a board to open it.</p>
       <button type="button" class="clip" data-clip="all-boards" data-says="All boards shows the boards in a row. Dragging moves along them and Fit shows them all. Picking the Logic board opens it."><img src="/assets/electronics/planner-clips/all-boards.jpg" width="960" height="540" alt="" loading="lazy"><span><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span><span class="vh">Watch the clip: </span>Looking at all the boards</span></span></button></div>
     <div class="step"><h4>10. More room</h4><p>The strips marked <b>Components</b> and <b>Details</b> fold those panels away, so the board gets the space. Pick a strip again to bring its panel back.</p>
       <button type="button" class="clip" data-clip="room" data-says="The Components strip folds its panel away, then the Details strip does the same. The Components strip brings its panel back."><img src="/assets/electronics/planner-clips/room.jpg" width="960" height="540" alt="" loading="lazy"><span><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span><span class="vh">Watch the clip: </span>Folding the side panels</span></span></button></div>
-    <div class="step"><h4>11. Print and save</h4><p><b>Print</b> gives a planning copy with the lists and the checks. <b>To scale</b> prints at real size, to lay your board on. Keep the print scale at 100% and measure the 50 mm check line. <b>Enlarged</b> fills the page, to write on. Print the component side, the copper side or both. <b>Save the picture</b>, in the Print box, saves the open board as a picture, on the side you chose. <b>Save file</b> gives a file to keep, or to hand to your teacher. Your work is also saved in this browser as you go. <b>My projects</b> holds up to 10 projects, and opens a file. <b>Look at a file</b> opens one without saving it here.</p>
+    <div class="step"><h4>11. Print and save</h4><p><b>Print</b> gives a planning copy with the lists{% if site.check_my_board %} and the checks{% endif %}. <b>To scale</b> prints at real size, to lay your board on. Keep the print scale at 100% and measure the 50 mm check line. <b>Enlarged</b> fills the page, to write on. Print the component side, the copper side or both. <b>Save the picture</b>, in the Print box, saves the open board as a picture, on the side you chose. <b>Save file</b> gives a file to keep, or to hand to your teacher. Your work is also saved in this browser as you go. <b>My projects</b> holds up to 10 projects, and opens a file. <b>Look at a file</b> opens one without saving it here.</p>
       <button type="button" class="clip" data-clip="print" data-says="In the Print box, Enlarged, Both sides and This board are picked. The list below shows what will print."><img src="/assets/electronics/planner-clips/print.jpg" width="960" height="540" alt="" loading="lazy"><span><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span><span class="vh">Watch the clip: </span>Choosing what to print</span></span></button></div>
     </div>
     <h3>Four rules that hold on every stripboard</h3>
@@ -193,6 +197,6 @@ search_keywords: plan stripboard, stripboard planner, new stripboard planner, bo
 <script src="/assets/js/stripboard.js?v=sbd-03bdffa6"></script>
 <script src="/assets/js/stripboard-project.js?v=bp-20261229p"></script>
 <script src="/assets/js/board-planner-parts.js?v=bp-20261229a"></script>
-<script src="/assets/js/board-planner.js?v=bp-20261229l"></script>
+<script src="/assets/js/board-planner.js?v=bp-20261230a"></script>
 </body>
 </html>

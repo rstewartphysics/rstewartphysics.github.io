@@ -14,6 +14,9 @@
   /* The board type is one line in the page: window.PL_BOARD = "breadboard".  With no line it is stripboard.  Everything a
      pupil reads that names the board is in WORDS, one column for each type.  The rest of this file is shared. */
   var BREAD = window.PL_BOARD === "breadboard", SP = SBD.project;
+  /* The switch is check_my_board in _config.yml.  Off: the planners have no button, panel or words for it.  The Learn pages have their own check. */
+  var CHECK_MY_BOARD = document.body.hasAttribute("data-check-my-board");
+  var NOT_CHECKED = 'This planner does not check your circuit yet. Do the <a href="/classes/electronics/testing.html#before">short check</a> and the <a href="/classes/electronics/testing.html#j5">voltage check</a> on your board before you use it.';
   var BBS = BREAD ? { 30: SP.boardFor("breadboard", 14, 30), 63: SP.boardFor("breadboard", 14, 63) } : null, BB = BREAD ? BBS[30] : null;
   var WORDS = {
     stripboard: {
@@ -1324,6 +1327,7 @@
     return r;
   }
   function runCheck() {
+    if (!CHECK_MY_BOARD) return;
     state.checked = []; state.ptab = "checks"; state.tool = null; markPalette(); tabs();
     if (!shown.info) setFold("info", true, true);
     var r = problems();
@@ -1422,10 +1426,10 @@
       return;
     }
     var n = state.checked ? problems().bad.length : 0;
-    $("ptabs").innerHTML = [["details", "Details"], ["checks", "Checks"], ["lists", "Lists"]].map(function (t) {
+    $("ptabs").innerHTML = [["details", "Details"], ["checks", "Checks"], ["lists", "Lists"]].filter(function (t) { return CHECK_MY_BOARD || t[0] !== "checks"; }).map(function (t) {
       return '<button type="button" role="tab" id="pl-pt-' + t[0] + '" aria-controls="info" data-ptab="' + t[0] + '" aria-selected="' + (state.ptab === t[0]) + '" tabindex="' + (state.ptab === t[0] ? 0 : -1) + '">' + t[1] + (t[0] === "checks" && n ? ' <span class="cnt">' + n + "</span>" : "") + "</button>"; }).join("");
     $("info").innerHTML = state.ptab === "checks" ? checksHtml() : state.ptab === "lists" ? listsHtml() : detailsHtml();
-    $("checkbtn").disabled = false;
+    if (CHECK_MY_BOARD) $("checkbtn").disabled = false;
     if (state.renaming && $("pl-netname")) { $("pl-netname").focus(); $("pl-netname").select(); }
   }
   function fieldChange(el) {
@@ -1512,7 +1516,7 @@
   function keepUi(k, v) { ui[k] = v; try { localStorage.setItem(UIKEY, JSON.stringify({ pal: ui.pal, info: ui.info, link: ui.link })); } catch (e) { /* private mode: the choice lasts for this visit */ } }
   function paintFolds() {
     ["pal", "info"].forEach(function (k) {
-      var b = document.querySelector('.fold[data-fold="' + k + '"]'), nm = k === "pal" ? "Components" : LESSON ? "Task and Checks" : "Details, Checks and Lists";
+      var b = document.querySelector('.fold[data-fold="' + k + '"]'), nm = k === "pal" ? "Components" : LESSON ? "Task and Checks" : CHECK_MY_BOARD ? "Details, Checks and Lists" : "Details and Lists";
       document.body.setAttribute("data-" + k, shown[k] ? "on" : "off");
       b.setAttribute("aria-expanded", shown[k]); b.title = (shown[k] ? "Fold " + nm + " away" : "Show " + nm) + " (key " + (k === "pal" ? "[" : "]") + ")"; b.setAttribute("aria-label", b.title);
     });
@@ -2044,7 +2048,7 @@
       " (" + (plan.pages.length === 1 ? "1 page" : plan.pages.length + " pages") + ")</li>" + each +
       (o.size === "scale" ? "<li>To scale means 2.54 mm from hole to hole. A 50 mm check line prints on each board page." + (BREAD ? " The rails are drawn a little nearer the columns than they really are." : "") + "</li>" : "") +
       "<li>Components list</li><li>" + W.linksPrint + "</li>" + (allTps(state.proj).length ? "<li>Testing table</li>" : "") +
-      "<li>Checks: " + (bare() && !res.bad.concat(res.tidy, res.notes).length ? "nothing to check yet" : countWords(res).replace(/^N/, "n").replace(/^T/, "t")) + "</li></ul></div>" +
+      (!CHECK_MY_BOARD ? "" : "<li>Checks: " + (bare() && !res.bad.concat(res.tidy, res.notes).length ? "nothing to check yet" : countWords(res).replace(/^N/, "n").replace(/^T/, "t")) + "</li>") + "</ul></div>" +
       '<label for="pr-name">Your name (prints at the foot of each page)</label><input type="text" id="pr-name" value="' + esc(name) + '" maxlength="40" autocomplete="off">' +
       '<p class="note">A4 paper. ' + (o.size === "scale" ? "Keep the print scale at 100%, so the boards print at real size. " : "") + 'Every page says "' + MARK + '". <b>Save the picture</b> saves the board you have open, ' + esc(B().name) + (BREAD ? "" : ", " + (o.side === "copper" ? "copper" : "component") + " side") + '.</p>' +
       '<div class="row end"><button type="button" class="btn" data-b="cancel">Cancel</button><button type="button" class="btn" data-p="pr-pic" title="Save a picture of ' + esc(B().name) + '">Save the picture</button>' +
@@ -2086,10 +2090,11 @@
     var tps = allTps(p);
     if (tps.length) h += "<h2>Testing</h2><table>" + th(["Point", "Where", "Should read", "I measured"]).replace("<th>I measured", '<th class="pp-write">I measured') + "<tbody>" + tps.map(function (e) { var n = m.netAt(e.bi + 1, e.t.at);
       return "<tr><td>" + esc(e.t.id) + "</td><td>" + esc(p.boards[e.bi].name) + " " + W.hw(e.t.at) + (n && n.name ? ", " + esc(netWords(n)) : "") + "</td><td>" + esc(e.t.desc || "") + "</td><td></td></tr>"; }).join("") + "</tbody></table>";
-    var res = split(SBD.project.check(m)), msgs = res.bad.concat(res.tidy, res.notes);
-    h += "<h2>Checks</h2>" + (bare() && !msgs.length ? "<p>There is nothing to check yet.</p>" : res.bad.length || fixedWords(res) ? "<p><b>" + countWords(res) + ".</b></p>" : "<p><b>" + countWords(res) + ".</b> " + safeWords(nb) + " This does not mean it is the right circuit. The check cannot see every mistake, so compare the board with your circuit diagram before you switch on.</p>") + (msgs.length ? '<ul class="pp-probs">' + msgs.map(function (x) {
+    var res = CHECK_MY_BOARD && split(SBD.project.check(m)), msgs = res ? res.bad.concat(res.tidy, res.notes) : [];
+    if (!res) h += "<h2>Before you use the board</h2><p>" + NOT_CHECKED.replace(/<[^>]+>/g, "") + "</p>";
+    else h += "<h2>Checks</h2>" + (bare() && !msgs.length ? "<p>There is nothing to check yet.</p>" : res.bad.length || fixedWords(res) ? "<p><b>" + countWords(res) + ".</b></p>" : "<p><b>" + countWords(res) + ".</b> " + safeWords(nb) + " This does not mean it is the right circuit. The check cannot see every mistake, so compare the board with your circuit diagram before you switch on.</p>") + (msgs.length ? '<ul class="pp-probs">' + msgs.map(function (x) {
       return "<li><b>" + esc(x.label) + ".</b> " + esc(x.text) + " <i>" + esc(onBoard(x.tab).replace(/^o/, "O")) + ".</i></li>"; }).join("") + "</ul>" : "");
-    return '<section class="pp pp-lists"><table class="pp-wrap"><thead><tr><td><p class="pp-mark">' + MARK + '</p></td></tr></thead><tbody><tr><td><p class="pp-head"><b>' + esc(p.title || "Untitled project") + "</b> Lists and checks.</p>" + h +
+    return '<section class="pp pp-lists"><table class="pp-wrap"><thead><tr><td><p class="pp-mark">' + MARK + '</p></td></tr></thead><tbody><tr><td><p class="pp-head"><b>' + esc(p.title || "Untitled project") + "</b> Lists" + (res ? " and checks" : "") + ".</p>" + h +
       '</td></tr></tbody><tfoot><tr><td><p class="pp-foot">' + foot + "</p></td></tr></tfoot></table></section>";
   }
   function buildPrint() {
@@ -2110,7 +2115,7 @@
       "<li>This planner helps you plan. It is not your hand-in.</li>" +
       (BREAD ? "" : '<li class="keyrule"><b>Your Qualifications Scotland practical activity:</b> you must draw your final stripboard layout by hand. A print from this planner can\'t be handed in.</li>') +
       '<li>Every print says "' + MARK + '".</li>' +
-      "<li><b>Check my board</b> finds wiring that could damage parts or will not work. It does not tell you if your circuit is the right one.</li></ol>" +
+      "<li>" + (CHECK_MY_BOARD ? "<b>Check my board</b> finds wiring that could damage parts or will not work. It does not tell you if your circuit is the right one." : NOT_CHECKED) + "</li></ol>" +
       '<p class="note">This planner is still being tested. Use <b>Report a problem</b> to tell me what goes wrong.</p>' +
       '<label class="agree"><input type="checkbox" id="agree" autocomplete="off"> I understand these rules.</label>' + AGAIN +
       (last ? '<p class="note" id="rules-last">The last project here is <b>' + esc(last.proj.title || "Untitled project") + "</b>" + (last.proj.name ? ", by <b>" + esc(last.proj.name) + "</b>" : "") + '. If it is not yours, pick <b>New pupil</b>. That starts an empty project and keeps theirs.</p>' : "") +
@@ -2124,7 +2129,7 @@
   function rulesOrBoard() { if (hidden(RULESKEY)) enter(); else rulesBox(); }
   function enter() { $("pop").dataset.kind = ""; if ($("howto").hasAttribute("data-show")) showHow(false); closePop(); toBoard(); if (!ui.how) showHow(true, true); }
   function newsBox() {
-    var list = function (h, rows) { return "<section><h3>" + h + "</h3><ul>" + rows.map(function (r) { return "<li><b>" + r[0] + ":</b> " + r[1] + "</li>"; }).join("") + "</ul></section>"; };
+    var list = function (h, rows) { return "<section><h3>" + h + "</h3><ul>" + rows.filter(Boolean).map(function (r) { return "<li><b>" + r[0] + ":</b> " + r[1] + "</li>"; }).join("") + "</ul></section>"; };
     if (BREAD) {
       showPop("news", null, '<h2 id="pop-h">What\'s new in Plan Breadboard <span class="betatag">Beta</span></h2><p>This is what has changed from the first Breadboard Planner.</p><div class="cols">' +
         list("New", [
@@ -2136,7 +2141,7 @@
           ["Help", "How to use has a picture for each step. Open the example to see a finished project."]]) +
         list("Improved", [
           ["The board", "it is drawn like a real one. Row a is at the bottom, and the rails have gaps."],
-          ["Check my board", "it finds more faults, such as a rail with no supply. Pick a problem to see where it is."],
+          CHECK_MY_BOARD && ["Check my board", "it finds more faults, such as a rail with no supply. Pick a problem to see where it is."],
           ["Components", "there are more, such as batteries, panel switches and multi-colour LEDs. You can search."],
           ["Changing a component", "drag it with a mouse, or pick Move. You can also turn it or stretch its legs."],
           ["Lists", "see your components, connections, jumper wires and test points. You can name a connection."],
@@ -2152,9 +2157,9 @@
         ["My projects", "keep up to ten projects in this browser. Your board from the first planner opens too."],
         ["Zoom and more room", "zoom in, or fold the side panels away."],
         ["Keyboard shortcuts", "L for a link, C for a cut, W for a wire. How to use lists them all."],
-        ["Help", "How to use has nine short clips. Open the example to see a finished project."]]) +
+        ["Help", "How to use has " + (CHECK_MY_BOARD ? "nine" : "eight") + " short clips. Open the example to see a finished project."]]) +
       list("Improved", [
-        ["Check my board", "it finds more faults, such as an LED with no resistor. Pick a problem to see where it is."],
+        CHECK_MY_BOARD && ["Check my board", "it finds more faults, such as an LED with no resistor. Pick a problem to see where it is."],
         ["Components", "there are more, such as batteries, panel switches and multi-colour LEDs. You can search."],
         ["Changing a component", "drag it with a mouse, or pick Move. You can also turn it or stretch its legs."],
         ["Board size", "pick any size from 4 to 26 tracks. Change it later and keep your work."],
@@ -2276,7 +2281,7 @@
     });
     $("info").addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "pl-netname") { e.preventDefault(); e.stopPropagation(); saveName(); } });
     $("ptabs").addEventListener("click", function (e) { var b = e.target.closest("[data-ptab]"); if (!b) return; state.ptab = b.dataset.ptab; panel(); $("ptabs").querySelector('[data-ptab="' + state.ptab + '"]').focus(); });
-    $("checkbtn").addEventListener("click", LESSON ? LESSON.check : runCheck);
+    if ($("checkbtn")) $("checkbtn").addEventListener("click", LESSON ? LESSON.check : runCheck);
     if ($("flipbtn")) $("flipbtn").addEventListener("click", flip);
     $("actbar").addEventListener("click", function (e) { var a = e.target.closest("[data-a]"); if (a) action(a.dataset.a); });
 

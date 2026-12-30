@@ -12,9 +12,9 @@ search_keywords: plan breadboard, breadboard planner, new breadboard planner, br
 <meta name="theme-color" content="#3a4a5c" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#24303d" media="(prefers-color-scheme: dark)">
 <title>Plan Breadboard (Beta)</title>
-<link rel="stylesheet" href="/assets/css/board-planner.css?v=bp-20261229h">
+<link rel="stylesheet" href="/assets/css/board-planner.css?v=bp-20261230a">
 </head>
-<body>
+<body{% if site.check_my_board %} data-check-my-board{% endif %}>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h7M8 10h7"/></symbol>
@@ -102,12 +102,14 @@ search_keywords: plan breadboard, breadboard planner, new breadboard planner, br
       <span class="sep"></span>
       <button class="btn" id="savebtn" title="Save a file to keep, or to hand to your teacher" disabled><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>Save file</button>
       <button class="btn" id="printbtn" title="Print a planning copy, or save a picture of the board" disabled><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Print</button>
-      <button class="btn primary" id="checkbtn"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Check my board</button>
+{% if site.check_my_board %}
+      <button class="btn primary" id="checkbtn"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Check my board</button>{% else %}
+      <p class="nocheck">This planner does not check your circuit yet. Do the <a href="/classes/electronics/testing.html#before">short check</a> and the <a href="/classes/electronics/testing.html#j5">voltage check</a> on your board before you use it.</p>{% endif %}
     </div>
   </div>
 
   <button type="button" class="fold" data-fold="info" aria-controls="infopanel" aria-expanded="true"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><span>Details</span></button>
-  <aside class="panel info" id="infopanel" aria-label="Details, checks and lists">
+  <aside class="panel info" id="infopanel" aria-label="Details{% if site.check_my_board %}, checks{% endif %} and lists">
     <div class="ptabs" role="tablist" id="ptabs"></div>
     <div id="info"></div>
   </aside>
@@ -117,12 +119,12 @@ search_keywords: plan breadboard, breadboard planner, new breadboard planner, br
   <div class="howto" id="howto" role="dialog" aria-label="How to use Plan Breadboard">
     <header><h2>How to use Plan Breadboard</h2><button type="button" class="btn" id="how-size">Full screen</button><button type="button" class="btn ico" id="how-x" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button><button type="button" class="btn primary" id="how-go">Go to my board</button></header>
     <h3>What it is for</h3>
-    <p>Plan where each part goes on your breadboard before you build. Then check the wiring is safe and joined up.</p>
+    <p>Plan where each part goes on your breadboard before you build.{% if site.check_my_board %} Then check the wiring is safe and joined up.{% endif %}</p>
     <h3>The rules</h3>
     <ol>
       <li>This planner helps you plan. It is not your hand-in.</li>
       <li>Every print says "Planning copy, not for hand-in".</li>
-      <li><b>Check my board</b> finds wiring that could damage parts or will not work. It does not tell you if your circuit is the right one.</li>
+      <li>{% if site.check_my_board %}<b>Check my board</b> finds wiring that could damage parts or will not work. It does not tell you if your circuit is the right one.{% else %}This planner does not check your circuit yet. Do the <a href="/classes/electronics/testing.html#before">short check</a> and the <a href="/classes/electronics/testing.html#j5">voltage check</a> on your board before you use it.{% endif %}</li>
     </ol>
     <h3>Steps</h3>
     <div class="steps">
@@ -135,12 +137,14 @@ search_keywords: plan breadboard, breadboard planner, new breadboard planner, br
     <div class="step"><h4>4. Wire to another board</h4><p>Pick a hole, pick the other board, then pick the hole there. Wires are numbered 1, 2, 3. Pick a wire's number to change its colour or go to its other end.</p></div>
     <div class="step"><h4>5. See what a column joins</h4><p>Pick an empty hole. Its column or rail lights up, and Details lists what it joins. A dot on a board tab shows the connection goes there too. <b>Rename</b> gives the connection a name, such as Sensor.</p>
       <figure class="still"><img src="/assets/electronics/planner-clips/bb-column.jpg" width="960" height="540" alt="" loading="lazy"><figcaption>A column picked, with what it joins in Details</figcaption></figure></div>
+    {% if site.check_my_board %}
     <div class="step"><h4>6. Check my board</h4><p>Fix anything that "Could damage parts" first. Pick a problem to find it on the board. The list updates as you work. A fixed problem gets a tick. Things to tidy up and notes do not count as problems.</p>
-      <figure class="still"><img src="/assets/electronics/planner-clips/bb-check.jpg" width="960" height="540" alt="" loading="lazy"><figcaption>A problem found and shown on the board</figcaption></figure></div>
+      <figure class="still"><img src="/assets/electronics/planner-clips/bb-check.jpg" width="960" height="540" alt="" loading="lazy"><figcaption>A problem found and shown on the board</figcaption></figure></div>{% else %}
+    <div class="step"><h4>6. Test your board</h4><p>This planner does not check your circuit yet. Do the <a href="/classes/electronics/testing.html#before">short check</a> and the <a href="/classes/electronics/testing.html#j5">voltage check</a> on your board before you use it.</p></div>{% endif %}
     <div class="step"><h4>7. Lists and test points</h4><p><b>Lists</b> shows your components, connections, jumper wires, wires between boards and testing table. A <b>test point</b> marks a hole to test with a meter. Add one from Components or the Testing list, then write what it should read.</p></div>
     <div class="step"><h4>8. All boards</h4><p><b>All boards</b> shows every board in one row, in signal order, with the wires between them. Drag to move along. <b>Fit</b> shows them all. Pick a board to open it.</p></div>
     <div class="step"><h4>9. More room</h4><p>The strips marked <b>Components</b> and <b>Details</b> fold those panels away, so the board gets the space. Pick a strip again to bring its panel back.</p></div>
-    <div class="step"><h4>10. Print and save</h4><p><b>Print</b> gives a planning copy with the lists and the checks. <b>To scale</b> prints at real size. Keep the print scale at 100% and measure the 50 mm check line. <b>Enlarged</b> fills the page, to write on. <b>Save the picture</b>, in the Print box, saves the open board as a picture. <b>Save file</b> gives a file to keep, or to hand to your teacher. Your work is also saved in this browser as you go. <b>My projects</b> holds up to 10 projects, and opens a file. <b>Look at a file</b> opens one without saving it here.</p></div>
+    <div class="step"><h4>10. Print and save</h4><p><b>Print</b> gives a planning copy with the lists{% if site.check_my_board %} and the checks{% endif %}. <b>To scale</b> prints at real size. Keep the print scale at 100% and measure the 50 mm check line. <b>Enlarged</b> fills the page, to write on. <b>Save the picture</b>, in the Print box, saves the open board as a picture. <b>Save file</b> gives a file to keep, or to hand to your teacher. Your work is also saved in this browser as you go. <b>My projects</b> holds up to 10 projects, and opens a file. <b>Look at a file</b> opens one without saving it here.</p></div>
     </div>
     <h3>Four rules that hold on every breadboard</h3>
     <ol>
@@ -179,6 +183,6 @@ search_keywords: plan breadboard, breadboard planner, new breadboard planner, br
 <script src="/assets/js/stripboard.js?v=sbd-03bdffa6"></script>
 <script src="/assets/js/stripboard-project.js?v=bp-20261229p"></script>
 <script src="/assets/js/board-planner-parts.js?v=bp-20261229a"></script>
-<script src="/assets/js/board-planner.js?v=bp-20261229l"></script>
+<script src="/assets/js/board-planner.js?v=bp-20261230a"></script>
 </body>
 </html>
