@@ -119,6 +119,7 @@ mi: <var>b</var> = <var>L</var> / (4π<var>d</var><sup>2</sup>) **(1)**<br>{c1_b
 @part b | 3 | calc | auto 2
 ask: The radius of Antares is {c1_r_disp} m. Calculate the surface temperature of Antares.
 relationship: lum
+also: pa
 answer: c1_T
 unit: K
 mi: <var>L</var> = 4π<var>r</var><sup>2</sup><var>σT</var><sup>4</sup> **(1)**<br>{c1_lum_disp} = 4π × ({c1_r_disp})<sup>2</sup> × 5.67 × 10⁻⁸ × <var>T</var><sup>4</sup> **(1)**<br><var>T</var> = <strong>{c1_temp_disp} K</strong> **(1)**<br>Or consistent with your answer to (a).
@@ -133,6 +134,7 @@ context: Tau Ceti is a Sun-like star. Its surface temperature is {c2_t} K and it
 @part a | 3 | calc | auto 2
 ask: Calculate the luminosity of Tau Ceti.
 relationship: lum
+also: pa
 answer: c2_L
 unit: W
 mi: <var>L</var> = 4π<var>r</var><sup>2</sup><var>σT</var><sup>4</sup> **(1)**<br><var>L</var> = 4π × ({c2_r_disp})<sup>2</sup> × 5.67 × 10⁻⁸ × {c2_t}<sup>4</sup> **(1)**<br><var>L</var> = <strong>{c2_lum_disp} W</strong> **(1)**

@@ -135,7 +135,7 @@ unit: kΩ
 mi: {c2_b1} = {c2_d1}, {c2_b2} = {c2_d2} gives {c2_digits}; {c2_b3} is the multiplier ×{c2_mult}. Resistance = {c2_value} Ω = **{c2_value_k} kΩ** **(1)**
 @end
 @part b | 2 | working | auto 1
-sf: 3
+tol: 0.001
 ask: Calculate the minimum resistance this resistor could have and still be within its stated tolerance.
 answer: c2_min
 unit: Ω
@@ -173,6 +173,7 @@ diagram: p1_circuit
 @part _ | 4 | calc | auto 2
 ask: Determine the resistance of the heating element.
 relationship: ohm
+also: divider
 answer: p1_element
 unit: Ω
 mi: In series the supply voltage is shared: V<sub>element</sub> = {p1_supply} − {p1_vprotect} = {p1_velement} V **(1)**<br>V = IR **(1)**<br>{p1_velement} = {p1_current} × R **(1)**<br>R = **{p1_element} Ω** **(1)**<br>Dividing the whole {p1_supply} V by the current gives the total resistance {p1_total} Ω, not the element's.

@@ -163,6 +163,7 @@ mi: <var>E</var> = <strong>{c1_open} V</strong> **(1)**<br>With the switch open 
 @part b | 3 | calc | auto 2
 ask: Calculate the internal resistance of the battery.
 relationship: emf
+also: ohm
 answer: c1_r
 unit: Ω
 sf: 2
@@ -215,6 +216,7 @@ mi: <var>V</var><sub>peak</sub> = √2 <var>V</var><sub>rms</sub> **(1)**<br>{c3
 @part b | 3 | calc | auto 2
 ask: Calculate the r.m.s. current in the circuit.
 relationship: ohm
+also: ipeak
 answer: c3_irms
 unit: A
 sf: 2
@@ -223,6 +225,7 @@ mi: <var>R</var><sub>T</sub> = {c3_r1} + {c3_r2} = {c3_rt} Ω **(1)**<br><var>V<
 @part c | 2 | calc | auto 2
 ask: Calculate the mean power dissipated in the {c3_r2}&nbsp;Ω resistor.
 relationship: p_i2r
+also: p_iv, p_v2r
 answer: c3_p
 unit: W
 sf: 2
@@ -257,6 +260,7 @@ diagram: p1_circuit
 @part a | 3 | calc | auto 2
 ask: Calculate the current in the motor while drilling.
 relationship: emf
+also: ohm
 answer: p1_i
 unit: A
 sf: 2
@@ -265,6 +269,7 @@ mi: <var>E</var> = <var>V</var> + <var>I</var><var>r</var>, with <var>V</var> = 
 @part b | 3 | calc | auto 2
 ask: Calculate the power wasted in the internal resistance of the battery pack.
 relationship: p_i2r
+also: p_iv, p_v2r
 answer: p1_p
 unit: W
 sf: 2

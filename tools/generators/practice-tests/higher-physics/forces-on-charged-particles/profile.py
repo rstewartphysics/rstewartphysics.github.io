@@ -93,6 +93,7 @@ def apply(meta):
     """Point the shared builder at Higher, for the test described by `meta`."""
     P.use(css="/assets/css/higher-physics.css?v=hp-20261222",
           progress_js="/assets/js/progress/higher-physics.js",
+          print_refs=True,
           bb="higher",
           theme_light="#eef8ff", theme_dark="#0a0f1f",
           back_href="/classes/higher/slides.html#pw6-more",

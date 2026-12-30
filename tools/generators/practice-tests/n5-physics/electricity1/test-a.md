@@ -116,7 +116,6 @@ unit: kΩ
 mi: {c1_b1} = {c1_d1}, {c1_b2} = {c1_d2} gives {c1_digits}; {c1_b3} is the multiplier ×{c1_mult}. Resistance = {c1_value} Ω = {c1_value_k} kΩ. **(1)**
 @end
 @part b | 2 | working | auto 1
-sf: 0
 tol: 0.001
 ask: Calculate the maximum resistance this resistor could have and still be within its stated tolerance.
 answer: c1_max
@@ -147,6 +146,7 @@ mi: V = IR **(1)**<br>{c2_supply} = I × {c2_total} **(1)**<br>I = {c2_current} 
 @part c | 3 | calc | auto 2
 ask: Calculate the potential difference across the {c2_r1_k} kΩ resistor.
 relationship: ohm
+also: divider
 answer: c2_v1
 unit: V
 mi: V = IR **(1)**<br>V = {c2_current} × {c2_r1} **(1)**<br>V = **{c2_v1} V** **(1)**<br>Accept {c2_v1_2sf} V. Carry through an incorrect current from part (b).

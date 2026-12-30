@@ -175,6 +175,7 @@ mi: <var>V</var><sub>peak</sub> = √2 <var>V</var><sub>rms</sub> **(1)**<br>{c1
 @part d | 2 | calc | auto 2
 ask: Calculate the r.m.s. current in the resistor.
 relationship: ohm
+also: ipeak
 answer: c1_irms
 unit: A
 sf: 2
@@ -207,6 +208,7 @@ mi: <var>E</var> = gradient = Δ<var>R</var> / Δ(1/<var>I</var>) **(1)** — us
 @part c | 3 | calc | auto 2
 ask: The battery is accidentally short-circuited. Calculate the current in the battery when this happens.
 relationship: emf
+also: ohm
 answer: c2_isc
 unit: A
 sf: 2
@@ -264,6 +266,7 @@ diagram: p1_circuit
 @part a | 3 | calc | auto 2
 ask: Calculate the current in the circuit.
 relationship: emf
+also: ohm
 answer: p1_i1
 unit: A
 sf: 2
@@ -272,6 +275,7 @@ mi: <var>E</var> = <var>V</var> + <var>I</var><var>r</var>, with <var>V</var> = 
 @part b | 3 | calc | auto 2
 ask: Calculate the power dissipated in the variable resistor.
 relationship: p_i2r
+also: p_iv, p_v2r
 answer: p1_p1
 unit: W
 sf: 2
@@ -291,6 +295,7 @@ context: An emergency exit sign contains a {p2_c_mf}&nbsp;mF capacitor. While ma
 @part a | 3 | calc | auto 2
 ask: Calculate the maximum energy stored in the capacitor.
 relationship: e_cv2
+also: e_qv, e_q2c
 answer: p2_e
 unit: J
 sf: 2

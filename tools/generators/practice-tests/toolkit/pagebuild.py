@@ -424,6 +424,9 @@ def payload(qs, d):
                       "mi": sub(p.get("mi", ""), d)}
                 if p.get("relationship"):
                     pe["rel"] = PROFILE["rel_key"][p["relationship"]]
+                if p.get("also"):
+                    # other relationships the marking instructions credit for this part
+                    pe["also"] = [PROFILE["rel_key"][k.strip()] for k in p["also"].split(",")]
                 if p.get("answer"):
                     val, unit = d["_num"][p["answer"]]
                     pe["num"] = [val, unit]
@@ -1077,12 +1080,12 @@ JS = r"""
       var pid = q.id + p.id, got = 0, lines = [];
       if (typeof p.rel === "number") {
         var sel = document.getElementById(pid + "-rel");
-        var ok = sel && sel.value !== "" && +sel.value === p.rel;
+        var ok = sel && sel.value !== "" && +sel.value === p.rel;__ALSOTEST__
         if (ok) { got += 1; }
         if (live && sel) {
           sel.classList.add(ok ? "ans-ok" : "ans-no");
           lines.push("<p class=\"automark\"><strong>Relationship:</strong> " + REL[p.rel] +
-                     (ok ? " — correct (1 mark)" : " — not the one you chose (0 marks)") + "</p>");
+                     (__ALSOMSG__ok ? " — correct (1 mark)" : " — not the one you chose (0 marks)") + "</p>");
         }
       }
       if (p.num) {
@@ -1636,6 +1639,31 @@ COLOUR_SHEET = """
 # was built against.  A Higher test calls `use(...)` to swap the parts it needs.
 BB_SUB = {"s3n5": "S3 &amp; N5 Physics", "electricity": "S3 &amp; N5 Physics", "higher": "Higher Physics", "ah": "Advanced Higher Physics"}
 
+# Only a test that names an `also:` relationship carries these lines.
+ALSO_TEST = """
+        var other = !ok && !!sel && sel.value !== "" && (p.also || []).indexOf(+sel.value) >= 0;
+        if (other) { ok = true; }"""
+ALSO_MSG = ('other ? " — the method shown here. You chose " + REL[+sel.value] + ", '
+            'which works too (1 mark)" : ')
+
+PRINT_REFS_CSS = """
+@media print {
+  .feedback-btn { display: none !important; }
+  .credit-line { break-before: avoid; }
+  details.refs { break-inside: avoid; }
+}
+"""
+PRINT_REFS_JS = """
+/* A closed box prints closed, so the relationships and data are opened for the paper copy. */
+(function () {
+  var opened = [];
+  window.addEventListener("beforeprint", function () {
+    [].forEach.call(document.querySelectorAll("details.refs:not([open])"), function (d) { d.open = true; opened.push(d); });
+  });
+  window.addEventListener("afterprint", function () { opened.forEach(function (d) { d.open = false; }); opened = []; });
+})();
+"""
+
 PROFILE = {
     "css": "/assets/css/s3-n5-physics.css?v=s3-20261014c",
     "progress_js": "/assets/js/progress/s3-n5-physics.js",
@@ -1669,6 +1697,7 @@ PROFILE = {
                    "page asks only for the relationship you used and your final answer "
                    "with its unit."),
     "extra_css": "",
+    "print_refs": False,                  # open the relationships and data boxes on paper, and leave off the problem button
     # Engineering's own drawn banner, as {"style": …, "icon": …, "icon_style": …, "sub": …};
     # None = the shared subject banner named by "bb"
     "band": None,
@@ -1857,7 +1886,10 @@ def page(meta, qs, d, dia, data):
 </div>
 """ % {"qs": len(qs)}
 
-    js = (JS.replace("__PREFIX__", meta["prefix"])
+    also = any(p.get("also") for q in qs for p in q.get("parts", []))
+    js = (JS.replace("__ALSOTEST__", ALSO_TEST if also else "")
+            .replace("__ALSOMSG__", ALSO_MSG if also else "")
+            .replace("__PREFIX__", meta["prefix"])
             .replace("__BADGE__", meta["badge"])
             .replace("__TOTAL__", str(meta["marks"]))
             .replace("__SECKEYS__", json.dumps([k for k, _, _ in PROFILE["sections"]]))
@@ -1889,6 +1921,9 @@ def page(meta, qs, d, dia, data):
         icons, hidden_h1 = PROFILE["icons"], ""
         bbcss = '\n  <link rel="stylesheet" href="/assets/css/band-banner.css?v=bb-20261126b">'
     css = CSS
+    if PROFILE["print_refs"]:
+        css += PRINT_REFS_CSS
+        js += PRINT_REFS_JS
     front = '\ndescription: "%s"' % meta["description"] if meta.get("description") else ""
     return ("---\nlayout: none" + front + "\n---\n") + """
 <!DOCTYPE html>

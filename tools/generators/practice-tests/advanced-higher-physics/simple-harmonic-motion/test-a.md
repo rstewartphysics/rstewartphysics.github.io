@@ -112,10 +112,11 @@ mi: <ol class="deriv"><li><var>y</var> = <var>A</var> cos <var>ωt</var> — the
 @part b | 2 | calc | auto 2
 ask: Calculate the angular frequency of the oscillation of the basket.
 relationship: omega
+also: period_omega
 answer: c1_omega
 unit: rad s⁻¹
 sf: 3
-mi: <var>f</var> = {c1_osc} / {c1_time} = {c1_freq} Hz **(1)**<br><var>ω</var> = 2π<var>f</var> = <strong>{c1_omega_disp} rad s⁻¹</strong> **(1)**<br>On paper, <var>T</var> = {c1_time} / {c1_osc} = {c1_period} s then <var>ω</var> = 2π / <var>T</var> earns the same two marks; the page's relationship box marks <var>ω</var> = 2π<var>f</var>. A count of oscillations is exact, so it is the time that fixes the significant figures.
+mi: <var>f</var> = {c1_osc} / {c1_time} = {c1_freq} Hz **(1)**<br><var>ω</var> = 2π<var>f</var> = <strong>{c1_omega_disp} rad s⁻¹</strong> **(1)**<br>On paper, <var>T</var> = {c1_time} / {c1_osc} = {c1_period} s then <var>ω</var> = 2π / <var>T</var> earns the same two marks. A count of oscillations is exact, so it is the time that fixes the significant figures.
 @end
 @part c | 3 | calc | auto 2
 ask: Calculate the maximum speed of the basket during its oscillation.
@@ -134,9 +135,10 @@ context: A tall building is protected from swaying by a tuned mass damper — a 
 @part a | 3 | calc | auto 2
 ask: Calculate the maximum potential energy stored in the springs of the model.
 relationship: ep
+also: ek, vel
 answer: c2_ep
 unit: J
-mi: <var>E</var><sub>p</sub> = ½<var>mω</var><sup>2</sup><var>y</var><sup>2</sup>, and the potential energy is greatest at <var>y</var> = <var>A</var> **(1)**<br>= ½ × {c2_mass} × {c2_omega}<sup>2</sup> × {c2_amp}<sup>2</sup> **(1)**<br>= <strong>{c2_ep_disp} J</strong> **(1)**<br>Working from the other end — the maximum kinetic energy, ½<var>mω</var><sup>2</sup>(<var>A</var><sup>2</sup> − 0) at <var>y</var> = 0 — gives the same number, because the total energy is constant. On paper that route earns the same marks; the page's relationship box marks <var>E</var><sub>p</sub>.
+mi: <var>E</var><sub>p</sub> = ½<var>mω</var><sup>2</sup><var>y</var><sup>2</sup>, and the potential energy is greatest at <var>y</var> = <var>A</var> **(1)**<br>= ½ × {c2_mass} × {c2_omega}<sup>2</sup> × {c2_amp}<sup>2</sup> **(1)**<br>= <strong>{c2_ep_disp} J</strong> **(1)**<br>Working from the other end — the maximum kinetic energy, ½<var>mω</var><sup>2</sup>(<var>A</var><sup>2</sup> − 0) at <var>y</var> = 0 — gives the same number, because the total energy is constant. That route earns the same marks.
 @end
 @part b | 1 | explain | self 1
 ask: The model is displaced and released, and its motion is recorded. State the type of damping shown in the graph.

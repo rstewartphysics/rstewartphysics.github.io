@@ -403,7 +403,7 @@ def schematic(top=None, bottom=None, pad=14, min_side=90, label="", edge=22):
     return _svg(parts, w, h, label)
 
 
-def symbol_row(items, cell_w=112, label_h=26, letters=None):
+def symbol_row(items, cell_w=112, label_h=26, letters=None, label=""):
     """A row of standalone symbols under letters — the SQA 'which row identifies
     these components' idiom."""
     parts = []
@@ -414,7 +414,7 @@ def symbol_row(items, cell_w=112, label_h=26, letters=None):
             parts.append(_text(cx, 18, letters[i], size=15, weight=800))
         x = cx - e.w / 2.0
         parts.append(e.draw(x, h / 2.0 + 12))
-    return _svg(parts, cell_w * len(items), h, "")
+    return _svg(parts, cell_w * len(items), h, label)
 
 
 def _svg(parts, w, h, label):
@@ -424,7 +424,7 @@ def _svg(parts, w, h, label):
             '%s</svg>' % (w, h, aria, "".join(parts)))
 
 
-def network(elems, terminals=("X", "Y"), pad=16, stub=30):
+def network(elems, terminals=("X", "Y"), pad=16, stub=30, label=""):
     """An open two-terminal network — the 'total resistance between X and Y'
     idiom.  Parallel groups are centred on the rail so the network stays
     symmetric about its own axis."""
@@ -455,7 +455,7 @@ def network(elems, terminals=("X", "Y"), pad=16, stub=30):
     parts.append(_dot(x + stub, cy))
     parts.append(_text(pad - 6, cy + 5, terminals[0], size=14, anchor="end", weight=800))
     parts.append(_text(x + stub + 6, cy + 5, terminals[1], size=14, anchor="start", weight=800))
-    return _svg(parts, x + stub + pad + 14, cy + dn + pad, "")
+    return _svg(parts, x + stub + pad + 14, cy + dn + pad, label)
 
 
 def _draw_par_centred(par, x, cy):

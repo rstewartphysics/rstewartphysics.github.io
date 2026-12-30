@@ -172,10 +172,14 @@ def plates(top="+", bottom="−", pd="", field=True, field_dir=None, particle=No
             top_end, bot_start = pcy - clear, pcy + clear
             first = (y0, top_end) if down else (y0, bot_start)
             second = (bot_start, y1) if down else (top_end, y1)
-            for seg in (first, second):
+            # a particle touching a plate leaves no piece on that side
+            segs = [s for s in (first, second) if (s[1] - s[0]) * (y1 - y0) > 0]
+            for seg in segs:
                 parts.append(_line(x, seg[0], x, seg[1], FIELD_SW))
-            longer = max((first, second), key=lambda s: abs(s[1] - s[0]))
-            parts.append(_mid_head(x, longer[0], x, longer[1], 0.55))
+            longer = max(segs, key=lambda s: abs(s[1] - s[0]))
+            # an arrowhead fills a very short piece and looks stuck to the plate
+            if abs(longer[1] - longer[0]) >= 20:
+                parts.append(_mid_head(x, longer[0], x, longer[1], 0.55))
 
     if beam:
         y = (ty + by) / 2.0
@@ -300,7 +304,8 @@ def linac(supply="alternating supply", tubes=4, r_label="R", s_label="S",
 
     Alternate tubes are wired to opposite terminals of the alternating supply.
     The two bus bars sit at different heights and stop short of the supply,
-    which hangs below both on its own leads — the earlier version ran a bus bar
+    which hangs below both on its own leads, with a junction dot where three
+    wires meet (tubes 1 and 4 of four) — the earlier version ran a bus bar
     straight through the supply symbol. Where tube 2's drop crosses the upper
     bus there is deliberately **no junction dot**, which is the convention for
     wires that cross without connecting.
@@ -340,6 +345,9 @@ def linac(supply="alternating supply", tubes=4, r_label="R", s_label="S",
         parts.append(_line(c, y + th, c, y_a, 1.4))
     for c in odd:
         parts.append(_line(c, y + th, c, y_b, 1.4))
+
+    for c, by in [(c, y_a) for c in even[:-1]] + [(c, y_b) for c in odd[1:]]:
+        parts.append('<circle cx="%.1f" cy="%.1f" r="3.4" fill="%s"/>' % (c, by, INK))
 
     sx = (even[0] + odd[-1]) / 2.0
     parts.append('<circle cx="%.1f" cy="%.1f" r="14" fill="var(--dia-page, #fff)" '

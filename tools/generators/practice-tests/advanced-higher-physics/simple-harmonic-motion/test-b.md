@@ -131,6 +131,7 @@ context: A child bounces on a pogo stick. Once the bouncing is steady the motion
 @part a | 3 | calc | auto 2
 ask: Calculate the kinetic energy of the child at the instant the displacement is half the amplitude.
 relationship: ek
+also: ep, vel
 answer: c2_ek
 unit: J
 mi: <var>E</var><sub>k</sub> = ½<var>mω</var><sup>2</sup>(<var>A</var><sup>2</sup> − <var>y</var><sup>2</sup>), with <var>y</var> = <var>A</var> / 2 = {c2_half} m **(1)**<br>= ½ × {c2_mass} × {c2_omega}<sup>2</sup> × ({c2_amp}<sup>2</sup> − {c2_half}<sup>2</sup>) **(1)**<br>= <strong>{c2_ek_disp} J</strong> **(1)**<br>A candidate who uses <var>y</var> = {c2_amp} m — the amplitude rather than half of it — gets 0 J, because the body is momentarily at rest there. One who leaves <var>y</var> out of the bracket works out the <em>maximum</em> kinetic energy, {c2_ekmax_disp} J.
@@ -173,8 +174,9 @@ diagram: p2_board
 @part a | 3 | calc | auto 2
 ask: Determine the time taken for the free end of the board to travel from its rest position to its maximum displacement.
 relationship: period_omega
+also: omega, period, ysin
 answer: p2_quarter
 unit: s
-mi: Comparing <var>y</var> = {p2_amp} sin {p2_omega}<var>t</var> with <var>y</var> = <var>A</var> sin <var>ωt</var> gives <var>ω</var> = {p2_omega} rad s⁻¹, so <var>T</var> = 2π / <var>ω</var> = {p2_period_disp} s **(1)**<br>The board goes from the rest position to maximum displacement in a <strong>quarter</strong> of a period **(1)**<br><var>t</var> = <var>T</var> / 4 = 2π / (4 × {p2_omega}) = <strong>{p2_quarter_disp} s</strong> **(1)**<br>Sketching one cycle of the sine curve is the quickest way to see the quarter: rest position → maximum → rest position → minimum → rest position, four equal steps.<br>You can also use <var>ω</var> = 2π<var>f</var> and then <var>T</var> = 1 / <var>f</var>. If you chose one of those and it led you to the right period, give yourself the relationship mark too: the page cannot add it.<br>{p2_period_disp} s is the full period — the answer to the question the 2025 paper asked, not to this one. Half of it, {p2_half_disp} s, is the time from one extreme to the other.
+mi: Comparing <var>y</var> = {p2_amp} sin {p2_omega}<var>t</var> with <var>y</var> = <var>A</var> sin <var>ωt</var> gives <var>ω</var> = {p2_omega} rad s⁻¹, so <var>T</var> = 2π / <var>ω</var> = {p2_period_disp} s **(1)**<br>The board goes from the rest position to maximum displacement in a <strong>quarter</strong> of a period **(1)**<br><var>t</var> = <var>T</var> / 4 = 2π / (4 × {p2_omega}) = <strong>{p2_quarter_disp} s</strong> **(1)**<br>Sketching one cycle of the sine curve is the quickest way to see the quarter: rest position → maximum → rest position → minimum → rest position, four equal steps.<br>You can also use <var>ω</var> = 2π<var>f</var> and then <var>T</var> = 1 / <var>f</var>. That route earns the same marks.<br>{p2_period_disp} s is the full period — the answer to the question the 2025 paper asked, not to this one. Half of it, {p2_half_disp} s, is the time from one extreme to the other.
 @end
 @end

@@ -185,19 +185,22 @@ def compute(v):
     return d
 
 
-def _net(elems, letter):
-    svg = C.network(elems)
+def _net(elems, letter, words):
+    svg = C.network(elems, label="Between X and Y: %s." % words)
     return '<figure><figcaption>%s</figcaption>%s</figure>' % (letter, svg)
 
 
 def diagrams(v, d):
     R = lambda: C.R("")
     nets = [
-        _net([C.Par([[R()], [R()]])], "A"),
-        _net([R(), C.Par([[R()], [R()]])], "B"),
-        _net([C.Par([[R(), R()], [R()]])], "C"),
-        _net([C.Par([[R()], [R()]]), C.Par([[R()], [R()]])], "D"),
-        _net([C.Par([[R()], [R()], [R()]])], "E"),
+        _net([C.Par([[R()], [R()]])], "A", "two resistors in parallel"),
+        _net([R(), C.Par([[R()], [R()]])], "B",
+             "one resistor in series with two resistors in parallel"),
+        _net([C.Par([[R(), R()], [R()]])], "C",
+             "two resistors in series, with one resistor in parallel across them both"),
+        _net([C.Par([[R()], [R()]]), C.Par([[R()], [R()]])], "D",
+             "two resistors in parallel, in series with another two in parallel"),
+        _net([C.Par([[R()], [R()], [R()]])], "E", "three resistors in parallel"),
     ]
     return {
         "w2_trace": S.scope_trace(

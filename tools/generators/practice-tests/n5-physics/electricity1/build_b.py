@@ -15,7 +15,7 @@ import circuit as C
 import pagebuild as P
 
 # Site standard (site audit 2027, N5 batch C): Electricity unit banner, accent and the shared sheets.
-P.use(bb="electricity", bb_art="electricity", body_class="unit-electricity theme-electricity ui",
+P.use(print_refs=True, bb="electricity", bb_art="electricity", body_class="unit-electricity theme-electricity ui",
       head_extra=('\n  <link rel="stylesheet" href="/assets/css/unit-hub.css?v=uh-20261201s">'
                   '\n  <link rel="stylesheet" href="/assets/css/s3-themes.css">'
                   '\n  <link rel="stylesheet" href="/assets/css/site-ui.css">'
@@ -124,18 +124,28 @@ def diagrams(v, d):
     return {
         "w3_network": C.network([C.Par([[C.R(d["w3_r1"] + " Ω")],
                                         [C.R(d["w3_r2"] + " Ω")]])],
-                                terminals=("P", "Q")),
+                                terminals=("P", "Q"),
+                                label="Between P and Q: a %s ohm resistor and a %s ohm resistor "
+                                      "connected in parallel." % (d["w3_r1"], d["w3_r2"])),
         "c1_series": C.schematic(
             top=[C.Battery(d["c1_supply"] + " V")],
-            bottom=[C.A(), C.R(d["c1_r1"] + " Ω"), C.R(d["c1_r2"] + " Ω")]),
+            bottom=[C.A(), C.R(d["c1_r1"] + " Ω"), C.R(d["c1_r2"] + " Ω")],
+            label="A %s volt battery in series with an ammeter, a %s ohm resistor and a %s ohm "
+                  "resistor." % (d["c1_supply"], d["c1_r1"], d["c1_r2"])),
         "c2_bands": C.resistor_bands([x.strip() for x in v["c2_bands"].split(",")]),
         "c3_parallel": C.schematic(
             top=[C.Battery(d["c3_supply"] + " V"), C.A()],
-            bottom=[C.Par([[C.R(d["c3_r1"] + " Ω")], [C.R(d["c3_r2"] + " Ω")]])]),
+            bottom=[C.Par([[C.R(d["c3_r1"] + " Ω")], [C.R(d["c3_r2"] + " Ω")]])],
+            label="A %s volt battery and an ammeter in series with a %s ohm resistor and a %s "
+                  "ohm resistor connected in parallel."
+                  % (d["c3_supply"], d["c3_r1"], d["c3_r2"])),
         "p1_circuit": C.schematic(
             top=[C.Battery(d["p1_supply"] + " V")],
             bottom=[C.R(d["p1_protect"] + " Ω", across=C.V()),
-                    C.R("heating element")]),
+                    C.R("heating element")],
+            label="A %s volt battery in series with a %s ohm resistor and a heating element. A "
+                  "voltmeter is connected across the %s ohm resistor."
+                  % (d["p1_supply"], d["p1_protect"], d["p1_protect"])),
     }
 
 

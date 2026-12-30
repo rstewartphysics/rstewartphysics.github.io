@@ -95,6 +95,7 @@ mi: <var>P</var> / <var>A</var> = <var>σT</var><sup>4</sup> **(1)**<br><var>P</
 @part b | 3 | calc | auto 2
 ask: Calculate the radius of Barnard's Star.
 relationship: lum
+also: pa
 answer: c1_r
 unit: m
 mi: <var>L</var> = 4π<var>r</var><sup>2</sup><var>σT</var><sup>4</sup> **(1)**<br>{c1_lum_disp} = 4π<var>r</var><sup>2</sup> × {c1_pa_disp} **(1)**<br><var>r</var> = <strong>{c1_r_out} m</strong> **(1)**<br>Or consistent with your answer to (a). Starting again from 5.67 × 10⁻⁸ × {c1_t}<sup>4</sup> is just as good.
@@ -109,9 +110,10 @@ context: Aldebaran is an orange giant in the constellation Taurus. It is {c2_ly}
 @part _ | 5 | calc | auto 2
 ask: Determine the surface temperature of Aldebaran.
 relationship: lum
+also: bright, pa
 answer: c2_T
 unit: K
-mi: <var>d</var> = {c2_ly} × 365.25 × 24 × 60 × 60 × 3.00 × 10⁸ = {c2_d_disp} m **(1)** — this mark stands on its own.<br><var>b</var> = <var>L</var> / (4π<var>d</var><sup>2</sup>) **(1)** and <var>L</var> = 4π<var>r</var><sup>2</sup><var>σT</var><sup>4</sup> **(1)**<br>{c2_b_disp} × 4π × ({c2_d_disp})<sup>2</sup> = 4π × ({c2_r_disp})<sup>2</sup> × 5.67 × 10⁻⁸ × <var>T</var><sup>4</sup> **(1)**<br><var>T</var> = <strong>{c2_temp_disp} K</strong> **(1)**<br>Using 365 days is accepted. Finding <var>L</var> first and then <var>T</var> earns the same marks. On this page, pick the relationship you used last.
+mi: <var>d</var> = {c2_ly} × 365.25 × 24 × 60 × 60 × 3.00 × 10⁸ = {c2_d_disp} m **(1)** — this mark stands on its own.<br><var>b</var> = <var>L</var> / (4π<var>d</var><sup>2</sup>) **(1)** and <var>L</var> = 4π<var>r</var><sup>2</sup><var>σT</var><sup>4</sup> **(1)**<br>{c2_b_disp} × 4π × ({c2_d_disp})<sup>2</sup> = 4π × ({c2_r_disp})<sup>2</sup> × 5.67 × 10⁻⁸ × <var>T</var><sup>4</sup> **(1)**<br><var>T</var> = <strong>{c2_temp_disp} K</strong> **(1)**<br>Using 365 days is accepted. Finding <var>L</var> first and then <var>T</var> earns the same marks.
 @end
 @end
 

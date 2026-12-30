@@ -108,6 +108,7 @@ def apply(meta):
     """Point the shared builder at Advanced Higher, for the test in `meta`."""
     P.use(css="/assets/css/adv-higher-physics.css?v=ah-20261119a",
           progress_js="/assets/js/progress/ah-physics.js",
+          print_refs=True,
           bb="ah",
           theme_light="#f6efdc", theme_dark="#14100a",
           back_href="/classes/adv/slides.html#d-more",

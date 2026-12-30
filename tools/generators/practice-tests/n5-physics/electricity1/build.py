@@ -17,7 +17,7 @@ import graphs as G
 import pagebuild as P
 
 # Site standard (site audit 2027, N5 batch C): Electricity unit banner, accent and the shared sheets.
-P.use(bb="electricity", bb_art="electricity", body_class="unit-electricity theme-electricity ui",
+P.use(print_refs=True, bb="electricity", bb_art="electricity", body_class="unit-electricity theme-electricity ui",
       head_extra=('\n  <link rel="stylesheet" href="/assets/css/unit-hub.css?v=uh-20261201s">'
                   '\n  <link rel="stylesheet" href="/assets/css/s3-themes.css">'
                   '\n  <link rel="stylesheet" href="/assets/css/site-ui.css">'
@@ -157,20 +157,34 @@ def diagrams(v, d):
     n = {k: float(x) for k, x in v.items() if k != "c1_bands"}
     return {
         "w1_symbols": C.symbol_row([C.Motor(), C.VR(), C.Fuse(), C.Ohm()],
-                                   letters=["W", "X", "Y", "Z"]),
+                                   letters=["W", "X", "Y", "Z"],
+                                   label="Four circuit symbols. W is a circle with the letter M inside. X is a "
+                                         "rectangle with an arrow through it. Y is a rectangle with a line through "
+                                         "it from end to end. Z is a circle with an ohm sign inside."),
         "w3_series": C.schematic(
             top=[C.Battery(d["w3_supply"] + " V")],
-            bottom=[C.R("R₁", across=C.V("V₁")), C.R("R₂", across=C.V("V₂"))]),
+            bottom=[C.R("R₁", across=C.V("V₁")), C.R("R₂", across=C.V("V₂"))],
+            label="A %s volt battery in series with resistors R1 and R2. Voltmeter V1 is "
+                  "connected across R1 and voltmeter V2 is connected across R2."
+                  % d["w3_supply"]),
         "w4_parallel": C.schematic(
             top=[C.Battery(), C.A("A₁")],
-            bottom=[C.Par([[C.A("A₂"), C.R("R₁")], [C.A("A₃"), C.R("R₂")]])]),
+            bottom=[C.Par([[C.A("A₂"), C.R("R₁")], [C.A("A₃"), C.R("R₂")]])],
+            label="A battery and ammeter A1 in series with two branches in parallel. One "
+                  "branch has ammeter A2 and resistor R1. The other has ammeter A3 and "
+                  "resistor R2."),
         "w5_network": C.network([C.R(d["w5_series"] + " Ω"),
                                  C.Par([[C.R(d["w5_parallel"] + " Ω")],
-                                        [C.R(d["w5_parallel"] + " Ω")]])]),
+                                        [C.R(d["w5_parallel"] + " Ω")]])],
+                                label="Between X and Y: a %s ohm resistor in series with a pair of "
+                                      "%s ohm resistors connected in parallel."
+                                      % (d["w5_series"], d["w5_parallel"])),
         "c1_bands": C.resistor_bands([x.strip() for x in v["c1_bands"].split(",")]),
         "c2_series": C.schematic(
             top=[C.Battery(d["c2_supply"] + " V")],
-            bottom=[C.A(), C.R(d["c2_r1_k"] + " kΩ"), C.R(d["c2_r2_k"] + " kΩ")]),
+            bottom=[C.A(), C.R(d["c2_r1_k"] + " kΩ"), C.R(d["c2_r2_k"] + " kΩ")],
+            label="A %s volt battery in series with an ammeter, a %s kilohm resistor and a %s "
+                  "kilohm resistor." % (d["c2_supply"], d["c2_r1_k"], d["c2_r2_k"])),
         "c3_graph": G.vi_line(n["c3_gradient"], n["c3_imax"],
                               "Graph of voltage across R against current in R: a straight "
                               "line through the origin"),
@@ -180,7 +194,11 @@ def diagrams(v, d):
             top=[C.Battery(d["p1_supply"] + " V"), C.A()],
             bottom=[C.R(d["p1_protect"] + " Ω"),
                     C.Par([[C.R(d["p1_cable"] + " Ω")],
-                           [C.Switch("S"), C.R(d["p1_cable"] + " Ω")]])]),
+                           [C.Switch("S"), C.R(d["p1_cable"] + " Ω")]])],
+            label="A %s volt battery and an ammeter in series with a %s ohm resistor and two "
+                  "branches in parallel. One branch is a %s ohm resistor. The other is switch S "
+                  "and a %s ohm resistor."
+                  % (d["p1_supply"], d["p1_protect"], d["p1_cable"], d["p1_cable"])),
     }
 
 

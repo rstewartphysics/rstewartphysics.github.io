@@ -261,7 +261,7 @@ def graph_options(kinds, label, letters="ABCD", ylab="displacement (m)",
             ax.set_xticks([-1, 0, 1])
             ax.set_xticklabels(["−A", "0", "+A"], fontsize=8, color=PLOT_INK)
             ax.set_yticks([])
-            ax.set_ylim(min(ys) - 0.12, max(ys) * 1.15 + 0.05)
+            ax.set_ylim(0, 1.2)      # the axis is zero energy, so a curve that reaches zero touches it
         else:
             xs, ys = _trace_xy(kind)
             ax.set_xlim(0, max(xs))
@@ -269,7 +269,7 @@ def graph_options(kinds, label, letters="ABCD", ylab="displacement (m)",
             ax.plot(xs, ys, color=PLOT_INK, linewidth=1.8, zorder=3)
             _sketch_axes(ax, ylab, xlab, size=9)
         if curve:
-            ax.plot(xs, ys, color=PLOT_INK, linewidth=1.8, zorder=3)
+            ax.plot(xs, ys, color=PLOT_INK, linewidth=1.8, zorder=3, clip_on=False)
             ax.set_xlabel(xlab, fontsize=9, color=PLOT_INK, fontweight="bold")
             ax.set_ylabel(ylab, fontsize=9, color=PLOT_INK, fontweight="bold")
         ax.set_title(letter, fontsize=12, color=PLOT_INK, fontweight="bold",
