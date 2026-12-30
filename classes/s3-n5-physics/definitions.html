@@ -117,7 +117,7 @@ description: "National 5 Physics definitions and laws in exam wording, with the 
 
     <section class="panel" id="how" aria-labelledby="how-title">
       <h2 id="how-title">How to read an answer</h2>
-      <p>18 definitions and laws have been asked in National 5 Physics exams since 2014, 27 times between them. Each one shows the question and the answer from the marking instructions, word for word.</p>
+      <p>18 definitions and laws have been asked in National 5 Physics exams since 2014, 28 times between them. Each one shows the question and the answer from the marking instructions, word for word.</p>
       <p>A <strong>*</strong> marks the other 44 definitions in the course. They have not been asked yet, but they could be.</p>
       <ul class="key-list">
         <li><span class="eg"><strong class="vital">kinetic</strong></span><span><strong>Bold</strong>: you must use this word.</span></li>
@@ -133,7 +133,7 @@ description: "National 5 Physics definitions and laws in exam wording, with the 
 
     <section class="panel" id="quiz" aria-labelledby="quiz-title">
       <h2 id="quiz-title">Test yourself</h2>
-      <p>Pick a way to practise. The questions come from the unit you chose above. Your score stays on this device.</p>
+      <p>Pick a way to practise. The questions come from the unit you chose above. Your score is not saved or sent anywhere.</p>
       <div class="bar" role="group" aria-label="Choose a quiz">
         <button type="button" class="act mode-btn" data-mode="mixed">Mixed quiz of 10</button>
         <button type="button" class="act mode-btn" data-mode="mc">Multiple choice</button>
@@ -547,7 +547,7 @@ description: "National 5 Physics definitions and laws in exam wording, with the 
         <summary><span class="t">Gamma ray</span><span class="q">State what is meant by a gamma ray.</span></summary>
         <div class="answer">
           <p class="mi-text"><span class="opt">(high frequency)</span> electromagnetic wave</p>
-          <p class="asked">2015 Section 2, Q6(b)(iii) · asked once: 2015</p>
+          <p class="asked">2015 Section 2, Q6(b)(iii) · asked 2 times: 2026 specimen, 2015</p><details class="other"><summary>Other years’ wording (1)</summary><ol><li><p class="ex-src">2026 Specimen Section 2, Q11(a)</p><p>State what is meant by the term gamma rays.</p><p class="mi-text">High frequency electromagnetic radiation</p></li></ol></details>
         </div>
       </details>
       <details class="def" id="d-half-life">
@@ -632,7 +632,8 @@ description: "National 5 Physics definitions and laws in exam wording, with the 
   (function () {
     var DATA = JSON.parse(document.getElementById('defData').textContent);
     var unit = 'all';
-    try { unit = localStorage.getItem('hp-defs-unit') || 'all'; } catch (e) {}
+    try { unit = localStorage.getItem('s3n5-defs-unit') || 'all'; } catch (e) {}
+    if (!document.querySelector('.unit-chip[data-u="' + unit + '"]')) unit = 'all'; /* a unit saved from another course */
 
     function pool() { return DATA.filter(function (d) { return unit === 'all' || d.u === unit; }); }
     function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -642,7 +643,8 @@ description: "National 5 Physics definitions and laws in exam wording, with the 
     function applyUnit() {
       document.querySelectorAll('.unit-chip').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.u === unit ? 'true' : 'false'); });
       document.querySelectorAll('section[data-unit]').forEach(function (s) { s.classList.toggle('is-hidden', unit !== 'all' && s.dataset.unit !== unit); });
-      try { localStorage.setItem('hp-defs-unit', unit); } catch (e) {}
+      document.querySelector('.mode-btn[data-mode="fill"]').style.display = pool().some(function (d) { return d.f; }) ? '' : 'none';
+      try { localStorage.setItem('s3n5-defs-unit', unit); } catch (e) {}
     }
     document.querySelectorAll('.unit-chip').forEach(function (b) {
       b.addEventListener('click', function () { unit = b.dataset.u; applyUnit(); });
@@ -655,6 +657,7 @@ description: "National 5 Physics definitions and laws in exam wording, with the 
     var stage = document.getElementById('quizStage');
     var run = null;
     function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+    function stop(h) { return /[.?!]$/.test(h.replace(/<[^>]+>/g, '').trim()) ? h : h + '.'; } /* some answers end in a formula */
     function prompt(d) { return d.q || ('State what is meant by <strong>' + d.l + '</strong>.'); }
 
     function start(mode) {
@@ -703,7 +706,7 @@ description: "National 5 Physics definitions and laws in exam wording, with the 
           b.setAttribute('aria-pressed', 'true');
           var ok = o.id === d.id; mark(ok, d);
           fb.innerHTML = ok ? '<span class="right">Right.</span> ' + (d.n ? 'The question describes <strong>' + d.t + '</strong>.' : 'This is the meaning of <strong>' + d.t + '</strong>: ' + d.a)
-                            : (d.n ? '<span class="wrong">Not this one.</span> ' + (o.n ? (o.id === 'd-refraction' ? 'Refraction is a change in the speed of a wave when it goes into a new material. ' : 'The electromagnetic spectrum is a family of waves. It is not an effect. ') : o.t + ' means: ' + o.a + ' ') + 'The question describes <strong>' + d.t + '</strong>.'
+                            : (d.n ? '<span class="wrong">Not this one.</span> ' + (o.n ? (o.id === 'd-refraction' ? 'Refraction is a change in the speed of a wave when it goes into a new material. ' : 'The electromagnetic spectrum is a family of waves. It is not an effect. ') : o.t + ' means: ' + stop(o.a) + ' ') + 'The question describes <strong>' + d.t + '</strong>.'
                                    : '<span class="wrong">Not this one.</span> That answer is the meaning of <strong>' + o.t + '</strong>. Read the question again: it asks about <strong>' + d.t + '</strong>. The answer is: ' + d.a);
           nextBtn();
         });
@@ -716,7 +719,7 @@ description: "National 5 Physics definitions and laws in exam wording, with the 
       var box = el('div', 'qz-fill', d.f);
       box.querySelectorAll('.key, .vital').forEach(function (k, n) {
         var inp = document.createElement('input'); inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false;
-        inp.dataset.want = k.textContent; inp.setAttribute('aria-label', 'Missing key word ' + (n + 1));
+        inp.dataset.want = k.textContent + (k.dataset.also ? '/' + k.dataset.also : ''); inp.setAttribute('aria-label', 'Missing key word ' + (n + 1));
         inp.style.width = Math.max(9, Math.ceil(k.textContent.length * 1.25) + 3) + 'ch';
         k.replaceWith(inp);
       });
