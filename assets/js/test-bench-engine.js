@@ -792,12 +792,13 @@
     }
 
     /* The meter: setting is a dial position ("DCV 20"), socket "V", "A" or "20A".
-       Leads go on `red` and `black` (anything keyOf() reads). */
+       Leads go on `red` and `black` (anything keyOf() reads). No `black` means
+       0 V; `black: null` is a black lead on nothing, so the meter reads nothing. */
     function useMeter(setting, o) {
       if (!setting) { meter = null; return; }
       o = o || {};
       const socket = o.socket || "V";
-      const red = where(o.red), black = where(o.black || sc.ground);
+      const red = where(o.red), black = o.black === null ? null : where(o.black || sc.ground);
       const contact = TB.parts.span(touch(), TB.meter.CONTACT[0], TB.meter.CONTACT[1]);
       const lead = leadR + contact;
       const m = { setting, socket, red, black, fuse: meter && meter.fuse, v: 0, i: 0, el: null, kind: "open" };
@@ -823,7 +824,11 @@
     function readMeter(flick) {
       if (!meter) return null;
       if (meter.red === null || meter.black === null || !meter.el)
-        return { text: TB.meter.display(meter.setting, 0, 0), value: 0, beep: false, fuse: !!meter.fuse, open: true };
+{
+        /* one lead on nothing: resistance and the diode check show 1, volts and amps 0 */
+        const none = !meter.fuse && /^OHM|D$/.test(meter.setting);
+        return { text: none ? "1" : TB.meter.display(meter.setting, 0, 0), value: 0, beep: false, fuse: !!meter.fuse, open: true };
+      }
       const value = TB.meter.value(meter.setting, meter.socket, meter.v, meter.i);
       const text = TB.meter.display(meter.setting, value, flick || 0);
       const beep = meter.setting === "OHM 200" && meter.socket === "V" && value < TB.meter.BEEP_BELOW && value >= 0;

@@ -297,11 +297,11 @@
       },
       {
         id: "ldrdark", name: "LDR, cap", kind: "ohm", red: "LDR.1", black: "LDR.2", polar: true, set: { LDR: "covered" }, dial: "OHM 2M",
-        dialMsg: "Dial: use <b>OHM 2M</b>, the lowest range that shows the LDR in the dark.",
+        dialMsg: "Dial: use <b>OHM 2M</b>, so both readings with the cap on are on one range.",
         revMsg: "Leads: for this reading, the red lead goes on T3 (Q1's base side) and the black on 0 V. Tap <b>Swap</b>.",
         setMsg: "LDR: put the black cap on it for this reading.",
         ask: "<b>Measure</b> the LDR with its black cap on: red lead on T3 (the base side), black on 0 V (T2).",
-        hint: "Put the cap on the LDR. Red lead on T3, black on T2.",
+        hint: "Put the cap on the LDR. Use OHM 2M. Red lead on T3, black on T2.",
         where: LDR_WHY,
         predict: { q: "<b>Predict:</b> with the cap on, the LDR is in the dark. <b>Is</b> its resistance high or low now?", opts: [
           { t: "High: hundreds of kilohms or more", key: true, fb: "<b>Right.</b> In the dark an LDR's resistance is high: hundreds of kilohms or more." },
@@ -318,7 +318,7 @@
       },
       {
         id: "ldrlift", name: "LDR lifted", kind: "ohm", red: "LDR.1", black: "LDR.2", set: { LDR: "covered" }, dial: "OHM 2M", lift: "LDR",
-        dialMsg: "Dial: use <b>OHM 2M</b>, the lowest range that shows the LDR in the dark.",
+        dialMsg: "Dial: use <b>OHM 2M</b>, so both readings with the cap on are on one range.",
         liftMsg: "Lift one of the LDR's legs first: power off, choose <b>Lift</b>, tap the end of the leg.",
         setMsg: "LDR: keep the black cap on for this reading.",
         ask: "<b>Lift</b> one of the LDR's legs, then <b>measure</b> it again with the cap on.",
@@ -422,7 +422,7 @@
       { hl: "power", say: "<b>The power is off.</b> The diode check makes its own small current, so the board's power must be off." },
       { do: { dial: "DCV D" }, hl: "dial", say: "<b>Turn the dial</b> to the <b>diode symbol</b>, next to DCV 200m." },
       { do: { lead: "red", at: "LED1.a" }, say: "<b>Touch</b> the red lead on LED1's anode: the long leg, on the round side." },
-      { do: { lead: "black", at: "LED1.k" }, hl: "meter", say: "<b>Touch</b> the black lead on the cathode: the flat side. The meter shows <b>{v}</b>, about 1.7 V for a red LED. <b>A number means it conducts</b> this way." }
+      { do: { lead: "black", at: "LED1.k" }, hl: "meter", say: "<b>Touch</b> the black lead on the cathode: the flat side. The meter shows <b>{v}</b>. A red LED needs about 1.6 to 1.9 V. <b>A number means it conducts</b> this way." }
     ],
     turn: [
       {
@@ -455,13 +455,13 @@
         hint: "Use the pin-out to find e, b and c. Power off, dial on the diode symbol.",
         where: "Use the pin-out: red lead on Q1's base, black on the emitter, then on the collector.",
         predict: { q: "<b>Predict:</b> red lead on Q1's base, black on the emitter. <b>What</b> will the meter show?", opts: [
-          { t: "About 600 to 700 mV: the junction conducts", key: true, fb: "<b>Right.</b> Base to emitter is a junction like a diode's. Red on the base is the way it conducts: about 0.65 V." },
+          { t: "About 600 to 750 mV: the junction conducts", key: true, fb: "<b>Right.</b> Base to emitter is a junction like a diode's. Red on the base is the way it conducts: about 0.65 V." },
           { t: "1: a transistor blocks", fb: "<b>Not quite.</b> A transistor has two junctions, base to emitter and base to collector. Each conducts one way, like a diode." },
           { t: "About 1700 mV, like the LED", fb: "<b>Not quite.</b> A red LED needs about 1.7 V. This junction is silicon, so it needs less." },
           { t: "0 mV", fb: "<b>Not quite.</b> 0 would mean a short. A good junction needs a voltage before it conducts." }
         ] },
         compare: { q: v => "<b>Base to emitter:</b> " + v.be + ". <b>Base to collector:</b> " + v.bc + ". <b>Is</b> Q1 good?", opts: [
-          { t: "Yes: both junctions conduct with red on the base", key: true, fb: "<b>Right.</b> About 0.6 to 0.7 V each, red on the base. Swapped round, each would show 1." },
+          { t: "Yes: both junctions conduct with red on the base", key: true, fb: "<b>Right.</b> About 0.6 to 0.75 V each, red on the base. Swapped round, each would show 1." },
           { t: "No: the two readings should differ by 5 V", fb: "<b>Not quite.</b> With the power off there is no 5 V. Each junction needs about 0.65 V to conduct." },
           { t: "No: a good transistor shows 1 everywhere", fb: "<b>Not quite.</b> Then no current could flow from base to emitter, and Q1 could never switch on." },
           { t: "Can't tell without measuring collector to emitter", fb: "<b>Not quite.</b> The two junction checks are the usual test. Both conduct the right way, so Q1 is good." }

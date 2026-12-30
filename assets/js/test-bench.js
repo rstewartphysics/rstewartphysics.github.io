@@ -852,6 +852,7 @@
   Bench.prototype.setPower = function (on) {
     const st = this.st;
     if (st.power === on) return;
+    const errors = st.safety;
     if (this.locked()) { this.syncControls(); return; }
     this.el.pw.classList.remove("is-call");
     st.power = on;
@@ -866,7 +867,7 @@
     }
     if ((st.tool === "meter" && st.red && st.black) || (st.tool === "probe" && st.tip)) this.measured("power");
     else if (!on) this.feedback(null, "Power is off", "Resistance, continuity and diode checks are done with the power off.");
-    if (this.task) this.taskPower(on);
+    if (this.task) this.taskPower(on, st.safety > errors);
   };
   Bench.prototype.isVoltSetting = function () { const g = this.st.dial.split(" ")[0]; return (g === "DCV" || g === "ACV") && this.st.dial !== "DCV D"; };
   Bench.prototype.isTwoPoint = function () { const g = this.st.dial.split(" ")[0]; return g === "OHM" || this.st.dial === "DCV D"; };
@@ -907,7 +908,7 @@
     const st = this.st;
     if (st.tool === "probe") return;
     const sock = st.sock === "V/Ω" ? "V" : st.sock;
-    this.b.meter(st.dial, { red: st.red || undefined, black: st.black || undefined, socket: sock });
+    this.b.meter(st.dial, { red: st.red || undefined, black: st.black || null, socket: sock });
   };
 
   /* A tap on the board, a test-point button, the circuit or the point list. */
@@ -992,9 +993,19 @@
     st.log.push({ pt: name, tool: "Soldering iron", reading: back ? "soldered back" : "lifted", mark: "", kind: "note", ev: { type: back ? "refit" : "lift", key: k }, set: Object.assign({}, st.inputs), sets: this.inputsText() });
     this.renderLog();
     if (back) this.feedback("ok", name + " soldered back", "The board is joined up again.");
+    else if (this.wantsOhms()) this.feedback("ok", name + " lifted", "It is out of its hole, so nothing else is joined across the part. Now choose <b>Meter</b> and measure the part: one lead on each of its legs, power off. Tap the leg again with <b>Lift</b> to solder it back.");
     else this.feedback("ok", name + " lifted", "It is out of its hole, so there is a gap. To measure the current through it: dial on <b>DCA</b>, red lead in <b>A</b>, one lead on the lifted end and one on the hole's strip, then power on. Tap it again to solder it back.");
     this.say(name + (back ? " soldered back." : " lifted."));
     if (this.job) this.jobRow(st.log[st.log.length - 1], "note");
+  };
+
+  /* the step now is a resistance reading, so a leg was lifted for that and not for a current */
+  Bench.prototype.wantsOhms = function () {
+    const t = this.task, j = this.job;
+    if (t) return t.stage === "turn" && (t.reads || []).some(r => r.kind === "ohm");
+    if (!j || j.sub !== "prove") return false;
+    const p = j.def.confirm.prove;
+    return !p.type && Array.isArray(p.expect);
   };
 
   /* ------------------------------------------------------- the big dial */
@@ -1185,7 +1196,7 @@
     }
     if (g === "DCV") {
       /* a lead on its way across a part: said, not marked */
-      if (this.netOf(st.red) && this.netOf(st.red) === this.netOf(st.black)) {
+      if (this.oneStrip(st.red, st.black)) {
         this.pendingEv = null;
         return this.feedback(null, "Both leads on one strip", "The copper joins the two leads, so the meter reads 0 V. Move one lead to the other side of the part.");
       }
@@ -1198,6 +1209,12 @@
       if (rng === "200" || rng === "1000") return say("bad", "bigrange", "This works, but DCV " + rng + " shows fewer decimal places. DCV 20 is the range just above 5 V.");
       return say("ok", "dcv", "Right: DCV " + rng + ", red lead in V/Ω, black " + (across ? "on the other leg" : side ? "on the other side of " + side : "on 0 V") + ".");
     }
+  };
+  /* Both leads on the same piece of copper. Two strips joined by a link or a
+     fault are not one strip: 0 V there is a reading (Practise Testing job 6). */
+  Bench.prototype.oneStrip = function (a, b) {
+    const n = this.netOf(a);
+    return !!n && n === this.netOf(b) && (n.indexOf("lift:") === 0 || this.G.segAt(this.holeOf(a)) === this.G.segAt(this.holeOf(b)));
   };
   Bench.prototype.assessProbe = function () {
     const st = this.st;
@@ -1253,10 +1270,12 @@
     if (!live) return say("bad", "aoff", "The meter is in the gap. Switch on: current only flows with the power on.");
     if (g === "ACA") return say("bad", "aca", "This board runs on DC. Turn the dial to <b>DCA</b>.");
     if (rd.over) return say("bad", "aover", "1 on the left means over range. Turn the dial up one step.");
-    if (isFinite(rd.value) && Math.abs(rd.value) < AFULL[rng] / 100 && rng !== "20µ") return say("bad", "ahigh", "This range is too high: the reading is nearly 0. Turn the dial down for more digits.");
+    /* no current at all is a result, not a range mistake */
+    const none = isFinite(rd.value) && Math.abs(rd.value) < 5e-9;
+    if (!none && isFinite(rd.value) && Math.abs(rd.value) < AFULL[rng] / 100 && rng !== "20µ") return say("bad", "ahigh", "This range is too high: the reading is nearly 0. Turn the dial down for more digits.");
     this.pendingEv = { type: "amps", key: gap, value: rd.value };
     return say("ok", "amps", "Right: power on, red lead in A, and the meter in the gap, in series." +
-      (rd.value < 0 ? " The minus sign means the current goes in at the black lead. Swap the leads for a plus reading." : ""));
+      (none ? " 0 means no current flows." : rd.value < 0 ? " The minus sign means the current goes in at the black lead. Swap the leads for a plus reading." : ""));
   };
   /* Q4: resistance in the circuit. Only a note, and only when the parts
      around it change the reading by more than 5 %. */
@@ -1315,6 +1334,7 @@
     this.pendingEv = null;
     this.techLine();
     this.say(head + ". " + text.replace(/<[^>]+>/g, ""));
+    if (this.job) this.saveRun();
     if (pts && this.job) this.jobRow(st.log[st.log.length - 1], kind);
     if (pts && live && this.task) this.taskRow(kind);
   };
@@ -1324,6 +1344,7 @@
     fb.className = "tbx-fb" + (kind === "ok" ? " is-ok" : kind === "bad" ? " is-bad" : kind === "safety" ? " is-bad is-safety" : kind === "look" ? " is-look" : kind === "nope" ? " is-nope" : "");
     fb.innerHTML = `<div class="tbx-fb-h">${esc(head)}</div><div>${html}</div>`;
     fb.dataset.text = html;
+    this.taskKeepNext();
     /* words that send the pupil to the power switch ring it */
     this.el.pw.classList.toggle("is-call", /\bswitch (on|off)\b|power: switch/i.test(html) && !this.auto);
   };
@@ -1599,15 +1620,51 @@
 
   /* sets: TBJobs, one job set per scenario. ids: the jobs in page order, which
      may run across several boards (3.3: "Job n of 10", J3). */
+  /* The set is kept on this device: the job to do now, the score so far, and the
+     marks already made on this job, so a reload goes on from the same job. */
+  const JOB_KEY = "tbx-pt-v1";
+  Bench.prototype.readRun = function () {
+    try {
+      const r = JSON.parse(localStorage.getItem(JOB_KEY) || "null"), n = this.jobList.length;
+      const num = o => o && ["first", "ok", "bad", "safety", "done"].every(k => Number.isFinite(o[k]) && o[k] >= 0);
+      return r && r.ids === this.jobList.map(e => e.def.id).join(" ") && Number.isInteger(r.job) && r.job >= 0 && r.job <= n && num(r.score) ? r : null;
+    } catch (e) { return null; }
+  };
+  Bench.prototype.saveRun = function () {
+    const j = this.job, st = this.st;
+    if (!this.run || !j) return;
+    const s = this.score, add = j.fixed && !j.counted, saved = this.readRun();
+    const rec = { run: this.run, ids: this.jobList.map(e => e.def.id).join(" "), job: this.jobN + (j.fixed ? 1 : 0),
+      score: add ? { first: s.first + (j.first ? 1 : 0), ok: s.ok + st.ok, bad: s.bad + st.bad, safety: s.safety + st.safety, done: s.done + 1 } : Object.assign({}, s) };
+    if (!j.fixed) rec.now = { first: j.first, tried: Array.from(j.tried), ok: st.ok, bad: st.bad, safety: st.safety };
+    /* the same set, further on in another tab: that one is kept */
+    if (saved && saved.run === rec.run && saved.job > rec.job) return;
+    try { localStorage.setItem(JOB_KEY, JSON.stringify(rec)); } catch (e) { /* kept for this visit only */ }
+  };
+  Bench.prototype.clearRun = function () {
+    if (!this.keepRun) return;
+    this.run = null;
+    try { localStorage.removeItem(JOB_KEY); } catch (e) { /* nothing kept */ }
+  };
+  /* start: a job number asked for in the address, which leaves the saved set alone */
   Bench.prototype.startJobs = function (sets, ids, start) {
     this.jobSets = sets;
     const all = [];
     for (const [sc, set] of Object.entries(sets)) for (const d of set.jobs) all.push({ def: d, set, sc });
     this.jobList = ids && ids.length ? ids.map(id => all.find(e => e.def.id === id)).filter(Boolean) : all;
     this.score = { first: 0, ok: 0, bad: 0, safety: 0, done: 0 };
-    this.openJob(Math.min(start || 0, this.jobList.length - 1));
+    const last = this.jobList.length - 1;
+    this.run = null;
+    this.keepRun = start === undefined;
+    if (!this.keepRun) { this.openJob(Math.max(0, Math.min(start, last))); return; }
+    const r = this.readRun();
+    this.run = (r && r.run) || String(Date.now());
+    if (!r) { this.openJob(0); return; }
+    this.score = Object.assign(this.score, r.score);
+    if (r.job > last) { this.openJob(last); this.job.counted = true; this.jobFinish(); return; }
+    this.openJob(r.job, r);
   };
-  Bench.prototype.openJob = function (n) {
+  Bench.prototype.openJob = function (n, kept) {
     const e = this.jobList[n], d = e.def;
     this.jobN = n;
     this.job = null;
@@ -1617,10 +1674,17 @@
     this.el.diag.hidden = false;
     this.load(d.id, null);
     this.job = { def: d, step: 0, q: 0, first: true, faultOk: false, evOk: false, tried: new Set(), sub: null, proved: false, fixed: false, counted: false };
+    const was = kept && kept.now;
+    if (was) {
+      this.job.first = was.first !== false;
+      ["ok", "bad", "safety"].forEach(k => { if (was[k] > 0) this.st[k] = was[k]; });
+      (Array.isArray(was.tried) ? was.tried : []).forEach(i => { if (d.faults[i] && !d.faults[i].key) this.job.tried.add(i); });
+    }
     this.el.pop.hidden = true;
     this.el.diagbox.hidden = true;
     this.jobHead();
-    this.jobCard();
+    this.jobCard(!!kept && n > 0);
+    if (!kept) this.saveRun();
   };
   Bench.prototype.jobHead = function () {
     const d = this.job.def, o = this.opts;
@@ -1654,7 +1718,7 @@
   };
 
   /* -- step 1: the job card */
-  Bench.prototype.jobCard = function () {
+  Bench.prototype.jobCard = function (kept) {
     const d = this.job.def, set = this.jobSet;
     this.showPop(`<div class="tbx-card is-modal" role="dialog" aria-modal="true" aria-labelledby="${this.id}-jc">
       <div class="tbx-card-k">Step 1 · Job card</div>
@@ -1663,7 +1727,8 @@
       <p><b>The complaint:</b> “${esc(d.complaint)}”</p>
       <p><b>Your job:</b> predict, test, find the fault and give your evidence. Then prove it and fix it.</p>
       <p class="tbx-card-s">Before you switch on: look at the board, and check for shorts with the power off.${set.card ? " " + esc(set.card) : ""}</p>
-      <button type="button" class="tbx-go" data-job="predict">Start: predict</button></div>`, true);
+      ${kept ? `<p class="tbx-card-s">Your place and your score are saved on this device: ${this.score.done} of ${this.jobList.length} jobs done.</p>` : ""}
+      <button type="button" class="tbx-go" data-job="predict">Start: predict</button>${kept ? ` <button type="button" data-job="again">Start again from job 1</button>` : ""}</div>`, true);
   };
   Bench.prototype.showPop = function (html, modal) {
     const p = this.el.pop;
@@ -1789,6 +1854,7 @@
     }
     j.first = false;
     j.tried.add(i);
+    this.saveRun();
     btn.disabled = true;
     btn.classList.add("is-wrong");
     box.querySelector(".tbx-dg-sum").innerHTML = `<b>Go back and test more.</b> <button type="button" class="tbx-go" data-job="close">Back to Test</button>`;
@@ -1863,6 +1929,7 @@
     /* p.type: "ohm" (continuity or resistance, the default) or "diode"; a Look
        proof goes through jobLook. p.expect: "beep", "open", "over" or [lo, hi]. */
     const e = row.ev, p = j.def.confirm.prove;
+    if (p.type === "look") return;
     if (!e || e.type !== (p.type || "ohm") || kind !== "ok") return;
     const say = t => this.el.fb.insertAdjacentHTML("beforeend", `<p class="tbx-block">${esc(t)}</p>`);
     const G = this.G, seg = k => G.segAt(this.holeOf(k));
@@ -1916,6 +1983,7 @@
     const j = this.job, c = j.def.confirm, sc = this.sc, seed = this.seed;
     this.swapBoard("good");
     j.fixed = true; j.sub = "done"; j.step = 5;
+    this.saveRun();
     const v = (k, set) => {
       const b = TB.bench(sc.id, { fault: "good", seed });
       for (const [id, s] of Object.entries(set || {})) b.set(id, s);
@@ -1943,6 +2011,7 @@
   };
   Bench.prototype.jobFinish = function () {
     this.jobCount();
+    this.clearRun();
     const s = this.score, n = this.jobList.length, need = Math.ceil(.8 * n);
     /* Probe Detective (§10): 8 of 10 first try, and any safety error in the run blocks it */
     let badge = "";
@@ -1978,7 +2047,7 @@
       case "fix": if (j.proved && !j.fixed) this.jobFix(); return;
       case "nextjob": this.jobCount(); this.openJob(this.jobN + 1); return;
       case "finish": return this.jobFinish();
-      case "again": return this.startJobs(this.jobSets, this.jobList.map(x => x.def.id), 0);
+      case "again": this.clearRun(); return this.startJobs(this.jobSets, this.jobList.map(x => x.def.id), this.keepRun ? undefined : 0);
     }
   };
 
@@ -1997,9 +2066,17 @@
   };
   Bench.prototype.startTasks = function (tasks, id) {
     this.tasks = tasks;
-    try { this.taskDone = JSON.parse(localStorage.getItem(TASK_KEY) || "{}") || {}; } catch (e) { this.taskDone = {}; }
+    this.taskDone = {};
+    this.readTasks();
     const live = tasks.order.filter(o => !o.soon && tasks[o.id]);
     this.openTask((live.find(o => o.id === id) || live[0]).id);
+  };
+  /* the saved results, with any another tab has saved since this one opened */
+  Bench.prototype.readTasks = function () {
+    try {
+      const s = JSON.parse(localStorage.getItem(TASK_KEY) || "{}");
+      if (s && typeof s === "object" && !Array.isArray(s)) Object.assign(this.taskDone, s);
+    } catch (e) { /* what this visit has is kept */ }
   };
   Bench.prototype.taskStop = function () {
     clearTimeout(this.showT); cancelAnimationFrame(this.flyRaf);
@@ -2164,7 +2241,7 @@
     if (!t.busy) {
       this.say(text.replace(/<[^>]+>/g, ""));
       const go = this.el.jobpanel.querySelector(".tbx-go");
-      if (go && t.step > 0) go.focus({ preventScroll: true });
+      if (go && t.step > 0 && this.el.pop.hidden) go.focus({ preventScroll: true });
     }
   };
   /* what the meter or the probe shows now, in words */
@@ -2327,8 +2404,6 @@
   Bench.prototype.taskRow = function (kind) {
     const t = this.task, st = this.st;
     if (t.stage !== "turn") return;
-    /* a reading again after this one is done: keep what comes next on screen */
-    if (t.phase === "read" && t.caught) { if (kind === "ok") this.taskCaught(...t.caught); return; }
     if (t.phase !== "measure") return;
     const m = t.def.turn[t.m], probe = st.tool === "probe";
     if (st.tool !== "meter" && !probe) return;
@@ -2346,8 +2421,14 @@
       return;
     }
     const pend = hits.filter(r => !t.rows[r.id]);
-    const r = pend.find(setOk) || pend[0] || hits.find(setOk) || hits[0], way = match(r);
-    if (t.rows[r.id]) { if (kind === "ok" && t.caught) this.taskCaught(...t.caught); return; }
+    /* a switch moved with the leads on takes the reading, so a touch after it repeats
+       one already taken: say what is next, and mark nothing */
+    const r = pend.find(setOk) || hits.find(setOk) || pend[0] || hits[0], way = match(r);
+    if (t.rows[r.id]) {
+      const left = t.reads.find(x => !t.rows[x.id]);
+      if (kind === "ok" && left) this.el.fb.insertAdjacentHTML("beforeend", `<p class="tbx-block">You have the reading for ${esc(r.name)}. Next: ${esc(left.name)}.</p>`);
+      return;
+    }
     t.focus = r;
     /* stage by stage (L9): an earlier stage first */
     if (m.ordered && t.reads.some(x => !t.rows[x.id] && (x.stage || 0) < (r.stage || 0))) {
@@ -2416,6 +2497,14 @@
     const aq = afterQs(m), [act, word] = aq.length ? ["after", aq[0].label || "Next"] : this.taskNextWord();
     this.feedback("ok", head, said + ` <button type="button" class="tbx-go" data-job="${act}">${esc(word)}</button>`);
   };
+  /* The item is done but the pupil carries on testing: every message in the box
+     keeps the button that goes on, so the task can always be finished. */
+  Bench.prototype.taskKeepNext = function () {
+    const t = this.task, fb = this.el.fb;
+    if (!t || t.stage !== "turn" || t.phase !== "read" || fb.querySelector("[data-job=after],[data-job=tnext],[data-job=finish]")) return;
+    const aq = afterQs(t.def.turn[t.m]), [act, word] = aq.length ? ["after", aq[0].label || "Next"] : this.taskNextWord();
+    fb.insertAdjacentHTML("beforeend", `<p class="tbx-block"><button type="button" class="tbx-go" data-job="${act}">${esc(word)}</button></p>`);
+  };
   Bench.prototype.taskAfter = function () {
     const t = this.task, m = t.def.turn[t.m];
     for (const r of t.reads) if (r.kind === "probe" && t.rows[r.id]) t.v[r.id] = t.rows[r.id].reading || "no lights";
@@ -2428,14 +2517,20 @@
     return t.reads.some(r => r.kind === "diode" && !t.rows[r.id] && this.taskNet(r.red) === this.netOf(a) && this.taskNet(r.black) === this.netOf(b));
   };
   /* L2: switching on is the last step, after every short check */
-  Bench.prototype.taskPower = function (on) {
+  Bench.prototype.taskPower = function (on, unsafe) {
     const t = this.task;
     if (!on || !t || t.stage !== "turn" || t.phase !== "measure") return;
     const m = t.def.turn[t.m], r = t.reads.find(x => x.kind === "power");
     if (!t.def.turn.some(x => (x.reads || []).some(y => y.kind === "power") || x.kind === "power")) return;
     if (!r) {
       t.cross++; this.techLine();
-      this.feedback("bad", "✗ Not yet", t.def.powerMsg);
+      if (unsafe) this.el.fb.insertAdjacentHTML("beforeend", `<p class="tbx-block">${t.def.powerMsg}</p>`);
+      else this.feedback("bad", "✗ Not yet", t.def.powerMsg);
+      return;
+    }
+    /* the meter was on OHM across the board: that message stays, and the step is done again */
+    if (unsafe) {
+      this.el.fb.insertAdjacentHTML("beforeend", `<p class="tbx-block">Switch off, turn the dial to <b>DCV 20</b>, then switch on again.</p>`);
       return;
     }
     t.rows[r.id] = { reading: "on" };
@@ -2480,6 +2575,7 @@
     const t = this.task, st = this.st, d = t.def;
     t.stage = "done"; t.phase = null;
     const tot = this.taskTally(), safe = !tot.safety, first = safe && !tot.bad && !t.cross && t.firstQ;
+    this.readTasks();
     const rec = Object.assign({ tries: 0, first: false, passed: false }, this.taskDone[d.id]);
     if (!rec.tries) rec.first = first;
     rec.tries++;
@@ -2512,9 +2608,9 @@
   };
   /* all nine tasks, open from the start (T6) */
   Bench.prototype.taskList = function () {
+    this.readTasks();
     const O = this.tasks.order, done = this.taskDone;
     const firsts = O.filter(o => (done[o.id] || {}).first).length;
-    this.taskStop();
     this.showPop(`<div class="tbx-card is-modal" role="dialog" aria-modal="true" aria-labelledby="${this.id}-tl">
       <h2 id="${this.id}-tl">Learn to Test</h2>
       <p>One task for each type of test. Right first time: <b>${firsts} of ${O.length}</b>.</p>
@@ -2546,7 +2642,7 @@
         this.el.pop.hidden = true;
         if (t.stage === "card") this.taskCard();
         else if (t.stage === "done") this.taskDoneCard();
-        else if (t.stage === "show") { t.step = Math.max(-1, t.step - 1); this.taskShowNext(); }
+        else if (t.stage === "show") this.taskShowPanel();
         return;
     }
   };
@@ -2568,7 +2664,7 @@
           seed: q.get("seed"), title: attr("data-title"), sub: attr("data-sub"), should: attr("data-should")
         });
         const jobs = el.getAttribute("data-jobs");
-        if (jobs && window.TBJobs && !q.get("board") && !q.get("scenario")) el.tbx.startJobs(window.TBJobs, jobs.split(/[\s,]+/), (parseInt(q.get("job"), 10) || 1) - 1);
+        if (jobs && window.TBJobs && !q.get("board") && !q.get("scenario")) el.tbx.startJobs(window.TBJobs, jobs.split(/[\s,]+/), parseInt(q.get("job"), 10) >= 1 ? parseInt(q.get("job"), 10) - 1 : undefined);
         /* Learn to Test: ?task=l3 opens one task */
         if (el.hasAttribute("data-tasks") && window.TBTasks && !free) el.tbx.startTasks(window.TBTasks, q.get("task") || el.getAttribute("data-task"));
       } catch (e) {
