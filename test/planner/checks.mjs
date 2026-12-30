@@ -5,7 +5,7 @@
 import { board, SBD } from '../fixtures/wire.mjs';
 import { ROUND4 } from '../fixtures/round4.mjs';
 import { ROUND5 } from '../fixtures/round5.mjs';
-import { ROUND6 } from '../fixtures/round6.mjs';
+import { ROUND6, MAZE } from '../fixtures/round6.mjs';
 const R = v => ['res-4', v], LED = (v = 'red') => ['led-2', v], BTN = ['button-s4', 'push switch'], NPN = ['npn-can', 'BC547B'], FET = v => ['mosfet-3', v], CAP = ['ecap-2', '100 µF'], VR = ['pot-3', '10 kΩ'],
   OFF = (kind, pins = ['1', '2'], v = '') => ['off:' + kind, v, pins], T555 = ['dip-8', '555'], PAD = ['term-1', ''], D = ['diode-4', '1N4001'], SPDT = ['spdt-3', 'slide switch'], LDR = ['ldr-3', 'GL5528'], TH = ['ther-3', '22 kΩ'];
 // wire.mjs parts its blocks of tracks with one cut; a second beside it keeps the "one stray cut" check (C33) out of the way
@@ -173,5 +173,5 @@ run('P7 555 with R1 of 47 Ω', 6, ...astable({ parts: { R1: R('47 Ω') } }), [/^
 run('P8 dim LED: the join comes first', 5, { R1: R('33 kΩ'), LED1: LED() }, [['+', 'R1.1'], ['R1.2', 'LED1.a'], ['LED1.k', '-']], [/^3 C36 LED1 will be very dim\. Check that it is joined to the right resistor\./]);
 run('P8 emitter on the LED node', 5, { ...SENSE, TR1: NPN }, [['+', 'LDR1.1', 'R3.1'], ['LDR1.2', 'R1.1', 'R2.1'], ['R2.2', 'TR1.b'], ['TR1.c', 'LED1.k'], ['LED1.a', 'R3.2', 'TR1.e'], ['-', 'R1.2']], [/^2 /], [/C4 /]);
 /* ---- R3-1 to R3-10, the fourth, and R4-1 to R4-8, the fifth, and R5-1 to R5-4, the sixth */
-for (const row of [...ROUND4, ...ROUND5, ...ROUND6]) run(...row);
+for (const row of [...ROUND4, ...ROUND5, ...ROUND6, ...MAZE]) run(...row);
 console.log(`${n} circuits, ${bad} failures`); process.exit(bad ? 1 : 0);

@@ -35,3 +35,27 @@ ROUND6.push(['R5-1 one-way motor on a transistor', ...one(TR, low)],
 const high = (c, e) => [{ ...TR, D1: D }, [['+', 'S1.1', 'TR1.' + c], ['S1.3', 'R1.1', 'R9.1'], ['R1.2', 'TR1.b'], ['TR1.' + e, 'M1.+', 'D1.k'], ['M1.-', 'D1.a', 'R9.2', '-']]];
 ROUND6.push(['R5-4 transistor on the + side', 6, ...high('c', 'e'), []], ['R5-4 back to front on the + side', 6, ...high('e', 'c'), [/^2 C23 TR1's emitter is on \+6 V\. Check your circuit diagram\.$/], [/goes to 0 V/]],
   ['R5-4 load on the + side: both sentences', 6, { ...TR, D1: D }, [['+', 'S1.1', 'M1.+', 'D1.k', 'TR1.e'], ['S1.3', 'R1.1', 'R9.1'], ['R1.2', 'TR1.b'], ['M1.-', 'D1.a', 'TR1.c'], ['R9.2', '-']], [/^2 C23 TR1's emitter is on \+6 V\. The collector goes to the load and the emitter goes to 0 V\. Check/]]);
+/* ---- the seventh round, R6-1 to R6-3: which way a load runs is worked from the states of its circuit.  The table is in ways.mjs; these are the
+   circuits the test found, and what the table leaves out */
+const LED = ['led-2', 'red'], RL = ['relay-g5v1', '5 V relay (G5V-1)'], SOL = OFF('solenoid'), NPN = ['npn-92', 'BC547B'], T555 = ['dip-8', '555'], FITS = id => new RegExp(`^1 C5 ${id} has no diode across .*Fit a diode across`), BOTH = /both ways/, w = (name, volts, parts, nets, want, not, blocks = 6) => ROUND6.push([name, volts, parts, nets, want, not, false, blocks]);
+const base = [['S1.3', 'R1.1', 'R9.1'], ['R1.2', 'TR1.b']], drv = { S1: BTN, R1: R('470 Ω'), R9: R('10 kΩ'), TR1: BIG };
+for (const [name, M, id] of [['motor', { M1: OFF('motor', ['1', '2']) }, 'M1'], ['solenoid', { SOL1: SOL }, 'SOL1']]) {
+  const side = (d, on = '+') => [{ SW1: CH, SW2: CH, ...M, ...(d ? { D1: D } : {}) }, [['+', 'SW1.1'], ['-', 'SW2.1'], ['SW1.2', id + '.1', ...(d ? ['D1.' + (d === 'k' ? 'k' : 'a')] : [])], ['SW2.2', id + '.2', ...(d ? ['D1.' + (d === 'k' ? 'a' : 'k')] : [])]]];
+  w(`R6-1 ${name}, a switch on each side, diode right`, 6, ...side('k'), []); w(`R6-1 ${name}, a switch on each side, no diode`, 6, ...side(''), [FITS(id)], [BOTH]); w(`R6-1 ${name}, a switch on each side, diode backward`, 6, ...side('a'), [/^1 C6 D1 .*Turn D1 round/], [BOTH]);
+  const top = (more, nets) => [{ ...drv, SW1: CH, ...M, ...more }, [['+', 'S1.1', ...(nets['+'] || ['SW1.1'])], ['-', 'R9.2', 'TR1.e', ...(nets['-'] || [])], ...base, [id + '.1', ...(nets.top || ['SW1.2'])], [id + '.2', 'TR1.c'], ...(nets.more || [])]];
+  w(`R6-2 ${name}, LED on the other contact`, 6, ...top({ R5: R('330 Ω'), LED1: LED }, { '-': ['LED1.k'], more: [['SW1.3', 'R5.1'], ['R5.2', 'LED1.a']] }), [FITS(id)], [BOTH]);
+  w(`R6-2 ${name}, two speeds`, 6, ...top({ R5: R('10 Ω') }, { '+': ['SW1.1', 'R5.2'], more: [['SW1.3', 'R5.1']] }), [FITS(id)], [BOTH]);
+  w(`R6-2 ${name}, two switches as on a stair`, 6, ...top({ SW2: CH }, { '+': ['SW2.2'], more: [['SW1.1', 'SW2.1'], ['SW1.3', 'SW2.3']] }), [FITS(id)], [BOTH]); }
+const coil = (more, d) => [{ S1: BTN, R1: R('1 kΩ'), R9: R('10 kΩ'), TR1: NPN, SW1: CH, RLY1: RL, R5: R('330 Ω'), LED1: LED, ...(d ? { D1: D } : {}) }, [['+', 'S1.1', 'SW1.1', ...(d ? ['D1.k'] : [])], ['-', 'R9.2', 'TR1.e', 'LED1.k'], ...base, ['RLY1.2', 'SW1.2'], ['RLY1.9', 'TR1.c', ...(d ? ['D1.a'] : [])], ['SW1.3', 'R5.1'], ['R5.2', 'LED1.a']]];
+w('R6-3 relay coil on a changeover and a transistor', 5, ...coil(), [FITS('RLY1')], [BOTH]); w('R6-3 its diode band on the supply instead', 5, ...coil({}, true), [/^1 C5 D1 is not across RLY1/], [BOTH]);
+// two 555 outputs drive a motor both ways; one output and a rail do not
+const m = { M1: M }, ics = n => Object.fromEntries([...Array(n).keys()].map(i => ['IC' + (i + 1), T555])), run = n => [...Array(n).keys()].map(i => 'IC' + (i + 1));
+w('a motor between a 555 output and 0 V', 6, { ...ics(1), ...m }, [['+', 'IC1.8'], ['-', 'IC1.1', 'M1.-'], ['IC1.3', 'M1.+']], [FITS('M1')], [BOTH]);
+w('a motor between two 555 outputs, a diode across it', 6, { ...ics(2), ...m, D1: D }, [['+', ...run(2).map(i => i + '.8')], ['-', ...run(2).map(i => i + '.1')], ['IC1.3', 'M1.+', 'D1.k'], ['IC2.3', 'M1.-', 'D1.a']], [/^1 C32 M1 can run both ways/], [/Fit a diode/]);
+// one contact of a finished pair left off: it only runs one way.  A transistor of a bridge back to front: that is said first, with no diode advice
+w('a motor on two changeovers, one contact loose', 6, { SW1: CH, SW2: CH, ...m }, [['+', 'SW1.1', 'SW2.1'], ['-', 'SW1.3'], ['SW1.2', 'M1.+'], ['SW2.2', 'M1.-']], [FITS('M1')], [BOTH]);
+{ const [v, ps, ns] = drive('four npn', '', ''); w('a bridge with TR1 back to front', v, ps, ns.map(k => k.map(x => x === 'TR1.c' ? 'TR1.e' : x === 'TR1.e' ? 'TR1.c' : x)), [/^2 C23 TR1's emitter is on \+6 V/], [/Fit a diode/, BOTH]); }
+// seven groups of three switches side by side: too many ways to go through, so it says so and never "no problems"
+const maze = d => { const parts = { M1: M, ...(d ? { D1: D } : {}) }, nets = [['+'], ['-', 'M1.-', ...(d ? ['D1.a'] : [])]]; for (let g = 0; g < 8; g++) nets.push([]); nets[9].push('M1.+', ...(d ? ['D1.k'] : []));
+  for (let g = 0; g < 8; g++) for (let i = 0; i < 3; i++) { const s = 'SW' + (g * 3 + i + 1); parts[s] = CH; nets[g ? g + 1 : 0].push(s + '.1'); nets[g + 2].push(s + '.2'); } return [parts, nets]; };
+export const MAZE = [['too many switches to work through, no diode', 6, ...maze(), [/^1 C5 M1 has no diode across it\. First check whether current can go through M1 both ways/], [], false, 14], ['too many switches to work through, a diode', 6, ...maze(true), [/^3 C5 Check whether current can go through M1 both ways/], [/^[12] /], false, 14]];
