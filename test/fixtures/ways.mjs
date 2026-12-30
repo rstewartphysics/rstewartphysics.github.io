@@ -21,7 +21,7 @@ export const DIODES = ['none', 'right', 'backward', 'four'];
 
 /* ---- the solver */
 const NODE = '+-', join = nets => { const by = {}; for (const [k, ...pins] of nets) { const key = k.includes('.') ? null : k; if (key) (by[key] = by[key] || []).push(...pins); else (by['#' + k] = by['#' + k] || []).push(k, ...pins); } return by; };
-function solve(parts, by, A, Z) {
+function solve(parts, by, A, Z, motor) {
   const at = {}; for (const [n, pins] of Object.entries(by)) for (const p of pins) at[p] = n; const net = p => at[p] || p;
   const devs = [], X = 'LOAD';
   for (const [id, [fp]] of Object.entries(parts)) { if (id === X) continue; const p = q => net(id + '.' + q);
@@ -37,6 +37,11 @@ function solve(parts, by, A, Z) {
   const into = (from, not) => { const seen = new Set([from]), by2 = {}; for (const go = [from]; go.length;) { const n = go.pop(); for (const [id, off, on] of devs) for (const [x, y] of [...off, ...on]) for (const [p, q] of [[x, y], [y, x]]) if (p === n && !NODE.includes(q) && q !== not) { (by2[q] = by2[q] || new Set()).add(id); if (!seen.has(q)) { seen.add(q); go.push(q); } } } return by2; };
   if (!NODE.includes(a) && !NODE.includes(z)) { const P = into(a, z), Q = into(z, a);
     for (const n of Object.keys(P)) if (n !== a && n !== z && Q[n] && [...P[n]].some(d => [...Q[n]].some(e => e !== d))) for (const rail of NODE) { const t = run([n, rail]); if (t.fwd && t.rev) return { way: 'open', rail, pins: by[n] || [n] }; } }
+  // a motor only: any one point with nothing on it, or a floating net, on either side.  A net with a way on to a rail is not one
+  const all = [...new Set([...Object.keys(into(a, z)), ...Object.keys(into(z, a))])].filter(n => n !== a && n !== z);
+  if (motor) for (const n of all) { let tied = false;
+    for (let s = 0; s < 1 << devs.length && !tied; s++) { const es = devs.flatMap(([, off, on], i) => s >> i & 1 ? on : off).filter(([x, y]) => ![x, y].some(v => v === a || v === z)); if (['+', '-'].some(k => spread(n, k === '+' ? es.map(([x, y]) => [y, x]) : es).has(k))) tied = true; }
+    if (!tied) for (const rail of NODE) { const t = run([n, rail]); if (t.fwd && t.rev) return { way: 'maybe', rail, pins: by[n] || [n], high: r.rev ? Z : A }; } }
   return { way: r.fwd || r.rev ? 'one' : 'never', high: r.rev ? Z : A, ...r };
 }
 /* ---- one case: parts and nets for the board builder, and what is wanted */
@@ -44,7 +49,7 @@ export function make(load, e1, e2, fit) {
   const [kind, value, p, q] = [LOADS[load][0][0], LOADS[load][0][1], LOADS[load][1], LOADS[load][2]], one = ENDS[e1]('1'), two = ENDS[e2]('2'), A = 'LOAD.' + p, Z = 'LOAD.' + q, id = { motor: 'M1', relay: 'RLY9', solenoid: 'SOL1', buzzer: 'BZ1' }[load];
   const parts = { LOAD: [kind, value, LOADS[load][0][2]], ...one[0], ...two[0] }, nets = [...one[1], ...two[1]];
   const side = (list, pin) => list.length === 1 && NODE.includes(list[0]) ? nets.push([list[0], pin]) : nets.push([pin === A ? 'a' : 'z', ...list, pin]); side(one[2], A); side(two[2], Z);
-  let by = join(nets); const want = { ...solve(parts, by, A, Z), id }, rail = s => Object.keys(by).find(n => by[n].includes(s)), put = (k, pin) => { (by[k] = by[k] || []).push(pin); };
+  let by = join(nets); const want = { ...solve(parts, by, A, Z, load === 'motor'), id }, rail = s => Object.keys(by).find(n => by[n].includes(s)), put = (k, pin) => { (by[k] = by[k] || []).push(pin); };
   const top = want.high || A, bot = top === A ? Z : A;
   if (fit === 'right' || fit === 'backward') { parts.D1 = D; put(rail(top), fit === 'right' ? 'D1.k' : 'D1.a'); put(rail(bot), fit === 'right' ? 'D1.a' : 'D1.k'); }
   // on an end that is on a rail already, a diode to that rail would have both legs together: it is left out
@@ -62,6 +67,11 @@ export function judge(want, fit, load, said) {
     if (fit === 'none') return ask || swap ? 'diode advice for a load that runs both ways' : null;
     if (fit === 'four') return names.length || ask || said.some(m => /D\d never passes/.test(m)) ? 'blames a bridge diode' : null;
     return !swap ? 'the diode across it is not named' : ask || bad.some(m => /Turn D1 round/.test(m)) ? 'wrong advice about the diode' : null; }
+  if (way === 'maybe') { const m = said.find(x => / C47 /.test(x)), pt = want.pins.map(q => q.split('.')[0]), four = fit === 'four';
+    if (!m || m[0] > '2' || !pt.some(q => m.includes(q)) || !/nothing( else)?\b.* is meant to run both ways, join (them|\w+'s .+) to /.test(m) || !m.includes(` to ${want.rail === '+' ? '+5 V' : '0 V'}${four ? '.' : ' and put'}`)) return 'the bare point is not named with both possibilities';
+    if (!four && !/put no single diode across .*If \w+ only runs one way, it needs/.test(m)) return 'it does not say both possibilities';
+    if (ask || swap || bad.some(x => x !== m && (/no load/.test(x) || /\bD[1-4]\b/.test(x) && !/ C(9|38) /.test(x)))) return 'says a fact about the diode'; return null; }
+  if (said.some(m => / C47 /.test(m))) return 'says it may run both ways';
   if (swap) return 'says it can run both ways';
   if (way === 'never') return bad.length ? null : 'it can never run, and nothing is said';
   if (fit === 'none') return ask === coil ? null : 'the missing diode is not named';
