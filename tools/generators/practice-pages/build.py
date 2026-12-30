@@ -237,6 +237,8 @@ def plural(n, word):
 
 def slides_link(x):
     """(href and attributes, pill label, intro note) for a lesson's slides, or its notes page once it has one."""
+    if x.get("notes"):   # a notes page that never had a deck
+        return (f'href="{x["notes"]}" aria-label="Lesson notes, {esc(x["code"] + " " + x["title"])}"', x["code"] + " notes", "notes only")
     v = x["slides"]
     if v["href"] in NOTES:
         name = re.sub(r"^Class slides, (.*?)\. PDF.*$", r"\1", v["aria"])
@@ -265,7 +267,7 @@ def lesson_sections(d):
     out = []
     for k, x in enumerate(x for x in d["lessons"] if x["paper2"]):
         finder = '<a class="backlink" href="#intro"><span aria-hidden="true">↑</span> Find your lesson</a>'
-        pill = f'<a class="top-pill" {slides_link(x)[0]}>{slides_link(x)[1]}</a>' if x.get("slides") else ""
+        pill = f'<a class="top-pill" {slides_link(x)[0]}>{slides_link(x)[1]}</a>' if x.get("slides") or x.get("notes") else ""
         items = "\n        ".join(p2(i, n) for n, i in enumerate(order(x["paper2"], easy_first(d)), 1))
         hint = ('\n      <p class="hint">Answer on paper first. Then open the marking and mark your own answer.</p>'
                 if k == 0 else "")
@@ -286,19 +288,29 @@ def lesson_sections(d):
     return "".join(out)
 
 
+def quick(x, n):
+    """One question with its answer closed. A table in the answer stands on its own, not in a paragraph."""
+    a = x["a"] if x["a"].startswith("<div") else f'<p>{x["a"]}</p>'
+    return f'''<article class="q pp-check">
+          <p class="qno">{n}. {x["q"]}</p>
+          <details class="reveal"><summary>Show the answer</summary><div class="reveal-body">{a}</div></details>
+        </article>'''
+
+
 def booklet_answers(d):
-    """The booklet's own questions with their answers, closed, one fold per lesson."""
+    """The booklet's own questions with their answers, closed, one fold per lesson. "title" is "Quick questions"
+    where the page gives the questions in full and no booklet is needed."""
     b = d.get("booklet")
     if not b:
         return ""
     folds = "\n        ".join(
         f'<details class="fold"><summary>{x["code"]} {x["title"]}</summary><div class="fold-body">'
         + (x["html"] if "html" in x else
-           "<ol>" + "".join(f'<li>{i["q"]}<br><b>Answer:</b> {i["a"]}</li>' for i in x["qa"]) + "</ol>") + "</div></details>"
+           '<div class="pp-list">' + "".join(quick(i, n) for n, i in enumerate(x["qa"], 1)) + "</div>") + "</div></details>"
         for x in b["lessons"])
     return f'''
     <section class="panel" id="booklet-answers" aria-labelledby="ba-title">
-      <h2 id="ba-title">Booklet answers</h2>
+      <h2 id="ba-title">{b.get("title", "Booklet answers")}</h2>
       <p class="hint">{b["hint"]}</p>
         {folds}
     </section>
