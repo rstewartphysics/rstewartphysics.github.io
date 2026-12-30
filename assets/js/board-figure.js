@@ -9,7 +9,9 @@
 
    The layout file is a Planner question record (board, components,
    target netlist, reference layout).  The engine, assets/js/stripboard.js,
-   is only fetched when a board comes near the screen.  Before drawing,
+   is fetched when a board comes near the screen, or once the page has
+   loaded and gone quiet.  The second case draws the rest one at a time, so
+   a page printed without scrolling still has every board.  Before drawing,
    the layout is checked against its own netlist with SBD.check; a layout
    that fails is still drawn but marked data-board-ok="no", which
    scripts/sim-check.mjs reports, so a wrong board never ships quietly.
@@ -56,7 +58,7 @@
 
   function draw(el) {
     el.removeAttribute("data-board-pending");
-    Promise.all([engine(), fetch(el.getAttribute("data-board")).then(function (r) { return r.json(); })])
+    return Promise.all([engine(), fetch(el.getAttribute("data-board")).then(function (r) { return r.json(); })])
       .then(function (res) {
         var S = res[0], q = res[1], R = S.render;
         var result = S.check(q, q.reference);
@@ -91,4 +93,16 @@
     });
   }, { rootMargin: "800px 0px" });
   els.forEach(function (el) { io.observe(el); });
+
+  var idle = window.requestIdleCallback
+    ? function (f) { window.requestIdleCallback(f, { timeout: 2000 }); }
+    : function (f) { setTimeout(f, 200); };
+  function rest() {
+    var el = els.filter(function (e) { return e.hasAttribute("data-board-pending"); })[0];
+    if (!el) { return; }
+    io.unobserve(el);
+    draw(el).then(function () { idle(rest); });
+  }
+  if (document.readyState === "complete") { idle(rest); }
+  else { window.addEventListener("load", function () { idle(rest); }); }
 })();
