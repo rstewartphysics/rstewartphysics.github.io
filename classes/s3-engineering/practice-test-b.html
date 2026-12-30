@@ -310,6 +310,12 @@ p.credit-line[data-credit-note] { max-width: 860px; margin: 1.5rem auto 0; }
   .dia svg { max-width: 300px; }
 }
 
+@media print {
+  .feedback-btn { display: none !important; }
+  .credit-line { break-before: avoid; }
+  details.refs { break-inside: avoid; }
+}
+
 .ui .backlink { color: var(--accent); }
 :root { --cta-1: #9a5410; --cta-2: #b5441f; --bg2: var(--eng-surface);
   --good: #15803d; --bad: #b91c1c; --radius: var(--eng-radius); --focus-ring: 3px solid rgba(154,84,16,.55);
@@ -1295,6 +1301,15 @@ p.credit-line[data-credit-note] { max-width: none; }  /* lines up with the wide 
   buildSteps();
   if (window.Progress && Progress.markSeen) { Progress.markSeen(BADGE); }
   restore();
+})();
+
+/* A closed box prints closed, so the relationships and data are opened for the paper copy. */
+(function () {
+  var opened = [];
+  window.addEventListener("beforeprint", function () {
+    [].forEach.call(document.querySelectorAll("details.refs:not([open])"), function (d) { d.open = true; opened.push(d); });
+  });
+  window.addEventListener("afterprint", function () { opened.forEach(function (d) { d.open = false; }); opened = []; });
 })();
 
 </script>

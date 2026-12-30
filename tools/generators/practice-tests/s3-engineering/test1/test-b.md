@@ -1,4 +1,4 @@
-# S3 Engineering Science — Test 1: Contexts and Energy — Practice Test B
+# S3 and N4 Engineering Science — Test 1: Contexts and Energy — Practice Test B
 
 Source of truth for the generated page. Edit this file and re-run its build script;
 never edit the page. The planning notes that sat here are kept on the Mac.
@@ -8,7 +8,7 @@ id: e3t1b
 slug: practice-test-b
 title: Contexts and Energy · Practice Test B
 short: Practice Test B
-course: S3 Engineering Science
+course: S3 and N4 Engineering Science
 audience: S3
 topic: Contexts and Energy
 marks: 30
