@@ -815,7 +815,7 @@
     if (PLAIN) {
       var line = document.createElement("p");
       line.className = "prog-line";
-      line.textContent = c.earned + " of " + c.total + " badges";
+      line.textContent = c.earned + " of " + c.total + (c.total === 1 ? " badge" : " badges");
       container.appendChild(line);
       var bar = document.createElement("div");
       bar.className = "prog-bar";
@@ -957,7 +957,7 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-prog-count]"), function (el) {
       var ids = el.getAttribute("data-prog-count").split(/\s+/).filter(Boolean);
       var n = ids.filter(function (id) { return stateById[id] && stateById[id].unlocked; }).length;
-      el.textContent = n + " of " + ids.length + " badges";
+      el.textContent = n + " of " + ids.length + (ids.length === 1 ? " badge" : " badges");
     });
     var tiles = document.querySelectorAll("[data-prog-badges],[data-el-badges]");
     Array.prototype.forEach.call(tiles, function (tile) {
