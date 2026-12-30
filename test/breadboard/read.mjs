@@ -1,6 +1,6 @@
 // Reading a breadboard: joined holes, Check my board, Lists, test points, All boards, and the words a pupil sees.
 //   node test/planner/run.mjs --page breadboard-planner-beta.html read
-import { open, tools, is, done, json } from './kit.mjs';
+import { open, tools, is, done, json } from './kit.mjs'; import { checkOn } from '../planner/enter.mjs';
 const page = await open(), { ev, click, hint, info } = tools(page), P2 = json('projects/two-switches.json'), EX = json('../../assets/boards/planner/breadboard-light-alarm.json');
 const load = p => ev(p => PL.setProject(p), p), ringed = () => ev(() => [...document.querySelectorAll('#pl-ov [data-net]')].map(r => Math.round(r.getAttribute('width') / 24) + 'x' + Math.round(r.getAttribute('height') / 24)).join(' '));
 
@@ -18,12 +18,15 @@ is('the tab says so in words', await ev(() => document.getElementById('pl-tab-2'
 await click('J7'); is('the inside of a switch joins the two halves', await info(), /SW1/);
 
 // Check my board
+if (await checkOn(page, 'nothing to fix, a part in one column, a rail with no supply')) {
 await page.click('#checkbtn'); is('nothing to fix', await info(), /No problems found|Nothing/i);
 const bad = JSON.parse(JSON.stringify(EX)); bad.boards[0].parts.find(x => x.id === 'R1').rot = 90; bad.boards[0].parts.find(x => x.id === 'R1').at = 'I15'; bad.boards[0].parts.find(x => x.id === 'R1').at = 'H15';
 await load(bad); await page.click('#checkbtn'); is('both legs in one column is found', await info(), /R1/); is('in breadboard words', await info(), /^(?!.*\b(track|strip|copper|cut|link|solder))/i);
 await page.click('#info [data-prob="0"]'); is('picking a problem finds it on the board', await ev(() => document.querySelectorAll('#pl-ov > *').length > 0), true);
 const rail = JSON.parse(JSON.stringify(EX)); rail.boards[0].links[0] = { a: 'N4', b: 'L4', colour: 'red', n: 1 }; rail.boards[0].parts.push({ id: 'R9', footprint: 'res-4', at: 'I4', rot: 0, value: '1 k\u03a9' });
 await load(rail); await page.click('#checkbtn'); is('a rail with no supply is found', await info(), /bottom \+ rail/i);
+
+}
 
 // Lists
 await load(EX); await page.click('#ptabs [data-ptab=lists]'); is('the lists are the breadboard ones', await ev(() => [...document.querySelectorAll('#info [data-ltab]')].map(b => b.textContent.trim()).join('|')), /Jumper wires/);
@@ -42,7 +45,7 @@ await load(P2); await page.click('#pl-tab-all'); is('All boards shows both', awa
 // no stripboard words anywhere a pupil can look
 const BADWORDS = /\btracks?\b|\bcopper\b|stripboard|\blink wires?\b|\blinks?\b|\bcuts?\b|solder|\bsocket\b|component side/i;
 const words = async what => is('no stripboard words: ' + what, (await ev(() => { const w = [document.body.innerText]; document.querySelectorAll('[aria-label],[title]').forEach(e => { if (e.closest('#printout')) return; w.push(e.getAttribute('aria-label') || '', e.getAttribute('title') || ''); }); return w.join('\n'); })).split('\n').filter(l => BADWORDS.test(l)).join(' / '), '');
-await words('the page'); for (const t of ['details', 'checks', 'lists']) { await page.click(`#ptabs [data-ptab=${t}]`); await words(t); }
+await words('the page'); for (const t of ['details', ...(await checkOn(page, 'the Checks panel') ? ['checks'] : []), 'lists']) { await page.click(`#ptabs [data-ptab=${t}]`); await words(t); }
 for (const t of ['parts', 'conn', 'links', 'wires', 'test']) { await page.click(`#info [data-ltab=${t}]`); await words('list ' + t); }
 for (const r of ['G5', 'C5', 'K9', 'B1', 'L7']) { await click(r); await words('hole ' + r); }
 await page.keyboard.press('Escape'); await page.click('#boardbtn'); await words('board settings'); await page.keyboard.press('Escape');

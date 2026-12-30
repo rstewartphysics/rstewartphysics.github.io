@@ -1,7 +1,7 @@
 // The rules box, the planning copy (measured in the PDF) and Save the picture.
 //   node test/planner/run.mjs --page breadboard-planner-beta.html print
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
-import { open, tools, is, done, json, ready } from './kit.mjs';
+import { open, tools, is, done, json, ready } from './kit.mjs'; import { checkOn } from '../planner/enter.mjs';
 const page = await open({ raw: true }), { ev } = tools(page), out = process.env.OUT || fs.mkdtempSync(path.join(os.tmpdir(), 'bb-print-')); await page.waitForSelector('body[data-ready]');
 is('the opening note is about breadboard', await page.locator('.pop[data-kind=news]').innerText(), /^(?![\s\S]*(stripboard|copper|track|\bcut))[\s\S]*What's new in Plan Breadboard/i); is('the note fits with no scrolling', await page.evaluate(() => { const e = document.getElementById('pop'); return e.scrollHeight <= e.clientHeight; }), true); await page.click('#news-go');
 const box = page.locator('.pop[data-kind=rules]'); is('the rules box shows on open', await box.isVisible(), true); is('three rules: no hand-in rule for a practical activity', await box.locator('ol li').count(), 3);
@@ -12,7 +12,7 @@ await page.fill('#pr-name', 'Test Pupil'); await page.evaluate(() => { window.pr
 await page.emulateMedia({ media: 'print' });
 const heads = await ev(() => [...document.querySelectorAll('#printout .pp-head')].map(h => h.textContent)); is('a page for each board, named by size', heads.join(' | '), /Half board, 30 columns.*\|.*Full board, 63 columns/); is('no side in the heading', heads.join(' '), /^(?!.*side\.)/i);
 is('made with this tool', await ev(() => document.querySelector('#printout .pp-foot').textContent), /Test Pupil .* Made with Plan Breadboard, mrstewartphysics\.co\.uk$/);
-is('the lists', await ev(() => [...document.querySelectorAll('#printout .pp-lists h2')].map(h => h.textContent).join('|')), 'Components|Jumper wires|Connections|Wires between boards|Testing|Checks');
+is('the lists', await ev(() => [...document.querySelectorAll('#printout .pp-lists h2')].map(h => h.textContent).join('|')), 'Components|Jumper wires|Connections|Wires between boards|Testing|' + (await checkOn(page, 'the printed list of problems') ? 'Checks' : 'Before you use the board'));
 is('no stripboard words in print', await ev(() => (document.getElementById('printout').textContent.match(/\b(tracks?|copper|links?|cuts?|stripboard|solder|component side)\b/gi) || []).join()), '');
 const pdf = path.join(out, 'two.pdf'); await page.pdf({ path: pdf, preferCSSPageSize: true });
 const m = JSON.parse(execFileSync('python3', ['-c', `

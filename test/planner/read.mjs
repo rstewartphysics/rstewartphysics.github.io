@@ -88,14 +88,14 @@ if (h) { await click(h.ref); is('a track with nothing on it says so', await info
 await click(await ev(() => PL.state.proj.boards[0].parts[0].at)); is('picking a part drops the track', await ev(() => PL.state.sel.t + ' ' + document.querySelectorAll('#pl-ov rect[fill="#0a8f9a"]').length + ' ' + document.querySelectorAll('.dot').length), 'part 0 0');
 
 /* ---------------------------------------------------------------- Check my board */
-await load(A0); await page.click('#ptabs [data-ptab=checks]');
+if (await checkOn(page, 'a good project')) { await load(A0); await page.click('#ptabs [data-ptab=checks]');
 is('Checks before a check', await info(), /^Not checked yet\. Pick Check my board/);
 await page.click('#checkbtn');
 is('a good project: no problems, and the caution', await info(), /^No problems found\. No unsafe wiring or gaps were found on any of the 4 boards\. This does not mean it is the right circuit\./);
-is('no count on the Checks tab', await ev(() => !!document.querySelector('#ptabs .cnt')), false);
+is('no count on the Checks tab', await ev(() => !!document.querySelector('#ptabs .cnt')), false); }
 
 const haveS4 = fs.existsSync(path.join(S4, 'projects', 'A3.json'));
-if (haveS4) {
+if (haveS4 && await checkOn(page, 'the expected messages for every test project')) {
   const A3 = json(path.join(S4, 'projects', 'A3.json')), E3 = json(path.join(S4, 'expect', 'A3.json')).messages[0];
   await load(A3); await page.click('#pl-tab-1'); await page.click('#checkbtn');
   is('A3: one problem, in the engine\'s words', await ev(() => [...document.querySelectorAll('#info .prob')].map(b => [b.className, b.querySelector('.lv-w').textContent, b.querySelector('.t').textContent, b.querySelector('.tag').textContent])),
@@ -146,7 +146,7 @@ if (haveS4) {
   is('expect files in the page (code, level, label, words, board, order)', okE + ' of ' + names.length, names.length + ' of ' + names.length);
   is('Connections list equals SBD.project.netList', okC + ' of ' + names.length, names.length + ' of ' + names.length);
   console.log('     stage 4 copies in the page: ' + names.length);
-} else console.log('     STAGE4 not found: the expect files were not run in the page');
+} else if (!haveS4) console.log('     STAGE4 not found: the expect files were not run in the page');
 
 /* ---------------------------------------------------------------- Lists */
 await load(A0); await page.click('#ptabs [data-ptab=lists]'); await page.click('#info [data-ltab=parts]');
@@ -233,4 +233,4 @@ if (await ev(() => !!document.getElementById('pl-tab-all'))) { await page.click(
 is('no console errors', log, []);
 console.log(bad ? `${bad} of ${n} FAILED` : `ok  ${n} reading checks`);
 await browser.close(); process.exit(bad ? 1 : 0);
-import { ready } from './enter.mjs';
+import { ready, checkOn } from './enter.mjs';

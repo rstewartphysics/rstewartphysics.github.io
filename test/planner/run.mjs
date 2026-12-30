@@ -3,7 +3,7 @@
 // --page <file> tests another page in classes/electronics.  The breadboard page has its own suites, in test/breadboard:
 //   node test/planner/run.mjs --page breadboard-planner-beta.html [names...]
 // "Check my board" is a switch, check_my_board in _config.yml.  The suites press it, so they get the page with it on;
-// check-off tests the page with it off.  --serve gives the page as the site has it, or with it on after --check-on.
+// check-off tests the page with it off.  A suite run on a page with it off leaves out the tests that press it, and says so.  --serve gives the page as the site has it, or with it on after --check-on.
 // It serves the site folder on a free port (front matter and Jekyll tags stripped).  With no Playwright browser
 // installed it uses Google Chrome on a Mac.  --serve keeps the server up and prints the address.  --lan does the same
 // for an iPad on the same Wi-Fi: only the classes and assets folders are served, and only until Ctrl C.

@@ -1,7 +1,7 @@
 // Step 5: the rules box, the print planning copy and Save the picture.
 //   node test/planner/print.mjs <page url> [folder for the PDFs]
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { execFile } from 'node:child_process'; import { fileURLToPath } from 'node:url';
-import { ready } from './enter.mjs';
+import { ready, checkOn } from './enter.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const here = path.dirname(fileURLToPath(import.meta.url)), url = process.argv[2], out = process.argv[3] || fs.mkdtempSync(path.join(os.tmpdir(), 'pl-print-'));
@@ -40,7 +40,8 @@ await ready(page);
 await page.evaluate(() => PL.example()); await page.waitForFunction(() => PL.state.proj.boards.length === 4);
 is('Print is on', await page.locator('#printbtn').isDisabled(), false);
 await page.click('#printbtn');
-is('the print box lists what prints', (await page.locator('.pop[data-kind=print] .plist').innerText()).replace(/\s+/g, ' '), /^4 boards to scale, component side \(4 pages\) .*real size, \d+ mm by \d+ mm.* A 50 mm check line prints on each board page\. Components list Links, cuts, connections and wires (Testing table )?Checks: no problems found$/);
+const CHECK = await checkOn(page, 'the printed list of problems');
+is('the print box lists what prints', (await page.locator('.pop[data-kind=print] .plist').innerText()).replace(/\s+/g, ' '), /^4 boards to scale, component side \(4 pages\) .*real size, \d+ mm by \d+ mm.* A 50 mm check line prints on each board page\. Components list Links, cuts, connections and wires (Testing table )?Checks: no problems found$|^(?!.*Checks:)4 boards to scale.*connections and wires (Testing table)?$/);
 is('the print box opens on To scale, component side, all boards', await page.evaluate(() => ['pr-size', 'pr-side', 'pr-boards'].map(n => document.querySelector('.pop [data-f=' + n + '][aria-checked=true]').dataset.v).join('|')), 'scale|top|all');
 is('it says the mark', await page.locator('.pop[data-kind=print]').innerText(), new RegExp('Every page says "' + MARK + '"'));
 await page.fill('#pr-name', 'Test Pupil');
@@ -77,7 +78,7 @@ f.boards.forEach((b, i) => {
   is('board ' + (i + 1) + ' is not turned or shrunk', b.turn + '|' + b.k, 'false|1');
   is('board ' + (i + 1) + ' ends its page', b.breaks, 'page');
 });
-is('the lists', JSON.stringify(f.tables), JSON.stringify([['Components', want.parts], ['Link wires', want.links], ['Track cuts', want.cuts], ['Connections', want.nets], ['Wires between boards', want.wires], ['Testing', want.tps], ['Checks', 'No problems found. No unsafe wiring or gaps were found on any of the 4 boards. This does not mean it is the right circuit. The check cannot see every mistake, so compare the board with your circuit diagram before you switch on.']]));
+is('the lists', JSON.stringify(f.tables), JSON.stringify([['Components', want.parts], ['Link wires', want.links], ['Track cuts', want.cuts], ['Connections', want.nets], ['Wires between boards', want.wires], ['Testing', want.tps], CHECK ? ['Checks', 'No problems found. No unsafe wiring or gaps were found on any of the 4 boards. This does not mean it is the right circuit. The check cannot see every mistake, so compare the board with your circuit diagram before you switch on.'] : ['Before you use the board', 'This planner does not check your circuit yet. Do the short check and the voltage check on your board before you use it.']]));
 is('the lists foot', f.lfoot, f.boards[0].foot);
 
 // ---- the PDF itself, measured
@@ -112,13 +113,13 @@ await page.evaluate(() => { PL.setProject({ title: 'Faulty', boards: [{ name: 'B
 await page.evaluate(() => PL.place('LED')); { const q = await page.evaluate(() => PL.xy('C5')); await page.mouse.click(q.x, q.y); }
 const msgs = await page.evaluate(() => SBD.project.check(PL.state.model).messages.map(x => x.level + '|' + x.label + '|' + x.text));
 is('the faulty board has problems', msgs.length > 0, true);
-await page.click('#printbtn'); is('the print box counts the problems', await page.locator('.pop[data-kind=print] .plist li').last().innerText(), 'Checks: ' + msgs.length + (msgs.length === 1 ? ' problem' : ' problems') + ' found');
+await page.click('#printbtn'); if (CHECK) is('the print box counts the problems', await page.locator('.pop[data-kind=print] .plist li').last().innerText(), 'Checks: ' + msgs.length + (msgs.length === 1 ? ' problem' : ' problems') + ' found');
 await page.click('#pop [data-b=cancel]');
 await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
 is('the browser print key builds the print-out too', await page.locator('#printout .pp-board').count(), 1);
 const probs = await page.evaluate(() => [...document.querySelectorAll('#printout .pp-probs li')].map(li => li.textContent));
-is('every problem prints', probs.length, msgs.length);
-is('worst first', JSON.stringify(probs.map(t => t.split('.')[0])), JSON.stringify(msgs.map(m => m.split('|')).sort((a, b) => a[0] - b[0]).map(m => m[1])));
+if (CHECK) is('every problem prints', probs.length, msgs.length);
+if (CHECK) is('worst first', JSON.stringify(probs.map(t => t.split('.')[0])), JSON.stringify(msgs.map(m => m.split('|')).sort((a, b) => a[0] - b[0]).map(m => m[1])));
 is('with no name, the foot has none', await page.locator('#printout .pp-board .pp-foot').textContent(), 'Faulty · Printed ' + today + ' · Made with Plan Stripboard, mrstewartphysics.co.uk');
 
 // ---- the biggest board fits upright.  A wider drawing is turned on its side; one too big even then is made smaller and says so.

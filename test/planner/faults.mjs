@@ -1,6 +1,6 @@
 // The page faults from the December 2026 audit, on either planner: search, Turn round, legs in Details, an empty check and short links.
 //   node test/planner/faults.mjs <page url>
-import { ready } from './enter.mjs';
+import { ready, checkOn } from './enter.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), url = process.argv[2], sh = process.argv.indexOf('--shots'), dir = sh > 0 && process.argv[sh + 1];
 let n = 0, bad = 0; const log = [], is = (what, got, want) => { n++; if (!(want instanceof RegExp ? want.test(got) : got === want)) { bad++; console.log(`FAIL ${what}\n   got  ${got}\n   want ${want}`); } };
@@ -11,7 +11,7 @@ const blank = JSON.parse(await page.evaluate(() => JSON.stringify(PL.state.proj)
 const board = parts => ({ ...blank, title: 'Test', boards: [{ ...blank.boards[0], parts, links: [], cuts: [], offBoard: [], testpoints: [] }] });
 const set = p => page.evaluate(p => { PL.setProject(p); }, p), pick = id => page.evaluate(id => { PL.state.sel = { t: 'part', id }; PL.render(true); }, id);
 
-await page.click('#checkbtn'); is('an empty board: nothing to check', await text('#info'), /There is nothing to check yet\.\s+Place a component first\./); is('and no claim that it is safe', /safe|No problems/.test(await text('#info')), false);
+if (await checkOn(page, 'an empty board')) { await page.click('#checkbtn'); is('an empty board: nothing to check', await text('#info'), /There is nothing to check yet\.\s+Place a component first\./); is('and no claim that it is safe', /safe|No problems/.test(await text('#info')), false); }
 
 const found = async q => { await page.fill('#pl-search', q); return page.evaluate(() => [...document.querySelectorAll('.results [data-part]')].map(b => b.dataset.part)); };
 for (const [q, first] of [['Resistor', 'Resistor'], ['Diode', 'Diode 1N4001'], ['switch', /switch/i], ['LED', 'LED']]) is(`search: ${q}`, (await found(q))[0], first);
@@ -42,21 +42,21 @@ await set(board([{ id: 'LED1', footprint: 'led-rgb-rd', at: AT, rot: BREAD ? 0 :
   is('short link: tag beside the wire, long link: tag on it', o, 'beside,on'); }
 
 // R-N8: swapped supply leads are named at every check, not only the first, and after a reload
-{ const { board: make } = await import('../learn-bb/wire.mjs'), small = { ...board([{ id: 'R1', footprint: 'res-4', at: 'B4', rot: 90, value: '330 Ω' }, { id: 'LED1', footprint: 'led-2', at: 'E6', rot: 90, value: 'red' }]) };
+if (await checkOn(page, 'swapped supply leads')) { { const { board: make } = await import('../learn-bb/wire.mjs'), small = { ...board([{ id: 'R1', footprint: 'res-4', at: 'B4', rot: 90, value: '330 Ω' }, { id: 'LED1', footprint: 'led-2', at: 'E6', rot: 90, value: 'red' }]) };
   small.boards[0].offBoard = [{ id: 'PSU1', kind: 'supply', value: '5 V', leads: [{ pin: '+', colour: 'red', at: 'B2' }, { pin: '-', colour: 'black', at: 'F2' }] }];
   const p = BREAD ? make({ R1: ['res-4', '330 Ω'], LED1: ['led-2', 'red'] }, [['+', 'R1.1'], ['R1.2', 'LED1.a'], ['LED1.k', '-']], () => 0) : small, l = p.boards[0].offBoard[0].leads, t = l[0].at; l[0].at = l[1].at; l[1].at = t;
   const says = async w => { await page.click('#checkbtn'); const s = (await text('#info')).replace(/\s+/g, ' '); is(`${w}: the supply leads are named`, s, BREAD ? /supply leads look swapped/ : /supply leads look swapped|Or the supply leads are swapped/); if (BREAD) is(`${w}: the LED is not blamed`, /LED1 is the wrong way round/.test(s), false); return s; };
   await set({ ...blank, ...JSON.parse(JSON.stringify(p)), title: 'Swapped' }); const first = await says('check 1'); is('check 2 says the same', (await says('check 2')).replace(/Fixed.*/, ''), first.replace(/Fixed.*/, '')); await says('check 3');
-  await page.waitForTimeout(700); await page.reload(); await ready(page); await says('after a reload'); await says('and again'); }
+  await page.waitForTimeout(700); await page.reload(); await ready(page); await says('after a reload'); await says('and again'); } }
 
 // P3: an output that never changes has its own heading.  And a board with nothing wrong says what the check cannot do
-{ const { board: make } = BREAD ? await import('../learn-bb/wire.mjs') : await import('../fixtures/wire.mjs'), put = async (a, k) => { const p = BREAD ? make(a, k, () => 0) : make(a, k); await set({ ...blank, ...JSON.parse(JSON.stringify(p)), title: 'Heading' }); await page.click('#checkbtn'); return (await text('#info')).replace(/\s+/g, ' '); };
+if (await checkOn(page, 'an output that never changes, and a right board')) { { const { board: make } = BREAD ? await import('../learn-bb/wire.mjs') : await import('../fixtures/wire.mjs'), put = async (a, k) => { const p = BREAD ? make(a, k, () => 0) : make(a, k); await set({ ...blank, ...JSON.parse(JSON.stringify(p)), title: 'Heading' }); await page.click('#checkbtn'); return (await text('#info')).replace(/\s+/g, ' '); };
   const LEDS = { R3: ['res-4', '330 Ω'], LED1: ['led-2', 'red'] }, stuck = await put({ VR1: ['pot-3', '10 kΩ'], R2: ['res-4', '1 kΩ'], TR1: ['npn-92', 'BC547B'], ...LEDS }, [['+', 'VR1.1', 'R3.1'], ['VR1.w', 'VR1.2', 'R2.1'], ['R2.2', 'TR1.b'], ['R3.2', 'LED1.a'], ['LED1.k', 'TR1.c'], ['TR1.e', '-']]);
   is('P3: its own heading', stuck, /^The output never changes\./); is('P3: not "no problems"', /No problems found|gaps were found/.test(stuck), false); if (dir) await page.screenshot({ path: `${dir}/stuck.png` });
   // R3-10: with a second output that does change, it is "an" output.  R3-5: the advice is followed, and the board then works
   { const two = await put({ VR1: ['pot-3', '10 kΩ'], R2: ['res-4', '1 kΩ'], TR1: ['npn-92', 'BC547B'], S1: [BREAD ? 'button-4' : 'button-s4', 'push switch'], R4: ['res-4', '330 Ω'], LED2: ['led-2', 'green'], ...LEDS }, [['+', 'VR1.1', 'R3.1', 'S1.1'], [BREAD ? 'S1.2' : 'S1.3', 'R4.1'], ['R4.2', 'LED2.a'], ['VR1.w', 'VR1.2', 'R2.1'], ['R2.2', 'TR1.b'], ['R3.2', 'LED1.a'], ['LED1.k', 'TR1.c'], ['TR1.e', 'LED2.k', '-']]);
     is('R3-10: two outputs', two, /^An output never changes\./); }
-  is('a right board: what the check cannot do', await put(LEDS, [['+', 'R3.1'], ['R3.2', 'LED1.a'], ['LED1.k', '-']]), /^No problems found.*The check cannot see every mistake, so compare the board with your circuit diagram before you switch on\./); if (dir) await page.screenshot({ path: `${dir}/none.png` }); }
+  is('a right board: what the check cannot do', await put(LEDS, [['+', 'R3.1'], ['R3.2', 'LED1.a'], ['LED1.k', '-']]), /^No problems found.*The check cannot see every mistake, so compare the board with your circuit diagram before you switch on\./); if (dir) await page.screenshot({ path: `${dir}/none.png` }); } }
 
 if (dir) { await page.click('#projbtn'); await page.screenshot({ path: `${dir}/projects.png` }); await page.click('#pop [data-b=cancel]'); }
 is('errors', log.join(' | '), ''); console.log(bad ? `${bad} of ${n} FAILED` : `ok  ${n} page checks from the audit, ${BREAD ? 'breadboard' : 'stripboard'}`); await browser.close(); process.exit(bad ? 1 : 0);

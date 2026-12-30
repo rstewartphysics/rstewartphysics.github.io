@@ -3,7 +3,7 @@
 //   node test/planner/feedback.mjs <page url> [chromium|webkit]
 // EXTRA=<folder of saved planner files> also runs the All boards checks on every file in it.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { ready } from './enter.mjs';
+import { ready, checkOn } from './enter.mjs';
 const pw = await import(process.env.PLAYWRIGHT || 'playwright');
 const url = process.argv[2], which = process.argv[3] || 'chromium';
 const browser = await pw[which].launch(which === 'chromium' && process.env.CHROME ? { executablePath: process.env.CHROME } : {});
@@ -43,9 +43,9 @@ await page.reload(); await ready(page);
 is('the choice is remembered', await folds(page), 'off|off');
 await page.focus('.fold[data-fold=info]'); await page.keyboard.press('Enter'); is('Enter on the strip opens it', await folds(page), 'off|on');
 await page.keyboard.press('/'); is('key / opens Components and goes to the search box', (await folds(page)) + '|' + await page.evaluate(() => document.activeElement.id || document.activeElement.className), /^on\|on\|/);
-await page.keyboard.press('Escape'); await page.click('.fold[data-fold=info]'); await page.click('#checkbtn');
+if (await checkOn(page, 'the check opens the Details panel')) { await page.keyboard.press('Escape'); await page.click('.fold[data-fold=info]'); await page.click('#checkbtn');
 is('Check my board opens the panel to show its list', (await folds(page)).split('|')[1] + '|' + await page.locator('#ptabs [role=tab][aria-selected=true]').innerText(), 'on|Checks');
-is('that does not change what is remembered', await page.evaluate(() => JSON.parse(localStorage.getItem('el-sbd-ui-v1')).info), false);
+is('that does not change what is remembered', await page.evaluate(() => JSON.parse(localStorage.getItem('el-sbd-ui-v1')).info), false); }
 is('no small buttons (wide)', await small(page), ''); is('no small text (wide)', await tiny(page), '');
 await page.context().close();
 

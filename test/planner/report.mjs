@@ -1,7 +1,7 @@
 // The faults the December 2026 test report found on the page.  Each check carries the report's own number (B1, W4, C6 ...).
 //   node test/planner/report.mjs <page url>
 // The faults in the checks themselves (W1 to W21 and so on) are in tools/generators/stripboard/engine/project-tests.js.
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { ready } from './enter.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { ready, checkOn } from './enter.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), url = process.argv[2], KEY = 'el-sbd-proj-v1';
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
@@ -109,6 +109,7 @@ async bar() {
 },
 async checks() {
   const { ctx, open } = await ctxOf(), p = await open();
+  if (await checkOn(p, 'W22, C4 to C7 and C36, the list of problems')) {
   // W22, C5: a short hides the other checks; nothing else is ticked
   const led = blank([R('R1', 'B10', 90), { id: 'LED1', footprint: 'led-2', at: 'F14', rot: 90, value: 'red 5 mm' }], { offBoard: [{ id: 'B1', kind: 'battery', value: '9 V', leads: [{ pin: '+', colour: 'red', at: 'A2' }, { pin: '-', colour: 'black', at: 'I2' }] }] });
   await p.load(led); await p.click('#checkbtn'); const open1 = await p.locator('#info .prob:not(.fixed)').count(); is('W22 set-up: there are problems', open1 > 0, true);
@@ -126,6 +127,7 @@ async checks() {
   // C4: a tidy-up is not a problem
   await p.load(A0); await p.ev(() => { PL.state.proj.boards[2].links[0].colour = 'pink'; PL.setProject(PL.state.proj); }); await p.click('#checkbtn');
   is('C4 no problem count for something to tidy', await p.ev(() => !!document.querySelector('#ptabs .cnt')), false);
+  }
   // C8, C27
   const pick = async r => { await p.ev(r => PL.pick(r), r); await p.click('#info [data-a=rename]'); };
   await p.load(blank([R('R1', 'A5'), R('R2', 'A9')])); await pick('A12'); await p.fill('#pl-netname', 'Signal'); await p.keyboard.press('Enter');
@@ -189,7 +191,8 @@ async saving() {
   is('C17 a part turned by 45 degrees is refused', await p.ev(t => PL.openFileText(t, true), JSON.stringify(blank([R('R1', 'C5', 45)]))), 'This file could not be read.');
   is('P7 a very big file is refused', await p.ev(() => PL.openFileText('x'.repeat(1000001), true)), /too big/); is('C17 a refused file leaves nothing', await now(), was);
   await p.ev(() => { PL.store().projects.length; }); const diag = blank([], { links: [{ a: 'A5', b: 'C9', colour: 'blue' }] });
-  is('C1 a saved file with a diagonal link still opens', await p.ev(t => PL.openFileText(t, true), JSON.stringify(diag)), ''); await p.click('#checkbtn'); is('C1 and the check reports it', await p.ev(() => document.getElementById('info').innerText), /A5.*C9|straight/s);
+  is('C1 a saved file with a diagonal link still opens', await p.ev(t => PL.openFileText(t, true), JSON.stringify(diag)), ''); if (await checkOn(p, 'C1, a diagonal link is reported')) { await p.click('#checkbtn'); is('C1 and the check reports it', await p.ev(() => document.getElementById('info').innerText), /A5.*C9|straight/s);
+  }
   is('names: a file from before still opens', await p.ev(t => PL.openFileText(t, true), JSON.stringify({ app: 'board-planner', v: 1, title: 'Old', boards: [{ name: 'One', size: { tracks: 9, holes: 25 }, parts: [] }] })), '');
   is('W30 a saved file with 40 tracks still opens', await p.ev(t => PL.openFileText(t, true), JSON.stringify(blank([], { size: { tracks: 40, holes: 25 } }))), '');
   // P4, P12
@@ -225,7 +228,7 @@ async rules() {
   // P27, P14, C23, C33, C37
   is('P27 one h1', await p.ev(() => [...document.querySelectorAll('h1')].map(h => h.textContent)), ['Plan Stripboard']); is('P14 Report opens a new tab', await p.getAttribute('.feedback-btn', 'target'), '_blank');
   // C23: every clip box has a real clip, the clip plays, and the dialog gives the keyboard back
-  is('C23 nine clips, each with its files', await p.ev(async () => { const c = [...document.querySelectorAll('.clip')]; const ok = await Promise.all(c.flatMap(b => ['.mp4', '.jpg'].map(x => fetch('/assets/electronics/planner-clips/' + b.dataset.clip + x, { method: 'HEAD' }).then(r => r.ok)))); return [c.length, ok.every(Boolean), c.every(b => b.dataset.says && b.innerText.trim())]; }), [9, true, true]);
+  const clips = await checkOn(p, 'C23, the clip of the check') ? 9 : 8; is('C23 every clip, each with its files', await p.ev(async () => { const c = [...document.querySelectorAll('.clip')]; const ok = await Promise.all(c.flatMap(b => ['.mp4', '.jpg'].map(x => fetch('/assets/electronics/planner-clips/' + b.dataset.clip + x, { method: 'HEAD' }).then(r => r.ok)))); return [c.length, ok.every(Boolean), c.every(b => b.dataset.says && b.innerText.trim())]; }), [clips, true, true]);
   await p.click('#howtobtn');
   for (const k of await p.ev(() => [...document.querySelectorAll('.clip')].map(b => b.dataset.clip))) {
     await p.click(`[data-clip="${k}"]`); await p.waitForFunction(() => document.getElementById('clip-v').currentTime > .1);
@@ -256,7 +259,7 @@ async rules() {
   await q.evaluate(() => localStorage.removeItem('el-sbd-news-v1')); await q.reload(); await q.waitForSelector('body[data-ready]'); await q.click('#news-go'); is('rules ticked only: the note, then the board', [await q.locator('#veil').isVisible(), await how()], [false, [false, false, false]]);
   await nctx.close();
   await p.keyboard.press('Tab'); await p.focus('#projbtn'); is('C33 the ring on the top bar is white', await p.ev(() => getComputedStyle(document.activeElement).outlineColor), 'rgb(255, 255, 255)');
-  await p.addStyleTag({ content: 'html{font-size:200%}' }); is('C37 Check my board stays on the page with larger text', await p.ev(() => { const r = document.getElementById('checkbtn').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), true);
+  await p.addStyleTag({ content: 'html{font-size:200%}' }); if (await checkOn(p, 'C37, the button with larger text')) is('C37 Check my board stays on the page with larger text', await p.ev(() => { const r = document.getElementById('checkbtn').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), true);
   await ctx.close();
 },
 async page() {
@@ -288,10 +291,12 @@ async polish() {
     const i = document.getElementById('pl-search'), bg = getComputedStyle(i).backgroundColor, box = getComputedStyle(i.closest('.search')).backgroundColor, on = /, 0\)$/.test(bg) ? box : bg; const t = [...document.querySelectorAll('#pl-board text')].find(t => t.textContent === 'A'); return [ratio(getComputedStyle(i, '::placeholder').color, on) >= 4.5, ratio(getComputedStyle(t).fill, 'rgb(251,253,252)') >= 4.5]; }), [true, true]);
   // P13: folded panels, and a cap on the ticks
   await p.load(blank([R('R1', 'C5')])); await p.ev(() => { PL.fold('info', false); PL.pick('C5'); }); is('P13 the hint does not point at a folded panel', /on the right/.test(await p.hint()), false); await p.ev(() => PL.fold('info', true));
-  const many = Array.from({ length: 8 }, (_, i) => R('R' + (i + 1), 'A' + (i * 2 + 2))); many.forEach((x, i) => { x.at = 'ABCDE'[i % 5] + (i * 2 + 2); }); await p.load(blank(many)); await p.click('#checkbtn'); await p.ev(() => { PL.state.proj.boards[0].parts = []; const c = PL.state.checked; PL.setProject(PL.state.proj); PL.state.checked = c; PL.state.ptab = 'checks'; PL.fold('info', true); document.querySelector('#ptabs [data-ptab=checks]').click(); });
+  if (await checkOn(p, 'P13, the ticks')) { const many = Array.from({ length: 8 }, (_, i) => R('R' + (i + 1), 'A' + (i * 2 + 2))); many.forEach((x, i) => { x.at = 'ABCDE'[i % 5] + (i * 2 + 2); }); await p.load(blank(many)); await p.click('#checkbtn'); await p.ev(() => { PL.state.proj.boards[0].parts = []; const c = PL.state.checked; PL.setProject(PL.state.proj); PL.state.checked = c; PL.state.ptab = 'checks'; PL.fold('info', true); document.querySelector('#ptabs [data-ptab=checks]').click(); });
   is('P13 at most five ticks are shown', await p.ev(() => document.querySelectorAll('#info .prob.fixed').length <= 5), true);
+  }
   // P2
-  await p.load({ ...blank([R('R1', 'C5')]) }); await p.click('#checkbtn'); is('P2 no "the Board 1"', /the Board \d|all 2 boards/.test(await p.ev(() => document.getElementById('info').innerText)), false);
+  if (await checkOn(p, 'P2, board names in the list')) { await p.load({ ...blank([R('R1', 'C5')]) }); await p.click('#checkbtn'); is('P2 no "the Board 1"', /the Board \d|all 2 boards/.test(await p.ev(() => document.getElementById('info').innerText)), false);
+  }
   // P25
   await p.emulateMedia({ forcedColors: 'active' }); await p.load(blank([], { links: [{ a: 'A5', b: 'C5', colour: 'red' }] })); await p.ev(() => PL.pick('B5')); await p.ev(() => PL.pick('A5')); const c = p.locator('#info [data-f=colour], #info .colbtn, #actbar .colbtn').first(); if (await c.count()) await c.click();
   is('P25 colour names show in high contrast', await p.ev(() => { const e = [...document.querySelectorAll('.sw em')].filter(x => x.offsetParent); return e.length >= 10 && e.every(x => getComputedStyle(x).display !== 'none' && x.textContent); }), true); await p.keyboard.press('Escape'); await p.emulateMedia({ forcedColors: 'none' });

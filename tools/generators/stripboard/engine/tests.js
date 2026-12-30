@@ -2009,7 +2009,78 @@ t("17.3 an input on +5 V, or pulled up to it, is held", () => {
   const res = up.check();
   if (/input-/.test(all(res))) return "pull-up: " + all(res);
   const bare = andBoard().rm("R1").check();
-  return /input-no-pulldown/.test(all(bare)) || "no resistor at all was passed: " + all(bare);
+  // IN1 may come from a switch or from an output on another board, so this is not a fault
+  return bare.ok && !bare.held && says(bare, /Only IN1 feeds IC1 pin 1\. If the wire there comes from an open switch/) === true || "no resistor: " + all(bare);
+});
+/* 17.10 on: the rule for a floating input.  Pin 1 of the AND gate board is fed in each way the course
+   uses.  Tracks C, D, E and F are free, so a part stands there and links carry its legs away. */
+const fed = (...parts) => { const b = andBoard().rm("IN1").rm("R1"); parts.flat().forEach(p => p(b)); return b; };
+const put = (id, key, at, fp) => b => { b.add(id, key, 0, 1, { fp, rot: 90 }); b.a.placements[b.a.placements.length - 1].at = at; };
+const run = (a, b, colour) => m => m.a.links.push({ a, b, colour });
+// a three-legged part on C14, D14, E14: where its first leg, middle leg and last leg go
+const three = (id, key, first, middle, last) => [put(id, key, "C14")].concat([["C", first, 26, 3], ["D", middle, 27, 6], ["E", last, 28, 8]]
+  .filter(x => x[1]).map(([t, to, c, c1]) => to === "+" ? run("A" + c, t + c, "red") : to === "0" ? run(t + c, "W" + c, "black") : run(t + c1, "H" + c1, "blue")));
+const TOP = { res: put("R1", "res", "A9", "res-4"), ldr: put("LDR1", "ldr", "A9", "ldr-4"), ther: put("TH1", "ther", "A9", "ther-4") };
+const JOIN = run("D8", "H8", "blue"), LOW = put("R9", "res", "H5", "res-7");
+const FED = {
+  "resistor to 0 V": [LOW], "resistor to +5 V": [TOP.res, JOIN],
+  "LDR over a resistor": [TOP.ldr, JOIN, LOW], "thermistor over a resistor": [TOP.ther, JOIN, LOW],
+  "LDR over a variable resistor": [TOP.ldr, three("VR1", "pot", null, "in", "0")],
+  "resistor over a thermistor": [TOP.res, JOIN, put("TH1", "ther", "D11", "ther-2"), run("E12", "W12", "black")],
+  "potentiometer across the supply": three("VR1", "pot", "+", "in", "0"),
+  "slide switch between +5 V and 0 V": three("SW1", "sw", "+", "in", "0"), "the other way round": three("SW1", "sw", "0", "in", "+"),
+  "slide switch to +5 V, pull-down": [three("SW1", "sw", "+", "in", null), LOW],
+  "slide switch to 0 V, pull-up": [three("SW1", "sw", null, "in", "0"), TOP.res],
+  "driven by gate 4": [run("K14", "F14", "blue"), run("F8", "H8", "blue")],
+  "a timer's output": [put("IC2", "555", "P20", "dip-8"), run("R18", "C18", "blue"), run("C8", "H8", "blue")]
+};
+t("17.10 every right way to feed an input passes with nothing to say", () => {
+  const wrong = [];
+  for (const [name, parts] of Object.entries(FED)) {
+    const got = fed(...parts).check(), bad = got.faults.concat(got.warnings).filter(f => /^input|outputs|legs-|hole|cut$/.test(f.code));
+    if (bad.length) wrong.push(name + ": " + bad.map(f => f.msg).join(" / "));
+  }
+  return !wrong.length || wrong.join(" | ");
+});
+t("17.11 a switch that leaves the input joined to nothing is named, with the right resistor", () => {
+  const one = fed(three("SW1", "sw", "+", "in", null)).check(), two = fed(three("SW1", "sw", null, "in", "0")).check();
+  let r = says(one, /IC1 pin 1 floats in one position of SW1\..* Add a 10 kΩ resistor from the input to 0 V, to hold it at 0\.$/); if (r !== true) return r;
+  r = says(two, /Add a 10 kΩ resistor from the input to \+5 V, to hold it at 1\.$/); if (r !== true) return r;
+  return !one.held && one.faults.length === 1 || "faults: " + one.faults.map(f => f.code);
+});
+t("17.12 no resistor is advised where it would make or spoil a divider", () => {
+  const res = fed(three("SW1", "sw", null, "in", null), put("LDR1", "ldr", "A26", "ldr-3")).check();   // +5 V, LDR, switch, input
+  return /input-no-pulldown/.test(all(res)) && !/Add a/.test(res.faults.map(f => f.msg).join()) || all(res) + " " + res.faults.map(f => f.msg);
+});
+t("17.13 two outputs joined is a fault; two gates doing the same job are not", () => {
+  const r = says(andBoard().link(10, 30, 13, 30, "orange").check(), /^IC1 pins 8 and 11 are outputs, and they are joined together\. This can damage the chip\./);
+  if (r !== true) return r;
+  const d = andBoard(); d.a.links = d.a.links.filter(l => l.a !== "I15" && l.a !== "J16");
+  for (const [a, b, c] of [["C3", "H3", "blue"], ["C15", "I15", "blue"], ["D9", "I9", "green"], ["D16", "J16", "green"], ["E8", "J8", "orange"], ["E17", "K17", "orange"]]) run(a, b, c)(d);
+  const got = d.check(); return !/outputs|input-f|input-n/.test(all(got)) || "twins: " + all(got) + got.faults.map(f => f.msg);
+});
+// the same on a breadboard: pin 1 is column 10, and the parts stand in columns 3 to 7
+const breadBoard = kind => {
+  const b = maker("bb-400");
+  b.add("+5V(1)", "pos", 0, 1).add("0V(1)", "neg", 1, 1).add("IC1", "7408", 6, 10);
+  b.link(1, 30, 13, 30, "black").link(0, 29, 12, 29, "red").link(2, 10, 0, 10, "red");
+  for (const c of [11, 12, 14, 15]) b.link(2, c, 1, c, "black");
+  for (const c of [13, 14, 16]) b.link(11, c, 13, c, "black");
+  b.add("IN2", "in", 8, 11, { colour: "green" }).add("R2", "res", 10, 11, { fp: "res-4", rot: 90 }).add("LED1", "led", 10, 18).link(11, 19, 13, 19, "black").add("R3", "res", 9, 12, { fp: "res-7" });
+  if (kind === "slide" || kind === "one end" || kind === "pot")
+    b.add(kind === "pot" ? "VR1" : "SW1", kind === "pot" ? "pot" : "sw", 8, 3).link(11, 3, 12, 3, "red").link(9, 4, 9, 10, "blue");
+  if (kind === "slide" || kind === "pot") b.link(11, 5, 13, 5, "black");
+  if (kind === "ldr") b.add("LDR1", "ldr", 8, 4).add("VR1", "pot", 10, 5).link(11, 4, 12, 4, "red").link(11, 6, 13, 6, "black").link(11, 7, 13, 7, "black").link(9, 5, 9, 10, "blue");
+  return b;
+};
+t("17.15 the same rule on a breadboard", () => {
+  for (const k of ["slide", "pot", "ldr"]) { const r = breadBoard(k).check(); if (/input|outputs/.test(all(r)) || !r.held) return k + ": " + all(r); }
+  const one = says(breadBoard("one end").check(), /IC1 pin 1 floats in one position of SW1\..*resistor from the input to 0 V/); if (one !== true) return one;
+  return says(breadBoard("none").check(), /IC1 pin 1 is a gate input, and nothing joins it/);
+});
+t("17.14 the middle leg of a slide switch is its common", () => {
+  const b = fed(three("SW1", "sw", "+", "in", "0")), names = FREE.netReport("34-0411", b.a, b.comps).flatMap(n => n.parts).filter(p => /^SW1/.test(p)).sort().join();
+  return eq(names, "SW1 common,SW1 end 1,SW1 end 2");
 });
 t("17.4 a second supply terminal is the supply too", () => {
   const b = andBoard().unlink(1).add("0V(2)", "neg", 13, 1);

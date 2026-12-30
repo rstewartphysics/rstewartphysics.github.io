@@ -1,6 +1,6 @@
 // Builds two finished circuits on an empty planner, click by click as a pupil would, then compares the connections.
 //   node test/planner/run.mjs --page breadboard-planner-beta.html rebuild
-import { open, tools, is, done, json } from './kit.mjs';
+import { open, tools, is, done, json } from './kit.mjs'; import { checkOn } from '../planner/enter.mjs';
 for (const [name, file] of [['light alarm', json('../../assets/boards/planner/breadboard-light-alarm.json')], ['two switches', json('projects/two-switches.json')]]) {
   const page = await open(), { ev, click } = tools(page), pads = new Set(file.wires.flatMap(w => [w.from.split('.')[0], w.to.split('.')[0]]));
   const swap = {}, at = id => { for (const [i, b] of file.boards.entries()) for (const x of b.parts) if (x.id === id) return [i, x]; };
@@ -26,7 +26,7 @@ for (const [name, file] of [['light alarm', json('../../assets/boards/planner/br
     const e = await ev(() => { const w = PL.state.proj.wires.slice(-1)[0]; return [w.from.split('.')[0], w.to.split('.')[0]]; }); swap[e[0]] = a.id; swap[e[1]] = z.id; }
   const r = await ev(([file, swap]) => { const key = m => SBD.project.netList(m).map(n => n.kind + ' ' + n.pins.filter(p => !/^TB/.test(p)).map(p => { const [a, b] = p.split('.'); return (m === PL.state.model ? swap[a] || a : a) + '.' + b; }).sort().join()).sort(); return { want: key(SBD.project.build(file)), got: key(PL.state.model), errors: PL.state.model.errors.length }; }, [file, swap]);
   is(name + ': the same connections', r.got, r.want); is(name + ': nothing misses a hole', r.errors, 0);
-  await page.click('#checkbtn'); is(name + ': Check my board finds nothing to fix', await ev(() => SBD.project.check(PL.state.model).messages.filter(x => x.level < 3).map(x => x.text)), []);
+  if (await checkOn(page, 'each rebuilt board is checked')) { await page.click('#checkbtn'); is(name + ': Check my board finds nothing to fix', await ev(() => SBD.project.check(PL.state.model).messages.filter(x => x.level < 3).map(x => x.text)), []); }
   await page.context().close();
 }
 await done('rebuild checks');

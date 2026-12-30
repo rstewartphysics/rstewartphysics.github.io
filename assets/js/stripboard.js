@@ -1154,27 +1154,28 @@
     }
 
 
-    /* rank 2.2 — every gate input held at a definite level.
+    /* rank 2.2 — a gate input that floats.
        A TTL input that is joined to nothing does not read as a nought: it
        floats, picks up whatever the tracks beside it are doing and switches on
        its own, so a board built this way behaves differently every time it is
-       switched on.  The course's rule, and the one this checks, is that EVERY
-       gate input is held — a spare input straight to 0 V, an input fed
-       from a switch or a sensor through a pull-down resistor to 0 V.  An input
-       tied to +5 V, or pulled up to it by a resistor, is held at 1 and passes
-       too (a switch to 0 V is wired that way).  The one input that needs nothing is one driven by another gate's output (or a
-       555 or 741 output), because that is already holding it at a level.
+       switched on.
 
-       Target-independent and never suppressed by a netlist mismatch: like the
-       diagonal link and the link colours, it is a convention fault, so it is
-       reported however the rest of the board reads.  It does stand down when
-       the chip itself is broken (ranks 1 and 2) — with the chip laid along the
-       tracks or its cuts missing, every pin is on the wrong net and the answer
-       would be noise on top of noise.
+       The rule is written so that a right board can never fail it (30 Dec
+       2026).  It used to be a list of parts that hold an input, and any part
+       not on the list — a slide switch, a potentiometer — got a right board
+       blamed.  Now an input is a fault only when, in at least one position of
+       the switches, there is NO path from it to +5 V, 0 V or an output through
+       any part that conducts.  Where the path is through something the board
+       cannot show (a wire from off the board, a transistor, an LED), it is a
+       "worth checking" line, and it gives no instruction.
 
-       Grouped per chip, not per pin, for the reason free-mode learned the hard
-       way: a freshly placed 14-pin chip has eight unheld inputs, and eight
-       near-identical lines bury every other fault on the panel. */
+       Target-independent and never suppressed by a netlist mismatch.  It does
+       stand down when the chip itself is broken (ranks 1 and 2) — with the chip
+       laid along the tracks or its cuts missing, every pin is on the wrong net
+       and the answer would be noise on top of noise.
+
+       Grouped per chip, not per pin: a freshly placed 14-pin chip has eight
+       unheld inputs, and eight near-identical lines bury every other fault. */
     if (!chipBroken) {
       const compOf = new Map((q.components || []).map(c => [c.id, c]));
       const rootOf = id => netOfPin.get(id);
@@ -1195,35 +1196,66 @@
         (DRIVER_PINS[part] || []).forEach(pin => drivers.add(pl.id + "." + pin));
       }
 
-      /* A resistance from this net to 0 V IS the pull-down.  An LDR counts:
-         the bottom leg of a light sensor's divider holds the input down in the
-         dark exactly as a fixed resistor does.  A capacitor does not — it
-         holds nothing at DC — and neither does a switch, which is the whole
-         reason the pull-down is needed in the first place. */
-      // any length of resistor, and an LDR's lower leg in a divider, holds an
-      // input down; a capacitor does not, and neither does a switch
-      const PULLDOWN = f => /^(res|ldr|ther)-\d+$/.test(f);
       /* Read the footprint off the PLACEMENT, not off q.components: a staged
-         question hands check() only the components unlocked so far, and a
-         pull-down that is on the board but belongs to a later stage would
-         otherwise go unrecognised and the board be failed for lacking it. */
+         question hands check() only the components unlocked so far. */
       const placedFp = new Map((attempt.placements || []).map(p => [p.id, p.footprint]));
-      // only a fixed resistor counts as a pull-up: a sensor to +5 V still needs its lower resistor
-      const PULLUP = f => /^res-\d+$/.test(f);
-      const heldByResistor = root => {
-        if (root === undefined) return false;
-        for (const id of pinsOn(root)) {
-          const comp = id.split(".")[0], fpName = placedFp.get(comp);
-          if (!fpName || !(PULLDOWN(fpName) || PULLUP(fpName))) continue;
-          const fp = FOOTPRINTS[fpName];
-          for (const pin of fp.pins) {
-            const other = comp + "." + pin.pin;
-            if (other === id) continue;
-            if (PULLDOWN(fpName) && zeroRoots.has(rootOf(other))) return true;
-            if (PULLUP(fpName) && fiveRoots.has(rootOf(other))) return true;
-          }
+
+      /* Every part as a set of joins between nets.  `sure` always conducts, `maybe`
+         might, `slide` is a slide switch (its middle to one end or the other) and
+         `press` is a push button (open until it is pressed).  A capacitor holds
+         nothing.  A part this list does not know is a `maybe`, never a fault. */
+      const LOADS = /^(rly|mot|sol|lp|spk|fuse)$/;
+      const sure = [], maybe = [], slide = [], press = [], unsure = [];
+      for (const pl of attempt.placements || []) {
+        const c = compOf.get(pl.id) || {}, f = pl.footprint, fp = FOOTPRINTS[f];
+        if (!fp || c.pos || c.neg) continue;
+        const at = p => rootOf(pl.id + "." + p), names = fp.pins.map(x => x.pin);
+        const add = (list, ps) => ps.slice(1).forEach(p => { if (at(ps[0]) !== undefined && at(p) !== undefined) list.push([at(ps[0]), at(p), pl.id]); });
+        (fp.joined || []).forEach(pair => add(sure, pair));
+        if (/^(res|ldr|ther)-|^pot-|^fuse/.test(f)) add(sure, names);
+        else if (fp.sym === "spdt") slide.push({ id: pl.id, c: at("c"), ends: [at("1"), at("2")] });
+        else if (fp.kind === "button") add(press, names);
+        else if (/^e?cap-/.test(f)) continue;
+        else if (fp.kind === "dil") {
+          if (!gatesOf(c.part)) names.forEach(p => { if (at(p) !== undefined) unsure.push([at(p), pl.id]); });
         }
-        return false;
+        else if (names.length === 1) { if (c.key !== "out" && !/^OUT/.test(pl.id)) unsure.push([at("1"), pl.id]); }
+        else add(LOADS.test(c.key || "") ? sure : maybe, names);
+      }
+      const spread = (from, joins) => {
+        const near = new Map(), seen = new Set(from), todo = [...seen];
+        for (const [a, b] of joins) for (const [x, y] of [[a, b], [b, a]]) near.set(x, (near.get(x) || []).concat([y]));
+        while (todo.length) for (const y of near.get(todo.pop()) || []) if (!seen.has(y)) { seen.add(y); todo.push(y); }
+        return seen;
+      };
+      const ends = new Set([...zeroRoots, ...fiveRoots, ...[...drivers].map(rootOf).filter(r => r !== undefined)]);
+      // past eight slide switches the rest are left as a "maybe": 256 positions is plenty
+      const known = slide.slice(0, 8);
+      slide.slice(8).forEach(s => s.ends.forEach(e => { if (s.c !== undefined && e !== undefined) maybe.push([s.c, e, s.id]); }));
+      const slid = [];                                  // one entry for each way the slide switches can be set
+      for (let n = 0; n < 1 << known.length; n++)
+        slid.push(known.map((s, k) => [s.c, s.ends[(n >> k) & 1], s.id]).filter(x => x[0] !== undefined && x[1] !== undefined));
+      const holds = slid.map(sw => {
+        const joins = sure.concat(sw);
+        return { sw, sure: spread(ends, joins), maybe: spread(new Set([...ends, ...unsure.map(u => u[0])]), joins.concat(maybe)) };
+      });
+      /* What can be said about one input: null when it is held, else
+         { worst, names, rail }.  `rail` is set only when a switch joins the input
+         STRAIGHT to one supply and nothing else can reach it: that is the one case
+         where a resistor to the other supply is certain to be right. */
+      const floats = root => {
+        const bad = holds.some(h => !h.maybe.has(root));
+        if (!bad && holds.every(h => h.sure.has(root))) return null;
+        const past = x => !ends.has(x[0]) && !ends.has(x[1]);
+        const all = sure.concat(maybe, press, ...slid), mine = spread([root], all.filter(past));
+        const ids = l => [...new Set(l.filter(x => mine.has(x[0]) || (x.length > 2 && mine.has(x[1]))).map(x => x[x.length - 1]))].sort();
+        if (!bad) return { bad, names: ids(unsure.concat(maybe)), wire: !all.some(x => mine.has(x[0]) || mine.has(x[1])) };
+        const straight = new Set();
+        for (const h of holds) for (const r of spread([root], h.sw.concat(press))) if (ends.has(r)) straight.add(r);
+        const touches = [...ends].filter(r => all.some(x => (x[0] === r && mine.has(x[1])) || (x[1] === r && mine.has(x[0]))));
+        const only = set => straight.size > 0 && [...straight].every(r => set.has(r)) && touches.every(r => straight.has(r));
+        return { bad, slides: ids([].concat(...slid)), presses: ids(press),
+                 rail: only(fiveRoots) ? "+5 V" : only(zeroRoots) ? "0 V" : null };
       };
       /* An input whose target net names a part that is still in the bank is
          not an unheld input — it is an unfinished one, and rank 7 says so in
@@ -1249,7 +1281,7 @@
           const c = compOf.get(pl.id) || {};
           const gs = gatesOf(c.part);
           if (!gs) continue;
-          const bare = [], floatingSignal = [];
+          const groups = new Map();
           for (const g of gs) for (const pin of g.in) {
             const id = pl.id + "." + pin;
             const root = rootOf(id);
@@ -1262,29 +1294,37 @@
                the pin. */
             if (driven.has(id)) continue;
             if (awaitingParts.has(id)) continue;
-            if (zeroRoots.has(root) || fiveRoots.has(root)) continue;   // tied straight to 0 V or +5 V
-            if (pinsOn(root).some(x => drivers.has(x))) continue;   // driven by an output
-            if (heldByResistor(root)) continue;       // held through a resistance
-            (pinsOn(root).length > 1 ? floatingSignal : bare).push(pin);
+            const f = floats(root);
+            if (!f) continue;
+            const k = JSON.stringify(f);
+            if (!groups.has(k)) groups.set(k, { f, pins: [] });
+            groups.get(k).pins.push(pin);
           }
-          const list = ps => ps.length === 1 ? "pin " + ps[0]
-                    : "pins " + ps.slice(0, -1).join(", ") + " and " + ps[ps.length - 1];
-          if (bare.length)
-            faults.push({ rank: 2.2, code: "input-floating",
-              msg: `${pl.id} ${list(bare)} ${bare.length === 1 ? "is a gate input" :
-                   "are gate inputs"} joined to nothing. A floating input is not a ` +
-                   `logic 0. It drifts between 0 and 1. ` +
-                   `If a switch or sensor feeds ${bare.length === 1 ? "it" : "them"}, use a 10 kΩ pull-down resistor to 0 V. ` +
-                   `If ${bare.length === 1 ? "the gate is spare, join it" : "the gates are spare, join them"} straight to 0 V.`,
-              refs: bare.map(pin => pl.id + "." + pin) });
-          if (floatingSignal.length)
-            faults.push({ rank: 2.2, code: "input-no-pulldown",
-              msg: `${pl.id} ${list(floatingSignal)} ${floatingSignal.length === 1 ?
-                   "has" : "have"} no pull-down resistor. An input from a switch, a sensor ` +
-                   `or a terminal floats when nothing drives it. ` +
-                   `Add a 10 kΩ resistor from the input to 0 V. Only an input driven by another ` +
-                   `gate's output does not need one.`,
-              refs: floatingSignal.map(pin => pl.id + "." + pin) });
+          const and = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+          for (const { f, pins } of groups.values()) {
+            const one = pins.length === 1, who = pl.id + (one ? " pin " : " pins ") + and(pins), it = one ? "it" : "them";
+            const refs = pins.map(pin => pl.id + "." + pin);
+            const sw = (f.slides || []).concat(f.presses || []);
+            if (!f.bad) {
+              warnings.push({ rank: 18, code: "input-unsure",
+                msg: f.wire
+                  ? `Only ${and(f.names)} ${f.names.length === 1 ? "feeds" : "feed"} ${who}. If the wire there comes from an open switch, the input floats. A floating input drifts between 0 and 1.`
+                  : `This planner cannot tell if ${who} ${one ? "is" : "are"} always held at 1 or 0. It depends on ${and(f.names)}. A floating input drifts between 0 and 1.`,
+                refs });
+            } else if (!sw.length)
+              faults.push({ rank: 2.2, code: "input-floating",
+                msg: `${who} ${one ? "is a gate input" : "are gate inputs"}, and nothing joins ${it} to +5 V, 0 V or an output. ` +
+                     `A floating input is not a logic 0. It drifts between 0 and 1. ` +
+                     `If ${one ? "the gate is spare, join it" : "the gates are spare, join them"} straight to 0 V.`, refs });
+            else
+              faults.push({ rank: 2.2, code: "input-no-pulldown",
+                msg: (f.slides.length
+                  ? `${who} ${one ? "floats" : "float"} in ${sw.length === 1 ? "one position" : "some positions"} of ${and(sw)}. Nothing joins ${it} to +5 V, 0 V or an output then. `
+                  : `${who} ${one ? "floats" : "float"} while ${and(sw)} ${sw.length === 1 ? "is" : "are"} open. Nothing joins ${it} to +5 V, 0 V or an output then. `) +
+                  (f.rail === "+5 V" ? `Add a 10 kΩ resistor from the input to 0 V, to hold it at 0.`
+                   : f.rail === "0 V" ? `Add a 10 kΩ resistor from the input to +5 V, to hold it at 1.`
+                   : `A floating input drifts between 0 and 1.`), refs });
+          }
         }
       }
     }

@@ -258,6 +258,7 @@
     if (fp.polarised) return pin.comp + " " + (pin.pin === "a" ? "anode"
                                              : pin.pin === "k" ? "cathode"
                                              : pin.pin === "+" ? "+ end" : "− end");
+    if (fp.sym === "spdt") return pin.comp + " " + (pin.pin === "c" ? "common" : "end " + pin.pin);
     if (fp.kind === "can" || fp.kind === "to92" || fp.kind === "inline3") return pin.comp + " " +
       ({ e: "emitter", b: "base", c: "collector", g: "gate", d: "drain", s: "source",
          w: "wiper", c2: "common", "1": "end 1", "2": "end 2" }[pin.pin] || pin.pin);
@@ -360,6 +361,7 @@
         const cutsWrong = faults.some(f => f.code === "chip-first");
         const vccLow = !cutsWrong && isOn(pp.vcc, "0 V"), gndHigh = !cutsWrong && isOn(pp.gnd, "+5 V");
         if (vccLow && gndHigh) {
+          warnings = warnings.filter(f => f.code !== "input-unsure" || String(f.refs[0]).split(".")[0] !== c.id);
           faults = faults.filter(f => !/^input-/.test(f.code) || String((f.refs || [])[0]).split(".")[0] !== c.id);
           faults.push({ rank: 0.35, code: "chip-backwards",
             msg: c.id + " is the wrong way round. Its +V pin (pin " + pp.vcc + ") is on 0 V and its 0 V pin (pin " +
@@ -388,6 +390,33 @@
             msg: c.id + " (" + c.part + ") is not powered: " + miss.join(" and ") +
                  " is missing. The data sheet says which pins those are.",
             refs: [c.id] });
+      }
+
+      /* Two outputs on one net fight each other.  The one safe case is two gates
+         of one chip with the same inputs, which always agree. */
+      if (!faults.some(f => f.code === "chip-first")) {
+        const out = new Map(), netOf = id => nets.findIndex(n => n.parts.indexOf(id) >= 0);
+        // spare gates do not count: their inputs are on a supply, so joining them was no plan
+        const twins = (id, ins) => { const ks = ins.map(p => netOf(id + " pin " + p));
+          return ks.some(k => k >= 0 && !nets[k].role) && id + "|" + ks.sort().join(); };
+        for (const c of comps) {
+          const gs = SBD.gatesOf(c.part) || (SBD.DRIVER_PINS[c.part] || []).map(p => ({ in: [], out: p }));
+          for (const g of gs) {
+            const k = netOf(c.id + " pin " + g.out);
+            if (k < 0 || nets[k].role) continue;           // on a supply: said above
+            if (!out.has(k)) out.set(k, []);
+            out.get(k).push({ id: c.id, pin: g.out, same: twins(c.id, g.in) || c.id + "." + g.out });
+          }
+        }
+        for (const g of out.values()) {
+          if (new Set(g.map(x => x.same)).size < 2) continue;
+          const ids = [...new Set(g.map(x => x.id))], and = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+          const names = and(ids.map(id => { const p = g.filter(x => x.id === id).map(x => x.pin); return id + (p.length > 1 ? " pins " : " pin ") + and(p); }));
+          faults.push({ rank: 0.5, code: "outputs-joined",
+            msg: names + " are outputs, and they are joined together. This can damage the chip" + (ids.length > 1 ? "s" : "") + ". " +
+                 (BREAD ? "Take out the jumper that joins them, or move one to another column."
+                        : "Take off the link that joins them, or cut the track between them."), refs: ids });
+        }
       }
 
       /* A rail with parts on it and nothing feeding it (BB-PLAN §0, BB-4).
@@ -610,7 +639,7 @@
 
     faults.sort((x, y) => x.rank - y.rank);
     warnings.sort((x, y) => x.rank - y.rank);
-    return { ok: faults.length === 0, held: comps.some(c => SBD.gatesOf(c.part)), stage: res.stage, faults, warnings, nets,
+    return { ok: faults.length === 0, held: comps.some(c => SBD.gatesOf(c.part)) && !faults.concat(warnings).some(f => /^(input-|no-supply|chip-)/.test(f.code)), stage: res.stage, faults, warnings, nets,
              counts: { parts: (attempt.placements || []).length,
                        cuts: (attempt.cuts || []).length,
                        links: (attempt.links || []).length,

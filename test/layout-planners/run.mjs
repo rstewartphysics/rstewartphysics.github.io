@@ -1,6 +1,6 @@
 // Stripboard Planner and Breadboard Planner (the two layout planners): saving, undo, files, print and the result wording.
 //   node test/layout-planners/run.mjs [http://127.0.0.1:4000]
-import { chromium } from 'playwright';
+const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const base = process.argv[2] || 'http://127.0.0.1:4000', b = await chromium.launch(); let n = 0, bad = 0;
 const ok = (v, what) => { n++; if (!v) { bad++; console.log('  FAIL ' + what); } };
 const STORE = { stripboard: '__free', breadboard: '__free_bread' };
@@ -11,6 +11,12 @@ const pos = at => part('+5V(1)', 'pos', 'term-1', at, { pos: true }), neg = at =
 const simple = kind => kind === 'stripboard'
   ? rec(BOARD[kind], [pos('A1'), neg('I1'), part('R1', 'res', 'res-4', 'A5', { rot: 90 })])
   : rec(BOARD[kind], [pos('A1'), neg('N1'), part('R1', 'res', 'res-4', 'D5')]);
+const L = (...x) => x.map(([a, b, colour]) => ({ a, b, colour }));
+const gate = kind => kind === 'stripboard'
+  ? rec('34-0411', [pos('A1'), neg('W1'), part('IC1', '7408', 'dip-14', 'H10', { part: '7408' }), part('SW1', 'sw', 'spdt-3', 'C14', { rot: 90 }), part('IN2', 'in', 'term-1', 'I1', { colour: 'green' }), part('R2', 'res', 'res-6', 'I7', { rot: 90 })],
+    { cuts: ['H11', 'I11', 'J11', 'K11', 'L11', 'M11', 'N11'], links: L(['A20', 'H20', 'red'], ['N2', 'W2', 'black'], ['K4', 'N4', 'black'], ['L3', 'N3', 'black'], ['I15', 'W15', 'black'], ['J16', 'W16', 'black'], ['L17', 'W17', 'black'], ['M18', 'W18', 'black'], ['A26', 'C26', 'red'], ['D6', 'H6', 'blue'], ['E28', 'W28', 'black']) })
+  : rec('bb-400', [pos('A1'), neg('B1'), part('IC1', '7408', 'dip-14-bb', 'G10', { part: '7408' }), part('SW1', 'sw', 'spdt-3', 'I3'), part('IN2', 'in', 'term-1', 'I11', { colour: 'green' }), part('R2', 'res', 'res-4', 'K11', { rot: 90 })],
+    { links: L(['B30', 'N30', 'black'], ['A29', 'M29', 'red'], ['C10', 'A10', 'red'], ['C11', 'B11', 'black'], ['C12', 'B12', 'black'], ['C14', 'B14', 'black'], ['C15', 'B15', 'black'], ['L13', 'N13', 'black'], ['L14', 'N14', 'black'], ['L16', 'N16', 'black'], ['L3', 'M3', 'red'], ['L5', 'N5', 'black'], ['J4', 'J10', 'blue']) });
 for (const kind of ['stripboard', 'breadboard']) {
   const url = `${base}/classes/electronics/${kind}-planner.html`, ctx = await b.newContext({ viewport: { width: 1180, height: 760 }, acceptDownloads: true });
   await peek(ctx);
@@ -29,11 +35,19 @@ for (const kind of ['stripboard', 'breadboard']) {
   await p.evaluate(() => { const A = T('A'), F = T('FREEC'); A.placements = A.placements.filter(x => x.id !== '0V(1)'); F.splice(F.findIndex(c => c.id === '0V(1)'), 1); T('paint()'); });
   t = await check(p); ok(/^1 thing to fix/.test(t.trim()) && /no 0 V terminal/.test(t) && /checks the layout only/.test(t), kind + ' no 0 V terminal: ' + t);
 
+  // a gate input fed by a slide switch is held; joined outputs are not
+  await imp(p, gate(kind)); t = await check(p); ok(/could be built/.test(t) && /No gate input is left floating/.test(t), kind + ' a slide switch between +5 V and 0 V holds the input: ' + t);
+  ok(/SW1 common/.test(await p.locator('#netList').innerText()), kind + ' its middle leg is called common');
+  await p.evaluate(k => { T('A').links.push(...(k === 'stripboard' ? [{ a: 'K30', b: 'N30', colour: 'orange' }] : [])); }, kind);
+  if (kind === 'breadboard') await p.evaluate(() => T('A').links.push({ a: 'J12', b: 'J15', colour: 'orange' }));
+  t = await check(p); ok((kind === 'stripboard' ? /IC1 pins 8 and 11 are outputs, and they are joined together/ : /IC1 pins 3 and 6 are outputs, and they are joined together/).test(t), kind + ' joined outputs: ' + t);
+
   // files
+  const was = await placed(p);
   await imp(p, '{"x":1}'); ok(/not a board file this planner can open/.test(await p.locator('body').innerText()), kind + ' a wrong file is said on the screen');
   await imp(p, simple(kind === 'stripboard' ? 'breadboard' : 'stripboard'));
   ok(new RegExp(`from the ${kind === 'stripboard' ? 'Breadboard' : 'Stripboard'} Planner`).test(await p.locator('body').innerText()), kind + ' a file from the other planner is named');
-  ok(await placed(p) === '+5V(1),R1', kind + ' and the board has not changed');
+  ok(await placed(p) === was, kind + ' and the board has not changed');
 
   // undo: the part goes back in the hand, then away
   await imp(p, simple(kind)); await p.click('[data-tool="place"]');
