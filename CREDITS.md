@@ -355,8 +355,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   `classes/adv/labs.html` and `classes/adv/electromagnetism/lab-f-bil-top-pan-balance.html`. Page text, lesson slides,
   lab sheets, deck icons and drawings © R Stewart, 2026. The banner art (`_includes/band-art/ah-hub.html`, `ah-rot`,
   `ah-qw`, `ah-em`) is drawn by R Stewart, drawn with AI assistance. Past-paper questions, extracted figures
-  and marking instructions in the slides © Qualifications Scotland (SQA), reproduced for educational use; the hub's
-  Mark it yourself candidate evidence and commentary are from Understanding Standards, © Qualifications Scotland (SQA).
+  and marking instructions in the slides © Qualifications Scotland (SQA), reproduced for educational use.
   The lab pages link (do not copy) past papers and marking instructions, © Qualifications Scotland (SQA). SCHOLAR
   Advanced Higher Physics (Heriot-Watt University) and the BrightRed *Advanced Higher Physics Study Guide* are linked,
   not copied. The page-foot credit paragraphs on these pages and the AH practice pages moved here (M15); each foot keeps
@@ -368,8 +367,7 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   `classes/higher/electricity/revision.html` and `classes/higher/relativity-simulation.html`. Page text, lesson slides,
   deck icons and drawings © R Stewart, 2026. The banner art (`_includes/band-art/higher-hub.html`, `higher-du`,
   `higher-pw`, `higher-elec`) is drawn by R Stewart, drawn with AI assistance. Past-paper questions, extracted figures and marking instructions in the slides, and the question papers and
-  marking instructions on the Past papers page, © Qualifications Scotland (SQA), reproduced for educational use; the hub's
-  Mark it yourself candidate evidence and commentary are from Understanding Standards, © Qualifications Scotland (SQA).
+  marking instructions on the Past papers page, © Qualifications Scotland (SQA), reproduced for educational use.
   The Electricity revision page's practice-test questions are adapted from Higher Physics past papers, © Qualifications
   Scotland (SQA). The *Special relativity simulation*: simulation, drawings and questions © R Stewart, 2026; no photos;
   the relationships follow the Higher Physics relationships sheet; the muon data are from the Higher Physics Specimen
@@ -1334,13 +1332,6 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   `assets/engineering-science/national-5/06-pneumatics/n5-engineering-booklet-6-pneumatics.pdf`, linked from
   `classes/n5-engineering/slides.html`. Booklet and diagrams by R Stewart; past-paper items © Qualifications
   Scotland (SQA), each named on the booklet's last page.
-- **Mark it yourself *Readers and worksheets*** (added 12 November 2026) — `assets/higher/assignment/`,
-  `assets/adv/project/`, `assets/engineering-science/national-5/assignment-prep/`, linked from the Higher and AH
-  hubs and the N5 Assignment Prep page. Candidate evidence and commentary from Understanding Standards (public
-  site, not Secure): Higher Physics Assignment 2023-24, AH Physics Project 2023-24, N5 Engineering Science
-  Assignment 2024; tasks and marking instructions © Qualifications Scotland (SQA), reproduced for educational
-  use; N5 task photos credited in the file as on the paper. A Scottish Borders Council resource, curated by
-  R Stewart, November 2026.
 - **N5 Practical Electronics *Exam Practice by topic*** (added 12 November 2026) —
   `assets/electronics/revision/n5-practical-electronics-exam-practice.pdf`, linked from `classes/electronics.html`.
   Every current past-paper question (2018, 2019, 2021, 2024–2026, 2026 specimen) with its marking instructions,

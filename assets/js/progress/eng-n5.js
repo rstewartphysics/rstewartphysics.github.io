@@ -72,7 +72,7 @@
       href: "/classes/n5-engineering/digital-questions.html#b4b-l1",
       cond: "Earned on the old Programmable Control page" },
     { id: "eng-assignment", name: "8 Assignment: every challenge done", emoji: "📋", section: "N5 Engineering", unlock: "page", retired: true,
-      href: "/classes/n5-engineering-assignment-prep.html",
+      href: "/classes/n5-engineering-science.html",
       cond: "Earned on the old assignment page" }
   ];
 

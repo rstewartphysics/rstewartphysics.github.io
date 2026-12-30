@@ -216,7 +216,7 @@ def html():
       <div class="resource-grid">
         <a class="resource-card" href="/classes/n5-engineering/logic-and-programmable-control.html"><span class="resource-title">Logic &amp; Digital Control →</span><span class="resource-meta">Booklet 4a: gates and truth tables</span></a>
         <a class="resource-card" href="/classes/n5-engineering/pneumatics.html"><span class="resource-title">Pneumatics →</span><span class="resource-meta">Sequences and control with air</span></a>
-        <a class="resource-card" href="/classes/n5-engineering-assignment-prep.html"><span class="resource-title">Assignment preparation →</span><span class="resource-meta">Task 2: simulate, test and amend</span></a>
+        <a class="resource-card" href="/classes/n5-engineering/notes/programmable-control/l5-assignment-practice-notes.html"><span class="resource-title">Assignment practice →</span><span class="resource-meta">Task 2: simulate, test and amend</span></a>
       </div>
     </section>"""
 

@@ -16,8 +16,8 @@ No new N5 Engineering topic pages once practice pages ship for a topic (DECK-RUL
 7. Structures & Materials · 8. Assignment Preparation & Mixed Revision
 
 **Filing & URLs.** Topic pages live at `classes/n5-engineering/<kebab-topic>.html` (e.g.
-`mechanisms-and-drive-systems.html`), except Topic 8 which is `classes/n5-engineering-assignment-prep.html`
-(kept at that pre-existing URL — it is also linked from the hub's resources row). All asset/menu
+`mechanisms-and-drive-systems.html`), except Topic 8, whose page was removed
+on 30 December 2026 (its address forwards to the course hub). All asset/menu
 links are absolute; never add topic pages to the nav drawer. Each page follows the Engineering
 Science convention: `<main class="container">`, links `/assets/css/engineering-science.css` +
 `/assets/js/widget-kit.js`, orange `--eng-*` tokens, and **`energy-and-efficiency.html` is the
