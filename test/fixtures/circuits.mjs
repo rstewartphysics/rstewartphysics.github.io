@@ -37,4 +37,4 @@ export function without(parts, nets) {
 }
 /* the same circuit in a breadboard's parts */
 export const forBread = (parts, nets) => [Object.fromEntries(Object.entries(parts).map(([id, [fp, ...v]]) => [id, [/^dip-\d+$/.test(fp) ? fp + '-bb' : fp === 'button-s4' ? 'button-4' : fp, ...v]])),
-  nets.map(k => k.map(x => /^S\d+\.3$/.test(x) ? x.replace('.3', '.2') : x))];
+  nets.map(k => k.map(x => x.endsWith('.3') && (parts[x.slice(0, -2)] || [])[0] === 'button-s4' ? x.replace('.3', '.2') : x))];

@@ -75,7 +75,7 @@
     (say || []).forEach(function (w) { ok(name + ": says \"" + w + "\"", hit.some(function (m) { return m.text.indexOf(w) >= 0; }), hit.map(function (m) { return m.text; })); });
     if (only) ok(name + ": says it once and nothing else", r.messages.length === 1, texts(r));
     r.messages.concat(r.notes).forEach(function (m) {
-      ok(name + ": no stripboard words", !/\btrack|\bcuts?\b|\bcopper|\bsolder|\blinks?\b|\{\w+\}|undefined|\b[A-N]\d+-[A-N]\d|(hole|from|to|in) [A-N]\d+\b/.test(m.text), m.text);
+      ok(name + ": no stripboard words", !/\btrack|\bcuts?\b|\bcopper|\bsolder|\blinks?\b|\{\w+\}|undefined|\b[A-N]\d+-[A-N]\d|(hole|from|to|in) [A-N]\d+\b(?!'s)/.test(m.text), m.text);
     });
     return r;
   }

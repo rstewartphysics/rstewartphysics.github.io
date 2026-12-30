@@ -291,7 +291,7 @@
           }
           if (l.to) joins.push([spot(id), pinNode(l.to)]);
         });
-        // an off-board supply switch counts as ON when the checks look for +V (rule 9): see isSupplySwitch
+        // an off-board supply switch counts as ON when the checks look for +V: see below
         if (o.kind === "switch" && o.leads.length === 2) toggles.push({ id: o.id, a: o.id + "." + o.leads[0].pin, b: o.id + "." + o.leads[1].pin });
         if (o.kind === "fuse" && o.leads.length === 2)
           closedJoins.push([pinNode(o.id + "." + o.leads[0].pin), pinNode(o.id + "." + o.leads[1].pin)]);
@@ -342,35 +342,31 @@
 
     var open = SBD.makeDSU(), closed = SBD.makeDSU();
     joins.forEach(function (j) { open.union(j[0], j[1]); closed.union(j[0], j[1]); });
-    /* A toggle switch in a supply lead counts as ON.  One that feeds a chip's input is a signal: it can be off, so
-       it joins nothing until it is pressed.  It is a signal when the net on one side holds a chip input and no chip
-       supply pin. */
     var openPins = new Map();
     Object.keys(pins).forEach(function (id) { var r = open.find(pinNode(id)); if (!openPins.has(r)) openPins.set(r, []); openPins.get(r).push(id); });
     var CHIP_SUPPLY = { "555": ["1", "8"], "741": ["4", "7"] };
-    var feedsInput = function (lead) {
-      var on = (openPins.get(open.find(pinNode(lead))) || []).filter(function (id) { return parts[pins[id].comp].chip; });
-      return on.length > 0 && on.every(function (id) { return (CHIP_SUPPLY[parts[pins[id].comp].chip] || ["7", "14"]).indexOf(pins[id].pin) < 0; });
-    };
-    /* The same for a MOSFET's gate, directly or through its resistor: nothing else is on the net but the gate and
-       resistors, one of them going to the gate, and the others to a net the supply's 0 V lead is on. */
     var onNet = function (id) { return openPins.get(open.find(pinNode(id))) || []; };
-    var isGate = function (id) { return parts[pins[id].comp].kind === "mosfet" && pins[id].pin === "g"; };
-    var feedsGate = function (lead) {
-      var gate = false, own = pins[lead].comp;
-      return onNet(lead).every(function (id) {
-        var p = parts[pins[id].comp]; if (p.id === own) return true;
-        if (isGate(id)) return gate = true;
-        if (p.kind !== "resistor") return false;
-        var far = onNet(p.pins.filter(function (x) { return x !== id; })[0]);
-        if (far.some(isGate)) return gate = true;
-        return far.some(function (x) { return parts[pins[x].comp].kind === "supply" && pins[x].pin !== "+"; });
-      }) && gate;
-    };
-    toggles.forEach(function (t) {
-      if (feedsInput(t.a) || feedsInput(t.b) || feedsGate(t.a) || feedsGate(t.b)) parts[t.id].signal = true;
-      else closedJoins.push([pinNode(t.a), pinNode(t.b)]);
-    });
+    var powers = function (lead) { return onNet(lead).some(function (y) { var c = parts[pins[y].comp].chip; return c && (CHIP_SUPPLY[c] || ["7", "14"]).indexOf(pins[y].pin) >= 0; }); };
+    /* Every switch can be on or off.  Only the one the whole supply goes through counts as ON: with it off nothing runs at all.
+       So does one that feeds a chip's supply pin, or the chip would be called unpowered.
+       main: a net that is the supply's own lead, before anything else is joined to it. */
+    var main = {}, mainSwitch = {}, noted = /^(supply|pad|terminal|strip)$/;
+    Object.keys(pins).forEach(function (id) { if (parts[pins[id].comp].kind === "supply") follow(id); });
+    function follow(id) {
+      var r = open.find(pinNode(id)); if (main[r]) return; main[r] = 1;
+      var on = onNet(id).filter(function (q) { return !noted.test(parts[pins[q].comp].kind); }), p = on.length === 1 && parts[pins[on[0]].comp];
+      if (!p || (p.kind !== "fuse" && !(p.kind === "switch" && p.offBoard && p.pins.length === 2))) return;
+      if (p.kind === "switch") mainSwitch[p.id] = 1;
+      p.pins.forEach(follow);
+    }
+    // the chip has to be on the far side, going out from the supply
+    var out = Object.assign({}, main), spread = function (a, b) { var x = open.find(pinNode(a)), y = open.find(pinNode(b)); if (!!out[x] === !!out[y]) return false; out[x] = out[y] = 1; return true; };
+    for (var more = true, onAlways = Object.assign({}, mainSwitch); more;) {
+      more = false;
+      Object.keys(parts).forEach(function (id) { var x = parts[id].pins; if (parts[id].kind === "fuse") x.forEach(function (q) { if (spread(x[0], q)) more = true; }); });
+      toggles.forEach(function (t) { if (!onAlways[t.id] && powers(out[open.find(pinNode(t.a))] ? t.b : t.a) && spread(t.a, t.b)) onAlways[t.id] = more = true; });
+    }
+    toggles.forEach(function (t) { if (onAlways[t.id]) closedJoins.push([pinNode(t.a), pinNode(t.b)]); else parts[t.id].signal = true; });
     /* A changeover switch with one side free, in the lead from the supply to a chip's supply pin, is an on/off supply switch: it is ON too. */
     var inLead = [];
     Object.keys(parts).forEach(function (id) {
@@ -378,8 +374,7 @@
       var mid = id + (p.offBoard ? ".2" : ".c"), ends = p.pins.filter(function (x) { return x !== mid && onNet(x).length > 1; });
       if (ends.length !== 1 || !pins[mid]) return;
       var side = [mid, ends[0]], fed = function (x) { return onNet(x).some(function (y) { var k = parts[pins[y].comp].kind; return k === "supply" || k === "fuse"; }); };
-      var chip = function (x) { return onNet(x).some(function (y) { var c = parts[pins[y].comp].chip; return c && (CHIP_SUPPLY[c] || ["7", "14"]).indexOf(pins[y].pin) >= 0; }); };
-      if ((fed(side[0]) && chip(side[1])) || (fed(side[1]) && chip(side[0]))) { closedJoins.push([pinNode(side[0]), pinNode(side[1])]); inLead.push(id); }
+      if ((fed(side[0]) && powers(side[1])) || (fed(side[1]) && powers(side[0]))) { closedJoins.push([pinNode(side[0]), pinNode(side[1])]); inLead.push(id); }
     });
     /* With no battery or bench supply, the "+V supply lead" and "0 V supply lead" pads are the supply. */
     var padRail = function (plus) {
@@ -419,6 +414,12 @@
     var isPos = function (id) { return supply.pos !== null && closedOf(id) === supply.pos; };
     supply.switches = supply.switches.filter(function (id) { return !parts[id].signal; });
     var isNeg = function (id) { return supply.neg !== null && closedOf(id) === supply.neg; };
+    /* Wired straight to a rail: links, tracks, fuses and the main switch only.  Not so past any other switch. */
+    var solid = SBD.makeDSU();
+    joins.forEach(function (j) { solid.union(j[0], j[1]); });
+    Object.keys(parts).forEach(function (id) { var p = parts[id]; if (mainSwitch[id] || p.kind === "fuse") p.pins.forEach(function (q) { solid.union(pinNode(p.pins[0]), pinNode(q)); }); });
+    if (supply.pads) [padPlus, padMinus].forEach(function (list) { list.slice(1).forEach(function (id) { solid.union(pinNode(list[0]), pinNode(id)); }); });
+    var straightTo = function (id, plus) { var s = plus ? supply.plus : supply.minus; return !!s && solid.find(pinNode(id)) === solid.find(pinNode(s)); };
 
     /* -------------------------------------------------------------- nets */
     var groups = new Map();
@@ -513,7 +514,7 @@
     };
 
     return { proj: proj, boards: boards, parts: parts, pins: pins, nets: nets, wires: proj.wires,
-             supply: supply, errors: errors, netOf: netOf, closedOf: closedOf, isPos: isPos, isNeg: isNeg,
+             supply: supply, errors: errors, netOf: netOf, closedOf: closedOf, isPos: isPos, isNeg: isNeg, straightTo: straightTo,
              netAt: netAt,
              /* "pos", "neg" or null: what a hole's metal is joined to, legs on it or not */
              fedAt: function (boardIndex, ref) { var cu = boards[boardIndex - 1].copper(SBD.parseRef(ref)), r = cu && closed.find(cu); return !cu ? null : r === supply.pos ? "pos" : r === supply.neg ? "neg" : null; },
@@ -529,5 +530,5 @@
 
   SBD.project = { load: load, build: build, netList: netList, kindOf: kindOf, chipOf: chipOf, ohms: ohms, boardFor: boardFor,
                   holeWords: holeWords, netWords: netWords, breadPart: breadPart,
-                  LEVELS: { 1: "Could damage parts", 2: "Will not work", 3: "Tidy up" } };
+                  LEVELS: { 1: "Could damage parts", 2: "Will not work", ask: "Check this", 3: "Tidy up" } };
 })(typeof globalThis !== "undefined" ? globalThis : this);
