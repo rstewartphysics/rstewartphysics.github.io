@@ -1412,9 +1412,9 @@ uncertainty ≈ 2% of 20 = ± 0.4 Ω → <var>R</var> = (20.0 ± 0.4) Ω</div>
           $("sp-cmp-k").textContent= par ? "Smallest branch" : "Biggest resistor";
           $("sp-cmp").textContent= par ? ohm(lo)+" (total is less)" : ohm(hi)+" (total is more)";
           var parts=vals.map(function(v){ return n2(v); });
-          var cf=K.carry(inv, 3, rt, 3, function(x){ return 1/x; }), invT=F(inv, cf[0]), rtT=K.si(rt, "Ω", cf[1]);
+          var cn=K.carry(inv, rt, function(x){ return 1/x; }), sumT=parts.map(function(v){ return "1/"+v; }).join(" + ");
           $("sp-work").innerHTML = par
-            ? "1/"+hq("R","T")+" = "+parts.map(function(v){ return "1/"+v; }).join(" + ")+" = "+invT+" Ω<sup>−1</sup><br>"+hq("R","T")+" = 1 ÷ "+invT+" = "+rtT
+            ? "1/"+hq("R","T")+" = "+sumT+" = "+F(inv)+" Ω<sup>−1</sup><br>"+hq("R","T")+" = 1 ÷ "+(cn ? F(inv, cn) : "("+sumT+")")+" = "+ohm(rt)+(cn>3 ? K.KEEP : "")
             : hq("R","T")+" = "+parts.join(" + ")+"<br>"+hq("R","T")+" = "+ohm(rt);
           after();
         }});
@@ -1485,11 +1485,18 @@ uncertainty ≈ 2% of 20 = ± 0.4 Ω → <var>R</var> = (20.0 ± 0.4) Ω</div>
           var vs=st.vs, r1=st.r1, r2=st.r2, r3=st.r3, r4=st.r4;
           var vp=vs*r2/(r1+r2), vq=vs*r4/(r3+r4), v=vp-vq;
           if(Math.abs(v)<1e-9) v=0;
-          /* V to 2 decimal places (more when it is tiny), and P and Q to as many as it takes for
-             the subtraction to come out from the numbers printed in it */
-          var vd=Math.abs(v)>0.1-1e-9?2:(Math.abs(v)>0.01-1e-9?3:4), d=vd, vT=v===0?"0":dp(v,vd);
-          while(v!==0 && d<9 && dp(Number(dp(vp,d))-Number(dp(vq,d)),vd)!==vT) d++;
-          var vpT=v===0?F(vp):dp(vp,d), vqT=v===0?F(vq):dp(vq,d);
+          /* V to 2 decimal places (1 from 10 V, more when it is tiny). The subtraction uses the 3 figure
+             answers if they give V, then more figures, then the sums themselves */
+          var a=Math.abs(v), vd=a>9.995-1e-9?1:(a>0.1-1e-9?2:(a>0.01-1e-9?3:4)), d=vd, vT=v===0?"0":dp(v,vd);
+          var vpT=F(vp), vqT=F(vq), keep="";
+          function gives(){ return v===0 || dp(Number(vpT)-Number(vqT),vd)===vT; }
+          function long(t){ return t.replace(".","").replace(/^0+/,"").length>5; }
+          while(!gives()){
+            vpT=dp(vp,d); vqT=dp(vq,d); d++; keep=K.KEEP;
+            if(long(vpT) || long(vqT)){
+              vpT="("+n2(r2)+" ÷ "+n2(r1+r2)+" × "+n2(vs)+")"; vqT="("+n2(r4)+" ÷ "+n2(r3+r4)+" × "+n2(vs)+")"; keep=""; break;
+            }
+          }
           var h="", ym=140;
           h+=txt(6, 24, "+"+n2(vs)+" V");
           h+=txt(6, 270, "0 V");
@@ -1518,9 +1525,9 @@ uncertainty ≈ 2% of 20 = ± 0.4 Ω → <var>R</var> = (20.0 ± 0.4) Ω</div>
           $("bd-vp").textContent=F(vp)+" V";
           $("bd-vq").textContent=F(vq)+" V";
           $("bd-v").textContent=vT+" V";
-          $("bd-work").innerHTML=hq("V","P")+" = ("+hq("R",2)+" ÷ ("+hq("R",1)+" + "+hq("R",2)+")) × "+hq("V","s")+" = ("+n2(r2)+" ÷ "+n2(r1+r2)+") × "+n2(vs)+" = "+vpT+" V<br>"+
-            hq("V","Q")+" = ("+hq("R",4)+" ÷ ("+hq("R",3)+" + "+hq("R",4)+")) × "+hq("V","s")+" = ("+n2(r4)+" ÷ "+n2(r3+r4)+") × "+n2(vs)+" = "+vqT+" V<br>"+
-            hq("V")+" = "+hq("V","P")+" − "+hq("V","Q")+" = "+vpT+" − "+vqT+" = "+vT+" V ("+sign+")";
+          $("bd-work").innerHTML=hq("V","P")+" = ("+hq("R",2)+" ÷ ("+hq("R",1)+" + "+hq("R",2)+")) × "+hq("V","s")+" = ("+n2(r2)+" ÷ "+n2(r1+r2)+") × "+n2(vs)+" = "+F(vp)+" V<br>"+
+            hq("V","Q")+" = ("+hq("R",4)+" ÷ ("+hq("R",3)+" + "+hq("R",4)+")) × "+hq("V","s")+" = ("+n2(r4)+" ÷ "+n2(r3+r4)+") × "+n2(vs)+" = "+F(vq)+" V<br>"+
+            hq("V")+" = "+hq("V","P")+" − "+hq("V","Q")+" = "+vpT+" − "+vqT+" = "+vT+" V ("+sign+")"+keep;
           after();
         }});
         K.poeCard($("bd-predict"), { answer: "r4" });

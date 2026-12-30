@@ -897,20 +897,20 @@ document.addEventListener("DOMContentLoaded", function(){
 
   function render(s){
     var R1 = s.R1, R2 = s.R2, series = s.mode === "series", rt = series ? R1 + R2 : R1 * R2 / (R1 + R2), I = s.V / rt, work, note;
-    /* enough figures in RT, and in 1/RT, for each line to come out from the numbers printed in it */
-    var cf = K.carry(rt, 3, I, 2, function(x){ return s.V / x; }), rtT = K.fmt(rt, cf[0]);
+    /* answers to 3 figures; the next sum gets enough figures to come out from the numbers printed in it */
+    var cn = K.carry(rt, I, function(x){ return s.V / x; }, 2), ci = 3;
     if(series){
       work = "<var>R</var><sub>T</sub> = <var>R</var><sub>1</sub> + <var>R</var><sub>2</sub> = " + R1 + " + " + R2 + " = " + rt + " Ω";
       note = "Series adds up: the total is bigger than either resistor.";
     } else {
-      var inv = 1 / rt, ci = K.carry(inv, 3, rt, cf[0], function(x){ return 1 / x; }, function(x){ return K.fmt(s.V / x, cf[1]) === K.fmt(I, cf[1]); });
-      if(R1 !== R2){ rtT = K.fmt(rt, ci[1]); }
+      var inv = 1 / rt, sum = "1/" + R1 + " + 1/" + R2;
+      if(R1 !== R2){ ci = K.carry(inv, rt, function(x){ return 1 / x; }); }
       work = R1 === R2
-        ? "Equal resistors: <var>R</var><sub>T</sub> = " + R1 + " ÷ 2 = " + rtT + " Ω"
-        : "1/<var>R</var><sub>T</sub> = 1/" + R1 + " + 1/" + R2 + " = " + K.fmt(inv, ci[0]) + ", so <var>R</var><sub>T</sub> = " + rtT + " Ω";
+        ? "Equal resistors: <var>R</var><sub>T</sub> = " + R1 + " ÷ 2 = " + K.fmt(rt, 3) + " Ω"
+        : "1/<var>R</var><sub>T</sub> = " + sum + " = " + K.fmt(inv, 3) + "<br><var>R</var><sub>T</sub> = 1 ÷ " + (ci ? K.fmt(inv, ci) : "(" + sum + ")") + " = " + K.fmt(rt, 3) + " Ω";
       note = "Parallel gives the charge two paths: the total is smaller than the smaller resistor (" + Math.min(R1, R2) + " Ω).";
     }
-    work += "<br><var>I</var> = <var>V</var> ÷ <var>R</var><sub>T</sub> = " + volts(s.V) + " ÷ " + rtT + " = " + K.fmt(I, cf[1]) + " A";
+    work += "<br><var>I</var> = <var>V</var> ÷ <var>R</var><sub>T</sub> = " + volts(s.V) + " ÷ " + (cn ? K.fmt(rt, cn) : "(" + R1 + " × " + R2 + " ÷ " + (R1 + R2) + ")") + " = " + K.fmt(I, 2) + " A" + (cn > 3 || ci > 3 ? K.KEEP : "");
     lastRt = rt;
     draw(s, rt, I);
     $("comb-rt").textContent = ohms(rt);

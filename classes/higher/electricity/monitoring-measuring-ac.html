@@ -1264,10 +1264,9 @@ description: "Higher Physics monitoring and measuring AC: peak and rms values, r
       render: function (s) {
         var Vp = s.vp, f = s.f, vd = parseFloat(s.vd), td = parseFloat(s.td);
         var T = 1 / f, ph = Vp / vd, pc = (T * 1000) / td;
-        /* divisions and period with enough figures for each line to come out from the numbers printed */
-        var cf = K.carry(T, 3, f, 3, function (x) { return 1 / x; }),
-          cd = K.carry(pc, 2, T, cf[0], function (x) { return x * td / 1000; }, function (x) { return K.fmt(1 / x, cf[1]) === K.fmt(f, cf[1]); }),
-          phT = K.fmt(ph, K.figs(ph, 2)), pcT = K.fmt(pc, cd[0]), msT = K.si(T, "s", cd[1]), TT = K.fmt(T, cd[1]);
+        /* the screen reads to 3 figures; the sums use enough figures to come out from the numbers printed */
+        var cd = K.carry(pc, T, function (x) { return x * td / 1000; }, 3, 8), ct = K.carry(T, f, function (x) { return 1 / x; }, 3, 8),
+          phT = K.fmt(ph, K.figs(ph, 2)), pcT = K.fmt(pc);
         var A = ph * DIV, L = pc * DIV, d = "", N = 400, i;
         for (i = 0; i <= N; i++) {
           var x = X0 + 10 * DIV * i / N, y = CY - A * Math.sin(2 * Math.PI * (x - X0) / L);
@@ -1305,8 +1304,8 @@ description: "Higher Physics monitoring and measuring AC: peak and rms values, r
           w.push("<var>V</var><sub>rms</sub> = <var>V</var><sub>peak</sub> ÷ √2 = " + K.fmt(ph * vd) + " ÷ √2 = " + K.fmt(ph * vd / Math.SQRT2) + " V");
         }
         if (readable) {
-          w.push("<var>T</var> = divisions × time/div = " + pcT + " × " + n(td) + " ms = " + msT);
-          w.push("<var>f</var> = 1 ÷ <var>T</var> = 1 ÷ " + TT + " s = " + K.fmt(f, cf[1]) + " Hz");
+          w.push("<var>T</var> = divisions × time/div = " + K.fmt(pc, cd) + " × " + n(td) + " ms = " + K.si(T, "s"));
+          w.push("<var>f</var> = 1 ÷ <var>T</var> = 1 ÷ " + K.fmt(T, ct) + " s = " + K.fmt(f) + " Hz" + (cd > 3 || ct > 3 ? K.KEEP : ""));
         }
         $("sc-work").innerHTML = w.length ? w.join("<br>") : "Change the settings until the trace can be read.";
 

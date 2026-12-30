@@ -1537,8 +1537,8 @@ description: "Higher Physics electrical sources and internal resistance: EMF, te
         var E = s.e, r = s.r, R = s.rl;
         var Is = E / r, I = E / (R + r), V = I * R, lost = I * r;
         var xmax = niceAbove(Is * 1.8);
-        /* the current with enough figures for V = E − Ir to come out from the numbers printed */
-        var cf = K.carry(I, 3, V, 3, function (x) { return E - x * r; }), IT = K.fmt(I, cf[0]);
+        /* I in V = E − Ir: enough figures for V to come out, or E ÷ (R + r) itself */
+        var cn = K.carry(I, V, function (x) { return E - x * r; }), IT = cn ? K.fmt(I, cn) : one(E) + " ÷ " + one(R + r);
         g.setX({ min: 0, max: xmax, step: undefined });
         g.line("vi", [[0, E], [Is, 0]]);
         g.ref("e", "y", E, { label: "<i>E</i> = " + one(E) + " V" });
@@ -1565,7 +1565,7 @@ description: "Higher Physics electrical sources and internal resistance: EMF, te
         $("vi-o-short").textContent = K.fmt(Is) + " A";
         $("vi-grad").innerHTML = "Gradient = −<var>r</var> = " + "−" + one(r) + " V A<sup>−1</sup>";
         $("vi-work").innerHTML = "<var>I</var> = <var>E</var> ÷ (<var>R</var> + <var>r</var>) = " + one(E) + " ÷ (" + one(R) + " + " + one(r) + ") = " +
-          IT + " A<br><var>V</var> = <var>E</var> − <var>I</var><var>r</var> = " + one(E) + " − (" + IT + " × " + one(r) + ") = " + K.fmt(V, cf[1]) + " V";
+          K.fmt(I) + " A<br><var>V</var> = <var>E</var> − <var>I</var><var>r</var> = " + one(E) + " − (" + IT + " × " + one(r) + ") = " + K.fmt(V) + " V" + (cn > 3 ? K.KEEP : "");
       }
     });
   });

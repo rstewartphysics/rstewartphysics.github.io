@@ -34,11 +34,8 @@
   function kText(r) { return String(r) + " kΩ"; }
   function cText(c) { return String(c) + " µF"; }
   function hzText(f) { return WK.fmt(f) + " Hz"; }
-  /* the period and frequency with enough figures for f = 1 ÷ T to come out from the numbers printed */
-  function turnOver(t) {
-    var n = WK.carry(t.T, 3, t.f, 3, function (x) { return 1 / x; });
-    return { T: WK.fmt(t.T, n[0]), f: WK.fmt(t.f, n[1]) };
-  }
+  /* the period with enough figures for f = 1 ÷ T to come out from the number printed */
+  function fullT(t) { return WK.fmt(t.T, WK.carry(t.T, t.f, function (x) { return 1 / x; }, 3, 8)); }
   function targetText(f) {
     var n = Math.round(f * 30);
     return f + " Hz (" + n + " flash" + (n === 1 ? "" : "es") + " in 30 s)";
@@ -235,7 +232,7 @@
       var target = ps.order[ps.i], a = Number(selA.value), b = Number(selB.value), cv = Number(selC.value);
       var t = times(a, b, cv), ok = Math.abs(t.f - target) / target <= TOL;
       if (!ps.tried) { ps.tried = true; if (ok) { ps.score++; } }
-      var sum = "<var>T</var> = 0.7 × (" + kText(a) + " + 2 × " + kText(b) + ") × " + cText(cv) + " = " + turnOver(t).T + " s, so <var>f</var> = " + turnOver(t).f + " Hz";
+      var sum = "<var>T</var> = 0.7 × (" + kText(a) + " + 2 × " + kText(b) + ") × " + cText(cv) + " = " + WK.fmt(t.T) + " s, so <var>f</var> = 1 ÷ " + fullT(t) + " = " + hzText(t.f);
       var msg;
       if (ok) {
         msg = '<p class="is-right"><strong>Right.</strong> ' + sum + ". That is within 10 % of " + target + " Hz.</p>";
@@ -312,7 +309,7 @@
       } else if (q.kind === "s") {
         w = row("Equation", V.s + " = 0.7 <var>R</var><sub>2</sub> <var>C</var><sub>1</sub>") + row("Substitution", V.s + " = 0.7 × " + rb + " × " + cs) + row("Solution", V.s + " = " + fmt(t.s)) + row("Units, Underline", '<span class="ie-ans">' + V.s + " = " + fmt(t.s, "s") + "</span>");
       } else {
-        w = row("Equation", V.T + " = 0.7 (<var>R</var><sub>1</sub> + 2<var>R</var><sub>2</sub>) <var>C</var><sub>1</sub>") + row("Substitution", V.T + " = 0.7 × (" + ra + " + 2 × " + rb + ") × " + cs) + row("Solution", V.T + " = " + turnOver(t).T + " s") + row("Equation", V.f + " = 1 ÷ " + V.T) + row("Substitution", V.f + " = 1 ÷ " + turnOver(t).T) + row("Solution", V.f + " = " + turnOver(t).f) + row("Units, Underline", '<span class="ie-ans">' + V.f + " = " + fmt(t.f, "Hz") + "</span>");
+        w = row("Equation", V.T + " = 0.7 (<var>R</var><sub>1</sub> + 2<var>R</var><sub>2</sub>) <var>C</var><sub>1</sub>") + row("Substitution", V.T + " = 0.7 × (" + ra + " + 2 × " + rb + ") × " + cs) + row("Solution", V.T + " = " + fmt(t.T) + " s") + row("Equation", V.f + " = 1 ÷ " + V.T) + row("Substitution", V.f + " = 1 ÷ " + fullT(t)) + row("Solution", V.f + " = " + fmt(t.f)) + row("Units, Underline", '<span class="ie-ans">' + V.f + " = " + fmt(t.f, "Hz") + "</span>");
       }
       return '<div class="iessuu"><div class="ie-info"><span class="ie-step">Information</span>' + info + '</div><div class="ie-work">' + w + "</div></div>";
     }

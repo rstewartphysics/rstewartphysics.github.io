@@ -440,11 +440,13 @@
        si(x, unit, sf)   with an SI prefix: si(0.0103, "A") -> "10.3 mA".
        figs(x, sf)       how many figures show a value as it was set, from
                          sf up: 10.5, not 11.
-       carry(x, nx, y, ny, next, also)
-                         two lines of working, where next(x) gives y. Returns
-                         [figures for x, figures for y], from nx and ny up, so
-                         that the sum works with the numbers printed in it.
-                         also(rounded y): true when y suits the line after that.
+       carry(x, y, next, ny, most)
+                         an answer x that goes into the next sum, next(x) = y.
+                         Print x as an answer at 3 figures; this is how many to
+                         print in the next line (3 to most, usually 5), so that
+                         y comes out right at ny figures from what is printed.
+                         0 when none do: print the sum for x in its place.
+       KEEP              the line to add when the next sum needs more than 3.
      Halves round up, as a marker rounds them. The computer holds 2.925 as
      2.92499..., so sig() adds one part in 10^12 before it rounds.
   --------------------------------------------------------- */
@@ -466,14 +468,12 @@
     while (n < 9 && Math.abs(rounded(x, n) - x) > Math.abs(x) * 1e-9) { n++; }
     return n;
   }
-  function carry(x, nx, y, ny, next, also) {
-    for (var e = 0; e < 7; e++) {
-      for (var n = nx; n <= Math.max(nx, ny + e) + (e ? 2 : 1); n++) {
-        var got = next(rounded(x, n));
-        if (y === 0 ? Math.abs(got) < 0.0004 : rounded(got, ny + e) === rounded(y, ny + e) && (!also || also(rounded(y, ny + e)))) { return [n, ny + e]; }
-      }
+  function carry(x, y, next, ny, most) {
+    for (var n = 3; n <= (most || 5); n++) {
+      var got = next(rounded(x, n));
+      if (y === 0 ? Math.abs(got) < 1e-9 : rounded(got, ny || 3) === rounded(y, ny || 3)) { return n; }
     }
-    return [nx + 8, ny + 6];
+    return 0;
   }
   var PREFIX = [[1e9, "G"], [1e6, "M"], [1e3, "k"], [1, ""], [1e-3, "m"], [1e-6, "µ"], [1e-9, "n"], [1e-12, "p"]];
   function si(x, unit, sf) {
@@ -880,6 +880,7 @@
     si: si,
     figs: figs,
     carry: carry,
+    KEEP: "<br><small>Each sum uses the full calculator value, not the rounded answer.</small>",
     svgLabel: richText
   };
 })(window, document);

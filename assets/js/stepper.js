@@ -186,6 +186,7 @@
 
   // fewest figures a final answer may have. Naming a planet needs 2: 9 fits Venus, Saturn and Uranus.
   function fewest() { var n = Math.max(1, S.item.minSF - 1); return S.item.it.then === "name-body" ? Math.max(2, n) : n; }
+  function apart(hi) { return "Give 2 to " + hi + " figures: at least 2, so you can tell the planets apart."; }
 
   // ---------- checking ----------
   function checkPick(id) {
@@ -277,6 +278,7 @@
         return { msg: wrongValue(r, st.find, sv, p.v), box: numEl };
       }
       var why = "The fewest significant figures in the data is " + n + " (" + S.item.minWhat + "), so give " + lo + " to " + hi + ".";
+      if (lo > Math.max(1, n - 1)) { why = apart(hi); }
       if (!exactly(p.v, x) && p.sf < lo) { return { msg: "Too few significant figures. " + why, box: numEl }; }
       if (p.sf > hi) { return { msg: "Too many significant figures. " + why, box: numEl }; }
       if (u.key === want) { return { ok: true, v: p.v, text: toSF(p.v, p.sf), note: "" }; }
@@ -299,7 +301,8 @@
     if (kind === "ans") {
       var key = (st.find === r.vars[0] ? "out-" : "in-") + r.form, n = S.item.minSF;
       var tail = S.si === S.item.steps.length - 1
-        ? " Round only now: the fewest significant figures in the data is " + n + ", so give " + fewest() + " to " + (n + 2) + "."
+        ? (fewest() > Math.max(1, n - 1) ? " Round only now. " + apart(n + 2)
+          : " Round only now: the fewest significant figures in the data is " + n + ", so give " + fewest() + " to " + (n + 2) + ".")
         : " Don't round: keep every figure for the next step.";
       return fill(D.hints.ans[key] || "", st.find, { other: sym(r.vars[0]).name }) + tail;
     }
