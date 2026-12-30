@@ -39,7 +39,7 @@
     bench: {
       title: "The flasher", sub: "555 astable practice board",
       should: "<b>Should:</b> LED1 and LED2 take turns, about 0.7 s each.",
-      probe: "TTL", probeOnly: ["IC1.3"],
+      probe: "TTL",
       notLogic: { "IC1.2": "T4 is not a logic signal. It rises and falls smoothly between about 1.7 V and 3.3 V. Measure it with the meter on DCV 20." }
     },
 

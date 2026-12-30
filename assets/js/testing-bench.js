@@ -10,8 +10,8 @@
 
    The board is the Block 6 astable stripboard, /assets/guides/555-astable.json
    (written by tools/build-guides, checked with SBD.check before drawing).
-   Readings follow the booklet: T1 +5 V, T2 0 V, T3 pin 3 (logic probe only; the meter is blocked there: about 0 V, then
-   3.5 to 5 V), T4 C1 (rises and falls between about 1.7 V and 3.3 V).
+   Readings follow the booklet: T1 +5 V, T2 0 V, T3 pin 3 (about 0 V, then
+   about 3.6 V, by meter or logic probe), T4 C1 (rises and falls between about 1.7 V and 3.3 V).
    ============================================================ */
 (function () {
   "use strict";
@@ -181,7 +181,7 @@
 
   /* The 555 astable practice board, 5 V: R1 1 kΩ, R2 10 kΩ, C1 100 µF.
      Charge time ln2 (R1 + R2) C, discharge ln2 R2 C (T ≈ 0.7(R1 + 2R2)C). */
-  var VCC = 5, VOH = 3.8, VOL = 0.1;
+  var VCC = 5, VOH = 3.62, VOL = 0.05;
   function astable(t, c) {
     var tc = (1 + 10) * 1e3 * c, td = 10e3 * c, ch = Math.LN2 * tc, dis = Math.LN2 * td;
     var p = t % (ch + dis);
@@ -242,7 +242,6 @@
   }
   function meterRead(r) {
     var tp = st.tp;
-    if (tp === "T3") { return { d: "", note: "T3 is a logic output on the 555. Test logic levels with the logic probe, not the meter." }; }
     if (st.dial === "Continuity") {
       if (st.power) { return { d: "1", note: "Switch the power off first. Never test continuity or resistance with the power on." }; }
       if (!tp) { return { d: "1", note: "Touch the red lead on a test point. The black lead is on T2 (0 V)." }; }
@@ -256,6 +255,7 @@
     var v = r[tp], d = fmtV(v, st.dial), note = "";
     if (d === "1") { note = "A 1 on the left means over range. " + tp + " is above 2 V. Turn up to DCV 20."; }
     else if (st.dial === "DCV 200") { note = "This range works, but it only shows one decimal place. DCV 20 is the range just above 5 V."; }
+    else if (tp === "T3" && r.T1 > 1) { note = "T3 is the 555's output. High is about 3.6 V. Low is about 0 V."; }
     return { d: d, note: note };
   }
   function probeRead(r) {
