@@ -195,7 +195,8 @@ def page(d):
     criteria = "".join(f"<li>{x}</li>" for x in d["criteria"])
     go = "\n      ".join(f'<a class="top-pill" href="{h}">{x} <span aria-hidden="true">→</span></a>' for h, x in zip(hrefs, labels))
     lessons = f'\n      <p>{d["lessons"]}</p>' if d.get("lessons") else ""   # a long page says how to split it
-    learn = (f'\n      <p>Missed the lesson? Try the learn page too: <a href="{d["learn"][0]}">{d["learn"][1]}</a>.</p>'
+    learn = (f'\n      <p>Missed the lesson? Try the learn page{"s" if len(d["learn"]) > 2 else ""} too: '
+             + " and ".join(f'<a href="{h}">{x}</a>' for h, x in zip(d["learn"][::2], d["learn"][1::2])) + '.</p>'
              if d.get("learn") else "")   # only where a learn page covers the same lesson
     ui = (f'''
   <link rel="stylesheet" href="{c.get("themes_css", "/assets/css/s3-themes.css")}">

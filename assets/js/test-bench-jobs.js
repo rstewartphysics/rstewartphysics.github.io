@@ -78,7 +78,7 @@
             { t: "It rises and falls between about 1.7 V and 3.3 V", key: true, fb: "<b>Right.</b> T4 is C1. It charges to 3.3 V, two thirds of 5 V. Then it discharges to 1.7 V, one third of 5 V. This repeats." },
             { t: "0 V all the time", fb: "<b>Not quite.</b> 0 V would mean C1 never charges. On a working board C1 charges and discharges to time the flashes. Try again." },
             { t: "5 V all the time", fb: "<b>Not quite.</b> C1 never reaches 5 V on a working board: the 555 starts to discharge it at two thirds of the supply. Try again." },
-            { t: "It switches between 0 V and 5 V", fb: "<b>Not quite.</b> That is pin 3, the output (T3). T4 is C1, which charges and discharges slowly. Try again." }
+            { t: "It switches between 0 V and 5 V", fb: "<b>Not quite.</b> Pin 3, the output (T3), switches like that, but only between about 0 V and 3.6 V. T4 is C1, which charges and discharges slowly. Try again." }
           ] },
           { q: "<b>Predict:</b> on a <b>working</b> board, what should <b>pin 7</b> read?", opts: [
             { t: "It switches between about 0 V and nearly 5 V", key: true, fb: "<b>Right.</b> Pin 7 is the discharge pin. While C1 charges, pin 7 is not joined to anything inside the chip, so R1 holds it near 5 V. While C1 discharges, the chip pulls pin 7 to 0 V." },

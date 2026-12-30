@@ -1413,7 +1413,7 @@
         L.min = Math.min(L.min, v); L.max = Math.max(L.max, v);
         const dp = (rd.text.split(".")[1] || "").length;
         txt = L.max - L.min > Math.max(0.15, 30 * Math.pow(10, -dp))
-          ? L.min.toFixed(dp) + " to " + L.max.toFixed(dp) + " " + u + ", rising and falling"
+          ? L.min.toFixed(dp) + " to " + L.max.toFixed(dp) + " " + u + (this.sc.id === "555-astable" && this.stripOf(this.st.red) === this.stripOf("IC1.3") ? ", switching" : ", rising and falling")
           : rd.text + " " + u;
         if (rd.beep) txt += ", beep";
       }
