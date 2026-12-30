@@ -200,11 +200,13 @@ def page(d):
   <link rel="stylesheet" href="/assets/css/site-ui.css">
   <script src="/assets/js/site-ui.js" defer></script>''' if c.get("ui") else "")
     unit = f'\n  <link rel="stylesheet" href="{c["unit_css"]}">' if c.get("unit_css") else ""
+    words = (f'\n      <a class="top-pill" href="/classes/adv/definitions.html#{d["definitions"]}">Definitions and laws <span aria-hidden="true">→</span></a>'
+             if d.get("definitions") else "")   # an Advanced Higher page links to its unit's exact wording
     finish = f'''
     <section class="panel" id="practise" aria-labelledby="practise-title">
       <h2 id="practise-title">Practise</h2>
       <p>{d["practice_line"]}</p>
-      <div class="top-pills">{go}</div>
+      <div class="top-pills">{go}{words}</div>
     </section>
 ''' if href else ""
     return f'''---
