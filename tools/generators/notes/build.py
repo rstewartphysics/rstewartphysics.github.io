@@ -107,6 +107,7 @@ def b_example(b):
     rows = "".join(f'<div class="np-row"><span class="np-step">{name}</span><div class="np-work">'
                    + "".join(f"<p>{maths(x)}</p>" for x in lines) + "</div></div>" for name, lines in e["steps"])
     return (f'<article class="np-example"><h3>{e["title"]}</h3><p class="np-q">{maths(e["q"])}</p>'
+            f'{figure(e["fig"]) if e.get("fig") else ""}'
             f'<div class="np-iessuu"><div class="np-info"><span class="np-step">{e.get("info_name", "Information")}</span>'
             f'{info}</div><div>{rows}</div></div></article>')
 
@@ -193,6 +194,7 @@ def page(d):
     title_plain = re.sub(r"<[^>]+>", "", d["title"])
     criteria = "".join(f"<li>{x}</li>" for x in d["criteria"])
     go = "\n      ".join(f'<a class="top-pill" href="{h}">{x} <span aria-hidden="true">→</span></a>' for h, x in zip(hrefs, labels))
+    lessons = f'\n      <p>{d["lessons"]}</p>' if d.get("lessons") else ""   # a long page says how to split it
     ui = (f'''
   <link rel="stylesheet" href="{c.get("themes_css", "/assets/css/s3-themes.css")}">
   <link rel="stylesheet" href="/assets/css/site-ui.css">
@@ -245,7 +247,7 @@ description: {json.dumps(d["description"], ensure_ascii=False)}
 
     <section class="panel" id="learning" aria-labelledby="learning-title">
       <h2 id="learning-title">Learning intention</h2>
-      <p>{d["intention"]}</p>
+      <p>{d["intention"]}</p>{lessons}
       <h3>Success Criteria</h3>
       <ul class="np-criteria">{criteria}</ul>
     </section>
