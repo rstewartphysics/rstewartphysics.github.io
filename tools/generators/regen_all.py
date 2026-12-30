@@ -23,6 +23,7 @@ RUNS = [
     ("notes", "build.py", []),  # first: the next ones read its _data/notes-pages.json
     ("practice-pages", "build.py", []),
     ("lessons", "build.py", []),
+    ("deck-answers", "build.py", []),
     ("stripboard/page", "build.py", []),
     ("practice-tests/n5-physics/electricity1", "build.py", []),
     ("practice-tests/n5-physics/electricity1", "build_b.py", []),
