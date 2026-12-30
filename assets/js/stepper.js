@@ -14,7 +14,9 @@
   function pick(a) { return a[rnd(a.length)]; }
   function places(step) { var s = String(step), i = s.indexOf("."); return i < 0 ? 0 : s.length - i - 1; }
   function range(r) { var n = Math.round((r[1] - r[0]) / r[2]); return +(r[0] + r[2] * rnd(n + 1)).toFixed(places(r[2])); }
-  function sf(x, n) { return x ? +x.toPrecision(n) : 0; }
+  // halves round up: the computer holds 8.95 as a hair less
+  function up(x, n) { return (x * (1 + 1e-12)).toPrecision(n); }
+  function sf(x, n) { return x ? +up(x, n) : 0; }
   function near(v, x, tol) { return x === 0 ? Math.abs(v) < 1e-12 : Math.abs(v - x) <= tol * Math.abs(x); }
   function group(int) { return int.length > 4 ? int.replace(/\B(?=(\d{3})+(?!\d))/g, " ") : int; }
   function supE(e) { return " × 10" + String(e).split("").map(function (c) { return SUP[c]; }).join(""); }
@@ -22,11 +24,11 @@
   // x written to exactly n significant figures, as the paper would print it
   function toSF(x, n) {
     if (Math.abs(x) >= 1e5) {
-      var e = Math.floor(Math.log10(Math.abs(x))), m = (x / Math.pow(10, e)).toPrecision(n);
-      if (Math.abs(+m) >= 10) { e += 1; m = (x / Math.pow(10, e)).toPrecision(n); }
+      var e = Math.floor(Math.log10(Math.abs(x))), m = up(x / Math.pow(10, e), n);
+      if (Math.abs(+m) >= 10) { e += 1; m = up(x / Math.pow(10, e), n); }
       return m + supE(e);
     }
-    var t = x.toPrecision(n);
+    var t = up(x, n);
     return plain(t.indexOf("e") >= 0 ? String(+t) : t);
   }
   // full value, no rounding (up to 7 figures, trailing zeros dropped)
@@ -182,6 +184,9 @@
     return t.replace(/\{(\w+)\}/g, function (_, k) { return o[k] !== undefined ? o[k] : "{" + k + "}"; });
   }
 
+  // fewest figures a final answer may have. Naming a planet needs 2: 9 fits Venus, Saturn and Uranus.
+  function fewest() { var n = Math.max(1, S.item.minSF - 1); return S.item.it.then === "name-body" ? Math.max(2, n) : n; }
+
   // ---------- checking ----------
   function checkPick(id) {
     var st = S.item.steps[S.si];
@@ -266,7 +271,7 @@
       if (u.empty || u.key === want) { return { ok: true, v: x, text: fmt(x, st.find), note: "" }; }
     } else {
       // final: SQA rounding — the fewest figures in the data, one fewer or up to two more allowed
-      var n = S.item.minSF, lo = Math.max(1, n - 1), hi = n + 2;
+      var n = S.item.minSF, lo = fewest(), hi = n + 2;
       if (!roundedOK(p, x)) {
         if (near(p.v, x, 0.03)) { return { msg: "Nearly. Check your rounding: round the full calculator value, not a rounded one.", box: numEl }; }
         return { msg: wrongValue(r, st.find, sv, p.v), box: numEl };
@@ -294,7 +299,7 @@
     if (kind === "ans") {
       var key = (st.find === r.vars[0] ? "out-" : "in-") + r.form, n = S.item.minSF;
       var tail = S.si === S.item.steps.length - 1
-        ? " Round only now: the fewest significant figures in the data is " + n + ", so give " + Math.max(1, n - 1) + " to " + (n + 2) + "."
+        ? " Round only now: the fewest significant figures in the data is " + n + ", so give " + fewest() + " to " + (n + 2) + "."
         : " Don't round: keep every figure for the next step.";
       return fill(D.hints.ans[key] || "", st.find, { other: sym(r.vars[0]).name }) + tail;
     }
