@@ -151,6 +151,16 @@ description: "Build block diagrams for twelve National 5 Electronics systems. In
       #bdb>section.panel{padding:12px 4px 4px;border:0;background:none;box-shadow:none}
       #bdb .workarea{grid-template-columns:240px minmax(0,1fr) 150px;gap:14px;margin-top:8px}
       #bdb .diagcol .task{margin:0 0 8px}
+      /* a five-column diagram needs the width of the brief, so the brief goes above it */
+      #bdb .workarea.wide{grid-template-columns:minmax(0,1fr) 150px;gap:6px 14px}
+      #bdb .workarea.wide .briefcol{grid-column:1 / -1}
+      #bdb .workarea.wide .scenario p{display:inline}
+      #bdb .workarea.wide .scenario p + p::before{content:" "}
+      #bdb .workarea.wide .task{display:none}
+      #bdb .workarea.wide .bankhead .hint{display:none}
+      #bdb .workarea.wide .stage{margin-top:4px}
+      #bdb .workarea.wide .slot .bl{font-size:.92rem}
+      #bdb .workarea.wide .slot .bs{font-size:.78rem}
       #bdb .scenario{font-size:.9rem;line-height:1.45}
       #bdb .task{padding:8px 11px;font-size:.85rem;margin-top:8px}
       #bdb .picker{margin-bottom:10px}
@@ -277,7 +287,7 @@ description: "Build block diagrams for twelve National 5 Electronics systems. In
         </div>
 
         <details class="reveal" id="whyBox">
-          <summary>Why this is the answer</summary>
+          <summary>Why the model answer works</summary>
           <div class="ms" id="whyBody"></div>
         </details>
 
@@ -617,8 +627,12 @@ const QUESTIONS = [
     "Both sensors already give logic 1 for the fault condition, so neither needs inverting before the OR gate.",
     "The <strong>alarm needs a logic 1</strong>: connect it straight to the OR gate.",
     "The <strong>compressor needs a logic 0</strong>, so a <strong>NOT gate</strong> goes between the OR gate and the compressor.",
-    "A NOR gate would be wrong. It gives 0 when either input is 1, so the alarm would be silent when there is a fault."
-  ]
+    "There is a second correct solution: a <strong>NOR gate</strong> driving the compressor, and a NOT gate between the NOR gate and the alarm. A NOR gate straight to the alarm is wrong. It gives 0 when either input is 1, so the alarm would be silent when there is a fault."
+  ],
+  alts:[{
+    answer:{p1:"nor",p2:"not",o1:"comp",o2:"alarm"},
+    why:"The NOR gate gives 0 when it is too warm or the door is open. That logic 0 turns the compressor on. The NOT gate changes it to the logic 1 the alarm needs."
+  }]
 },
 {
   id:"own-stairlight",
@@ -690,9 +704,13 @@ const QUESTIONS = [
   why:[
     "Both conditions must be true, and the motor needs a <strong>logic 0</strong>. A <strong>NAND gate</strong> does both jobs at once: its output is 0 only when both inputs are 1.",
     "The <strong>indicator LED needs a logic 1</strong> while feeding. A <strong>NOT gate</strong> inverts the NAND output to drive it.",
-    "There is a second correct solution: an <strong>AND gate</strong> driving the LED, and a NOT gate between the AND gate and the motor. In this diagram the motor is wired to the first gate, so the first gate must be the NAND.",
+    "There is a second correct solution: an <strong>AND gate</strong> driving the LED, and a NOT gate between the AND gate and the motor.",
     "A NAND gate gives the same output as an AND gate followed by a NOT gate. Both solutions here use two gates."
-  ]
+  ],
+  alts:[{
+    answer:{p1:"and",p2:"not",o1:"led",o2:"motor"},
+    why:"The AND gate gives 1 only when it is feeding time and the bowl is empty. That logic 1 lights the LED. The NOT gate changes it to the logic 0 the motor needs."
+  }]
 },
 {
   id:"own-museum",
@@ -727,8 +745,13 @@ const QUESTIONS = [
     "“<strong>Either</strong> sensor triggered” is an <strong>OR gate</strong>. It drives the alarm.",
     "“<strong>Neither</strong> sensor triggered” is a <strong>NOR gate</strong>. Its output is 1 only when both inputs are 0. That is the secure condition for the green LED.",
     "Both sensors feed <em>both</em> gates. One sensor output can connect to several gates in a block diagram.",
+    "The two rows can go either way round, as long as the alarm is on the OR gate and the green LED is on the NOR gate.",
     "You could also put a NOT gate after the OR gate. That gives the same output as the NOR gate."
-  ]
+  ],
+  alts:[{
+    answer:{p1:"nor",p2:"or",o1:"green",o2:"alarm"},
+    why:"Both sensors go to both gates, so the rows can go either way round. The NOR gate drives the green LED and the OR gate drives the alarm."
+  }]
 },
 {
   id:"own-fire",
@@ -756,12 +779,12 @@ const QUESTIONS = [
   slots:[
     s("i1","in",0,0,"smoke","I"),
     s("i2","in",0,1,"heat","I"),
-    s("i3","in",0,3,"key"),
+    s("i3","in",0,2.5,"key"),
     s("p1","proc",1,0.5,"or"),
     s("p2","proc",2,1.6,"and"),
-    s("p3","proc",3,3,"not"),
+    s("p3","proc",3,2.5,"not"),
     s("o1","out",4,1.6,"sound"),
-    s("o2","out",4,3,"release")
+    s("o2","out",4,2.5,"release")
   ],
   edges:[["i1","p1"],["i2","p1"],["p1","p2"],["i3","p2"],["p2","o1"],["p2","p3"],["p3","o2"]],
   why:[
@@ -780,11 +803,20 @@ const QUESTIONS = [
 const $  = id => document.getElementById(id);
 const canvas = $("canvas"), wires = $("wires"), bank = $("bank"), stage = $("stage");
 const STORE = "el-blk-done";
-let qi = 0, Q = null, selected = null, scale = 1;
+let qi = 0, Q = null, selected = null, scale = 1, shown = false;
 let done = new Set();
-try { done = new Set(JSON.parse(localStorage.getItem(STORE) || "[]")); } catch(e){}
+
+/* Adds the saved ticks to the ones held here, so another open tab's ticks are kept. */
+function readDone(){
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) || "[]");
+    if (Array.isArray(saved)) saved.forEach(id => { if (QUESTIONS.some(q=>q.id===id)) done.add(id); });
+  } catch(e){}
+}
+readDone();
 
 function saveDone(){
+  readDone();
   try { localStorage.setItem(STORE, JSON.stringify([...done])); } catch(e){}
   reportProgress();
 }
@@ -852,6 +884,7 @@ function shuffle(a){
 const SEC_NAME = {in:"Input", proc:"Process", out:"Output"};
 
 function layout(){
+  document.querySelector("#bdb .workarea").classList.toggle("wide", Q.slots.some(s=>s.col > 3));
   // remove old slots / labels / bands (keep the svg)
   [...canvas.querySelectorAll(".slot,.seclabel,.secband")].forEach(n=>n.remove());
 
@@ -962,6 +995,7 @@ function drawWires(){
 }
 
 const MIN_SCALE = 0.62;   // below this the block text stops being readable — pan instead
+const WIDE_SCALE = 0.57;  // the five-column diagram on a short landscape screen, where its text is set larger
 
 function fit(){
   const avail = stage.clientWidth;
@@ -973,7 +1007,8 @@ function fit(){
     // distance from the top of the document, so the result does not depend on scroll position
     const top = stage.getBoundingClientRect().top + window.scrollY;
     const roomBelow = window.innerHeight - top - 78;   // 78px leaves the buttons on screen
-    if (roomBelow > 120) scale = Math.max(MIN_SCALE, Math.min(scale, roomBelow / h));
+    const wide = Q.slots.some(s=>s.col > 3);
+    if (roomBelow > 120) scale = Math.max(wide ? WIDE_SCALE : MIN_SCALE, Math.min(scale, roomBelow / h));
   }
   canvas.style.transform = "scale(" + scale + ")";
   const track = $("track");
@@ -992,6 +1027,7 @@ function fit(){
     : "";
 }
 window.addEventListener("resize", ()=>{ if (Q) fit(); });
+window.addEventListener("load", ()=>{ if (Q) fit(); });   // the progress bar goes in above the diagram after the first fit
 
 /* ============================================================
    Placement helpers
@@ -1145,7 +1181,19 @@ function groupAnswers(g){
   return new Set(Q.slots.filter(s=>s.group===g).map(s=>s.answer));
 }
 
+/* Marks the diagram against the model answer and every other working answer, and keeps the closest. */
 function evaluate(){
+  let best = null;
+  [null].concat(Q.alts || []).forEach(alt=>{
+    const res = evaluateFor(alt ? alt.answer : {});
+    const secs = ["in","proc","out"].filter(sec=>Q.slots.filter(s=>s.sec===sec).every(s=>res[s.id].ok)).length;
+    const score = secs*100 + Q.slots.filter(s=>res[s.id].ok).length;
+    if (!best || score > best.score) best = {score, res, alt};
+  });
+  return best;
+}
+
+function evaluateFor(answer){
   const res = {};
   Q.slots.forEach(sl=>{
     const el = canvas.querySelector('.slot[data-sid="'+sl.id+'"]');
@@ -1154,14 +1202,14 @@ function evaluate(){
     let ok;
     if (!got) ok = false;
     else if (sl.group) ok = groupAnswers(sl.group).has(got);
-    else ok = (got === sl.answer);
+    else ok = (got === (answer[sl.id] || sl.answer));
     res[sl.id] = {ok, got, el};
   });
   return res;
 }
 
 function check(){
-  const res = evaluate();
+  const {res, alt} = evaluate();
   Q.slots.forEach(sl=>{
     const r = res[sl.id];
     r.el.classList.remove("mark-ok","mark-bad");
@@ -1190,7 +1238,10 @@ function check(){
   if (all){
     body += "<p style='margin-top:10px'>In the exam, up to <strong>3 more marks</strong> are for " +
             "drawing the links and labelling the three sections. Both are done for you here.</p>";
-    if (!done.has(Q.id)){ done.add(Q.id); saveDone(); buildChips(); }
+    if (alt) body = "<p>This is a second correct solution. " + alt.why + "</p>" + body;
+    if (shown) body += "<p style='margin-top:10px'>You opened the answer, so this one has no tick yet. " +
+                       "Press <strong>Reset</strong> and build it yourself to get the tick.</p>";
+    else if (!done.has(Q.id)){ done.add(Q.id); saveDone(); buildChips(); }
   } else {
     const tips = [];
     if (!inOK)   tips.push("Use only the sensors and switches the problem needs. Then read the <strong>logic condition on each one</strong>. Does it give a logic 1 for the condition you want, or does it need a NOT gate?");
@@ -1204,6 +1255,7 @@ function check(){
 }
 
 function showAnswer(){
+  shown = true;
   // clear every slot first
   [...canvas.querySelectorAll(".slot .block")].forEach(b=>bank.appendChild(b));
   Q.slots.forEach(sl=>{
@@ -1224,6 +1276,7 @@ function showAnswer(){
 }
 
 function reset(){
+  shown = false;
   [...canvas.querySelectorAll(".slot .block")].forEach(b=>bank.appendChild(b));
   [...canvas.querySelectorAll(".slot")].forEach(refreshSlot);
   clearMarks();
@@ -1237,6 +1290,7 @@ function reset(){
 function load(i, keepScroll){
   qi = ((i % QUESTIONS.length) + QUESTIONS.length) % QUESTIONS.length;
   Q = QUESTIONS[qi];
+  shown = false;
   try { history.replaceState(null, "", "#q" + (qi+1)); } catch(e){}
   $("qtitle").textContent = "Q" + (qi+1) + ". " + Q.title;
   $("qsrc").textContent = Q.src;
