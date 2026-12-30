@@ -468,8 +468,23 @@ def page(d):
       <div class="top-pills">
         {deck_pills}{examples}{link_pills}
       </div>''' if deck_pills or examples or link_pills else ""
+    # "learn": where to learn a topic that has no notes yet: the resource map's Bitesize guide(s), then pages on this site
+    learn = ""
+    if d.get("learn"):
+        links = [f'<a href="{x["href"]}">{esc(x["label"])}</a>' for x in d["learn"]["here"]]
+        here = links[0] if len(links) == 1 else ", ".join(links[:-1]) + " and " + links[-1]
+        learn = (f'\n      <p class="hint pp-learn"><b>Learn it first:</b> {{% include learn-first.html area="{d["learn"]["area"]}" %}}. '
+                 f'On this site: {here}. Our own notes for this topic are coming.</p>')
+    # "facts": one short panel of facts the questions need, straight after the intro
+    facts = f'''
+
+    <section class="panel" id="facts" aria-labelledby="facts-title">
+      <style>#facts a{{color:var(--accent-2);font-weight:700}}@media (max-width:700px){{#facts .fold-body{{padding-inline:0}}#facts table{{table-layout:fixed;width:100%;font-size:.86rem;line-height:1.4}}#facts th,#facts td{{padding:.3rem .32rem;overflow-wrap:break-word}}}}</style>
+      <h2 id="facts-title">{d["facts"]["title"]}</h2>
+      <div class="fold-body">{d["facts"]["html"]}</div>
+    </section>''' if d.get("facts") else ""
     intro_html = lesson_intro(d) if by_lesson else f'''<section class="panel" id="intro" aria-labelledby="intro-title">
-      <h2 id="intro-title">What this page practises</h2>
+      <h2 id="intro-title">What this page practises</h2>{learn}
       <ul class="ican">{ican}</ul>{first}{top_pills}
     </section>'''
     # "guidance" (skills pages): one panel above the written questions, e.g. how a 3 mark open-ended answer is
@@ -536,7 +551,7 @@ search_keywords: {json.dumps(d["search_keywords"], ensure_ascii=False)}{descr}
       <a class="backlink" href="{c["lessons"]}#{d["lessons_anchor"]}"><span aria-hidden="true">←</span> {c.get("back_label", "Back to Lessons")}</a>
     </div>
 
-    {intro_html}
+    {intro_html}{facts}
 
     <section class="panel" id="warm-up" aria-labelledby="warm-title">
       <h2 id="warm-title">Warm-up</h2>

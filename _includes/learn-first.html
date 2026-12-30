@@ -1,0 +1,9 @@
+{%- comment -%}
+"Learn it first" line on a practice page whose topic has no notes yet. The guides come from _data/external/n5-physics.yml, never typed here.
+area: one area, or several space separated.
+{%- endcomment -%}
+{%- assign lf_areas = include.area | split: " " -%}
+{%- for a in lf_areas -%}{%- for r in site.data.external["n5-physics"].rows -%}{%- if r.area == a and r.source == "bitesize" and r.use == "Read" -%}
+{%- assign lf_title = r.title | remove_first: "Revise: " -%}
+{% unless forloop.parentloop.first %} and {% endunless %}<a href="{{ r.url }}" target="_blank" rel="noopener" aria-label="BBC Bitesize: {{ lf_title | escape }}. External site, opens in a new tab">{% if forloop.parentloop.first %}BBC Bitesize: {% endif %}{{ lf_title | escape }}&nbsp;<span aria-hidden="true">↗</span></a>
+{%- endif -%}{%- endfor -%}{%- endfor -%}
