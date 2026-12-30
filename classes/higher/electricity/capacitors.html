@@ -20,8 +20,8 @@ title: Capacitors — Higher Physics
   <script src="/assets/js/progress/higher-physics.js" defer></script>
 
   <link rel="stylesheet" href="/assets/css/higher-physics.css?v=hp-20261222">
-  <link rel="stylesheet" href="/assets/css/sims.css?v=sim-20261013a">
-  <script src="/assets/js/widget-kit.js?v=wk-20261013a" defer></script>
+  <link rel="stylesheet" href="/assets/css/sims.css?v=sim-20261230a">
+  <script src="/assets/js/widget-kit.js?v=wk-20261230a" defer></script>
 
   <title>Capacitors — Higher Physics</title>
   {% include site-head-icons.html %}
@@ -1164,7 +1164,8 @@ title: Capacitors — Higher Physics
       for (var i = 0; i < m.length; i++) { if (m[i] * e >= v * 0.9999) { return m[i] * e; } }
       return 10 * e;
     }
-    function v2(x) { return K.fmt(x, x < 10 ? 2 : 3); }
+    function v2(x) { return K.fmt(x, K.figs(x, x < 10 ? 2 : 3)); }
+    function set3(x) { return K.fmt(x, K.figs(x, 3)); }   /* a value the pupil set, never rounded */
 
     var seen = false;
     function firstUse() {
@@ -1220,15 +1221,15 @@ title: Capacitors — Higher Physics
           : "The current is negative: it starts at minus " + K.fmt(Iu) + " " + unit + " and rises towards zero.");
 
         $("rc-c-vs").textContent = v2(Vs);
-        $("rc-c-r").textContent = K.fmt(R);
-        $("rc-c-c").textContent = K.fmt(C);
+        $("rc-c-r").textContent = set3(R);
+        $("rc-c-c").textContent = set3(C);
         $("rc-blade").setAttribute("d", charge ? "M180 70 L143 42" : "M180 70 L143 98");
         $("rc-arrow").setAttribute("d", charge ? "M250 214 H196 M206 207 L196 214 L206 221" : "M196 214 H250 M240 207 L250 214 L240 221");
         $("rc-cap").innerHTML = charge
           ? "Switch at <strong>charge</strong>: the supply pushes charge on to the capacitor."
           : "Switch at <strong>discharge</strong>: the supply is cut out and the capacitor pushes the charge back round, the other way.";
         $("rc-circ").setAttribute("aria-label", "Circuit with the switch at " + (charge ? "charge" : "discharge") +
-          ": a " + v2(Vs) + " volt supply, a " + K.fmt(R) + " kilohm resistor, an ammeter and a " + K.fmt(C) +
+          ": a " + v2(Vs) + " volt supply, a " + set3(R) + " kilohm resistor, an ammeter and a " + set3(C) +
           " microfarad capacitor with a voltmeter across it. The arrow shows the current " +
           (charge ? "flowing from the supply on to the capacitor." : "flowing the opposite way as the capacitor discharges."));
 
@@ -1238,8 +1239,8 @@ title: Capacitors — Higher Physics
         $("rc-o-e").textContent = K.si(En, "J");
         $("rc-window").textContent = "The graphs show the first " + String(Number(tEnd.toPrecision(3))) + " s.";
         $("rc-work").innerHTML = charge
-          ? "At the start <var>C</var> is uncharged, so all of the supply p.d. is across <var>R</var>:<br><var>I</var> = <var>V</var><sub>s</sub> ÷ <var>R</var> = " + v2(Vs) + " ÷ " + K.fmt(R * 1000) + " = " + K.fmt(Iu) + " " + unit
-          : "At the start the p.d. across <var>C</var> is " + v2(Vs) + " V, all across <var>R</var>, driving charge the other way:<br><var>I</var> = −<var>V</var> ÷ <var>R</var> = −" + v2(Vs) + " ÷ " + K.fmt(R * 1000) + " = −" + K.fmt(Iu) + " " + unit;
+          ? "At the start <var>C</var> is uncharged, so all of the supply p.d. is across <var>R</var>:<br><var>I</var> = <var>V</var><sub>s</sub> ÷ <var>R</var> = " + v2(Vs) + " ÷ " + set3(R * 1000) + " = " + K.fmt(Iu) + " " + unit
+          : "At the start the p.d. across <var>C</var> is " + v2(Vs) + " V, all across <var>R</var>, driving charge the other way:<br><var>I</var> = −<var>V</var> ÷ <var>R</var> = −" + v2(Vs) + " ÷ " + set3(R * 1000) + " = −" + K.fmt(Iu) + " " + unit;
       }
     });
   });

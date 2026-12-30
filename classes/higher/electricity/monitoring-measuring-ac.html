@@ -21,8 +21,8 @@ description: "Higher Physics monitoring and measuring AC: peak and rms values, r
   <script src="/assets/js/progress/higher-physics.js" defer></script>
 
   <link rel="stylesheet" href="/assets/css/higher-physics.css?v=hp-20261222">
-  <link rel="stylesheet" href="/assets/css/sims.css?v=sim-20261013a">
-  <script src="/assets/js/widget-kit.js?v=wk-20261013a" defer></script>
+  <link rel="stylesheet" href="/assets/css/sims.css?v=sim-20261230a">
+  <script src="/assets/js/widget-kit.js?v=wk-20261230a" defer></script>
 
   <title>Monitoring and measuring AC — Higher Physics</title>
   {% include site-head-icons.html %}
@@ -1253,13 +1253,16 @@ description: "Higher Physics monitoring and measuring AC: peak and rms values, r
 
     K.poeCard($("sc-predict"), { answer: "more" });
 
-    function divs(x) { return K.fmt(x, 2) + " div"; }
     function n(x) { return String(Number(x)); }
 
     K.liveSim(root, {
       render: function (s) {
         var Vp = s.vp, f = s.f, vd = parseFloat(s.vd), td = parseFloat(s.td);
         var T = 1 / f, ph = Vp / vd, pc = (T * 1000) / td;
+        /* divisions and period with enough figures for each line to come out from the numbers printed */
+        var cf = K.carry(T, 3, f, 3, function (x) { return 1 / x; }),
+          cd = K.carry(pc, 2, T, cf[0], function (x) { return x * td / 1000; }, function (x) { return K.fmt(1 / x, cf[1]) === K.fmt(f, cf[1]); }),
+          phT = K.fmt(ph, K.figs(ph, 2)), pcT = K.fmt(pc, cd[0]), msT = K.si(T, "s", cd[1]), TT = K.fmt(T, cd[1]);
         var A = ph * DIV, L = pc * DIV, d = "", N = 400, i;
         for (i = 0; i <= N; i++) {
           var x = X0 + 10 * DIV * i / N, y = CY - A * Math.sin(2 * Math.PI * (x - X0) / L);
@@ -1284,8 +1287,8 @@ description: "Higher Physics monitoring and measuring AC: peak and rms values, r
         $("sc-tip").textContent = tip;
 
         var readable = cycleOn && !tooSquashed;
-        $("sc-o-ph").textContent = peakOn ? divs(ph) : "off the screen";
-        $("sc-o-pc").textContent = cycleOn && !tooSquashed ? divs(pc) : (cycleOn ? "too squashed" : "off the screen");
+        $("sc-o-ph").textContent = peakOn ? phT + " div" : "off the screen";
+        $("sc-o-pc").textContent = cycleOn && !tooSquashed ? pcT + " div" : (cycleOn ? "too squashed" : "off the screen");
         $("sc-o-vp").textContent = peakOn ? K.fmt(ph * vd) + " V" : "—";
         $("sc-o-vr").textContent = peakOn ? K.fmt(ph * vd / Math.SQRT2) + " V" : "—";
         $("sc-o-t").textContent = readable ? K.si(T, "s") : "—";
@@ -1293,18 +1296,18 @@ description: "Higher Physics monitoring and measuring AC: peak and rms values, r
 
         var w = [];
         if (peakOn) {
-          w.push("<var>V</var><sub>peak</sub> = divisions × volts/div = " + K.fmt(ph, 2) + " × " + n(vd) + " = " + K.fmt(ph * vd) + " V");
+          w.push("<var>V</var><sub>peak</sub> = divisions × volts/div = " + phT + " × " + n(vd) + " = " + K.fmt(ph * vd) + " V");
           w.push("<var>V</var><sub>rms</sub> = <var>V</var><sub>peak</sub> ÷ √2 = " + K.fmt(ph * vd) + " ÷ √2 = " + K.fmt(ph * vd / Math.SQRT2) + " V");
         }
         if (readable) {
-          w.push("<var>T</var> = divisions × time/div = " + K.fmt(pc, 2) + " × " + n(td) + " ms = " + K.si(T, "s"));
-          w.push("<var>f</var> = 1 ÷ <var>T</var> = 1 ÷ " + K.fmt(T) + " s = " + K.fmt(f) + " Hz");
+          w.push("<var>T</var> = divisions × time/div = " + pcT + " × " + n(td) + " ms = " + msT);
+          w.push("<var>f</var> = 1 ÷ <var>T</var> = 1 ÷ " + TT + " s = " + K.fmt(f, cf[1]) + " Hz");
         }
         $("sc-work").innerHTML = w.length ? w.join("<br>") : "Change the settings until the trace can be read.";
 
         $("sc-svg").setAttribute("aria-label", "Oscilloscope screen, Y-gain " + n(vd) + " volts per division, timebase " + n(td) +
-          " milliseconds per division. " + (peakOn ? "The peaks are " + K.fmt(ph, 2) + " divisions above the centre line. " : "The peaks go off the screen. ") +
-          (cycleOn && !tooSquashed ? "One cycle takes " + K.fmt(pc, 2) + " divisions." : cycleOn ? "The cycles are squashed together." : "One cycle is wider than the screen."));
+          " milliseconds per division. " + (peakOn ? "The peaks are " + phT + " divisions above the centre line. " : "The peaks go off the screen. ") +
+          (cycleOn && !tooSquashed ? "One cycle takes " + pcT + " divisions." : cycleOn ? "The cycles are squashed together." : "One cycle is wider than the screen."));
       }
     });
   });

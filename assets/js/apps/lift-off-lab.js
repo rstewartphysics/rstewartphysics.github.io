@@ -36,8 +36,9 @@
       if (lastM !== null && m0 !== lastM) { burnt = 0; if (clock.running()) { clock.pause(); showBurning(false); } }
       lastM = m0;
       var place = PLACES[s.place] || PLACES.earth, g = place[1];
-      var m = m0 - burnt, T = Math.round(s.T * 1000), W = Math.round(m * g * 100) / 100;
-      var lifts = T - W > 0.005, F = lifts ? T - W : 0, a = F / m;
+      // whole kilograms and newtons, so the working comes out from the numbers it prints
+      var m = Math.round(m0 - burnt), T = Math.round(s.T * 1000), W = Math.round(m * g + 1e-6);
+      var lifts = T > W, F = lifts ? T - W : 0, a = F / m;
 
       arrows.draw([
         { key: "thrust", value: T, dir: "up", at: { x: 200, y: 195 }, cls: "c3", label: "thrust " + kn(T) },
@@ -83,7 +84,7 @@
       $("lol-steps").innerHTML = steps.map(function (x) { return "<li>" + x + "</li>"; }).join("");
       $("lol-status").textContent = T > W
         ? "Thrust is bigger than the weight, so there is an unbalanced force upwards. The rocket accelerates up."
-        : Math.abs(T - W) <= 0.005
+        : T === W
           ? "Thrust equals the weight. The forces are balanced, so the rocket does not accelerate. It stays on the pad."
           : "Thrust is smaller than the weight. There is no unbalanced force upwards, so the rocket stays on the pad.";
       root.classList.toggle("is-flying", lifts);

@@ -21,9 +21,9 @@ description: "Total resistance in series, in parallel and in combination circuit
   <script src="/assets/js/site-menu.js" defer></script>
   <script src="/assets/js/progress.js" defer></script>
   <script src="/assets/js/progress/s3-n5-physics.js" defer></script>
-  <script src="/assets/js/widget-kit.js?v=wk-20261013a" defer></script>
+  <script src="/assets/js/widget-kit.js?v=wk-20261230a" defer></script>
   <link rel="stylesheet" href="/assets/css/s3-n5-physics.css?v=s3-20261014c">
-  <link rel="stylesheet" href="/assets/css/sims.css?v=sim-20261013a">
+  <link rel="stylesheet" href="/assets/css/sims.css?v=sim-20261230a">
 
 <style>
 /* ============================================================
@@ -857,6 +857,8 @@ document.addEventListener("DOMContentLoaded", function(){
   }
   function dot(x, y){ el("circle", { cx: x, cy: y, r: 4, "class": "w-dot" }); }
   function layoutW(){ return (svg.parentNode.clientWidth || 600) < 520 ? 340 : 600; }
+  /* the voltage as it was set: 10.5, never 11 */
+  function volts(v){ return K.fmt(v, K.figs(v, 2)); }
   function ohms(v){ return K.fmt(v, 3) + " Ω"; }
   function amps(v){ return K.fmt(v, 2) + " A"; }
 
@@ -876,7 +878,7 @@ document.addEventListener("DOMContentLoaded", function(){
       el("line", { x1: x + 12, y1: yb - 9, x2: x + 12, y2: yb + 9, "class": "w-plate w-thick" });
     });
     el("path", { d: "M" + (cx - 18) + " " + yb + "H" + (cx + 18), "class": "w-wire", "stroke-dasharray": "6 4" });
-    text(cx, yb + 34, "<i>V</i> = " + K.fmt(s.V, 2) + " V");
+    text(cx, yb + 34, "<i>V</i> = " + volts(s.V) + " V");
     var l1 = "<i>R</i><sub>1</sub> = " + s.R1 + " Ω", l2 = "<i>R</i><sub>2</sub> = " + s.R2 + " Ω";
     if(s.mode === "series"){
       var x1 = xl + (xr - xl) * 0.3, x2 = xl + (xr - xl) * 0.7;
@@ -889,25 +891,26 @@ document.addEventListener("DOMContentLoaded", function(){
       dot(xa, yt); dot(xb, yt);
       resistor(xm, yt, rw, l1); resistor(xm, y2, rw, l2);
     }
-    svg.setAttribute("aria-label", "Circuit diagram: a " + K.fmt(s.V, 2) + " volt battery, an ammeter and resistors R1, " + s.R1 + " ohms, and R2, " + s.R2 +
+    svg.setAttribute("aria-label", "Circuit diagram: a " + volts(s.V) + " volt battery, an ammeter and resistors R1, " + s.R1 + " ohms, and R2, " + s.R2 +
       " ohms, in " + s.mode + ". Total resistance " + K.fmt(rt, 3) + " ohms; the ammeter reads " + K.fmt(I, 2) + " amps.");
   }
 
   function render(s){
-    var R1 = s.R1, R2 = s.R2, rt, work, note;
-    if(s.mode === "series"){
-      rt = R1 + R2;
+    var R1 = s.R1, R2 = s.R2, series = s.mode === "series", rt = series ? R1 + R2 : R1 * R2 / (R1 + R2), I = s.V / rt, work, note;
+    /* enough figures in RT, and in 1/RT, for each line to come out from the numbers printed in it */
+    var cf = K.carry(rt, 3, I, 2, function(x){ return s.V / x; }), rtT = K.fmt(rt, cf[0]);
+    if(series){
       work = "<var>R</var><sub>T</sub> = <var>R</var><sub>1</sub> + <var>R</var><sub>2</sub> = " + R1 + " + " + R2 + " = " + rt + " Ω";
       note = "Series adds up: the total is bigger than either resistor.";
     } else {
-      rt = 1 / (1 / R1 + 1 / R2);
+      var inv = 1 / rt, ci = K.carry(inv, 3, rt, cf[0], function(x){ return 1 / x; }, function(x){ return K.fmt(s.V / x, cf[1]) === K.fmt(I, cf[1]); });
+      if(R1 !== R2){ rtT = K.fmt(rt, ci[1]); }
       work = R1 === R2
-        ? "Equal resistors: <var>R</var><sub>T</sub> = " + R1 + " ÷ 2 = " + K.fmt(rt, 3) + " Ω"
-        : "1/<var>R</var><sub>T</sub> = 1/" + R1 + " + 1/" + R2 + " = " + K.fmt(1 / R1 + 1 / R2, 3) + ", so <var>R</var><sub>T</sub> = " + K.fmt(rt, 3) + " Ω";
+        ? "Equal resistors: <var>R</var><sub>T</sub> = " + R1 + " ÷ 2 = " + rtT + " Ω"
+        : "1/<var>R</var><sub>T</sub> = 1/" + R1 + " + 1/" + R2 + " = " + K.fmt(inv, ci[0]) + ", so <var>R</var><sub>T</sub> = " + rtT + " Ω";
       note = "Parallel gives the charge two paths: the total is smaller than the smaller resistor (" + Math.min(R1, R2) + " Ω).";
     }
-    var I = s.V / rt;
-    work += "<br><var>I</var> = <var>V</var> ÷ <var>R</var><sub>T</sub> = " + K.fmt(s.V, 2) + " ÷ " + K.fmt(rt, 3) + " = " + amps(I);
+    work += "<br><var>I</var> = <var>V</var> ÷ <var>R</var><sub>T</sub> = " + volts(s.V) + " ÷ " + rtT + " = " + K.fmt(I, cf[1]) + " A";
     lastRt = rt;
     draw(s, rt, I);
     $("comb-rt").textContent = ohms(rt);

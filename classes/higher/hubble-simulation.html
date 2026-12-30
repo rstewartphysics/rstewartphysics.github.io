@@ -18,10 +18,10 @@ description: "Higher Physics Hubble simulation: stretch a chain of galaxies, plo
   <script src="/assets/js/site-menu.js" defer></script>
 
   <link rel="stylesheet" href="/assets/css/higher-physics.css?v=hp-20261222">
-  <link rel="stylesheet" href="/assets/css/sims.css?v=sim-20261013a">
+  <link rel="stylesheet" href="/assets/css/sims.css?v=sim-20261230a">
   <script src="/assets/js/progress.js" defer></script>
   <script src="/assets/js/progress/higher-physics.js" defer></script>
-  <script src="/assets/js/widget-kit.js?v=wk-20261013a" defer></script>
+  <script src="/assets/js/widget-kit.js?v=wk-20261230a" defer></script>
 
   <title>Hubble simulation — Higher Physics</title>
   {% include site-head-icons.html %}
@@ -366,17 +366,19 @@ description: "Higher Physics Hubble simulation: stretch a chain of galaxies, plo
     }
     function clear(g) { while (g.firstChild) { g.removeChild(g.firstChild); } }
     var SUPS = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+    /* halves round up: the computer holds 50.85 as a hair less */
+    function up(x, dp) { return (x * (1 + 1e-12)).toFixed(dp); }
     function sci(x, sf) {
       var a = Math.abs(x); if (a === 0) { return "0"; }
-      var e = Math.floor(Math.log10(a)), m = (x / Math.pow(10, e)).toFixed(sf - 1);
-      if (Math.abs(parseFloat(m)) >= 10) { e += 1; m = (x / Math.pow(10, e)).toFixed(sf - 1); }
+      var e = Math.floor(Math.log10(a)), m = up(x / Math.pow(10, e), sf - 1);
+      if (Math.abs(parseFloat(m)) >= 10) { e += 1; m = up(x / Math.pow(10, e), sf - 1); }
       return m + " × 10" + String(e).split("").map(function (ch) { return SUPS[ch]; }).join("");
     }
     function sf(x, n) {
       if (x === 0) { return "0"; }
       var a = Math.abs(x);
       if (a >= 1e5 || a < 0.01) { return sci(x, n); }
-      return Number(x.toPrecision(n)).toString();
+      return Number((x * (1 + 1e-12)).toPrecision(n)).toString();
     }
     function niceMax(v) {
       if (!(v > 0)) { return 10; }
@@ -546,7 +548,7 @@ description: "Higher Physics Hubble simulation: stretch a chain of galaxies, plo
           if (i === home) { return; }
           var d = Math.abs(x - POS[home]), dp = d * s, inc = dp - d;
           if (d > far) { far = d; farI = i; }
-          rows += "<tr><td>" + NAMES[i] + "</td><td>" + d.toFixed(1) + "</td><td>" + dp.toFixed(1) + "</td><td>" + inc.toFixed(1) + "</td></tr>";
+          rows += "<tr><td>" + NAMES[i] + "</td><td>" + d.toFixed(1) + "</td><td>" + up(dp, 1) + "</td><td>" + up(inc, 1) + "</td></tr>";
           gChain.marker("p" + i, d, inc, { cls: "gal" });
         });
         gChain.remove("p" + home);
@@ -555,7 +557,7 @@ description: "Higher Physics Hubble simulation: stretch a chain of galaxies, plo
         gChain.describe("Every point lies on a straight line through the origin with gradient " + (s - 1).toFixed(2) + ".");
         $("oChainGrad").textContent = (s - 1).toFixed(2);
         $("oHome").textContent = NAMES[home];
-        $("chainNote").textContent = "Galaxy " + NAMES[farI] + " is furthest from home, so it moved the furthest: " + (far * (s - 1)).toFixed(1) + " cm. The gradient is the stretch minus 1, from any home.";
+        $("chainNote").textContent = "Galaxy " + NAMES[farI] + " is furthest from home, so it moved the furthest: " + up(far * (s - 1), 1) + " cm. The gradient is the stretch minus 1, from any home.";
       } });
       var chainClk = K.clock({ button: $("chainPlay"), onFrame: function (dt) {
         var s = sNow + dt / 3;
@@ -664,14 +666,15 @@ description: "Higher Physics Hubble simulation: stretch a chain of galaxies, plo
         gH.line("you", lineFor(H), {});
         if (showFit) { gH.line("fit", lineFor(FIT), { cls: "fit" }); } else { gH.remove("fit"); }
         if (showToday) { gH.line("today", lineFor(H_TODAY), { cls: "today" }); } else { gH.remove("today"); }
-        $("oH0").textContent = sci(H, 2) + " s⁻¹";
-        $("oAgeS").textContent = sci(age, 2) + " s";
-        $("oAgeY").textContent = sci(ageY, 2) + " years";
-        var msg = "Today's estimate is about " + Math.round(13.8e9 / ageY * 10) / 10 + " times the age from your line.";
-        if (showFit) { msg = "Best fit through the origin for all 24 galaxies: " + sci(FIT, 2) + " s⁻¹, an age of " + sci(1 / FIT / YEAR, 2) + " years. " + msg; }
+        $("oH0").textContent = sci(H, 3) + " s⁻¹";
+        $("oAgeS").textContent = sci(age, 3) + " s";
+        $("oAgeY").textContent = sci(ageY, 3) + " years";
+        var times = Math.round(13.8e9 / ageY * 10) / 10;
+        var msg = "Today's estimate is about " + (times === 1 ? "the same as" : times + " times") + " the age from your line.";
+        if (showFit) { msg = "Best fit through the origin for all 24 galaxies: " + sci(FIT, 3) + " s⁻¹, an age of " + sci(1 / FIT / YEAR, 3) + " years. " + msg; }
         if (showToday) { msg += " Today's value, 2.3 × 10⁻¹⁸ s⁻¹ (data sheet), is the much shallower line: 13.8 × 10⁹ years."; }
         $("hubNote").textContent = msg;
-        gH.describe("Your line has gradient " + sci(H, 2) + " per second." + (showFit ? " The best-fit line is shown." : "") + (showToday ? " Today's value is shown." : ""));
+        gH.describe("Your line has gradient " + sci(H, 3) + " per second." + (showFit ? " The best-fit line is shown." : "") + (showToday ? " Today's value is shown." : ""));
       } });
       $("showFit").addEventListener("click", function () { showFit = !showFit; this.setAttribute("aria-pressed", showFit ? "true" : "false"); touch("simHubble", "sim-hub-graph"); sHub.refresh(); });
       $("showToday").addEventListener("click", function () { showToday = !showToday; this.setAttribute("aria-pressed", showToday ? "true" : "false"); touch("simHubble", "sim-hub-graph"); sHub.refresh(); });

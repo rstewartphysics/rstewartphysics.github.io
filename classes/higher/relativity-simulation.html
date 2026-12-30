@@ -18,10 +18,10 @@ description: "Higher Physics special relativity simulation: trains and light, li
   <script src="/assets/js/site-menu.js" defer></script>
 
   <link rel="stylesheet" href="/assets/css/higher-physics.css?v=hp-20261222">
-  <link rel="stylesheet" href="/assets/css/sims.css?v=sim-20261013a">
+  <link rel="stylesheet" href="/assets/css/sims.css?v=sim-20261230a">
   <script src="/assets/js/progress.js" defer></script>
   <script src="/assets/js/progress/higher-physics.js" defer></script>
-  <script src="/assets/js/widget-kit.js?v=wk-20261013a" defer></script>
+  <script src="/assets/js/widget-kit.js?v=wk-20261230a" defer></script>
 
   <title>Special relativity simulation — Higher Physics</title>
   {% include site-head-icons.html %}
@@ -597,13 +597,15 @@ description: "Higher Physics special relativity simulation: trains and light, li
     function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
     var SUPS = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
 
+    /* halves round up: the computer holds 2.985 as a hair less */
+    function up(x, dp) { return (x * (1 + 1e-12)).toFixed(dp); }
     /* a value in standard form when it is very big or very small */
     function parts(x, sf) {
       sf = sf || 3;
       var a = Math.abs(x);
       if (a === 0 || (a >= 0.01 && a < 1e5)) { return null; }
-      var e = Math.floor(Math.log10(a)), m = (x / Math.pow(10, e)).toFixed(sf - 1);
-      if (Math.abs(parseFloat(m)) >= 10) { e += 1; m = (x / Math.pow(10, e)).toFixed(sf - 1); }
+      var e = Math.floor(Math.log10(a)), m = up(x / Math.pow(10, e), sf - 1);
+      if (Math.abs(parseFloat(m)) >= 10) { e += 1; m = up(x / Math.pow(10, e), sf - 1); }
       return [m, e];
     }
     function numH(x, sf) {
@@ -617,7 +619,7 @@ description: "Higher Physics special relativity simulation: trains and light, li
       return p[0] + " × 10" + String(p[1]).split("").map(function (ch) { return SUPS[ch]; }).join("");
     }
     function bStr(b) { return (Math.round(b * 1000) % 10 ? b.toFixed(3) : b.toFixed(2)); }
-    function speedH(b) { return bStr(b) + "<var>c</var> = " + (b * 3).toFixed(2) + " × 10<sup>8</sup> m s<sup>−1</sup>"; }
+    function speedH(b) { return bStr(b) + "<var>c</var> = " + (Math.round(b * 3000) % 10 ? up(b * 3, 3) : up(b * 3, 2)) + " × 10<sup>8</sup> m s<sup>−1</sup>"; }
 
     function svgEl(name, attrs, parent, text) {
       var e = document.createElementNS(SVGNS, name);
@@ -880,19 +882,37 @@ description: "Higher Physics special relativity simulation: trains and light, li
       var K = window.WidgetKit;
       if (!K) { return; }
 
+      /* a speed typed past 0.999c: say why, and keep the last picture until the number is one the simulator can use */
+      function speedLimit(root) {
+        root.querySelectorAll('.sim-num[data-sim="v"], .sim-num[id^="vms"]').forEach(function (box) {
+          var note = document.createElement("p"), max = parseFloat(box.max);
+          note.className = "sim-note"; note.setAttribute("role", "status"); note.hidden = true;
+          note.innerHTML = "<var>v</var> must be less than <var>c</var>. The highest speed here is 0.999<var>c</var>.";
+          box.closest(".sim-field").insertAdjacentElement("afterend", note);
+          root.addEventListener("input", function (e) {
+            var over = e.target === box && parseFloat(box.value) > max;
+            note.hidden = !over;
+            if (over) { e.stopPropagation(); }
+          }, true);
+        });
+      }
+      ["simClock", "simRocket", "simMuon"].forEach(function (id) { speedLimit($(id)); });
+
       /* ===== 1. trains ===== */
       var trainArt = $("trainArt");
+      /* every speed here is a sum of tenths, so show it whole: 10.5, never 11 */
+      function ms(x) { var t = String(Number(Math.abs(x).toFixed(6))); return (x < 0 && t !== "0" ? "−" : "") + (t === "0" || t.indexOf(".") !== -1 ? t : t + ".0"); }
       var sTrains = K.liveSim($("simTrains"), { render: function (s) {
         var va = s.va, vb = s.vb, w = s.w, dir = s.dir === "fwd" ? 1 : -1;
         var wp = va + dir * w, wb = Math.abs(wp - vb), ba = Math.abs(vb - va);
-        $("oWalkP").textContent = K.fmt(Math.abs(wp), 2) + " m s⁻¹" + (wp < 0 ? " backwards" : "");
-        $("oWalkB").textContent = K.fmt(wb, 2) + " m s⁻¹";
-        $("oBA").textContent = K.fmt(ba, 2) + " m s⁻¹";
+        $("oWalkP").textContent = ms(Math.abs(wp)) + " m s⁻¹" + (wp < 0 ? " backwards" : "");
+        $("oWalkB").textContent = ms(wb) + " m s⁻¹";
+        $("oBA").textContent = ms(ba) + " m s⁻¹";
         $("oLight").textContent = "3.00 × 10⁸ m s⁻¹";
-        $("trainNote").textContent = "Walker relative to the platform: " + K.fmt(va, 2) + (dir > 0 ? " + " : " − ") + K.fmt(w, 2) + " = " + K.fmt(wp, 2) + " m s⁻¹. Relative to train B: " +
-          (wp >= 0 ? "the difference, " + K.fmt(vb, 2) + " and " + K.fmt(wp, 2)
-                   : "they move opposite ways, so add, " + K.fmt(-wp, 2) + " + " + K.fmt(vb, 2)) +
-          " = " + K.fmt(wb, 2) + " m s⁻¹. The light: c for everyone.";
+        $("trainNote").textContent = "Walker relative to the platform: " + ms(va) + (dir > 0 ? " + " : " − ") + ms(w) + " = " + ms(wp) + " m s⁻¹. Relative to train B: " +
+          (wp >= 0 ? "the difference, " + ms(vb) + " and " + ms(wp)
+                   : "they move opposite ways, so add, " + ms(-wp) + " + " + ms(vb)) +
+          " = " + ms(wb) + " m s⁻¹. The light: c for everyone.";
         clear(trainArt);
         var g = trainArt;
         // train B (far track)
@@ -902,7 +922,7 @@ description: "Higher Physics special relativity simulation: trains and light, li
         svgEl("circle", { "class": "wheel", cx: 60, cy: 100, r: 5 }, g); svgEl("circle", { "class": "wheel", cx: 270, cy: 100, r: 5 }, g);
         svgEl("text", { x: 30, y: 46, "class": "vb" }, g, "train B");
         arrowR(g, 320, 76, Math.max(4, vb * 5), "b");
-        svgEl("text", { x: 320, y: 62, "class": "vb" }, g, K.fmt(vb, 2) + " m s⁻¹");
+        svgEl("text", { x: 320, y: 62, "class": "vb" }, g, ms(vb) + " m s⁻¹");
         // train A (near track), cut away to show the walker
         svgEl("line", { "class": "track", x1: 10, y1: 230, x2: 590, y2: 230 }, g);
         svgEl("rect", { "class": "carriage", x: 20, y: 150, width: 290, height: 74, rx: 8 }, g);
@@ -910,10 +930,10 @@ description: "Higher Physics special relativity simulation: trains and light, li
         svgEl("circle", { "class": "wheel", cx: 60, cy: 226, r: 5 }, g); svgEl("circle", { "class": "wheel", cx: 270, cy: 226, r: 5 }, g);
         svgEl("text", { x: 30, y: 142 }, g, "train A");
         arrowR(g, 320, 166, Math.max(4, va * 5));
-        svgEl("text", { x: 320, y: 152, "class": "warm" }, g, K.fmt(va, 2) + " m s⁻¹");
+        svgEl("text", { x: 320, y: 152, "class": "warm" }, g, ms(va) + " m s⁻¹");
         person(g, 150, 212, "walker");
         if (w > 0) { arrowR(g, 150 + dir * 14, 182, dir * (16 + w * 22)); }
-        svgEl("text", { x: 150, y: 164, "text-anchor": "middle", "class": "small" }, g, "walks " + K.fmt(w, 2) + (dir > 0 ? " forwards" : " to the rear"));
+        svgEl("text", { x: 150, y: 164, "text-anchor": "middle", "class": "small" }, g, "walks " + ms(w) + (dir > 0 ? " forwards" : " to the rear"));
         // torch at the front of train A, beam out to the platform person
         svgEl("rect", { "class": "torch", x: 288, y: 186, width: 14, height: 8, rx: 2 }, g);
         svgEl("path", { "class": "beam", d: "M304 190 H560" }, g);

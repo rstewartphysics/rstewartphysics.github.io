@@ -21,8 +21,8 @@ description: "Higher Physics current, potential difference, power and resistance
   <script src="/assets/js/progress/higher-physics.js" defer></script>
 
   <link rel="stylesheet" href="/assets/css/higher-physics.css?v=hp-20261222">
-  <link rel="stylesheet" href="/assets/css/sims.css?v=sim-20261013a">
-  <script src="/assets/js/widget-kit.js?v=wk-20261013a" defer></script>
+  <link rel="stylesheet" href="/assets/css/sims.css?v=sim-20261230a">
+  <script src="/assets/js/widget-kit.js?v=wk-20261230a" defer></script>
 
   <title>Current, potential difference, power and resistance — Higher Physics</title>
   {% include site-head-icons.html %}
@@ -1350,7 +1350,9 @@ uncertainty ≈ 2% of 20 = ± 0.4 Ω → <var>R</var> = (20.0 ± 0.4) Ω</div>
       function hq(sym, sub){ return "<var>"+sym+"</var>"+(sub!=null?"<sub>"+sub+"</sub>":""); }
       function txt(x,y,html,attrs){ return '<text x="'+x+'" y="'+y+'"'+(attrs||"")+'>'+html+'</text>'; }
       var F=K.fmt;
-      function n2(x){ return K.fmt(x,2); }
+      /* a value the pupil set: 2 figures, or more when it needs them (10.5, 123) */
+      function n2(x){ return K.fmt(x, K.figs(x,2)); }
+      function dp(x,d){ return (x<0?"−":"")+(Math.abs(x)*(1+1e-12)).toFixed(d); }
       function ohm(x){ return K.si(x,"Ω"); }
       function spoken(t){ return t.replace(/ kΩ/g," kilohms").replace(/ Ω/g," ohms"); }
       function liveOnce(){ var first=true; return function(){ if(first){ first=false; } else { touched(); } }; }
@@ -1405,8 +1407,9 @@ uncertainty ≈ 2% of 20 = ± 0.4 Ω → <var>R</var> = (20.0 ± 0.4) Ω</div>
           $("sp-cmp-k").textContent= par ? "Smallest branch" : "Biggest resistor";
           $("sp-cmp").textContent= par ? ohm(lo)+" (total is less)" : ohm(hi)+" (total is more)";
           var parts=vals.map(function(v){ return n2(v); });
+          var cf=K.carry(inv, 3, rt, 3, function(x){ return 1/x; }), invT=F(inv, cf[0]), rtT=K.si(rt, "Ω", cf[1]);
           $("sp-work").innerHTML = par
-            ? "1/"+hq("R","T")+" = "+parts.map(function(v){ return "1/"+v; }).join(" + ")+" = "+F(inv)+" Ω<sup>−1</sup><br>"+hq("R","T")+" = 1 ÷ "+F(inv)+" = "+ohm(rt)
+            ? "1/"+hq("R","T")+" = "+parts.map(function(v){ return "1/"+v; }).join(" + ")+" = "+invT+" Ω<sup>−1</sup><br>"+hq("R","T")+" = 1 ÷ "+invT+" = "+rtT
             : hq("R","T")+" = "+parts.join(" + ")+"<br>"+hq("R","T")+" = "+ohm(rt);
           after();
         }});
@@ -1421,7 +1424,7 @@ uncertainty ≈ 2% of 20 = ± 0.4 Ω → <var>R</var> = (20.0 ± 0.4) Ω</div>
         function sensorR(pct){ return 10*Math.pow(0.05, pct/100); }
         K.liveSim(root, { render: function(st){
           var kind=st.kind, fixed=(kind==="fixed");
-          var r1=st.r1, r2=fixed?st.r2:sensorR(st.sensor), vs=st.vs;
+          var r1=st.r1, r2=fixed?st.r2:Number(sensorR(st.sensor).toPrecision(3)), vs=st.vs;
           $("pd-r2-field").classList.toggle("is-off", !fixed);
           $("pd-sensor-field").classList.toggle("is-off", fixed);
           [].forEach.call($("pd-r2-field").querySelectorAll("input"), function(i){ i.disabled=!fixed; });
@@ -1476,7 +1479,12 @@ uncertainty ≈ 2% of 20 = ± 0.4 Ω → <var>R</var> = (20.0 ± 0.4) Ω</div>
         K.liveSim(root, { render: function(st){
           var vs=st.vs, r1=st.r1, r2=st.r2, r3=st.r3, r4=st.r4;
           var vp=vs*r2/(r1+r2), vq=vs*r4/(r3+r4), v=vp-vq;
-          if(Math.abs(v)<0.0005) v=0;
+          if(Math.abs(v)<1e-9) v=0;
+          /* V to 2 decimal places (more when it is tiny), and P and Q to as many as it takes for
+             the subtraction to come out from the numbers printed in it */
+          var vd=Math.abs(v)>0.1-1e-9?2:(Math.abs(v)>0.01-1e-9?3:4), d=vd, vT=v===0?"0":dp(v,vd);
+          while(v!==0 && d<9 && dp(Number(dp(vp,d))-Number(dp(vq,d)),vd)!==vT) d++;
+          var vpT=v===0?F(vp):dp(vp,d), vqT=v===0?F(vq):dp(vq,d);
           var h="", ym=140;
           h+=txt(6, 24, "+"+n2(vs)+" V");
           h+=txt(6, 270, "0 V");
@@ -1498,16 +1506,16 @@ uncertainty ≈ 2% of 20 = ± 0.4 Ω → <var>R</var> = (20.0 ± 0.4) Ω</div>
           h+='<path class="wire" d="M105 '+ym+' H167 M203 '+ym+' H265"/>';
           h+='<circle class="meter" cx="185" cy="'+ym+'" r="18"/>';
           h+=txt(185, ym+6, "V", ' text-anchor="middle"');
-          h+=txt(185, ym+44, q("V",null," = "+F(v)+" V"), ' text-anchor="middle" class="tot"');
+          h+=txt(185, ym+44, q("V",null," = "+vT+" V"), ' text-anchor="middle" class="tot"');
           svg.innerHTML=h;
           var sign = v>0 ? "P is higher than Q" : (v<0 ? "Q is higher than P" : "P and Q are at the same potential");
-          svg.setAttribute("aria-label", "Two potential dividers across a "+n2(vs)+" volt supply. Left: R1 "+n2(r1)+" kilohms over R2 "+n2(r2)+" kilohms, midpoint P at "+F(vp)+" volts. Right: R3 "+n2(r3)+" kilohms over R4 "+n2(r4)+" kilohms, midpoint Q at "+F(vq)+" volts. The voltmeter between P and Q reads "+F(v)+" volts; "+sign+".");
+          svg.setAttribute("aria-label", "Two potential dividers across a "+n2(vs)+" volt supply. Left: R1 "+n2(r1)+" kilohms over R2 "+n2(r2)+" kilohms, midpoint P at "+F(vp)+" volts. Right: R3 "+n2(r3)+" kilohms over R4 "+n2(r4)+" kilohms, midpoint Q at "+F(vq)+" volts. The voltmeter between P and Q reads "+vT+" volts; "+sign+".");
           $("bd-vp").textContent=F(vp)+" V";
           $("bd-vq").textContent=F(vq)+" V";
-          $("bd-v").textContent=F(v)+" V";
-          $("bd-work").innerHTML=hq("V","P")+" = ("+hq("R",2)+" ÷ ("+hq("R",1)+" + "+hq("R",2)+")) × "+hq("V","s")+" = ("+n2(r2)+" ÷ "+n2(r1+r2)+") × "+n2(vs)+" = "+F(vp)+" V<br>"+
-            hq("V","Q")+" = ("+hq("R",4)+" ÷ ("+hq("R",3)+" + "+hq("R",4)+")) × "+hq("V","s")+" = ("+n2(r4)+" ÷ "+n2(r3+r4)+") × "+n2(vs)+" = "+F(vq)+" V<br>"+
-            hq("V")+" = "+hq("V","P")+" − "+hq("V","Q")+" = "+F(vp)+" − "+F(vq)+" = "+F(v)+" V ("+sign+")";
+          $("bd-v").textContent=vT+" V";
+          $("bd-work").innerHTML=hq("V","P")+" = ("+hq("R",2)+" ÷ ("+hq("R",1)+" + "+hq("R",2)+")) × "+hq("V","s")+" = ("+n2(r2)+" ÷ "+n2(r1+r2)+") × "+n2(vs)+" = "+vpT+" V<br>"+
+            hq("V","Q")+" = ("+hq("R",4)+" ÷ ("+hq("R",3)+" + "+hq("R",4)+")) × "+hq("V","s")+" = ("+n2(r4)+" ÷ "+n2(r3+r4)+") × "+n2(vs)+" = "+vqT+" V<br>"+
+            hq("V")+" = "+hq("V","P")+" − "+hq("V","Q")+" = "+vpT+" − "+vqT+" = "+vT+" V ("+sign+")";
           after();
         }});
         K.poeCard($("bd-predict"), { answer: "r4" });

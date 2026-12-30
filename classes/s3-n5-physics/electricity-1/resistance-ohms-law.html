@@ -21,9 +21,9 @@ description: "Resistance, the resistor colour code, V = IR and V-I graphs. Notes
   <script src="/assets/js/site-menu.js" defer></script>
   <script src="/assets/js/progress.js" defer></script>
   <script src="/assets/js/progress/s3-n5-physics.js" defer></script>
-  <script src="/assets/js/widget-kit.js?v=wk-20261013a" defer></script>
+  <script src="/assets/js/widget-kit.js?v=wk-20261230a" defer></script>
   <link rel="stylesheet" href="/assets/css/s3-n5-physics.css?v=s3-20261014c">
-  <link rel="stylesheet" href="/assets/css/sims.css?v=sim-20261013a">
+  <link rel="stylesheet" href="/assets/css/sims.css?v=sim-20261230a">
 
 <style>
 /* ============================================================
@@ -1676,6 +1676,8 @@ document.addEventListener("DOMContentLoaded", function(){
               { w: 340, h: 300, m: { l: 48, r: 14, t: 12, b: 46 } }]
   });
 
+  /* the voltage as it was set: 10.5, never 11 */
+  function volts(v){ return K.fmt(v, K.figs(v, 2)); }
   function el(name, attrs){
     var e = document.createElementNS(NS, name);
     for(var k in attrs){ e.setAttribute(k, attrs[k]); }
@@ -1721,11 +1723,11 @@ document.addEventListener("DOMContentLoaded", function(){
     el("circle", { cx: cx + half + 22, cy: yt, r: 3.5, "class": "w-dot" });
     el("circle", { cx: cx, cy: 34, r: 15, "class": "w-meter" });
     text(cx, 40, "V", "middle", "w-t w-sym");
-    text(cx + 24, 22, "<i>V</i> = " + K.fmt(s.V, 2) + " V", "start", "w-t w-cur");
+    text(cx + 24, 22, "<i>V</i> = " + volts(s.V) + " V", "start", "w-t w-cur");
     text(cx, yt + 44, (lamp ? "filament lamp" : "fixed resistor"));
     text(cx, yt + 64, "<i>R</i> = " + (s.V > 0 ? K.fmt(Rn, 3) : K.fmt(s.R, 3)) + " Ω");
     svg.setAttribute("aria-label", "Circuit diagram: a variable supply, an ammeter in series and a voltmeter across a " + (lamp ? "filament lamp" : "fixed resistor") +
-      ". The voltmeter reads " + K.fmt(s.V, 2) + " volts and the ammeter reads " + K.fmt(I, 3) + " amps.");
+      ". The voltmeter reads " + volts(s.V) + " volts and the ammeter reads " + K.fmt(I, 3) + " amps.");
   }
 
   function trace(comp, R, top){
@@ -1745,11 +1747,12 @@ document.addEventListener("DOMContentLoaded", function(){
       else g.remove(c);
     });
     g.marker("now", I, V, comp === "lamp" ? { cls: "kg-c2" } : {});
-    g.describe((comp === "lamp" ? "Filament lamp" : "Fixed resistor") + " at " + K.fmt(V, 2) + " volts carries " + K.fmt(I, 3) + " amps.");
+    g.describe((comp === "lamp" ? "Filament lamp" : "Fixed resistor") + " at " + volts(V) + " volts carries " + K.fmt(I, 3) + " amps.");
     $("ohm-i").textContent = K.fmt(I, 3) + " A";
     $("ohm-rnow").textContent = (V > 0 ? K.fmt(Rn, 3) : K.fmt(R, 3)) + " Ω";
     $("ohm-shape").textContent = comp === "lamp" ? "Curved" : "Straight";
-    $("ohm-work").innerHTML = "<var>I</var> = <var>V</var> ÷ <var>R</var><br>= " + K.fmt(V, 2) + " ÷ " + K.fmt(Rn, 3) + "<br>= " + K.fmt(I, 3) + " A";
+    var cf = K.carry(Rn, 3, I, 3, function(x){ return V / x; });
+    $("ohm-work").innerHTML = "<var>I</var> = <var>V</var> ÷ <var>R</var><br>= " + volts(V) + " ÷ " + K.fmt(Rn, cf[0]) + "<br>= " + K.fmt(I, cf[1]) + " A";
     if(first){ first = false; } else if(!used){
       used = true;
       if(window.Progress && Progress.markSeen) Progress.markSeen("elec1b");

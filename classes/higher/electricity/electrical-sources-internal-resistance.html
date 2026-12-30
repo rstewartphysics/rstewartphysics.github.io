@@ -21,8 +21,8 @@ description: "Higher Physics electrical sources and internal resistance: EMF, te
   <script src="/assets/js/progress/higher-physics.js" defer></script>
 
   <link rel="stylesheet" href="/assets/css/higher-physics.css?v=hp-20261222">
-  <link rel="stylesheet" href="/assets/css/sims.css?v=sim-20261013a">
-  <script src="/assets/js/widget-kit.js?v=wk-20261013a" defer></script>
+  <link rel="stylesheet" href="/assets/css/sims.css?v=sim-20261230a">
+  <script src="/assets/js/widget-kit.js?v=wk-20261230a" defer></script>
 
   <title>Electrical sources and internal resistance — Higher Physics</title>
   {% include site-head-icons.html %}
@@ -1507,7 +1507,7 @@ description: "Higher Physics electrical sources and internal resistance: EMF, te
     function $(id) { return document.getElementById(id); }
     var NICE = [0.4, 0.5, 0.6, 0.8, 1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25];
     function niceAbove(v) { for (var i = 0; i < NICE.length; i++) { if (NICE[i] >= v) { return NICE[i]; } } return Math.ceil(v); }
-    function one(x) { return K.fmt(x, x < 10 ? 2 : 3); }
+    function one(x) { return K.fmt(x, K.figs(x, x < 10 ? 2 : 3)); }
 
     var seen = false;
     function firstUse() {
@@ -1532,6 +1532,8 @@ description: "Higher Physics electrical sources and internal resistance: EMF, te
         var E = s.e, r = s.r, R = s.rl;
         var Is = E / r, I = E / (R + r), V = I * R, lost = I * r;
         var xmax = niceAbove(Is * 1.8);
+        /* the current with enough figures for V = E − Ir to come out from the numbers printed */
+        var cf = K.carry(I, 3, V, 3, function (x) { return E - x * r; }), IT = K.fmt(I, cf[0]);
         g.setX({ min: 0, max: xmax, step: undefined });
         g.line("vi", [[0, E], [Is, 0]]);
         g.ref("e", "y", E, { label: "<i>E</i> = " + one(E) + " V" });
@@ -1558,7 +1560,7 @@ description: "Higher Physics electrical sources and internal resistance: EMF, te
         $("vi-o-short").textContent = K.fmt(Is) + " A";
         $("vi-grad").innerHTML = "Gradient = −<var>r</var> = " + "−" + one(r) + " V A<sup>−1</sup>";
         $("vi-work").innerHTML = "<var>I</var> = <var>E</var> ÷ (<var>R</var> + <var>r</var>) = " + one(E) + " ÷ (" + one(R) + " + " + one(r) + ") = " +
-          K.fmt(I) + " A<br><var>V</var> = <var>E</var> − <var>I</var><var>r</var> = " + one(E) + " − (" + K.fmt(I) + " × " + one(r) + ") = " + K.fmt(V) + " V";
+          IT + " A<br><var>V</var> = <var>E</var> − <var>I</var><var>r</var> = " + one(E) + " − (" + IT + " × " + one(r) + ") = " + K.fmt(V, cf[1]) + " V";
       }
     });
   });
