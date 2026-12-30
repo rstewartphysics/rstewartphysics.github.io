@@ -195,6 +195,8 @@ def page(d):
     criteria = "".join(f"<li>{x}</li>" for x in d["criteria"])
     go = "\n      ".join(f'<a class="top-pill" href="{h}">{x} <span aria-hidden="true">→</span></a>' for h, x in zip(hrefs, labels))
     lessons = f'\n      <p>{d["lessons"]}</p>' if d.get("lessons") else ""   # a long page says how to split it
+    learn = (f'\n      <p>Missed the lesson? Try the learn page too: <a href="{d["learn"][0]}">{d["learn"][1]}</a>.</p>'
+             if d.get("learn") else "")   # only where a learn page covers the same lesson
     ui = (f'''
   <link rel="stylesheet" href="{c.get("themes_css", "/assets/css/s3-themes.css")}">
   <link rel="stylesheet" href="/assets/css/site-ui.css">
@@ -249,7 +251,7 @@ description: {json.dumps(d["description"], ensure_ascii=False)}
 
     <section class="panel" id="learning" aria-labelledby="learning-title">
       <h2 id="learning-title">Learning intention</h2>
-      <p>{d["intention"]}</p>{lessons}
+      <p>{d["intention"]}</p>{learn}{lessons}
       <h3>Success Criteria</h3>
       <ul class="np-criteria">{criteria}</ul>
     </section>
