@@ -83,6 +83,7 @@ search_keywords: layout diagram, stripboard layout, circuit diagram, net, track,
         <a class="subnav-link is-back" href="/classes/electronics.html#toolbox"><span aria-hidden="true">←</span><span class="sn-long">&nbsp;Toolbox</span><span class="visually-hidden"> Back to the Electronics Toolbox</span></a>
         <a class="subnav-link" href="#diagrams">Two diagrams</a>
         <a class="subnav-link" href="#method">Nine steps</a>
+        <a class="subnav-link" href="#back">Layout to circuit</a>
         <a class="subnav-link" href="#rules">Rules</a>
         <a class="subnav-link" href="#missing">Missing parts</a>
         <a class="subnav-link" href="#check">Check</a>
@@ -124,7 +125,7 @@ search_keywords: layout diagram, stripboard layout, circuit diagram, net, track,
           </tbody>
         </table>
       </div>
-      <p>You must convert both ways: circuit to layout, and layout to circuit. The steps below go from circuit to layout. To go back, follow each track and draw what is joined in it.</p>
+      <p>You must convert both ways: circuit to layout, and layout to circuit. The nine steps go from circuit to layout. Then there is an example that goes back: <a href="#back">from layout to circuit</a>.</p>
     </section>
 
     <section class="panel" id="method" aria-labelledby="method-title">
@@ -139,7 +140,7 @@ search_keywords: layout diagram, stripboard layout, circuit diagram, net, track,
           </li>
           <li class="mstep" data-step="2">
             <h3>2. Give every part an item ID</h3>
-            <p>R1, R2, IC1, LED1: every part gets one. The wiring schedule and your layout both use these IDs.
+            <p>R1, R2, IC1, LED1: every part gets one. The wiring schedule and your layout both use these IDs. A <strong>wiring schedule</strong> is a table of every wire. It gives each wire's number, colour, start, end and job. There is a blank one on the <a href="/classes/electronics/stripboard-planning-sheet.html">planning sheet</a>.
               A part drawn without its label loses a mark.</p>
           </li>
           <li class="mstep" data-step="3">
@@ -166,6 +167,7 @@ search_keywords: layout diagram, stripboard layout, circuit diagram, net, track,
             <h3>6. Place the parts, each leg in its net's track</h3>
             <p>Put each leg in the track its net was given. Legs bend. A resistor reaches four to seven holes
               and a sensor two to four. Use that to make a part reach the track it needs.</p>
+            <p>Are both legs of a part in one track? Cut the track between them. If you do not, the track joins the legs and the part does nothing.</p>
             <img src="/assets/electronics/stripboard/method/step-parts.svg" alt="The same board with the input terminals, three pull-down resistors, the series resistor and the LED all placed." loading="lazy">
           </li>
           <li class="mstep" data-step="7">
@@ -198,6 +200,57 @@ search_keywords: layout diagram, stripboard layout, circuit diagram, net, track,
           <button type="button" class="btn" id="mAll">Show all nine</button>
         </div>
       </div>
+    </section>
+
+    <section class="panel" id="back" aria-labelledby="back-title">
+      <h2 id="back-title">From layout to circuit</h2>
+      <p class="keypoint"><span class="kp-tag">Key point</span> Legs in the same track are joined. A link wire joins two tracks. A cut, marked X, stops the track.</p>
+      <p class="exam-ref">Past papers: <b>2025 Q11</b> <b>2024 Q11</b> <b>2021 Q11</b> <b>2019 Q10</b></p>
+      <h3>Example: 2025 Question 11</h3>
+      <a class="q11-img" href="/assets/electronics/practice/sqa-2025-q11-555-switch-layout-to-circuit.png" target="_blank" rel="noopener" aria-label="Open the question full size in a new tab"><img src="/assets/electronics/practice/sqa-2025-q11-555-switch-layout-to-circuit.png" width="1500" height="1847" loading="lazy" alt="The stripboard plan shows a component (top) view of a circuit. The supply is 6 V and 0 V. The components are R1, R2, IC1, SW1 and C1, with wire links, and the output is labelled V output. Component data: IC1 NE555, R1 and R2 carbon film 10 kΩ, C1 1000 µF electrolytic capacitor, SW1 push-to-make switch. X shows where a track has been cut. Complete the circuit diagram. Each component must be labelled. 6 marks."></a>
+      <div class="ex-split">
+        <div class="notes">
+          <h3>1. Draw the rails and the supply pins</h3>
+          <p>Draw the +6 V and 0 V rails and label them. Follow the links from the chip. Pins 4 and 8 go to +6 V. Pin 1 goes to 0 V. Put a node at every join.</p>
+        </div>
+        <figure class="figure"><div class="efig" role="img" aria-label="Step 1. A +6 V rail and a 0 V rail. The 555 is between them. Pins 4 and 8 join the +6 V rail and pin 1 joins the 0 V rail.">{% include elec-figs/l2c-1.svg %}</div></figure>
+      </div>
+      <div class="ex-split">
+        <div class="notes">
+          <h3>2. Add one part at a time</h3>
+          <p>For each part, find the track each leg is in. Follow the links to see what else is in that track.</p>
+          <ul>
+            <li><strong>R1</strong> goes from +6 V to <strong>SW1</strong>. SW1 goes on to 0 V.</li>
+            <li><strong>R2</strong> goes from +6 V to the + side of <strong>C1</strong>. C1 goes on to 0 V.</li>
+          </ul>
+        </div>
+        <figure class="figure"><div class="efig" role="img" aria-label="Step 2. R1, 10 kΩ, and switch SW1 are added in series from +6 V to 0 V. R2, 10 kΩ, and capacitor C1, 1000 µF, are added in series from +6 V to 0 V, with the + side of C1 at the top.">{% include elec-figs/l2c-2.svg %}</div></figure>
+      </div>
+      <div class="ex-split">
+        <div class="notes">
+          <h3>3. Join the other chip pins</h3>
+          <p>Follow each pin's track and its links. Stop at every cut.</p>
+          <ul>
+            <li><strong>Pin 2</strong> joins between R1 and SW1.</li>
+            <li><strong>Pins 6 and 7</strong> join between R2 and C1.</li>
+            <li><strong>Pin 3</strong> goes to <var>V</var><sub>output</sub>.</li>
+            <li><strong>Pin 5</strong> joins nothing. Leave it.</li>
+          </ul>
+          <p>Last, check that every part has its label.</p>
+        </div>
+        <figure class="figure"><div class="efig" role="img" aria-label="Step 3, the finished circuit. Pin 2 joins between R1 and SW1. Pins 6 and 7 join between R2 and C1. Pin 3 goes to a terminal labelled V output. Pin 5 is not connected.">{% include elec-figs/l2c-3.svg %}</div></figure>
+      </div>
+      <details class="reveal"><summary>Where the 6 marks are</summary>
+        <div class="reveal-body"><ul>
+          <li>Rails labelled, with nodes (1).</li>
+          <li>Pins 4 and 8 to +6 V, pin 1 to 0 V (1).</li>
+          <li>SW1 and R1 in series (1).</li>
+          <li>R2 and C1 in series, C1 the right way round (1).</li>
+          <li>The other pins joined correctly, pin 5 not connected, a node at <var>V</var><sub>output</sub> (1).</li>
+          <li>Correct symbols and labels (1).</li>
+        </ul></div>
+      </details>
+      <p>Now try the others: <a href="/classes/electronics/layout-diagrams-practice.html">Layout diagrams practice</a>.</p>
     </section>
 
     <section class="panel" id="rules" aria-labelledby="rules-title">
@@ -244,7 +297,7 @@ search_keywords: layout diagram, stripboard layout, circuit diagram, net, track,
         <li>Every gate input is held down to 0&nbsp;V unless another gate is driving it.</li>
         <li>Polarised parts (LED, electrolytic capacitor, diode, transistor) are the right way round.</li>
         <li>A test point on each sub-system input and output, numbered, with its expected reading.</li>
-        <li>Sheets attached to the booklet. A missing sheet cannot be marked.</li>
+        <li>Sheets attached to your work. A missing sheet cannot be marked.</li>
       </ul>
     </section>
 

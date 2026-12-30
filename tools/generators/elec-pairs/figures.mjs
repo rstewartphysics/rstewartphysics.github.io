@@ -270,6 +270,21 @@ function scope({ cyc = 4, peak = 2, square = false, mark = cyc / 2, label = "", 
   return s;
 }
 const scopeFig = o => ({ w: 228, h: o.label ? 196 : 180, body: scope(o) });
+// the two oscilloscope dials, worded as the papers word them (2024 Q8): pick = the index each pointer is on
+function dials() {
+  const dial = (cx, name, unit, vals, pick) => {
+    const cy = 100, r = 30;
+    let t = `<circle class="sbd-part" fill="none" cx="${cx}" cy="${cy}" r="${r}"/>` + q(cx, 24, name, { anchor: "middle" }) + q(cx, 176, unit, { anchor: "middle" });
+    vals.forEach((v, i) => {
+      const a = (-120 + 240 * i / (vals.length - 1)) * Math.PI / 180, sx = Math.sin(a), cs = -Math.cos(a);
+      t += C.wire([[cx + sx * (r + 3), cy + cs * (r + 3)], [cx + sx * (r + 9), cy + cs * (r + 9)]]) +
+        q(cx + sx * (r + 23), cy + cs * (r + 21) + 5, v, { anchor: "middle" });
+      if (i === pick) t += `<line class="sbd-wire" stroke-width="4" x1="${cx}" y1="${cy}" x2="${cx + sx * (r - 3)}" y2="${cy + cs * (r - 3)}"/>`;
+    });
+    return t;
+  };
+  return { w: 320, h: 188, body: dial(84, "Y-gain", "V/div", ["10", "5", "2", "1", "0.5"], 1) + dial(236, "timebase", "ms/div", ["100", "10", "1", "0.1"], 1) };
+}
 // two screens side by side
 const scope2 = (a, b) => ({ w: 456, h: 196, body: scope(a) + scope(Object.assign({}, b, { w0: 228 })) });
 // a resistor charging a capacitor: the timing part of a timer
@@ -280,6 +295,20 @@ function rcFig() {
     C.wire([[X, 132], [200, 132]]) + q(206, 136, "to the timer") + C.ecap(X, 176, { span: 60 }) + q(X + 17, 180, "C") +
     C.wire([[X, 206], [X, BOT]]) + C.rail(30, 240, BOT) + C.node(X, BOT);
   return { w: 290, h: 260, body: s };
+}
+// 2018 Q10 worked through: the finished system diagram, its three sections split by dashed lines as in the marking
+function greenhouse() {
+  const bx = (x, y, w, h, lines) => `<rect class="sbd-part" fill="none" x="${x}" y="${y}" width="${w}" height="${h}"/>` +
+    lines.map((l, i) => q(x + w / 2, y + h / 2 + 5 + (i - (lines.length - 1) / 2) * 16, l, { anchor: "middle" })).join("");
+  const dash = x => `<line class="sbd-wire" stroke-dasharray="7 5" x1="${x}" y1="8" x2="${x}" y2="196"/>`;
+  const s = bx(6, 24, 92, 48, ["Temperature", "sensor"]) + bx(6, 112, 92, 48, ["Manual", "switch"]) +
+    bx(142, 68, 52, 48, ["AND", "gate"]) + bx(232, 112, 52, 48, ["NOT", "gate"]) +
+    bx(326, 24, 70, 48, ["LED", "circuit"]) + bx(326, 112, 70, 48, ["Window", "motor"]) +
+    C.wire([[98, 48], [122, 48], [122, 82], [142, 82]]) + C.wire([[98, 136], [122, 136], [122, 102], [142, 102]]) +
+    C.wire([[194, 92], [212, 92]]) + C.node(212, 92) + C.wire([[212, 92], [212, 48], [326, 48]]) +
+    C.wire([[212, 92], [212, 136], [232, 136]]) + C.wire([[284, 136], [326, 136]]) + dash(110) + dash(305) +
+    q(52, 192, "INPUT", { anchor: "middle" }) + q(208, 192, "PROCESS", { anchor: "middle" }) + q(361, 192, "OUTPUT", { anchor: "middle" });
+  return { w: 402, h: 202, body: s };
 }
 // a gate with labelled leads: ins = [[x,y,label],...] drawn from the engine's lead ends
 function gate(kind, x, y) {
@@ -395,6 +424,29 @@ function monostable({ trigger = "slide", r2 = "100 kΩ", c = "100 µF", boxes = 
   }
   s += C.wire([P["3"], [XO, P["3"][1]]]) + outStage(XO, P["3"][1], BOT, "R3", "LED1");
   return { w: 420, h: 324, body: s };
+}
+
+// 2025 Q11, layout to circuit, one picture for each step: 1 = rails and supply pins, 2 = the parts added, 3 = finished
+function l2c(step) {
+  const TOP = 24, BOT = 300, XS = 76, XT = 160, XO = 350;
+  const ic = ic555(260, 160), P = ic.at, m = P["7"][1];
+  let s = C.rail(26, 390, TOP, { pos: true, label: "+6 V" }) + C.rail(26, 390, BOT) + ic.svg + icPower(P, TOP, BOT);
+  if (step > 1) {
+    s += C.node(XS, TOP) + C.wire([[XS, TOP], [XS, 40]], "sbd-pos") +
+      C.res(XS, 68, { dir: "v", span: 56 }) + q(XS - 14, 65, "R_1", { anchor: "end" }) + q(XS - 14, 80, "10 kΩ", { anchor: "end" }) +
+      C.wire([[XS, 96], [XS, 222]]) + pushSw(XS, 250, { dir: "v", span: 56 }) + q(XS - 14, 254, "SW1", { anchor: "end" }) +
+      C.wire([[XS, 278], [XS, BOT]]) + C.node(XS, BOT) +
+      C.node(XT, TOP) + C.wire([[XT, TOP], [XT, 40]], "sbd-pos") +
+      C.res(XT, 68, { dir: "v", span: 56 }) + q(XT + 14, 65, "R_2") + q(XT + 14, 80, "10 kΩ") +
+      C.wire([[XT, 96], [XT, 222]]) + C.ecap(XT, 250, { span: 56 }) + q(XT + 22, 262, "C_1") + q(XT + 22, 278, "1000 µF") +
+      C.wire([[XT, 278], [XT, BOT]]) + C.node(XT, BOT);
+  }
+  if (step > 2) {
+    s += C.node(XT, m) + C.wire([[XT, m], P["7"]]) + C.node(XT, P["6"][1]) + C.wire([[XT, P["6"][1]], P["6"]]) +
+      C.node(XS, P["2"][1]) + C.wire([[XS, P["2"][1]], P["2"]]) +
+      C.wire([P["3"], [XO, P["3"][1]]]) + C.term(XO + 7, P["3"][1], {}) + q(XO + 6, P["3"][1] - 14, "V_output", { anchor: "middle" });
+  }
+  return { w: 410, h: 324, body: s };
 }
 
 // the 555 bi-stable: SW1 (set) pulls pin 2 low, SW2 (reset) pulls pin 4 low, each held high by a
@@ -629,6 +681,7 @@ const FIGS = {
   // unit 4: signals-and-capacitors.html, logic-gates.html
   "sc-ad":     scope2({ cyc: 4, peak: 2.5, label: "analogue" }, { cyc: 4, peak: 2.5, square: true, label: "digital" }),
   "sc-ex":     scopeFig({ cyc: 4, peak: 3 }),
+  "sc-dials":  dials(),
   "sc-wedo":   scopeFig({ cyc: 2, peak: 2 }),
   "sc-p1":     scopeFig({ cyc: 5, peak: 3 }),
   "sc-q1":     scopeFig({ cyc: 5, peak: 2, square: true }),
@@ -636,6 +689,7 @@ const FIGS = {
   "sc-cap":    scope2({ cyc: 2, peak: 2.5, square: true, label: "small C: short timing" }, { cyc: 5, peak: 2.5, square: true, label: "big C: long timing" }),
   "sc-rc":     rcFig(),
   "lg-comb":   comb1(),
+  "lg-blocks": greenhouse(),
   "lg-p1":     twoOut("and", "nor", ["X", "Y"]),
   "lg-half":   twoOut("xor", "and", ["S (sum)", "C (carry)"]),
   "lg-q":      unknownGate(),
@@ -662,6 +716,9 @@ const FIGS = {
   "mono-push": monostable({ trigger: "push" }),
   "mono-box":  monostable({ trigger: "push", boxes: true }),
   // unit 5: 555-astable.html
+  "l2c-1":     l2c(1),
+  "l2c-2":     l2c(2),
+  "l2c-3":     l2c(3),
   "ast-circ":  astable({}),
   "ast-one":   astable({ leds: 1 }),
   "as-ex1":    astable({ leds: 1, note: "f = ?" }),
@@ -711,7 +768,7 @@ function lettered(nm, L) {
 C.SYM.term = Object.assign({}, C.SYM.dcsup, { t: [] });
 const SYM = {
   res: sbox("res"), vres: sbox("vres"), ldr: sbox("ldr"), ther: sbox("ther"), led: sbox("led"),
-  npn: lettered("npn", { b: "b", c: "c", e: "e" }),
+  npn: lettered("npn", { b: "b", c: "c", e: "e" }), pnp: lettered("pnp", { b: "b", c: "c", e: "e" }),
   fet: lettered("fet", { g: "g", d: "d", s: "s" }), lamp: sbox("lamp"), sw: sbox("sw"), vm: sbox("vm"), am: sbox("am"), relay: sbox("relay"),
   sol: sbox("sol"), motor: sbox("motor"), buzz: sbox("buzz"), diode: sbox("diode"), cap: sbox("cap"), ecap: sbox("ecap"),
   "g-and": sbox("and"), "g-or": sbox("or"), "g-not": sbox("not"), "g-nand": sbox("nand"), "g-nor": sbox("nor"), "g-xor": sbox("xor"),

@@ -275,7 +275,7 @@
       pc.hidden = hunt;
       root.querySelectorAll(".ab-explore").forEach(function (el) { el.hidden = hunt; });
       stopCount();
-      $("abCountOut").textContent = "As in booklet Task 1.";
+      $("abCountOut").textContent = "";
       if (hunt) { startTt(); }
     });
   }
