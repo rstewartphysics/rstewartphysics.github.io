@@ -250,7 +250,7 @@
       return { d: "1", note: "No beep: " + tp + " is not joined straight to 0 V. That is right for this board." };
     }
     if (st.red === "A") {
-      return { d: "0.00", note: "The red lead is in the A socket. That socket is only for current. Move it to V/Ω to measure voltage." };
+      return { d: "0.00", note: "The red lead is in the A socket. That socket is only for current. It is almost a short circuit, so it can blow the meter's fuse. Move the lead to V/Ω to measure voltage." };
     }
     if (!tp) { return { d: "0.00", note: "Touch the red lead on a test point. The black lead is on T2 (0 V)." }; }
     var v = r[tp], d = fmtV(v, st.dial), note = "";

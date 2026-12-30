@@ -21,7 +21,7 @@
   function load(k, d) { try { var x = localStorage.getItem(KEY + k); return x ? JSON.parse(x) : d; } catch (e) { return d; } }
   function $(id) { return document.getElementById(id); }
   function setT(id, v) { var e = $(id); if (e) { e.textContent = v; } }
-  function plain(x) { return String(Number((+x).toFixed(2))); }
+  function plain(x) { return String(Number((+x).toPrecision(9))); }
 
   var seen = false;
   function markSeen() {
@@ -81,7 +81,11 @@
         if (!(r1 + r2 > 0)) { return; }
         var v2 = vs * r2 / (r1 + r2);
         var i = vs / ((r1 + r2) * 1000);
-        var high = v2 > vref;
+        var same = Math.abs(v2 - vref) < 1e-9, high = !same && v2 > vref;
+        /* the reason must agree with the V2 on the screen, which is to 3 figures */
+        var why = same ? "= " + plain(vref) + " V: it must be above <var>V</var><sub>ref</sub>"
+          : Number(K.fmt(v2)) === vref ? "is just " + (high ? "over " : "under ") + plain(vref) + " V"
+          : (high ? "&gt; " : "&lt; ") + plain(vref) + " V";
         svg.classList.toggle("is-high", high);
         var dyn = svg.querySelector(".dyn");
         while (dyn.firstChild) { dyn.removeChild(dyn.firstChild); }
@@ -98,8 +102,8 @@
         setT("dv-v2", K.fmt(v2) + " V");
         setT("dv-i", K.si(i, "A"));
         $("dv-out").innerHTML = high
-          ? "HIGH, LED on <span class=\"why\">(<var>V</var><sub>2</sub> &gt; " + plain(vref) + " V)</span>"
-          : "LOW, LED off <span class=\"why\">(<var>V</var><sub>2</sub> &lt; " + plain(vref) + " V)</span>";
+          ? "HIGH, LED on <span class=\"why\">(<var>V</var><sub>2</sub> " + why + ")</span>"
+          : "LOW, LED off <span class=\"why\">(<var>V</var><sub>2</sub> " + why + ")</span>";
         $("dv-work").innerHTML =
           "<var>V</var><sub>2</sub> = <var>R</var><sub>2</sub> ÷ (<var>R</var><sub>1</sub> + <var>R</var><sub>2</sub>) × <var>V</var><sub>s</sub><br>" +
           "<var>V</var><sub>2</sub> = " + plain(r2) + " ÷ (" + plain(r1) + " + " + plain(r2) + ") × " + plain(vs) + "<br>" +
@@ -161,10 +165,12 @@
         }
         if (m !== mode) { mode = m; api.set("r", PRESET[m]); return; }
         var isLdr = s.sensor === "ldr", lower = s.arm === "lower";
+        /* rounded before it is used, so the working comes out from the numbers shown */
         var rs = isLdr ? ldrR(s.env) : therR(s.env);
+        rs = Number(rs.toPrecision(3));
         var rv = s.r * 1000;
         var rLow = lower ? rs : rv, rUp = lower ? rv : rs;
-        var vb = VS * rLow / (rLow + rUp), on = vb >= VON;
+        var vb = VS * rLow / (rLow + rUp), on = vb > VON - 1e-9;
         svg.classList.toggle("is-on", on);
 
         while (arms.firstChild) { arms.removeChild(arms.firstChild); }
@@ -174,24 +180,25 @@
         var sName = isLdr ? "LDR" : "thermistor";
         var upName = lower ? "<i>R</i>" : sName, lowName = lower ? sName : "<i>R</i>";
         svgText(dyn, 86, 80, upName, "", "end");
-        svgText(dyn, 86, 97, K.si(rUp, "Ω"), "val", "end");
+        function ohms(r, unit) { return K.si(r, unit || "Ω", K.figs(r, 3)); }
+        svgText(dyn, 86, 97, ohms(rUp), "val", "end");
         svgText(dyn, 86, 216, lowName, "", "end");
-        svgText(dyn, 86, 233, K.si(rLow, "Ω"), "val", "end");
+        svgText(dyn, 86, 233, ohms(rLow), "val", "end");
         svgText(dyn, 134, 182, "<i>V</i><sub>b</sub> = " + K.fmt(vb) + " V", "key");
         svgText(dyn, 298, 164, on ? "ON" : "OFF", "state");
 
         var envText = isLdr ? plain(s.env) + " lux" : plain(s.env) + " °C";
         svg.setAttribute("aria-label", "Transistor switch. " + sName + " in the " + (lower ? "lower" : "upper") +
-          " arm at " + envText + ", " + K.si(rs, "ohms") + ". Variable resistor R " + K.si(rv, "ohms") +
+          " arm at " + envText + ", " + ohms(rs, "ohms") + ". Variable resistor R " + ohms(rv, "ohms") +
           ". Base voltage " + K.fmt(vb) + " volts, so the transistor is " + (on ? "on and the LED is lit." : "off and the LED is off."));
-        setT("ts-rs", K.si(rs, "Ω"));
+        setT("ts-rs", ohms(rs));
         setT("ts-vb", K.fmt(vb) + " V");
         $("ts-state").innerHTML = on
           ? "ON, LED lit <span class=\"why\">(" + K.fmt(vb) + " V ≥ 0.7 V)</span>"
-          : "OFF, LED off <span class=\"why\">(" + K.fmt(vb) + " V &lt; 0.7 V)</span>";
+          : "OFF, LED off <span class=\"why\">(" + (K.fmt(vb) === "0.700" ? "just under 0.7 V" : K.fmt(vb) + " V &lt; 0.7 V") + ")</span>";
         $("ts-work").innerHTML =
           "<var>V</var><sub>b</sub> = <var>R</var><sub>lower</sub> ÷ (<var>R</var><sub>upper</sub> + <var>R</var><sub>lower</sub>) × <var>V</var><sub>s</sub><br>" +
-          "<var>V</var><sub>b</sub> = " + K.si(rLow, "Ω") + " ÷ (" + K.si(rUp, "Ω") + " + " + K.si(rLow, "Ω") + ") × " + VS + " V<br>" +
+          "<var>V</var><sub>b</sub> = " + ohms(rLow) + " ÷ (" + ohms(rUp) + " + " + ohms(rLow) + ") × " + VS + " V<br>" +
           "<var>V</var><sub>b</sub> = " + K.fmt(vb) + " V";
       }
     });

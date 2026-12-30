@@ -34,6 +34,11 @@
   function kText(r) { return String(r) + " kΩ"; }
   function cText(c) { return String(c) + " µF"; }
   function hzText(f) { return WK.fmt(f) + " Hz"; }
+  /* the period and frequency with enough figures for f = 1 ÷ T to come out from the numbers printed */
+  function turnOver(t) {
+    var n = WK.carry(t.T, 3, t.f, 3, function (x) { return 1 / x; });
+    return { T: WK.fmt(t.T, n[0]), f: WK.fmt(t.f, n[1]) };
+  }
   function targetText(f) {
     var n = Math.round(f * 30);
     return f + " Hz (" + n + " flash" + (n === 1 ? "" : "es") + " in 30 s)";
@@ -122,7 +127,9 @@
         $("abCountOut").textContent = "Counting… " + n + " flash" + (n === 1 ? "" : "es") + " after " + Math.min(30, Math.floor(t)) + " s.";
       }
       if (t >= 30) {
-        $("abCountOut").innerHTML = "<strong>" + n + " flashes in 30 s:</strong> <var>f</var> = " + n + " ÷ 30 = " + WK.fmt(n / 30, 2) + " Hz.";
+        $("abCountOut").innerHTML = n === 0
+          ? "<strong>No whole flash in 30 s.</strong> One flash takes " + WK.fmt(tt.T) + " s, so it is too slow to count this way."
+          : "<strong>" + n + " flash" + (n === 1 ? "" : "es") + " in 30 s:</strong> <var>f</var> = " + n + " ÷ 30 = " + WK.fmt(n / 30, 2) + " Hz.";
         count = null;
         $("abCount").disabled = false;
       }
@@ -228,7 +235,7 @@
       var target = ps.order[ps.i], a = Number(selA.value), b = Number(selB.value), cv = Number(selC.value);
       var t = times(a, b, cv), ok = Math.abs(t.f - target) / target <= TOL;
       if (!ps.tried) { ps.tried = true; if (ok) { ps.score++; } }
-      var sum = "<var>T</var> = 0.7 × (" + kText(a) + " + 2 × " + kText(b) + ") × " + cText(cv) + " = " + WK.fmt(t.T) + " s, so <var>f</var> = " + hzText(t.f);
+      var sum = "<var>T</var> = 0.7 × (" + kText(a) + " + 2 × " + kText(b) + ") × " + cText(cv) + " = " + turnOver(t).T + " s, so <var>f</var> = " + turnOver(t).f + " Hz";
       var msg;
       if (ok) {
         msg = '<p class="is-right"><strong>Right.</strong> ' + sum + ". That is within 10 % of " + target + " Hz.</p>";
@@ -305,7 +312,7 @@
       } else if (q.kind === "s") {
         w = row("Equation", V.s + " = 0.7 <var>R</var><sub>2</sub> <var>C</var><sub>1</sub>") + row("Substitution", V.s + " = 0.7 × " + rb + " × " + cs) + row("Solution", V.s + " = " + fmt(t.s)) + row("Units, Underline", '<span class="ie-ans">' + V.s + " = " + fmt(t.s, "s") + "</span>");
       } else {
-        w = row("Equation", V.T + " = 0.7 (<var>R</var><sub>1</sub> + 2<var>R</var><sub>2</sub>) <var>C</var><sub>1</sub>") + row("Substitution", V.T + " = 0.7 × (" + ra + " + 2 × " + rb + ") × " + cs) + row("Solution", V.T + " = " + fmt(t.T) + " s") + row("Equation", V.f + " = 1 ÷ " + V.T) + row("Substitution", V.f + " = 1 ÷ " + fmt(t.T)) + row("Solution", V.f + " = " + fmt(t.f)) + row("Units, Underline", '<span class="ie-ans">' + V.f + " = " + fmt(t.f, "Hz") + "</span>");
+        w = row("Equation", V.T + " = 0.7 (<var>R</var><sub>1</sub> + 2<var>R</var><sub>2</sub>) <var>C</var><sub>1</sub>") + row("Substitution", V.T + " = 0.7 × (" + ra + " + 2 × " + rb + ") × " + cs) + row("Solution", V.T + " = " + turnOver(t).T + " s") + row("Equation", V.f + " = 1 ÷ " + V.T) + row("Substitution", V.f + " = 1 ÷ " + turnOver(t).T) + row("Solution", V.f + " = " + turnOver(t).f) + row("Units, Underline", '<span class="ie-ans">' + V.f + " = " + fmt(t.f, "Hz") + "</span>");
       }
       return '<div class="iessuu"><div class="ie-info"><span class="ie-step">Information</span>' + info + '</div><div class="ie-work">' + w + "</div></div>";
     }
@@ -314,9 +321,15 @@
       used();
       var raw = $("pf-in").value.replace(",", ".").trim(), x = parseFloat(raw), fb = $("pf-fb"), t = q.t;
       if (raw === "" || !isFinite(x)) { fb.className = "fb-line no"; fb.textContent = "Type a number first, in " + q.unit + "."; return; }
-      /* also right to 2 significant figures, as in the examples on the page */
-      var ok = near(x, q.ans) || x === Number(q.ans.toPrecision(2)), msg;
+      /* right = the full value rounded to the figures typed, from 2 figures up; a frequency
+         worked out from the period rounded to 3 figures is right too */
+      var figs = raw.replace(/e.*$/i, "").replace(/[^0-9]/g, "").replace(/^0+/, "").length;
+      function rounded(v) { return Math.abs(x - Number(WK.fmt(v, Math.min(9, figs || 1)))) <= Math.abs(x) * 1e-9; }
+      var fits = rounded(q.ans) || (q.kind === "f" && rounded(1 / Number(WK.fmt(t.T))));
+      var exact = Math.abs(x - q.ans) <= q.ans * 1e-9, ok = exact || (fits && figs >= 2), msg;
       if (ok) { msg = "Right."; }
+      else if (fits) { msg = "The value is right. Give at least 2 significant figures."; }
+      else if (near(x, q.ans)) { msg = "Nearly. Check your rounding. Keep the full value on your calculator and round at the end."; }
       else if ([1000, 0.001, 1e6, 1e-6].some(function (k) { return near(x, q.ans * k); })) { msg = "Check your conversions: kΩ to Ω (× 1000) and µF to F (÷ 1 000 000)."; }
       else if (q.kind === "f" && near(x, t.T)) { msg = "That is the period. The frequency is 1 ÷ T."; }
       else if (q.kind === "f" && near(x, 1 / t.m)) { msg = "You used the mark time only. The period is the mark time plus the space time."; }
@@ -357,7 +370,7 @@
         say = "At " + tp + ", " + WHAT[tp] + ": ";
         if (tp === "T1") { say += "<strong>5.02 V</strong>. The supply is there."; }
         else if (tp === "T2") { say += "<strong>0.00 V</strong>. The black probe is on T2 too, so this always reads 0."; }
-        else if (tp === "T3") { say += "the reading <strong>keeps changing</strong>. About 4.2 V while LED1 is on. About 0 V while LED2 is on."; }
+        else if (tp === "T3") { say += "the reading <strong>keeps changing</strong>. About 3.6 V while LED1 is on. About 0 V while LED2 is on."; }
         else { say += "the reading <strong>rises and falls</strong> between about 1.7 V and 3.3 V: ⅓ and ⅔ of the supply."; }
       } else {
         say = "At " + tp + ", " + WHAT[tp] + ": ";
@@ -375,7 +388,7 @@
       var d, hi, lo;
       if (st.tp === "T1") { d = "5.02"; hi = true; lo = false; }
       else if (st.tp === "T2") { d = "0.00"; hi = false; lo = true; }
-      else if (st.tp === "T3") { d = high ? "4.20" : "0.05"; hi = high; lo = !high; }
+      else if (st.tp === "T3") { d = high ? "3.62" : "0.05"; hi = high; lo = !high; }
       else { d = WK.fmt(vc, 3); hi = vc > 2.4; lo = false; }
       var k = st.tool + st.tp + d + hi + lo;
       if (k === last) { return; }

@@ -16,6 +16,7 @@
      WidgetKit.forceArrows(svg, opts)     -> force arrows drawn to scale
      WidgetKit.clock(opts)                -> play/pause animation loop
      WidgetKit.fmt(x, sf), .si(x, unit)   -> readout text
+     WidgetKit.figs(x, sf), .carry(…)     -> figures a line of working needs
      WidgetKit.svgLabel(textEl, "<i>V</i><sub>2</sub> = 3 V") -> SVG label with
                                           italic symbols and real subscripts
    ============================================================ */
@@ -437,17 +438,42 @@
                          "e+4", trailing zeros kept (1.00 means 1.00),
                          a real minus sign.
        si(x, unit, sf)   with an SI prefix: si(0.0103, "A") -> "10.3 mA".
+       figs(x, sf)       how many figures show a value as it was set, from
+                         sf up: 10.5, not 11.
+       carry(x, nx, y, ny, next, also)
+                         two lines of working, where next(x) gives y. Returns
+                         [figures for x, figures for y], from nx and ny up, so
+                         that the sum works with the numbers printed in it.
+                         also(rounded y): true when y suits the line after that.
+     Halves round up, as a marker rounds them. The computer holds 2.925 as
+     2.92499..., so sig() adds one part in 10^12 before it rounds.
   --------------------------------------------------------- */
+  function sig(a, sf) { return (a * (1 + 1e-12)).toPrecision(sf); }
   function fmt(x, sf) {
     sf = sf || 3;
     if (!isFinite(x)) { return "—"; }
     if (x === 0) { return "0"; }
-    var s = Math.abs(x).toPrecision(sf);
+    var s = sig(Math.abs(x), sf);
     if (s.indexOf("e") !== -1) {
       var n = Number(s), e = Math.floor(Math.log10(n));
       s = e >= 0 ? String(Math.round(n)) : n.toFixed(Math.max(0, sf - 1 - e));
     }
     return (x < 0 ? "−" : "") + s;
+  }
+  function rounded(x, n) { return (x < 0 ? -1 : 1) * Number(sig(Math.abs(x), n)); }
+  function figs(x, sf) {
+    var n = sf || 3;
+    while (n < 9 && Math.abs(rounded(x, n) - x) > Math.abs(x) * 1e-9) { n++; }
+    return n;
+  }
+  function carry(x, nx, y, ny, next, also) {
+    for (var e = 0; e < 7; e++) {
+      for (var n = nx; n <= Math.max(nx, ny + e) + (e ? 2 : 1); n++) {
+        var got = next(rounded(x, n));
+        if (y === 0 ? Math.abs(got) < 0.0004 : rounded(got, ny + e) === rounded(y, ny + e) && (!also || also(rounded(y, ny + e)))) { return [n, ny + e]; }
+      }
+    }
+    return [nx + 8, ny + 6];
   }
   var PREFIX = [[1e9, "G"], [1e6, "M"], [1e3, "k"], [1, ""], [1e-3, "m"], [1e-6, "µ"], [1e-9, "n"], [1e-12, "p"]];
   function si(x, unit, sf) {
@@ -852,6 +878,8 @@
     forceArrows: forceArrows,
     fmt: fmt,
     si: si,
+    figs: figs,
+    carry: carry,
     svgLabel: richText
   };
 })(window, document);

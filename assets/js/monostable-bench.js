@@ -24,10 +24,10 @@
   function $(id) { return document.getElementById(id); }
   var WK = null;
   function pulseT(r, c) { return 1.1 * r * c / 1000; }
-  function rText(r) { return r >= 1000 ? WK.fmt(r / 1000, 2) + " MΩ" : String(r) + " kΩ"; }
+  function rText(r) { return r >= 1000 ? WK.fmt(r / 1000, WK.figs(r / 1000, 2)) + " MΩ" : String(r) + " kΩ"; }
   function cText(c) { return String(c) + " µF"; }
   function tText(t) {
-    if (t >= 100) { return Math.round(t) + " s (" + WK.fmt(t / 60, 2) + " minutes)"; }
+    if (t >= 100) { return Math.round(t * (1 + 1e-12)) + " s (" + WK.fmt(t / 60, 2) + " minutes)"; }
     return WK.fmt(t) + " s";
   }
   function targetText(t) { return t === 120 ? "2 minutes (120 s)" : String(t) + " s"; }
@@ -319,8 +319,8 @@
         var msvg = meter.querySelector("svg");
         if (msvg) { msvg.setAttribute("aria-label", "The class multimeter on DCV 20 reads " + d + "."); }
         say = "<strong>" + d + " V</strong> at " + st.tp + ", " + WHAT[st.tp] + ". ";
-        if (st.tp === "T4") { say += high ? "Pin 3 is high, so LED1 is on. A little under 5 V is normal." : "Pin 3 is low, so LED1 is off."; }
-        else if (st.tp === "T3") { say += high ? "Pin 2 is held high, so no pulse starts." : "Pin 2 is low: this starts the pulse."; }
+        if (st.tp === "T4") { say += high ? "Pin 3 is high, so LED1 is on. It reads lower than the 5 V supply. That is normal for a 555." : "Pin 3 is low, so LED1 is off."; }
+        else if (st.tp === "T3") { say += st.phase === "pulse" ? "Pin 2 is back high. The pulse carries on until C1 reaches ⅔ of the supply." : high ? "Pin 2 is held high, so no pulse starts." : "Pin 2 is low: this starts the pulse."; }
         else if (st.tp === "T1") { say += "The supply is there."; }
         else { say += "The black probe is on T2 too, so this always reads 0."; }
       } else {
