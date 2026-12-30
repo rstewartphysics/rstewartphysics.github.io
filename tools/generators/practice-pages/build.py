@@ -825,6 +825,8 @@ def exam_questions(key, cfg, items):
         run = [x for e in best for x in keys[e["id"]]]
         if [part_order(x) for x in run] != sorted(part_order(x) for x in run):
             q["order"] = "The parts are in this order here: " + ", ".join(bracket(x) for x in run) + "."
+        if q["id"] in cfg.get("order_notes", {}):
+            q["order"] = (q.get("order", "") + " " + cfg["order_notes"][q["id"]]).strip()
         q["at"] = {i: t for i, t in said.items() if t}
         other = [e["id"] for e in its if e not in best]
         if other:

@@ -858,8 +858,8 @@ Teachers may copy and adapt this for their own classes, with credit: see `LICENS
   — 2026 Section 2, Q3 and Q4(c); 2025 Section 2, Q4(c) and Q12(a); 2024 Section 1, Q5 and Q7; 2023
   Section 2, Q3(a) and (c); 2022 Section 1, Q6 and Q8; 2021 Section 1, Q7 and Section 2, Q4(b); 2019
   Section 1, Q6 and Section 2, Q4(c); 2018 Section 1, Q6 and Section 2, Q5; 2017 Section 1, Q18; 2014
-  Section 2, Q9; specimen question paper Section 2, Q2(d)(ii). The marking instructions for each paper are
-  quoted. All © Qualifications Scotland (SQA), reproduced for educational use. Photographs and images as
+  Section 2, Q9; specimen question paper Section 2, Q2(d)(ii). The marking instructions for each paper
+  and the 2023, 2024 and 2025 course reports are quoted. All © Qualifications Scotland (SQA), reproduced for educational use. Photographs and images as
   credited in the papers: 2026 Q3 olegtoka; 2025 Q12 Andrio and LarsZ; 2022 Q3 R-Type; 2022 Q4
   S.Bachstroem; 2019 Q3 Viktoyriav; 2015 Q10 MarcelClemens; specimen Q5 sandystifler (all
   shutterstock.com); 2018 Q5 pixabay.com, CC0. Scotland facility figures from Qualifications Scotland Centre
